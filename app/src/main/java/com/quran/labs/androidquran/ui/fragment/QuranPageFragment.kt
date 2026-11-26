@@ -28,7 +28,9 @@ import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener
 import com.quran.labs.androidquran.ui.helpers.AyahTracker
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes
+import com.quran.labs.androidquran.ui.helpers.PageBitmapRecycler
 import com.quran.labs.androidquran.ui.helpers.QuranPage
+import com.quran.labs.androidquran.ui.helpers.ScaledPageBitmapDrawable
 import com.quran.labs.androidquran.ui.util.PageController
 import com.quran.labs.androidquran.util.QuranScreenInfo
 import com.quran.labs.androidquran.util.QuranSettings
@@ -72,7 +74,12 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
 
   private var imageView: HighlightingImageView? = null
   private var quranPageLayout: QuranImagePageLayout? = null
+  private var pooledLayoutToRelease: QuranImagePageLayout? = null
+  private var currentPageBitmap: Bitmap? = null
   private var ayahCoordinatesError = false
+  private var isAyahTrackerBound = false
+  private var isFragmentStarted = false
+  private var deferredBindRunnable: Runnable? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -90,7 +97,8 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
     savedInstanceState: Bundle?
   ): View {
     val context = requireContext()
-    val quranPageLayout = QuranImagePageLayout(context)
+    val quranPageLayout = (activity as? PagerActivity)?.acquireImagePageLayout()
+      ?: QuranImagePageLayout(context)
     quranPageLayout.setPageController(this, pageNumber, quranInfo.skip)
     this.quranPageLayout = quranPageLayout
     imageView = quranPageLayout.getImageView()
@@ -119,7 +127,7 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
       val quranPageLayout = quranPageLayout
       val height = quranScreenInfo.getHeight()
       if (imageView != null && quranPageLayout != null) {
-        arrayOf(
+        val items: Array<AyahTrackerItem> = arrayOf(
           if (quranPageLayout.canScroll()) {
             AyahScrollableImageTrackerItem(
               pageNumber,
@@ -141,6 +149,8 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
             )
           }
         )
+        ayahTrackerItems = items
+        items
       } else {
         emptyArray()
       }
@@ -162,22 +172,78 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
 
   override fun onStart() {
     super.onStart()
-    quranPagePresenter.bind(this)
-    ayahTrackerPresenter.bind(this)
+    isFragmentStarted = true
+    val pagerActivity = activity as? PagerActivity
+    val layout = quranPageLayout
+    if (pagerActivity != null && layout != null && pagerActivity.shouldDeferPageSecondaryBind(pageNumber)) {
+      quranPagePresenter.bindImagesOnly(this)
+      deferredBindRunnable?.let { layout.removeCallbacks(it) }
+      val runnable = Runnable {
+        deferredBindRunnable = null
+        if (isFragmentStarted && isAdded && quranPageLayout != null) {
+          quranPagePresenter.loadCoordinates()
+          if (!isAyahTrackerBound) {
+            isAyahTrackerBound = true
+            ayahTrackerPresenter.bind(this)
+          }
+        }
+      }
+      deferredBindRunnable = runnable
+      layout.post(runnable)
+    } else {
+      quranPagePresenter.bind(this)
+      isAyahTrackerBound = true
+      ayahTrackerPresenter.bind(this)
+    }
   }
 
   override fun onStop() {
+    isFragmentStarted = false
+    deferredBindRunnable?.let { quranPageLayout?.removeCallbacks(it) }
+    deferredBindRunnable = null
     quranPagePresenter.unbind(this)
-    ayahTrackerPresenter.unbind(this)
+    if (isAyahTrackerBound) {
+      isAyahTrackerBound = false
+      ayahTrackerPresenter.unbind(this)
+    }
     super.onStop()
   }
 
   fun cleanup() {
     Timber.d("cleaning up page %d", pageNumber)
-    if (quranPageLayout != null) {
-      imageView!!.setImageDrawable(null)
-      quranPageLayout = null
+    deferredBindRunnable?.let { quranPageLayout?.removeCallbacks(it) }
+    deferredBindRunnable = null
+    ayahTrackerItems = null
+    imageView?.setImageDrawable(null)
+    imageView = null
+    val layoutToPool = quranPageLayout
+    quranPageLayout = null
+    if (layoutToPool != null) {
+      layoutToPool.resetForReuse()
+      pooledLayoutToRelease = layoutToPool
     }
+    val bitmapToRecycle = currentPageBitmap
+    currentPageBitmap = null
+    if (bitmapToRecycle != null) {
+      if (::quranPagePresenter.isInitialized) {
+        quranPagePresenter.resetImageState()
+      }
+      PageBitmapRecycler.scheduleRecycle(bitmapToRecycle)
+    }
+  }
+
+  override fun onDestroyView() {
+    cleanup()
+    super.onDestroyView()
+  }
+
+  override fun onDestroy() {
+    val layoutToRelease = pooledLayoutToRelease
+    pooledLayoutToRelease = null
+    if (layoutToRelease != null && layoutToRelease.parent == null) {
+      (activity as? PagerActivity)?.releaseImagePageLayout(layoutToRelease)
+    }
+    super.onDestroy()
   }
 
   override fun setPageCoordinates(pageCoordinates: PageCoordinates) {
@@ -213,7 +279,31 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
   }
 
   override fun setPageBitmap(page: Int, pageBitmap: Bitmap) {
-    imageView?.setImageDrawable(pageBitmap.toDrawable(resources))
+    setPageBitmap(page, pageBitmap, pageBitmap.width, pageBitmap.height)
+  }
+
+  override fun setPageBitmap(
+    page: Int,
+    pageBitmap: Bitmap,
+    sourceWidth: Int,
+    sourceHeight: Int
+  ) {
+    val previousBitmap = currentPageBitmap
+    val targetView = imageView
+    if (targetView != null) {
+      currentPageBitmap = pageBitmap
+      targetView.setImageDrawable(
+        ScaledPageBitmapDrawable.create(resources, pageBitmap, sourceWidth, sourceHeight)
+      )
+      if (previousBitmap != null && previousBitmap !== pageBitmap) {
+        PageBitmapRecycler.scheduleRecycle(previousBitmap)
+      }
+    } else {
+      currentPageBitmap = null
+      quranPagePresenter.resetImageState()
+      PageBitmapRecycler.scheduleRecycle(previousBitmap)
+      PageBitmapRecycler.scheduleRecycle(pageBitmap)
+    }
   }
 
   override fun hidePageDownloadError() {

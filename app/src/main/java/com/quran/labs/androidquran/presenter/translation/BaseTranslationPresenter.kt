@@ -7,23 +7,19 @@ import com.quran.labs.androidquran.presenter.translationlist.TranslationListPres
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.TranslationVerseResult
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
 open class BaseTranslationPresenter<T : Any> internal constructor(
   private val verseLoader: TranslationVerseLoader,
-  translationListPresenter: TranslationListPresenter
+  private val translationListPresenter: TranslationListPresenter
 ) : Presenter<T> {
-  private val scope = MainScope()
+  private var bindScope: CoroutineScope? = null
 
   var translationScreen: T? = null
-
-  init {
-    translationListPresenter.translations()
-      .onEach(::onAvailableTranslationsChanged)
-      .launchIn(scope)
-  }
 
   protected suspend fun getVerses(
     getArabic: Boolean,
@@ -39,10 +35,20 @@ open class BaseTranslationPresenter<T : Any> internal constructor(
   }
 
   override fun bind(what: T) {
+    bindScope?.cancel()
+    val scope = MainScope()
+    bindScope = scope
     translationScreen = what
+    translationListPresenter.translations()
+      .onEach(::onAvailableTranslationsChanged)
+      .launchIn(scope)
   }
 
   override fun unbind(what: T) {
-    translationScreen = null
+    if (translationScreen === what) {
+      translationScreen = null
+      bindScope?.cancel()
+      bindScope = null
+    }
   }
 }

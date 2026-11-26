@@ -58,6 +58,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -116,15 +117,18 @@ class AyahTrackerPresenter @Inject constructor(
       .onEach { readingBookmarks -> onReadingBookmarksChanged(readingBookmarks) }
       .launchIn(scope)
 
-    combine(
-      bookmarksDao.bookmarksFlow(),
-      bookmarksDao.tagsFlow(),
-      highlightsDao.highlightsFlow(),
-      readingBookmarksDao.readingBookmarksFlow(),
-      ::ayahIndicators
-    )
-      .onEach { indicators -> items.forEach { it.onAyahIndicators(indicators) } }
-      .launchIn(scope)
+    if (items.any { it.observesAyahIndicators }) {
+      combine(
+        bookmarksDao.bookmarksFlow(),
+        bookmarksDao.tagsFlow(),
+        highlightsDao.highlightsFlow(),
+        readingBookmarksDao.readingBookmarksFlow(),
+        ::ayahIndicators
+      )
+        .flowOn(Dispatchers.Default)
+        .onEach { indicators -> items.forEach { it.onAyahIndicators(indicators) } }
+        .launchIn(scope)
+    }
   }
 
   fun setPageBounds(pageCoordinates: PageCoordinates) {
@@ -230,6 +234,7 @@ class AyahTrackerPresenter @Inject constructor(
 
   private fun onHighlightsChanged(highlights: List<Highlight>) {
     HighlightTypes.highlights.forEach { unHighlightAyahs(it) }
+    if (highlights.isEmpty()) return
 
     val highlightsByColor = highlights.groupBy { it.color }
     items.forEach { tracker ->

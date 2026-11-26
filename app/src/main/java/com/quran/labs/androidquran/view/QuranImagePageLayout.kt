@@ -23,6 +23,14 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
   private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
   private var longPressPoint: PointF? = null
   private var isDragging = false
+  private var isTouchListenerAttached = false
+  private val gestureDetector: GestureDetector by lazy(LazyThreadSafetyMode.NONE) {
+    GestureDetector(context, PageGestureDetector())
+  }
+  private val gestureListener = OnTouchListener { _, event ->
+    handleLongPressDrag(event)
+    gestureDetector.onTouchEvent(event)
+  }
 
   init {
     this.initialize()
@@ -47,14 +55,22 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
 
   override fun setPageController(controller: PageController?, pageNumber: Int, skips: Int) {
     super.setPageController(controller, pageNumber, skips)
-    val gestureDetector = GestureDetector(context, PageGestureDetector())
-    val gestureListener = OnTouchListener { _, event ->
-      handleLongPressDrag(event)
-      gestureDetector.onTouchEvent(event)
+    if (!isTouchListenerAttached) {
+      isTouchListenerAttached = true
+      imageView.setOnTouchListener(gestureListener)
+      imageView.isClickable = true
+      imageView.isLongClickable = true
     }
-    imageView.setOnTouchListener(gestureListener)
-    imageView.isClickable = true
-    imageView.isLongClickable = true
+  }
+
+  fun resetForReuse() {
+    longPressPoint = null
+    isDragging = false
+    pageController = null
+    setOnClickListener(null)
+    isClickable = false
+    hideError()
+    imageView.resetForReuse()
   }
 
   fun getImageView(): HighlightingImageView = imageView
@@ -66,7 +82,7 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
       MotionEvent.ACTION_MOVE -> {
         isDragging = isDragging || hypot(event.x - start.x, event.y - start.y) > touchSlop
         if (isDragging) {
-          pageController.handleTouchEvent(
+          pageController?.handleTouchEvent(
             event,
             AyahSelectedListener.EventType.LONG_PRESS_DRAG,
             pageNumber
@@ -76,7 +92,7 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
       MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
         longPressPoint = null
         isDragging = false
-        pageController.handleTouchEvent(
+        pageController?.handleTouchEvent(
           event,
           AyahSelectedListener.EventType.LONG_PRESS_END,
           pageNumber
@@ -89,25 +105,25 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
     override fun onDown(e: MotionEvent): Boolean = true
 
     override fun onSingleTapUp(event: MotionEvent): Boolean {
-      return pageController.handleTouchEvent(
+      return pageController?.handleTouchEvent(
         event,
         AyahSelectedListener.EventType.SINGLE_TAP,
         pageNumber
-      )
+      ) ?: false
     }
 
     override fun onDoubleTap(event: MotionEvent): Boolean {
-      return pageController.handleTouchEvent(
+      return pageController?.handleTouchEvent(
         event,
         AyahSelectedListener.EventType.DOUBLE_TAP,
         pageNumber
-      )
+      ) ?: false
     }
 
     override fun onLongPress(event: MotionEvent) {
       longPressPoint = PointF(event.x, event.y)
-      imageView.parent.requestDisallowInterceptTouchEvent(true)
-      pageController.handleTouchEvent(
+      imageView.parent?.requestDisallowInterceptTouchEvent(true)
+      pageController?.handleTouchEvent(
         event,
         AyahSelectedListener.EventType.LONG_PRESS,
         pageNumber
