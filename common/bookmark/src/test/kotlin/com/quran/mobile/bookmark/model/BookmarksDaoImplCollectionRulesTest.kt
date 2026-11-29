@@ -6,6 +6,7 @@ import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.collection.CollectionNameException
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.db.inMemoryMobileSyncDatabase
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.MobileSyncDatabase
@@ -34,6 +35,7 @@ class BookmarksDaoImplCollectionRulesTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,

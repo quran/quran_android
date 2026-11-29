@@ -75,17 +75,7 @@ object ApplicationModule {
 
   @Named(DependencyInjectionConstants.CURRENT_PAGE_TYPE)
   @Provides
-  fun provideCurrentPageType(
-    quranSettings: QuranSettings,
-    @Named(DependencyInjectionConstants.FALLBACK_PAGE_TYPE) fallbackPageType: String
-  ): String {
-    val currentKey = quranSettings.pageType
-    val result = currentKey ?: fallbackPageType
-    if (currentKey == null) {
-      quranSettings.pageType = result
-    }
-    return result
-  }
+  fun provideCurrentPageType(settings: SettingsImpl): String = settings.currentPageType()
 
   @Provides
   fun provideQuranFileManager(quranFileUtils: QuranFileUtils): QuranFileManager {

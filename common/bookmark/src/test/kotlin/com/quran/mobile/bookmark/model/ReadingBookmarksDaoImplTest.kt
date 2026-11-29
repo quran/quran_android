@@ -4,8 +4,6 @@ import app.cash.turbine.test
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
-import com.quran.data.dao.Settings
-import com.quran.data.model.PageAppearance
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
@@ -14,6 +12,7 @@ import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.source.MushafType
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.di.MobileSyncDatabase
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.model.AyahReadingBookmark as SyncAyahReadingBookmark
@@ -24,8 +23,6 @@ import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepository
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepositoryImpl
 import com.quran.shared.persistence.util.PlatformDateTime
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -270,7 +267,6 @@ class ReadingBookmarksDaoImplTest {
       val madaniBookmark = awaitItem().single() as PageReadingBookmark
       assertThat(madaniBookmark.page).isEqualTo(MADANI_PAGE)
 
-      settings.awaitPreferencesSubscriber()
       settings.setPageType("indopak")
 
       val indoPakBookmark = awaitItem().single() as PageReadingBookmark
@@ -422,54 +418,6 @@ class ReadingBookmarksDaoImplTest {
     }
   }
 
-  private class FakeSettings : Settings {
-    private val preferences = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    private var pageType = "madani"
-
-    override suspend fun setVersion(version: Int) = Unit
-
-    override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) = Unit
-
-    override suspend fun lastPage(): Int = 1
-
-    override suspend fun pageAppearance(): PageAppearance = PageAppearance.Light
-
-    override suspend fun pageTextBrightness(): Int = 0
-
-    override suspend fun nightModeBackgroundBrightness(): Int = 0
-
-    override suspend fun dayPageBackgroundColor(): Int? = null
-
-    override suspend fun shouldShowHeaderFooter(): Boolean = false
-
-    override suspend fun shouldShowBookmarks(): Boolean = false
-
-    override suspend fun pageType(): String = pageType
-
-    override suspend fun setPageType(pageType: String) {
-      this.pageType = pageType
-      preferences.emit("pageType")
-    }
-
-    suspend fun awaitPreferencesSubscriber() {
-      preferences.subscriptionCount.first { count -> count > 0 }
-    }
-
-    override suspend fun showSidelines(): Boolean = false
-
-    override suspend fun setShowSidelines(show: Boolean) = Unit
-
-    override suspend fun showLineDividers(): Boolean = false
-
-    override suspend fun setShouldShowLineDividers(show: Boolean) = Unit
-
-    override suspend fun setAyahTextSize(value: Int) = Unit
-
-    override suspend fun translationTextSize(): Int = 0
-
-    override fun preferencesFlow(): Flow<String> = preferences
-  }
-
   /**
    * The pins that are actually pointing somewhere. Every slot that has ever been touched keeps a
    * row, so the dao's list is not empty just because nothing is placed.
@@ -481,5 +429,4 @@ class ReadingBookmarksDaoImplTest {
     const val MADANI_PAGE = 300
     const val SHEMERLY_PAGE = 300
   }
-
 }

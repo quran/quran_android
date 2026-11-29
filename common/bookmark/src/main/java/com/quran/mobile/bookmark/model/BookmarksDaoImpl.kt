@@ -1,10 +1,9 @@
-@file:OptIn(kotlin.time.ExperimentalTime::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-
 package com.quran.mobile.bookmark.model
 
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.dao.BookmarksDao
+import com.quran.data.dao.Settings
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.AppScope
 import com.quran.data.model.SuraAyah
@@ -30,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
@@ -42,6 +42,7 @@ import com.quran.shared.persistence.model.Collection as SyncCollection
 @Inject
 class BookmarksDaoImpl(
   private val quranInfoProvider: () -> QuranInfo,
+  settings: Settings,
   private val bookmarksRepository: BookmarksRepository,
   private val collectionsRepository: CollectionsRepository,
   private val collectionBookmarksRepository: CollectionBookmarksRepository,
@@ -49,10 +50,11 @@ class BookmarksDaoImpl(
   private val timestampProvider: MobileSyncTimestampProvider,
   appCoroutineScope: AppCoroutineScope
 ) : BookmarksDao {
+  private val quranInfoFlow = settings.pageTypeFlow().map { quranInfoProvider() }
   private val bookmarkCollectionDataState: StateFlow<BookmarkCollectionData?> =
     bookmarkCollectionsState.collectionsWithBookmarks
       .filterNotNull()
-      .map(::toBookmarkCollectionData)
+      .combine(quranInfoFlow, ::toBookmarkCollectionData)
       .distinctUntilChanged()
       .stateIn(appCoroutineScope, SharingStarted.Eagerly, null)
 
@@ -292,11 +294,13 @@ class BookmarksDaoImpl(
   }
 
   private suspend fun bookmarkCollectionData(): BookmarkCollectionData {
-    return toBookmarkCollectionData(bookmarkCollectionsState.currentCollectionsWithBookmarks())
+    val collections = bookmarkCollectionsState.currentCollectionsWithBookmarks()
+    return toBookmarkCollectionData(collections, quranInfoProvider())
   }
 
   private fun toBookmarkCollectionData(
-    collectionsWithBookmarks: List<CollectionWithAyahBookmarks>
+    collectionsWithBookmarks: List<CollectionWithAyahBookmarks>,
+    quranInfo: QuranInfo
   ): BookmarkCollectionData {
     val defaultCollectionId = collectionsWithBookmarks
       .firstOrNull { collectionWithBookmarks -> collectionWithBookmarks.collection.isDefault }
@@ -320,7 +324,7 @@ class BookmarksDaoImpl(
       .mapValues { (_, membership) -> membership.asAyahBookmark() }
     val bookmarks = representativeMembershipsByBookmarkId
       .map { (bookmarkId, bookmark) ->
-        toBookmark(bookmark, collectionIdsByBookmarkId[bookmarkId].orEmpty().toList())
+        toBookmark(bookmark, collectionIdsByBookmarkId[bookmarkId].orEmpty().toList(), quranInfo)
       }
     return BookmarkCollectionData(
       bookmarks = bookmarks,
@@ -370,9 +374,13 @@ class BookmarksDaoImpl(
     )
   }
 
-  private fun toBookmark(bookmark: CollectionAyahBookmark, tagIds: List<String>): Bookmark {
+  private fun toBookmark(
+    bookmark: CollectionAyahBookmark,
+    tagIds: List<String>,
+    quranInfo: QuranInfo
+  ): Bookmark {
     val timestampSeconds = bookmark.bookmarkLastUpdated.fromPlatform().toEpochMilliseconds() / 1000
-    val page = quranInfoProvider().getPageFromSuraAyah(bookmark.sura, bookmark.ayah)
+    val page = quranInfo.getPageFromSuraAyah(bookmark.sura, bookmark.ayah)
     return Bookmark(
       id = bookmark.bookmarkId,
       sura = bookmark.sura,

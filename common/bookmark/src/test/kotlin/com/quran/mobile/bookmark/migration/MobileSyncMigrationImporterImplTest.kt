@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.di.AppCoroutineScope
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.di.MobileSyncDatabase
 import com.quran.mobile.bookmark.importdata.MobileSyncImportBookmark
 import com.quran.mobile.bookmark.importdata.MobileSyncImportCollection
@@ -51,8 +52,10 @@ class MobileSyncImporterImplTest {
     val collectionsRepository = CollectionsRepositoryImpl(mobileSyncDatabase.database.synced)
     val collectionBookmarksRepository =
       CollectionBookmarksRepositoryImpl(mobileSyncDatabase.database.synced)
+    val quranInfo = QuranInfo(MadaniDataSource())
     bookmarksDao = BookmarksDaoImpl(
-      quranInfoProvider = { QuranInfo(MadaniDataSource()) },
+      quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(mobileSyncDatabase.database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,

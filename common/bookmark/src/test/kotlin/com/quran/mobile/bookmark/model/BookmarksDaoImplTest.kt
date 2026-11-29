@@ -10,6 +10,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.collection.CollectionNameException
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.db.inMemoryMobileSyncDatabase
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.MobileSyncDatabase
@@ -50,6 +51,7 @@ class BookmarksDaoImplTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -218,6 +220,7 @@ class BookmarksDaoImplTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     val dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -245,6 +248,7 @@ class BookmarksDaoImplTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     val dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -271,6 +275,7 @@ class BookmarksDaoImplTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     val dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -555,6 +560,7 @@ class BookmarksDaoImplTest {
     }
     val staleDao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
