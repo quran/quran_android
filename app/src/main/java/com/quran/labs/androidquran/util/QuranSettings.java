@@ -71,6 +71,20 @@ public class QuranSettings implements PageThemeSettings {
     return prefs.getBoolean(Constants.PREF_USE_VOLUME_KEY_NAV, false);
   }
 
+  public boolean isFocusModeEnabled() {
+    return prefs.getBoolean(Constants.PREF_FOCUS_MODE, false);
+  }
+
+  /** whether this install currently has Do Not Disturb on because of focus mode */
+  public boolean wasDndSetByFocusMode() {
+    return perInstallationPrefs.getBoolean(Constants.PREF_DND_SET_BY_FOCUS_MODE, false);
+  }
+
+  public void setDndSetByFocusMode(boolean dndSetByFocusMode) {
+    perInstallationPrefs.edit()
+        .putBoolean(Constants.PREF_DND_SET_BY_FOCUS_MODE, dndSetByFocusMode).apply();
+  }
+
   public boolean shouldStream() {
     return prefs.getBoolean(Constants.PREF_PREFER_STREAMING, false);
   }

@@ -112,6 +112,7 @@ import com.quran.labs.androidquran.ui.readingbookmark.createReadingBookmarkToast
 import com.quran.labs.androidquran.ui.util.ToastCompat.makeText
 import com.quran.labs.androidquran.ui.util.TranslationsSpinnerAdapter
 import com.quran.labs.androidquran.util.AudioUtils
+import com.quran.labs.androidquran.util.FocusModeManager
 import com.quran.labs.androidquran.util.OrientationLockUtils
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
@@ -256,6 +257,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   @Inject lateinit var downloadInfoStreams: DownloadInfoStreams
   @Inject lateinit var qariManager: CurrentQariManager
   @Inject lateinit var downloadBridge: DownloadBridge
+  @Inject lateinit var focusModeManager: FocusModeManager
 
   private lateinit var audioStatusRepositoryBridge: AudioStatusRepositoryBridge
   private lateinit var readingEventPresenterBridge: ReadingEventPresenterBridge
@@ -892,6 +894,11 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         || super.onKeyUp(keyCode, event))
   }
 
+  override fun onStart() {
+    super.onStart()
+    focusModeManager.startReadingSession()
+  }
+
   public override fun onResume() {
     super.onResume()
     quranSettings.registerPreferencesListener(themePreferencesListener)
@@ -1121,6 +1128,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     // the activity will be paused when requesting notification
     // permissions, which will otherwise break audio presenter.
     audioPresenter.unbind(this)
+    focusModeManager.stopReadingSession()
     super.onStop()
   }
 

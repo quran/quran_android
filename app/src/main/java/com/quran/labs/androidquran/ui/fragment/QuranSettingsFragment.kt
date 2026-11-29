@@ -1,10 +1,13 @@
 package com.quran.labs.androidquran.ui.fragment
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
@@ -21,6 +24,8 @@ import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.pageselect.PageSelectActivity
 import com.quran.labs.androidquran.ui.TranslationManagerActivity
+import com.quran.labs.androidquran.ui.util.ToastCompat.makeText
+import com.quran.labs.androidquran.util.FocusModeManager
 import com.quran.labs.androidquran.util.OrientationLockUtils
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
@@ -30,6 +35,7 @@ import com.quran.mobile.feature.downloadmanager.AudioManagerActivity
 import com.quran.mobile.feature.pagetheme.PageThemeSheetWrapper
 import com.quran.mobile.feature.pagetheme.pageThemeSummary
 import dev.zacsweers.metro.Inject
+import timber.log.Timber
 
 class QuranSettingsFragment : PreferenceFragmentCompat() {
 
@@ -38,6 +44,9 @@ class QuranSettingsFragment : PreferenceFragmentCompat() {
 
   @Inject
   lateinit var extraPreferences: Set<@JvmSuppressWildcards ExtraPreferencesProvider>
+
+  @Inject
+  lateinit var focusModeManager: FocusModeManager
 
   override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
     addPreferencesFromResource(R.xml.quran_preferences)
@@ -78,6 +87,27 @@ class QuranSettingsFragment : PreferenceFragmentCompat() {
       true
     }
     updatePageThemeSummary()
+
+    // handle focus mode preference - ask for do not disturb access before turning it on
+    val focusModePref: Preference? = findPreference(Constants.PREF_FOCUS_MODE)
+    focusModePref?.onPreferenceChangeListener =
+      Preference.OnPreferenceChangeListener { preference, newValue ->
+        if (newValue == true && !focusModeManager.isDndAccessGranted()) {
+          makeText(
+            requireContext(),
+            R.string.prefs_focus_mode_permission_required,
+            Toast.LENGTH_LONG
+          ).show()
+          try {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+          } catch (e: ActivityNotFoundException) {
+            Timber.w(e, "no notification policy access screen")
+          }
+          (preference as? CheckBoxPreference)?.isChecked = false
+          return@OnPreferenceChangeListener false
+        }
+        true
+      }
 
     // handle translation manager click
     val translationPref: Preference? = findPreference(Constants.PREF_TRANSLATION_MANAGER)
