@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeSettings : Settings {
   private val data = mutableMapOf<String, Any>()
   private val pageType = MutableStateFlow("")
+  private val activeTranslations = MutableStateFlow(emptySet<String>())
   val preferencesSharedFlow = MutableSharedFlow<String>()
 
   fun setPageAppearance(value: PageAppearance) { data["pageAppearance"] = value }
@@ -42,6 +43,8 @@ class FakeSettings : Settings {
   override suspend fun setShouldShowLineDividers(show: Boolean) { data["showLineDividers"] = show }
   override suspend fun setAyahTextSize(value: Int) {}
   override suspend fun translationTextSize(): Int = 14
+  override fun activeTranslationsFlow(): Flow<Set<String>> = activeTranslations
+  override fun setActiveTranslations(filenames: Set<String>) { activeTranslations.value = filenames.toSet() }
 
   override fun preferencesFlow(): Flow<String> = preferencesSharedFlow
 }

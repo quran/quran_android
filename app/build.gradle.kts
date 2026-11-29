@@ -239,6 +239,7 @@ dependencies {
   implementation(project(":feature:downloadmanager"))
   implementation(project(":feature:qarilist"))
   implementation(project(":feature:sync"))
+  implementation(project(":feature:translation"))
 
   // android auto support
   implementation(project(":feature:autoquran"))

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeSettings : Settings {
   private val preferences = MutableSharedFlow<String>(extraBufferCapacity = 1)
   private val pageType = MutableStateFlow("madani")
+  private val activeTranslations = MutableStateFlow(emptySet<String>())
 
   override suspend fun setVersion(version: Int) = Unit
 
@@ -48,6 +49,12 @@ class FakeSettings : Settings {
   override suspend fun setAyahTextSize(value: Int) = Unit
 
   override suspend fun translationTextSize(): Int = 0
+
+  override fun activeTranslationsFlow(): Flow<Set<String>> = activeTranslations
+
+  override fun setActiveTranslations(filenames: Set<String>) {
+    activeTranslations.value = filenames.toSet()
+  }
 
   override fun preferencesFlow(): Flow<String> = preferences
 }
