@@ -4,8 +4,6 @@ import android.content.Context
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.dao.Settings
-import com.quran.data.model.PageAppearance
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.fakes.FakeBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeContentResolverOps
@@ -15,6 +13,7 @@ import com.quran.labs.androidquran.fakes.FakeRecentPagesDao
 import com.quran.labs.androidquran.model.bookmark.BookmarkImportExportModel
 import com.quran.labs.androidquran.model.bookmark.BookmarkJsonModel
 import com.quran.labs.awaitTerminalEvent
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.importdata.BookmarkBackupImportNormalizer
 import com.quran.mobile.bookmark.importdata.MobileSyncImportData
 import com.quran.mobile.bookmark.importdata.MobileSyncImportResult
@@ -22,8 +21,6 @@ import com.quran.mobile.bookmark.importdata.MobileSyncImporter
 import com.quran.mobile.bookmark.model.ReadingBookmarkPageMapper
 import com.quran.mobile.bookmark.time.DefaultMobileSyncTimestampProvider
 import io.reactivex.rxjava3.observers.TestObserver
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import okio.BufferedSource
 import org.junit.Before
 import org.junit.Test
@@ -152,49 +149,5 @@ class QuranImportPresenterTest {
         readingBookmarkImported = 0
       )
     }
-  }
-
-  private class FakeSettings : Settings {
-    private val preferences = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    private var pageType = "madani"
-
-    override suspend fun setVersion(version: Int) = Unit
-
-    override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) = Unit
-
-    override suspend fun lastPage(): Int = 1
-
-    override suspend fun pageAppearance(): PageAppearance = PageAppearance.Light
-
-    override suspend fun pageTextBrightness(): Int = 0
-
-    override suspend fun nightModeBackgroundBrightness(): Int = 0
-
-    override suspend fun dayPageBackgroundColor(): Int? = null
-
-    override suspend fun shouldShowHeaderFooter(): Boolean = false
-
-    override suspend fun shouldShowBookmarks(): Boolean = false
-
-    override suspend fun pageType(): String = pageType
-
-    override suspend fun setPageType(pageType: String) {
-      this.pageType = pageType
-      preferences.emit("pageType")
-    }
-
-    override suspend fun showSidelines(): Boolean = false
-
-    override suspend fun setShowSidelines(show: Boolean) = Unit
-
-    override suspend fun showLineDividers(): Boolean = false
-
-    override suspend fun setShouldShowLineDividers(show: Boolean) = Unit
-
-    override suspend fun setAyahTextSize(value: Int) = Unit
-
-    override suspend fun translationTextSize(): Int = 0
-
-    override fun preferencesFlow(): Flow<String> = preferences
   }
 }

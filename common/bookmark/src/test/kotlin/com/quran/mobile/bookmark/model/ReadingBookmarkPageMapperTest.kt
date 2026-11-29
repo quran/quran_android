@@ -71,6 +71,8 @@ class ReadingBookmarkPageMapperTest {
 
     override suspend fun pageType(): String = unused()
 
+    override fun pageTypeFlow(): Flow<String> = unused()
+
     override suspend fun setPageType(pageType: String) = unused()
 
     override suspend fun showSidelines(): Boolean = unused()

@@ -14,7 +14,10 @@ interface Settings {
   suspend fun dayPageBackgroundColor(): Int?
   suspend fun shouldShowHeaderFooter(): Boolean
   suspend fun shouldShowBookmarks(): Boolean
+
   suspend fun pageType(): String
+  fun pageTypeFlow(): Flow<String>
+
   suspend fun setPageType(pageType: String)
   suspend fun showSidelines(): Boolean
   suspend fun setShowSidelines(show: Boolean)

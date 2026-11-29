@@ -4,18 +4,15 @@ import app.cash.turbine.test
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
-import com.quran.data.dao.Settings
 import com.quran.data.di.AppCoroutineScope
-import com.quran.data.model.PageAppearance
 import com.quran.data.model.bookmark.RecentPage
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.pages.data.warsh.WarshDataSource
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.di.MobileSyncDatabase
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.repository.readingsession.repository.ReadingSessionsRepositoryImpl
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -190,49 +187,5 @@ class RecentPagesDaoImplTest {
       assertThat(awaitItem().map { it.page }).containsExactly(49)
       cancelAndIgnoreRemainingEvents()
     }
-  }
-
-  private class FakeSettings : Settings {
-    private val preferences = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    private var pageType = "madani"
-
-    override suspend fun setVersion(version: Int) = Unit
-
-    override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) = Unit
-
-    override suspend fun lastPage(): Int = 1
-
-    override suspend fun pageAppearance(): PageAppearance = PageAppearance.Light
-
-    override suspend fun pageTextBrightness(): Int = 0
-
-    override suspend fun nightModeBackgroundBrightness(): Int = 0
-
-    override suspend fun dayPageBackgroundColor(): Int? = null
-
-    override suspend fun shouldShowHeaderFooter(): Boolean = false
-
-    override suspend fun shouldShowBookmarks(): Boolean = false
-
-    override suspend fun pageType(): String = pageType
-
-    override suspend fun setPageType(pageType: String) {
-      this.pageType = pageType
-      preferences.emit("pageType")
-    }
-
-    override suspend fun showSidelines(): Boolean = false
-
-    override suspend fun setShowSidelines(show: Boolean) = Unit
-
-    override suspend fun showLineDividers(): Boolean = false
-
-    override suspend fun setShouldShowLineDividers(show: Boolean) = Unit
-
-    override suspend fun setAyahTextSize(value: Int) = Unit
-
-    override suspend fun translationTextSize(): Int = 0
-
-    override fun preferencesFlow(): Flow<String> = preferences
   }
 }

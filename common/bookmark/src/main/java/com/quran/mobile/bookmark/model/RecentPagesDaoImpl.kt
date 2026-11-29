@@ -23,8 +23,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
@@ -34,7 +32,7 @@ import kotlin.time.Instant
 @Inject
 class RecentPagesDaoImpl(
   private val quranInfoProvider: () -> QuranInfo,
-  private val settings: Settings,
+  settings: Settings,
   private val readingSessionsRepository: ReadingSessionsRepository,
   private val timestampProvider: MobileSyncTimestampProvider,
   appCoroutineScope: AppCoroutineScope
@@ -45,10 +43,7 @@ class RecentPagesDaoImpl(
       .stateIn(appCoroutineScope, SharingStarted.Eagerly, null)
 
   private val pageTypeState: StateFlow<String?> =
-    settings.preferencesFlow()
-      .map { settings.pageType() }
-      .onStart { emit(settings.pageType()) }
-      .distinctUntilChanged()
+    settings.pageTypeFlow()
       .stateIn(appCoroutineScope, SharingStarted.Eagerly, null)
 
   override fun recentPagesFlow(): Flow<List<RecentPage>> {
