@@ -6,6 +6,7 @@ import com.quran.labs.androidquran.presenter.Presenter
 import com.quran.labs.androidquran.presenter.translationlist.TranslationListPresenter
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.TranslationVerseResult
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -28,7 +29,7 @@ open class BaseTranslationPresenter<T : Any> internal constructor(
     getArabic: Boolean,
     translationsFileNames: List<String>,
     verseRange: VerseRange
-  ): TranslationVerseLoader.Result = verseLoader.load(verseRange, translationsFileNames, getArabic)
+  ): TranslationVerseResult = verseLoader.load(verseRange, translationsFileNames, getArabic)
 
   fun getTranslations(quranSettings: QuranSettings): List<String> {
     return ArrayList(quranSettings.activeTranslations)

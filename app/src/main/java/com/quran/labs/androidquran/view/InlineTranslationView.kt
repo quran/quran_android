@@ -17,12 +17,13 @@ import android.widget.TextView
 import androidx.annotation.StyleRes
 import androidx.core.content.ContextCompat
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.common.QuranAyahInfo
-import com.quran.labs.androidquran.common.TranslationMetadata
+import com.quran.labs.androidquran.ui.helpers.TranslationFootnoteHelper
 import com.quran.labs.androidquran.ui.helpers.TypefaceWrappingSpan
 import com.quran.labs.androidquran.ui.util.TypefaceManager
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
+import com.quran.mobile.translation.verse.TranslationMetadata
 
 class InlineTranslationView @JvmOverloads constructor(
   context: Context,
@@ -199,7 +200,9 @@ class InlineTranslationView @JvmOverloads constructor(
       )
     }
 
-    return metadata.footnoteCognizantText(
+    return TranslationFootnoteHelper.footnoteCognizantText(
+      metadata.text,
+      metadata.footnotes,
       spannableStringBuilder,
       listOf(),
       ::collapsedFootnoteSpan,

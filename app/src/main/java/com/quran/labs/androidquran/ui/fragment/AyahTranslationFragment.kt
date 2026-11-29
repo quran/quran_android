@@ -14,7 +14,6 @@ import androidx.core.view.updatePadding
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.VerseRange
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.presenter.translation.InlineTranslationPresenter
 import com.quran.labs.androidquran.presenter.translation.InlineTranslationPresenter.TranslationScreen
 import com.quran.labs.androidquran.ui.PagerActivity
@@ -25,6 +24,7 @@ import com.quran.labs.androidquran.view.InlineTranslationView
 import com.quran.labs.androidquran.view.QuranSpinner
 import com.quran.mobile.di.AyahActionFragmentProvider
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel

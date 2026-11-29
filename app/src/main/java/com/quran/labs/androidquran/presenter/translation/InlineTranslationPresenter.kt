@@ -1,11 +1,11 @@
 package com.quran.labs.androidquran.presenter.translation
 
 import com.quran.data.model.VerseRange
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.model.translation.TranslationVerseLoader
 import com.quran.labs.androidquran.presenter.translationlist.TranslationListPresenter
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

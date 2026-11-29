@@ -17,14 +17,14 @@ import com.quran.data.model.SuraAyah;
 import com.quran.data.model.highlight.HighlightType;
 import com.quran.data.model.selection.SelectionIndicator;
 import com.quran.labs.androidquran.common.LocalTranslationDisplaySort;
-import com.quran.labs.androidquran.common.QuranAyahInfo;
-import com.quran.labs.androidquran.common.TranslationMetadata;
 import com.quran.labs.androidquran.data.QuranDisplayData;
 import com.quran.labs.androidquran.QuranApplication;
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes;
 import com.quran.labs.androidquran.ui.util.PageController;
 import com.quran.labs.androidquran.util.QuranSettings;
 import com.quran.mobile.translation.model.LocalTranslation;
+import com.quran.mobile.translation.verse.QuranAyahInfo;
+import com.quran.mobile.translation.verse.TranslationMetadata;
 
 import java.util.ArrayList;
 import java.util.Arrays;

@@ -13,11 +13,12 @@ import com.quran.data.core.QuranInfo
 import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.model.translation.ArabicDatabaseUtils
+import com.quran.labs.androidquran.ui.helpers.TranslationFootnoteHelper
 import com.quran.labs.androidquran.ui.util.ToastCompat
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import dev.zacsweers.metro.Inject
 import java.text.NumberFormat
 
@@ -93,9 +94,9 @@ class ShareUtil @Inject internal constructor(
     translationNames: Array<LocalTranslation>
   ): String {
     return buildString {
-      ayahInfo.arabicText?.let {
+      ayahInfo.arabicText?.let { arabicText ->
         append("{ ")
-        append(ArabicDatabaseUtils.getAyahWithoutBasmallah(ayahInfo.sura, ayahInfo.ayah, ayahInfo.arabicText.trim()))
+        append(ArabicDatabaseUtils.getAyahWithoutBasmallah(ayahInfo.sura, ayahInfo.ayah, arabicText.trim()))
         append(" }")
         append("\n")
         append("[")
@@ -114,7 +115,9 @@ class ShareUtil @Inject internal constructor(
 
           // remove footnotes for now
           val spannableStringBuilder = SpannableStringBuilder(text)
-          translation.footnoteCognizantText(
+          TranslationFootnoteHelper.footnoteCognizantText(
+            text,
+            translation.footnotes,
             spannableStringBuilder,
             listOf(),
             { _ -> SpannableString("") },

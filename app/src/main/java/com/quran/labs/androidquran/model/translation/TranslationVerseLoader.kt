@@ -5,12 +5,13 @@ import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.SuraAyahIterator
 import com.quran.data.model.VerseRange
-import com.quran.labs.androidquran.common.QuranAyahInfo
-import com.quran.labs.androidquran.common.TranslationMetadata
 import com.quran.labs.androidquran.database.TranslationsDBAdapter
 import com.quran.labs.androidquran.util.TranslationUtil
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
+import com.quran.mobile.translation.verse.TranslationMetadata
 import com.quran.mobile.translation.verse.TranslationModel
+import com.quran.mobile.translation.verse.TranslationVerseResult
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -26,16 +27,15 @@ class TranslationVerseLoader(
   private val translationUtil: TranslationUtil,
   private val quranInfo: QuranInfo
 ) {
-  data class Result(
-    val translations: List<LocalTranslation>,
-    val ayahInformation: List<QuranAyahInfo>
-  )
-
   /**
    * Loads translations in display order, falling back to all installed translations if none of
    * [activeFilenames] are installed. Each ayah's texts use the same order as the result's translations.
    */
-  suspend fun load(verseRange: VerseRange, activeFilenames: Collection<String>, includeArabic: Boolean): Result {
+  suspend fun load(
+    verseRange: VerseRange,
+    activeFilenames: Collection<String>,
+    includeArabic: Boolean
+  ): TranslationVerseResult {
     return withContext(Dispatchers.IO) {
       val installed = translationsAdapter.getTranslations().first().sortedBy { it.displayOrder }
       val translations = installed.filter { it.filename in activeFilenames }.ifEmpty { installed }
@@ -54,7 +54,7 @@ class TranslationVerseLoader(
       }
 
       val ayahs = combineAyahData(verseRange, arabic, translationReads.awaitAll(), translations)
-      Result(translations, ayahs)
+      TranslationVerseResult(translations, ayahs)
     }
   }
 
