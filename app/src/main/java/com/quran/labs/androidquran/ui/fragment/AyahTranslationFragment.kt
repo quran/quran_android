@@ -5,28 +5,25 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.doOnLayout
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.VerseRange
-import com.quran.labs.androidquran.R
+import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.presenter.translation.InlineTranslationPresenterFactory
 import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.ui.helpers.SlidingPagerAdapter
-import com.quran.labs.androidquran.ui.util.TranslationsSpinnerAdapter
 import com.quran.labs.androidquran.view.InlineTranslationView
-import com.quran.labs.androidquran.view.QuranSpinner
 import com.quran.mobile.di.AyahActionFragmentProvider
-import com.quran.mobile.feature.translation.inline.InlineTranslationBody
-import com.quran.mobile.feature.translation.inline.InlineTranslationState
+import com.quran.mobile.feature.translation.inline.InlineTranslationContent
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 class AyahTranslationFragment : AyahActionFragment() {
@@ -47,76 +44,48 @@ class AyahTranslationFragment : AyahActionFragment() {
   }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-    return inflater.inflate(R.layout.translation_panel, container, false)
-  }
-
-  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    super.onViewCreated(view, savedInstanceState)
-    val presenter = presenterFactory.create(verseRange)
-    val translationView = view.findViewById<InlineTranslationView>(R.id.translation_view)
-    val translator = view.findViewById<QuranSpinner>(R.id.translator)
-    val progress = view.findViewById<View>(R.id.progress)
-    val emptyState = view.findViewById<View>(R.id.empty_state)
-    val controls = view.findViewById<View>(R.id.controls)
-    controls.findViewById<View>(R.id.next_ayah).setOnClickListener { readingEventPresenter.selectNextAyah() }
-    controls.findViewById<View>(R.id.previous_ayah).setOnClickListener { readingEventPresenter.selectPreviousAyah() }
-    view.findViewById<View>(R.id.get_translations_button).setOnClickListener {
-      (activity as? PagerActivity)?.startTranslationManager()
-    }
-    ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
-      val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-      controls.updatePadding(bottom = bottom)
-      translationView.updatePadding(bottom = bottom)
-      insets
-    }
-
-    var previous: InlineTranslationState? = null
-    var displayedRange: VerseRange? = null
-    viewLifecycleOwner.lifecycleScope.launch {
-      viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-        presenter.states().collect { state ->
-          val old = previous
-          if (old == null || state.translations != old.translations || state.activeFilenames != old.activeFilenames) {
-            translator.showTranslations(state)
-          }
-          val body = state.body
-          translator.isVisible = state.translations.isNotEmpty()
-          controls.isVisible = state.translations.isNotEmpty()
-          progress.isVisible = body == InlineTranslationBody.Loading
-          emptyState.isVisible = body == InlineTranslationBody.Empty
-          translationView.isVisible = body is InlineTranslationBody.Verses
-          if (body is InlineTranslationBody.Verses && body != old?.body) {
-            translationView.setAyahs(body.result.translations.toTypedArray(), body.result.ayahInformation)
-            if (body.range != displayedRange) {
-              translationView.resetScroll()
+    val states = presenterFactory.create(verseRange).states()
+    // A restarted collection can briefly show Loading before restoring the same range.
+    var lastScroll: Pair<VerseRange, Int>? = null
+    return ComposeView(requireContext()).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        val state = states.collectAsStateWithLifecycle(initialValue = null).value ?: return@setContent
+        QuranTheme {
+          InlineTranslationContent(
+            state = state,
+            onNextAyah = readingEventPresenter::selectNextAyah,
+            onPreviousAyah = readingEventPresenter::selectPreviousAyah,
+            onManageTranslations = { (activity as? PagerActivity)?.startTranslationManager() }
+          ) { verses ->
+            key(verses.range) {
+              AndroidView(
+                factory = { context ->
+                  InlineTranslationView(context).apply {
+                    val saved = lastScroll
+                    lastScroll = null
+                    if (saved?.first == verses.range) {
+                      doOnLayout { scrollTo(0, saved.second) }
+                    }
+                  }
+                },
+                modifier = Modifier.fillMaxSize(),
+                onRelease = { lastScroll = verses.range to it.scrollY },
+                update = { it.setAyahs(verses.result.translations.toTypedArray(), verses.result.ayahInformation) }
+              )
             }
-            displayedRange = body.range
           }
-          previous = state
         }
       }
     }
   }
 
-  private fun QuranSpinner.showTranslations(state: InlineTranslationState) {
-    if (state.translations.isEmpty()) return
-    val titles = state.translations.map { it.resolveTranslatorName() }.toTypedArray()
-    // The legacy picker edits its set in place before reporting a selection.
-    val selected = state.activeFilenames.toMutableSet()
-    val current = adapter as? TranslationsSpinnerAdapter
-    if (current == null) {
-      val onSelected = state.onTranslationsSelected
-      adapter = TranslationsSpinnerAdapter(
-        context, R.layout.translation_ab_spinner_item, titles, state.translations, selected
-      ) { onSelected(it.toSet()) }
-    } else {
-      current.updateItems(titles, state.translations, selected)
-    }
-  }
-
   override fun refreshView() {
-    val start = start ?: return
-    val end = end ?: return
-    verseRange.value = VerseRange(start.sura, start.ayah, end.sura, end.ayah, 1 + abs(quranInfo.diff(start, end)))
+    val start = start
+    val end = end
+    if (start != null && end != null) {
+      verseRange.value =
+        VerseRange(start.sura, start.ayah, end.sura, end.ayah, 1 + abs(quranInfo.diff(start, end)))
+    }
   }
 }
