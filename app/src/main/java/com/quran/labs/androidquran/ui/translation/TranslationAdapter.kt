@@ -23,7 +23,6 @@ import com.quran.common.search.SearchTextUtil
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.highlight.HighlightType
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.HighlightColors
 import com.quran.labs.androidquran.common.ui.core.QuranAccent
@@ -40,6 +39,7 @@ import com.quran.labs.androidquran.view.AyahNumberView
 import com.quran.labs.androidquran.view.DividerView
 import com.quran.mobile.common.ui.core.R as UiCoreR
 import com.quran.mobile.feature.pagetheme.PageThemeConstants
+import com.quran.mobile.translation.verse.QuranAyahInfo
 
 internal class TranslationAdapter(
   private val context: Context,

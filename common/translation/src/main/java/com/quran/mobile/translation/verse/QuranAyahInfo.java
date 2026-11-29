@@ -1,4 +1,4 @@
-package com.quran.labs.androidquran.common;
+package com.quran.mobile.translation.verse;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;

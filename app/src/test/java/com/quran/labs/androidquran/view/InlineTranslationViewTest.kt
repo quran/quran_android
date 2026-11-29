@@ -8,11 +8,11 @@ import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.labs.androidquran.base.TestApplication
-import com.quran.labs.androidquran.common.QuranAyahInfo
-import com.quran.labs.androidquran.common.TranslationMetadata
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
+import com.quran.mobile.translation.verse.TranslationMetadata
 import org.junit.After
 import org.junit.Before
 import org.junit.Test

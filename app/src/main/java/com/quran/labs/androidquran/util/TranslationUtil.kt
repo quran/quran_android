@@ -2,7 +2,7 @@ package com.quran.labs.androidquran.util
 
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.QuranText
-import com.quran.labs.androidquran.common.TranslationMetadata
+import com.quran.mobile.translation.verse.TranslationMetadata
 
 open class TranslationUtil(private val quranInfo: QuranInfo) {
 
