@@ -34,7 +34,7 @@ class InlineTranslationPresenter(
       catalog.isEmpty() -> InlineTranslationBody.Empty
       range == null || selected == null -> InlineTranslationBody.Loading
       else -> {
-        // Keep the verses visible while changing translations for the same range.
+        // keep the verses visible while changing translations for the same range.
         val loaded = remember(range) { mutableStateOf<InlineTranslationBody>(InlineTranslationBody.Loading) }
         LaunchedEffect(range, catalog, selected) {
           val result = loadVerses(range, selected)
