@@ -1,27 +1,21 @@
 package com.quran.labs.androidquran.presenter.translation
 
-import com.quran.data.core.QuranInfo
 import com.quran.data.model.VerseRange
 import com.quran.labs.androidquran.common.QuranAyahInfo
-import com.quran.labs.androidquran.database.TranslationsDBAdapter
+import com.quran.labs.androidquran.model.translation.TranslationVerseLoader
 import com.quran.labs.androidquran.presenter.translationlist.TranslationListPresenter
 import com.quran.labs.androidquran.util.QuranSettings
-import com.quran.labs.androidquran.util.TranslationUtil
 import com.quran.mobile.translation.model.LocalTranslation
-import com.quran.mobile.translation.verse.TranslationModel
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class InlineTranslationPresenter @Inject constructor(
-  translationModel: TranslationModel,
-  dbAdapter: TranslationsDBAdapter,
-  translationUtil: TranslationUtil,
+  verseLoader: TranslationVerseLoader,
   private val quranSettings: QuranSettings,
-  translationListPresenter: TranslationListPresenter,
-  quranInfo: QuranInfo
+  translationListPresenter: TranslationListPresenter
 ) : BaseTranslationPresenter<InlineTranslationPresenter.TranslationScreen>(
-  translationModel, dbAdapter, translationUtil, quranInfo, translationListPresenter
+  verseLoader, translationListPresenter
 ) {
   private var cachedTranslations = emptyList<LocalTranslation>()
   private var lastVerseRange: VerseRange? = null
@@ -31,7 +25,7 @@ class InlineTranslationPresenter @Inject constructor(
     val result = withContext(Dispatchers.IO) {
       getVerses(false, getTranslations(quranSettings), verseRange)
     }
-    translationScreen?.setVerses(result.translations, result.ayahInformation, ayahHasBeenChanged)
+    translationScreen?.setVerses(result.translations.toTypedArray(), result.ayahInformation, ayahHasBeenChanged)
     lastVerseRange = verseRange
   }
 

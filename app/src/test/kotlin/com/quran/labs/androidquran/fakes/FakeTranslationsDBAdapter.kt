@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.flowOf
  * Fake implementation of TranslationsDBAdapter for testing.
  *
  * Provides in-memory storage for translations and configurable responses.
- * Used by TranslationManagerPresenterTest and BaseTranslationPresenterTest.
+ * Used by TranslationManagerPresenterTest and TranslationVerseLoaderTest.
  */
 class FakeTranslationsDBAdapter : TranslationsDBAdapter {
 
