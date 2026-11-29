@@ -87,6 +87,10 @@ class ReadingBookmarkPageMapperTest {
 
     override suspend fun translationTextSize(): Int = unused()
 
+    override fun activeTranslationsFlow(): Flow<Set<String>> = unused()
+
+    override fun setActiveTranslations(filenames: Set<String>) = unused()
+
     override fun preferencesFlow(): Flow<String> = emptyFlow()
 
     private fun unused(): Nothing = throw UnsupportedOperationException()

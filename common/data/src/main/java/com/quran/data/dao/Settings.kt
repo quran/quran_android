@@ -26,5 +26,8 @@ interface Settings {
   suspend fun setAyahTextSize(value: Int)
   suspend fun translationTextSize(): Int
 
+  fun activeTranslationsFlow(): Flow<Set<String>>
+  fun setActiveTranslations(filenames: Set<String>)
+
   fun preferencesFlow(): Flow<String>
 }

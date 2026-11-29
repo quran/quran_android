@@ -141,5 +141,23 @@ class SettingsImpl @Inject constructor(
 
   override suspend fun translationTextSize(): Int = quranSettings.translationTextSize
 
+  override fun activeTranslationsFlow(): Flow<Set<String>> {
+    return callbackFlow {
+      val prefs = quranSettings.perInstallationPreferences()
+      val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key == Constants.PREF_ACTIVE_TRANSLATIONS || key == Constants.PREF_ACTIVE_TRANSLATION) {
+          trySend(Unit)
+        }
+      }
+      prefs.registerOnSharedPreferenceChangeListener(listener)
+      trySend(Unit)
+      awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate().map { quranSettings.activeTranslations }.distinctUntilChanged()
+  }
+
+  override fun setActiveTranslations(filenames: Set<String>) {
+    quranSettings.activeTranslations = filenames
+  }
+
   override fun preferencesFlow(): Flow<String> = preferencesFlow
 }
