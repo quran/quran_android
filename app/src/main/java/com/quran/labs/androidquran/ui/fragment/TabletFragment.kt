@@ -403,7 +403,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
 
   override fun setVerses(
     page: Int,
-    translations: Array<LocalTranslation>,
+    translations: List<LocalTranslation>,
     verses: List<QuranAyahInfo>
   ) {
     if (isSplitScreen) {
