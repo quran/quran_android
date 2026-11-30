@@ -193,7 +193,6 @@ class InlineTranslationView @JvmOverloads constructor(
     }
 
     return TranslationFootnoteHelper.footnoteCognizantText(
-      ayahTranslation.text,
       ayahTranslation.footnotes,
       spannableStringBuilder,
       listOf(),
