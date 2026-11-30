@@ -1,10 +1,13 @@
 package com.quran.labs.androidquran
 
 import android.app.Application
+import androidx.core.content.ContextCompat
 import androidx.core.os.UserManagerCompat
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.google.android.gms.cast.framework.CastContext
 import com.quran.data.di.AppCoroutineScope
+import com.quran.labs.androidquran.cast.CastAvailability
 import com.quran.labs.androidquran.common.audio.util.AudioDecoderCapabilities
 import com.quran.labs.androidquran.core.worker.QuranWorkerFactory
 import com.quran.labs.androidquran.di.component.application.ApplicationComponent
@@ -48,6 +51,13 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
     // Warm up the (lazy, cached) decoder-capability probe off the main thread so the first
     // playback doesn't pay the MediaCodecList query cost synchronously.
     appCoroutineScope.launch { audioDecoderCapabilities.isOpusSupported() }
+
+    // Start the Cast SDK so it can look for speakers. Skipped when Google Play services is missing.
+    if (CastAvailability.isPlayServicesAvailable(this)) {
+      CastContext.getSharedInstance(this, ContextCompat.getMainExecutor(this))
+          .addOnSuccessListener { Timber.d("Cast SDK ready") }
+          .addOnFailureListener { Timber.w(it, "Cast SDK failed to start") }
+    }
 
     // theme setup
     val theme = quranSettings.currentTheme()

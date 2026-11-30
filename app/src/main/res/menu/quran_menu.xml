@@ -13,6 +13,11 @@
           android:icon="@drawable/ic_goto_quran"
           android:title="@string/menu_back_to_page"
           app:showAsAction="ifRoom" />
+    <!-- Cast button; hidden unless Google Play services is available (see PagerActivity) -->
+    <item android:id="@+id/media_route_menu_item"
+          android:title="@string/menu_cast"
+          app:actionProviderClass="androidx.mediarouter.app.MediaRouteActionProvider"
+          app:showAsAction="always" />
     <item android:id="@+id/search"
           android:icon="@drawable/ic_ab_search"
           android:title="@string/menu_search"
