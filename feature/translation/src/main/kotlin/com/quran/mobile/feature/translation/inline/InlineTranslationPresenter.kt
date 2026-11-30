@@ -38,7 +38,7 @@ class InlineTranslationPresenter(
         val loaded = remember(range) { mutableStateOf<InlineTranslationBody>(InlineTranslationBody.Loading) }
         LaunchedEffect(range, catalog, selected) {
           val result = loadVerses(range, selected)
-          loaded.value = if (result.ayahInformation.isEmpty()) {
+          loaded.value = if (result.verses.isEmpty()) {
             InlineTranslationBody.Empty
           } else {
             InlineTranslationBody.Verses(range, result)

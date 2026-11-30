@@ -2,8 +2,8 @@ package com.quran.mobile.translation.verse
 
 import com.quran.mobile.translation.model.LocalTranslation
 
-/** Each ayah's texts follow the display order in [translations]. */
+/** [translations] are the translations being shown, in display order. */
 data class TranslationVerseResult(
   val translations: List<LocalTranslation>,
-  val ayahInformation: List<QuranAyahInfo>
+  val verses: List<QuranAyahInfo>
 )

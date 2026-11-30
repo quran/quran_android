@@ -38,7 +38,6 @@ import com.quran.labs.androidquran.ui.helpers.HighlightTypes
 import com.quran.labs.androidquran.ui.translation.ayahIndicators
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranSettings
-import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.page.common.data.AyahCoordinates
 import com.quran.page.common.data.PageCoordinates
@@ -290,16 +289,6 @@ class AyahTrackerPresenter @Inject constructor(
       val quranAyahInfo = item.getQuranAyahInfo(sura, ayah)
       if (quranAyahInfo != null) {
         return quranAyahInfo
-      }
-    }
-    return null
-  }
-
-  override fun getLocalTranslations(): Array<LocalTranslation>? {
-    for (item in items) {
-      val localTranslations = item.getLocalTranslations()
-      if (localTranslations != null) {
-        return localTranslations
       }
     }
     return null

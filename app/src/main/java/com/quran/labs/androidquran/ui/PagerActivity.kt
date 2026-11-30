@@ -228,7 +228,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private lateinit var onEndSessionBackCallback: OnBackPressedCallback
 
   private var lastSelectedTranslationAyah: QuranAyahInfo? = null
-  private var lastActivatedLocalTranslations: Array<LocalTranslation> = emptyArray()
 
   @Inject lateinit var quranNavigator: QuranNavigator
 
@@ -758,7 +757,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
     if (haveSelection) {
       val startPosition = startPosition(ayahSelection)
-      updateLocalTranslations(startPosition)
+      updateSelectedTranslationAyah(startPosition)
       onClearAyahModeBackCallback.isEnabled = selectionStart != null
     } else {
       endAyahMode()
@@ -1853,10 +1852,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   //endregion
-  private fun updateLocalTranslations(start: SuraAyah?) {
+  private fun updateSelectedTranslationAyah(start: SuraAyah?) {
     val ayahTracker = resolveCurrentTracker()
     if (ayahTracker != null) {
-      lastActivatedLocalTranslations = ayahTracker.getLocalTranslations() ?: emptyArray()
       lastSelectedTranslationAyah = ayahTracker.getQuranAyahInfo(start!!.sura, start.ayah)
     }
   }
@@ -1917,14 +1915,12 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private fun shareAyah(start: SuraAyah, end: SuraAyah, isCopy: Boolean) {
-    val translationNames = lastActivatedLocalTranslations
-    val shareTranslation = showingTranslation && translationNames.isNotEmpty()
-    val quranAyahInfo = if (shareTranslation) {
+    val quranAyahInfo = if (showingTranslation && !translations.isNullOrEmpty()) {
       // temporarily required so "lastSelectedTranslationAyah" isn't null
       // the real solution is to move this sharing logic out of PagerActivity
       // in the future and avoid this back and forth with the translation fragment.
 
-      updateLocalTranslations(start)
+      updateSelectedTranslationAyah(start)
       lastSelectedTranslationAyah
     } else {
       null
@@ -1938,19 +1934,16 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       val canShowUi = canShowUi()
       if (canShowUi && !hasArabicDatabase) {
         showGetRequiredFilesDialog()
-      } else if (canShowUi && shareTranslation) {
-        if (quranAyahInfo != null) {
-          val shareText =
-            shareUtil.getShareText(this@PagerActivity, quranAyahInfo, translationNames)
-          if (isCopy) {
-            shareUtil.copyToClipboard(this@PagerActivity, shareText)
-          } else {
-            shareUtil.shareViaIntent(
-              this@PagerActivity,
-              shareText,
-              com.quran.labs.androidquran.common.toolbar.R.string.share_ayah_text
-            )
-          }
+      } else if (canShowUi && quranAyahInfo != null) {
+        val shareText = shareUtil.getShareText(this@PagerActivity, quranAyahInfo)
+        if (isCopy) {
+          shareUtil.copyToClipboard(this@PagerActivity, shareText)
+        } else {
+          shareUtil.shareViaIntent(
+            this@PagerActivity,
+            shareText,
+            com.quran.labs.androidquran.common.toolbar.R.string.share_ayah_text
+          )
         }
       } else if (canShowUi) {
         compositeDisposable.add(

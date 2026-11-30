@@ -131,7 +131,7 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
 
   override fun setVerses(
     page: Int,
-    translations: Array<LocalTranslation>,
+    translations: List<LocalTranslation>,
     verses: List<QuranAyahInfo>
   ) {
     translationView.setVerses(quranDisplayData, translations, verses)

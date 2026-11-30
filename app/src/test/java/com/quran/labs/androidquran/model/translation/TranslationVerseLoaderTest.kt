@@ -34,10 +34,24 @@ class TranslationVerseLoaderTest {
     val result = loader.load(range, setOf(second.filename, "absent.db"), includeArabic = true)
 
     assertThat(result.translations).containsExactly(second)
-    val ayah = result.ayahInformation.first()
+    val (ayah, untranslated) = result.verses
     assertThat(ayah.arabicText).isEqualTo("Arabic")
-    assertThat(ayah.texts.single().localTranslationId).isEqualTo(2)
-    assertThat(ayah.texts.single().ayat).containsExactly(4..9)
+    assertThat(ayah.translations.single().translation).isEqualTo(second)
+    assertThat(ayah.translations.single().ayat).containsExactly(4..9)
+    assertThat(untranslated.arabicText).isEqualTo("Arabic 2")
+    assertThat(untranslated.translations).isEmpty()
+  }
+
+  @Test
+  fun `each ayah pairs its texts with their translations in display order`() = runTest {
+    installed.setTranslations(listOf(second, first))
+    model.setTranslationText(range, first.filename, listOf(QuranText(1, 1, "First")))
+    model.setTranslationText(range, second.filename, listOf(QuranText(1, 1, "Second")))
+
+    val ayah = loader.load(range, emptySet(), includeArabic = false).verses.first()
+
+    assertThat(ayah.translations.map { it.translation to it.text })
+      .containsExactly(first to "First", second to "Second").inOrder()
   }
 
   @Test
@@ -50,17 +64,17 @@ class TranslationVerseLoaderTest {
       val result = loader.load(range, selection, includeArabic = false)
 
       assertThat(result.translations).containsExactly(first, second).inOrder()
-      val (ayah1, ayah2) = result.ayahInformation
+      val (ayah1, ayah2) = result.verses
       assertThat(ayah1.ayah).isEqualTo(1)
       assertThat(ayah2.ayah).isEqualTo(2)
-      assertThat(ayah1.texts.map { it.text }).containsExactly("", "Second").inOrder()
-      assertThat(ayah2.texts.map { it.text }).containsExactly("First", "").inOrder()
+      assertThat(ayah1.translations.map { it.translation to it.text }).containsExactly(second to "Second")
+      assertThat(ayah2.translations.map { it.translation to it.text }).containsExactly(first to "First")
       assertThat(ayah1.arabicText).isNull()
     }
   }
 
   @Test
-  fun `failed databases leave other translations readable and in the correct slots`() = runTest {
+  fun `failed databases leave other translations readable`() = runTest {
     installed.setTranslations(listOf(first, second))
     model.setArabicError(Exception("Arabic database failed"))
     model.setTranslationError(first.filename, Exception("Translation database failed"))
@@ -68,10 +82,10 @@ class TranslationVerseLoaderTest {
 
     val result = loader.load(range, emptySet(), includeArabic = true)
 
-    val ayah = result.ayahInformation.first()
+    assertThat(result.translations).containsExactly(first, second).inOrder()
+    val ayah = result.verses.first()
     assertThat(ayah.arabicText).isNull()
-    assertThat(ayah.texts.map { it.localTranslationId }).containsExactly(1, 2).inOrder()
-    assertThat(ayah.texts.map { it.text }).containsExactly("", "Readable").inOrder()
+    assertThat(ayah.translations.map { it.translation to it.text }).containsExactly(second to "Readable")
   }
 
   @Test
@@ -80,8 +94,8 @@ class TranslationVerseLoaderTest {
 
     val result = loader.load(range, emptySet(), includeArabic = true)
 
-    assertThat(result.ayahInformation.map { it.arabicText }).containsExactly("First", "Second").inOrder()
-    assertThat(result.ayahInformation.first().texts).isEmpty()
+    assertThat(result.verses.map { it.arabicText }).containsExactly("First", "Second").inOrder()
+    assertThat(result.verses.first().translations).isEmpty()
   }
 
   @Test
@@ -89,7 +103,7 @@ class TranslationVerseLoaderTest {
     installed.addTranslation(first)
     model.setTranslationError(first.filename, Exception("Translation database failed"))
 
-    assertThat(loader.load(range, emptySet(), includeArabic = false).ayahInformation).isEmpty()
+    assertThat(loader.load(range, emptySet(), includeArabic = false).verses).isEmpty()
   }
 
   @Test

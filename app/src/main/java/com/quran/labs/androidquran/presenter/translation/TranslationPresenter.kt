@@ -35,11 +35,8 @@ class TranslationPresenter @Inject internal constructor(
       }
       .onEach { result ->
         val screen = translationScreen
-        if (screen != null && result.ayahInformation.isNotEmpty()) {
-          screen.setVerses(
-            getPage(result.ayahInformation), result.translations.toTypedArray(),
-            result.ayahInformation
-          )
+        if (screen != null && result.verses.isNotEmpty()) {
+          screen.setVerses(getPage(result.verses), result.translations, result.verses)
           screen.updateScrollPosition()
         }
       }
@@ -57,8 +54,8 @@ class TranslationPresenter @Inject internal constructor(
   interface TranslationScreen {
     fun setVerses(
       page: Int,
-      translations: Array<LocalTranslation>,
-      verses: List<@JvmSuppressWildcards QuranAyahInfo>
+      translations: List<LocalTranslation>,
+      verses: List<QuranAyahInfo>
     )
 
     fun updateScrollPosition()

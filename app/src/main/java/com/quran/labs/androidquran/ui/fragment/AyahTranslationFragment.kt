@@ -70,7 +70,7 @@ class AyahTranslationFragment : AyahActionFragment() {
                 },
                 modifier = Modifier.fillMaxSize(),
                 onRelease = { lastScroll = verses.range to it.scrollY },
-                update = { it.setAyahs(verses.result.translations.toTypedArray(), verses.result.ayahInformation) }
+                update = { it.setAyahs(verses.result.translations, verses.result.verses) }
               )
             }
           }

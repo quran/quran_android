@@ -8,8 +8,8 @@ import com.quran.data.model.VerseRange
 import com.quran.labs.androidquran.database.TranslationsDBAdapter
 import com.quran.labs.androidquran.util.TranslationUtil
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.AyahTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
-import com.quran.mobile.translation.verse.TranslationMetadata
 import com.quran.mobile.translation.verse.TranslationModel
 import com.quran.mobile.translation.verse.TranslationVerseResult
 import dev.zacsweers.metro.Inject
@@ -29,7 +29,7 @@ class TranslationVerseLoader(
 ) {
   /**
    * Loads translations in display order, falling back to all installed translations if none of
-   * [activeFilenames] are installed. Each ayah's texts use the same order as the result's translations.
+   * [activeFilenames] are installed. Each ayah only lists the translations that have text for it.
    */
   suspend fun load(
     verseRange: VerseRange,
@@ -41,7 +41,7 @@ class TranslationVerseLoader(
       val translations = installed.filter { it.filename in activeFilenames }.ifEmpty { installed }
       val translationReads = translations.map { translation ->
         async {
-          readTextsOrEmpty {
+          translation to readTextsOrEmpty {
             val texts = translationModel.getTranslationFromDatabase(verseRange, translation.filename)
             ensureProperTranslations(verseRange, texts)
           }
@@ -53,8 +53,7 @@ class TranslationVerseLoader(
         emptyList()
       }
 
-      val ayahs = combineAyahData(verseRange, arabic, translationReads.awaitAll(), translations)
-      TranslationVerseResult(translations, ayahs)
+      TranslationVerseResult(translations, combineAyahData(verseRange, arabic, translationReads.awaitAll()))
     }
   }
 
@@ -71,47 +70,34 @@ class TranslationVerseLoader(
   private fun combineAyahData(
     verseRange: VerseRange,
     arabic: List<QuranText>,
-    texts: List<List<QuranText>>,
-    translationInfo: List<LocalTranslation>
+    translationReads: List<Pair<LocalTranslation, List<QuranText>>>
   ): List<QuranAyahInfo> {
-    val arabicSize = arabic.size
-    val translationCount = texts.size
-
-    return when {
-      translationCount > 0 -> {
-        val result = ArrayList<QuranAyahInfo>()
-        val verses = if (arabicSize == 0) verseRange.versesInRange else arabicSize
-        for (i in 0 until verses) {
-          val quranTexts = texts.map { if (it.size > i) it[i] else null }
-          val arabicQuranText = if (arabicSize == 0) null else arabic[i]
-          val element = quranTexts.findLast { it != null } ?: arabicQuranText
-
-          if (element != null) {
-            // replace with "" when a translation doesn't load to keep translations aligned
-            val ayahTranslations = quranTexts.mapIndexed { index: Int, quranText: QuranText? ->
-              val translation = translationInfo[index]
-              val translationId = translation.id.toInt()
-              val shouldProcess =
-                  translation.minimumVersion >= TranslationUtil.MINIMUM_PROCESSING_VERSION
-              val text = quranText ?: QuranText(element.sura, element.ayah, "")
-              if (shouldProcess) {
-                translationUtil.parseTranslationText(text, translationId)
-              } else {
-                TranslationMetadata(element.sura, element.ayah, text.text, translationId)
-              }
-            }
-
-            result.add(
-                QuranAyahInfo(element.sura, element.ayah, arabicQuranText?.text, ayahTranslations,
-                    quranInfo.getAyahId(element.sura, element.ayah)))
-          }
-        }
-        result
+    val verses = if (arabic.isEmpty()) verseRange.versesInRange else arabic.size
+    return (0 until verses).mapNotNull { index ->
+      val arabicText = arabic.getOrNull(index)
+      val element = translationReads.asReversed().firstNotNullOfOrNull { (_, texts) -> texts.getOrNull(index) }
+        ?: arabicText
+        ?: return@mapNotNull null
+      val ayahTranslations = translationReads.mapNotNull { (translation, texts) ->
+        texts.getOrNull(index)
+          ?.let { toAyahTranslation(translation, it) }
+          ?.takeIf { it.text.isNotEmpty() }
       }
-      arabicSize > 0 -> arabic.map {
-        QuranAyahInfo(it.sura, it.ayah, it.text, emptyList(),
-            quranInfo.getAyahId(it.sura, it.ayah)) }
-      else -> emptyList()
+      QuranAyahInfo(
+        element.sura,
+        element.ayah,
+        arabicText?.text,
+        ayahTranslations,
+        quranInfo.getAyahId(element.sura, element.ayah)
+      )
+    }
+  }
+
+  private fun toAyahTranslation(translation: LocalTranslation, quranText: QuranText): AyahTranslation {
+    return if (translation.minimumVersion >= TranslationUtil.MINIMUM_PROCESSING_VERSION) {
+      translationUtil.parseTranslationText(quranText, translation)
+    } else {
+      AyahTranslation(translation, quranText.text)
     }
   }
 

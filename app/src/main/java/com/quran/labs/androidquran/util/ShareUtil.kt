@@ -17,7 +17,6 @@ import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.model.translation.ArabicDatabaseUtils
 import com.quran.labs.androidquran.ui.helpers.TranslationFootnoteHelper
 import com.quran.labs.androidquran.ui.util.ToastCompat
-import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
 import dev.zacsweers.metro.Inject
 import java.text.NumberFormat
@@ -88,11 +87,7 @@ class ShareUtil @Inject internal constructor(
     activity.startActivity(Intent.createChooser(intent, activity.getString(titleResId)))
   }
 
-  fun getShareText(
-    context: Context,
-    ayahInfo: QuranAyahInfo,
-    translationNames: Array<LocalTranslation>
-  ): String {
+  fun getShareText(context: Context, ayahInfo: QuranAyahInfo): String {
     return buildString {
       ayahInfo.arabicText?.let { arabicText ->
         append("{ ")
@@ -104,27 +99,22 @@ class ShareUtil @Inject internal constructor(
         append("]")
       }
 
-      ayahInfo.texts.forEachIndexed { i, translation ->
-        val text = translation.text
-        if (text.isNotEmpty()) {
-          append("\n\n")
-          if (i < translationNames.size) {
-            append(translationNames[i].resolveTranslatorName())
-            append(":\n")
-          }
+      ayahInfo.translations.forEach { ayahTranslation ->
+        append("\n\n")
+        append(ayahTranslation.translation.resolveTranslatorName())
+        append(":\n")
 
-          // remove footnotes for now
-          val spannableStringBuilder = SpannableStringBuilder(text)
-          TranslationFootnoteHelper.footnoteCognizantText(
-            text,
-            translation.footnotes,
-            spannableStringBuilder,
-            listOf(),
-            { _ -> SpannableString("") },
-            { builder, _, _ -> builder }
-          )
-          append(spannableStringBuilder)
-        }
+        // remove footnotes for now
+        val spannableStringBuilder = SpannableStringBuilder(ayahTranslation.text)
+        TranslationFootnoteHelper.footnoteCognizantText(
+          ayahTranslation.text,
+          ayahTranslation.footnotes,
+          spannableStringBuilder,
+          listOf(),
+          { _ -> SpannableString("") },
+          { builder, _, _ -> builder }
+        )
+        append(spannableStringBuilder)
       }
       if (ayahInfo.arabicText == null) {
         append("\n")

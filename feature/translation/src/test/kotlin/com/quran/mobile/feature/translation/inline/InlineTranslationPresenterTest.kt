@@ -7,7 +7,7 @@ import com.quran.data.model.VerseRange
 import com.quran.labs.test.FakeSettings
 import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
-import com.quran.mobile.translation.verse.TranslationMetadata
+import com.quran.mobile.translation.verse.AyahTranslation
 import com.quran.mobile.translation.verse.TranslationVerseResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -97,7 +97,7 @@ class InlineTranslationPresenterTest {
   }
 
   private fun result(range: VerseRange, translation: LocalTranslation): TranslationVerseResult {
-    val text = TranslationMetadata(range.startSura, range.startAyah, translation.filename)
+    val text = AyahTranslation(translation, translation.filename)
     val ayah = QuranAyahInfo(range.startSura, range.startAyah, null, listOf(text), range.startAyah)
     return TranslationVerseResult(listOf(translation), listOf(ayah))
   }

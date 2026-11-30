@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.sp
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.feature.translation.R
 
-/** Displays the sura and ayah numbers using the reader's ayah text size. */
 @Composable
 fun AyahReference(sura: Int, ayah: Int, fontSize: TextUnit, modifier: Modifier = Modifier) {
   Text(

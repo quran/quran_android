@@ -11,8 +11,8 @@ import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.AyahTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
-import com.quran.mobile.translation.verse.TranslationMetadata
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -46,7 +46,7 @@ class InlineTranslationViewTest {
       .commit()
 
     val view = InlineTranslationView(context)
-    view.setAyahs(arrayOf(localTranslation()), listOf(quranAyahInfo()))
+    view.setAyahs(listOf(localTranslation()), listOf(quranAyahInfo()))
 
     val rows = view.getChildAt(0) as LinearLayout
     val ayahHeader = rows.getChildAt(0) as TextView
@@ -66,7 +66,7 @@ class InlineTranslationViewTest {
     1,
     1,
     "Arabic text",
-    listOf(TranslationMetadata(1, 1, "Translation text")),
+    listOf(AyahTranslation(localTranslation(), "Translation text")),
     1
   )
 
