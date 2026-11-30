@@ -107,7 +107,6 @@ class ShareUtil @Inject internal constructor(
         // remove footnotes for now
         val spannableStringBuilder = SpannableStringBuilder(ayahTranslation.text)
         TranslationFootnoteHelper.footnoteCognizantText(
-          ayahTranslation.text,
           ayahTranslation.footnotes,
           spannableStringBuilder,
           listOf(),

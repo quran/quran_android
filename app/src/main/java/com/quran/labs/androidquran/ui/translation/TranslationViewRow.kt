@@ -26,7 +26,6 @@ internal class TranslationViewRow @JvmOverloads constructor(
     expandedFootnoteSpannableStyler: ((SpannableStringBuilder, Int, Int) -> SpannableStringBuilder)
   ): CharSequence {
     return TranslationFootnoteHelper.footnoteCognizantText(
-      data,
       footnotes,
       spannableStringBuilder,
       expandedFootnotes,
