@@ -24,7 +24,9 @@ interface Settings {
   suspend fun showLineDividers(): Boolean
   suspend fun setShouldShowLineDividers(show: Boolean)
   suspend fun setAyahTextSize(value: Int)
+  fun ayahTextSizeFlow(): Flow<Int>
   suspend fun translationTextSize(): Int
+  fun translationTextSizeFlow(): Flow<Int>
 
   fun activeTranslationsFlow(): Flow<Set<String>>
   fun setActiveTranslations(filenames: Set<String>)

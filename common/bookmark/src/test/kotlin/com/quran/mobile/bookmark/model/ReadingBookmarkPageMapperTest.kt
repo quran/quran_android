@@ -85,7 +85,11 @@ class ReadingBookmarkPageMapperTest {
 
     override suspend fun setAyahTextSize(value: Int) = unused()
 
+    override fun ayahTextSizeFlow(): Flow<Int> = unused()
+
     override suspend fun translationTextSize(): Int = unused()
+
+    override fun translationTextSizeFlow(): Flow<Int> = unused()
 
     override fun activeTranslationsFlow(): Flow<Set<String>> = unused()
 

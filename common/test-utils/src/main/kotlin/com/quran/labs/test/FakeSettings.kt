@@ -10,6 +10,8 @@ class FakeSettings : Settings {
   private val preferences = MutableSharedFlow<String>(extraBufferCapacity = 1)
   private val pageType = MutableStateFlow("madani")
   private val activeTranslations = MutableStateFlow(emptySet<String>())
+  private val ayahTextSize = MutableStateFlow(15)
+  private val translationTextSize = MutableStateFlow(15)
 
   override suspend fun setVersion(version: Int) = Unit
 
@@ -46,9 +48,19 @@ class FakeSettings : Settings {
 
   override suspend fun setShouldShowLineDividers(show: Boolean) = Unit
 
-  override suspend fun setAyahTextSize(value: Int) = Unit
+  override suspend fun setAyahTextSize(value: Int) {
+    ayahTextSize.value = value
+  }
 
-  override suspend fun translationTextSize(): Int = 0
+  override fun ayahTextSizeFlow(): Flow<Int> = ayahTextSize
+
+  override suspend fun translationTextSize(): Int = translationTextSize.value
+
+  override fun translationTextSizeFlow(): Flow<Int> = translationTextSize
+
+  fun setTranslationTextSize(value: Int) {
+    translationTextSize.value = value
+  }
 
   override fun activeTranslationsFlow(): Flow<Set<String>> = activeTranslations
 

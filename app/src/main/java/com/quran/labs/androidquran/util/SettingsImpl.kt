@@ -139,7 +139,26 @@ class SettingsImpl @Inject constructor(
     quranSettings.ayahTextSize = value
   }
 
+  override fun ayahTextSizeFlow(): Flow<Int> =
+    preferenceFlow(Constants.PREF_AYAH_TEXT_SIZE) { quranSettings.ayahTextSize }
+
   override suspend fun translationTextSize(): Int = quranSettings.translationTextSize
+
+  override fun translationTextSizeFlow(): Flow<Int> =
+    preferenceFlow(Constants.PREF_TRANSLATION_TEXT_SIZE) { quranSettings.translationTextSize }
+
+  private fun <T> preferenceFlow(key: String, read: () -> T): Flow<T> {
+    return callbackFlow {
+      val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
+        if (changed == key || changed == null) {
+          trySend(Unit)
+        }
+      }
+      quranSettings.registerPreferencesListener(listener)
+      trySend(Unit)
+      awaitClose { quranSettings.unregisterPreferencesListener(listener) }
+    }.conflate().map { read() }.distinctUntilChanged()
+  }
 
   override fun activeTranslationsFlow(): Flow<Set<String>> {
     return callbackFlow {

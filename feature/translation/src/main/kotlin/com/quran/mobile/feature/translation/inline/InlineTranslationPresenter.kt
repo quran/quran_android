@@ -21,6 +21,8 @@ class InlineTranslationPresenter(
   private val loadVerses: suspend (VerseRange, Set<String>) -> TranslationVerseResult
 ) {
   private val activeFilenames = settings.activeTranslationsFlow()
+  private val translationTextSize = settings.translationTextSizeFlow()
+  private val ayahTextSize = settings.ayahTextSizeFlow()
 
   fun states(): Flow<InlineTranslationState> = moleculeFlow(RecompositionMode.Immediate) { present() }
 
@@ -29,22 +31,26 @@ class InlineTranslationPresenter(
     val range = verseRange.collectAsState().value
     val catalog = translations.collectAsState(null).value
     val selected = activeFilenames.collectAsState(null).value
+    val textSize = translationTextSize.collectAsState(null).value
+    val ayahSize = ayahTextSize.collectAsState(null).value
     val body = when {
       catalog == null -> InlineTranslationBody.Loading
       catalog.isEmpty() -> InlineTranslationBody.Empty
       range == null || selected == null -> InlineTranslationBody.Loading
       else -> {
         // keep the verses visible while changing translations for the same range.
-        val loaded = remember(range) { mutableStateOf<InlineTranslationBody>(InlineTranslationBody.Loading) }
+        val loaded = remember(range) { mutableStateOf<TranslationVerseResult?>(null) }
         LaunchedEffect(range, catalog, selected) {
-          val result = loadVerses(range, selected)
-          loaded.value = if (result.verses.isEmpty()) {
-            InlineTranslationBody.Empty
-          } else {
-            InlineTranslationBody.Verses(range, result)
+          loaded.value = loadVerses(range, selected)
+        }
+        val result = loaded.value
+        when {
+          result == null || textSize == null || ayahSize == null -> InlineTranslationBody.Loading
+          result.verses.isEmpty() -> InlineTranslationBody.Empty
+          else -> remember(range, result, textSize, ayahSize) {
+            InlineTranslationBody.Verses(range, result, textSize, ayahSize)
           }
         }
-        loaded.value
       }
     }
     return InlineTranslationState(catalog.orEmpty(), selected.orEmpty(), body, settings::setActiveTranslations)

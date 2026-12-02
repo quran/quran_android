@@ -5,6 +5,7 @@ import com.quran.data.model.PageAppearance
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 
 class FakeSettings : Settings {
   private val data = mutableMapOf<String, Any>()
@@ -42,7 +43,9 @@ class FakeSettings : Settings {
   override suspend fun showLineDividers(): Boolean = data["showLineDividers"] as? Boolean ?: false
   override suspend fun setShouldShowLineDividers(show: Boolean) { data["showLineDividers"] = show }
   override suspend fun setAyahTextSize(value: Int) {}
+  override fun ayahTextSizeFlow(): Flow<Int> = flowOf(14)
   override suspend fun translationTextSize(): Int = 14
+  override fun translationTextSizeFlow(): Flow<Int> = flowOf(14)
   override fun activeTranslationsFlow(): Flow<Set<String>> = activeTranslations
   override fun setActiveTranslations(filenames: Set<String>) { activeTranslations.value = filenames.toSet() }
 

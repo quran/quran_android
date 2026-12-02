@@ -14,8 +14,8 @@ import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.VerseRange
 import com.quran.mobile.translation.model.LocalTranslation
-import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.mobile.translation.verse.AyahTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.mobile.translation.verse.TranslationVerseResult
 import org.junit.Rule
 import org.junit.Test
@@ -56,7 +56,7 @@ class InlineTranslationContentTest {
     val catalog = listOf(first, second)
     val ayah = QuranAyahInfo(2, 255, null, catalog.map { AyahTranslation(it, it.filename) }, 262)
     val verses = InlineTranslationBody.Verses(
-      VerseRange(2, 255, 2, 255, 1), TranslationVerseResult(catalog, listOf(ayah))
+      VerseRange(2, 255, 2, 255, 1), TranslationVerseResult(catalog, listOf(ayah)), 15, 15
     )
     val selections = mutableListOf<Set<String>>()
     val actions = mutableListOf<String>()

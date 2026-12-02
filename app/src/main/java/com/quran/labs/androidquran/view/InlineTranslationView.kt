@@ -19,7 +19,6 @@ import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.ui.helpers.TranslationFootnoteHelper
 import com.quran.labs.androidquran.ui.helpers.TypefaceWrappingSpan
 import com.quran.labs.androidquran.ui.util.TypefaceManager
-import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.AyahTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
@@ -62,9 +61,6 @@ class InlineTranslationView @JvmOverloads constructor(
   }
 
   private fun initResources() {
-    val settings = QuranSettings.getInstance(context)
-    ayahFontSize = settings.ayahTextSize
-    translationFontSize = settings.translationTextSize
     textStyle = R.style.TranslationText
     inlineAyahColor = ContextCompat.getColor(context, R.color.accent_color)
     ayahTextColor = ContextCompat.getColor(context, R.color.text_primary)
@@ -75,11 +71,18 @@ class InlineTranslationView @JvmOverloads constructor(
     val translations = translations
     if (ayat != null && translations != null) {
       initResources()
-      setAyahs(translations, ayat)
+      setAyahs(translations, ayat, translationFontSize, ayahFontSize)
     }
   }
 
-  fun setAyahs(translations: List<LocalTranslation>, ayat: List<QuranAyahInfo>) {
+  fun setAyahs(
+    translations: List<LocalTranslation>,
+    ayat: List<QuranAyahInfo>,
+    translationTextSize: Int,
+    ayahTextSize: Int
+  ) {
+    translationFontSize = translationTextSize
+    ayahFontSize = ayahTextSize
     linearLayout.removeAllViews()
     if (ayat.isNotEmpty() && translations.isNotEmpty()) {
       this.ayat = ayat
