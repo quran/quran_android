@@ -14,5 +14,13 @@ data class InlineTranslationState(
 sealed interface InlineTranslationBody {
   data object Loading : InlineTranslationBody
   data object Empty : InlineTranslationBody
-  data class Verses(val range: VerseRange, val result: TranslationVerseResult) : InlineTranslationBody
+  data class Verses(
+    val range: VerseRange,
+    val result: TranslationVerseResult,
+    val translationTextSize: Int,
+    val ayahTextSize: Int
+  ) : InlineTranslationBody {
+    val showTranslatorNames: Boolean
+      get() = result.translations.size > 1
+  }
 }

@@ -71,7 +71,7 @@ class InlineTranslationPresenterTest {
       val loaded = awaitState { it.verses() == original }
       loaded.onTranslationsSelected(setOf(second.filename))
       val pending = awaitState { it.activeFilenames == setOf(second.filename) }
-      assertThat(pending.verses()).isSameInstanceAs(original)
+      assertThat(pending.body).isSameInstanceAs(loaded.body)
       release.complete(Unit)
       awaitState { it.verses() == replacement }
       settings.setActiveTranslations(setOf(first.filename))
@@ -92,6 +92,25 @@ class InlineTranslationPresenterTest {
       awaitState { it.verses() != null }
       catalog.value = emptyList()
       assertThat(awaitState { it.body == InlineTranslationBody.Empty }.translations).isEmpty()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun changingTextSizesUpdatesTheVersesWithoutReloading() = runTest {
+    var loads = 0
+    states { requested, _ ->
+      loads++
+      result(requested, first)
+    }.test {
+      awaitState { it.body is InlineTranslationBody.Verses }
+      settings.setTranslationTextSize(22)
+      settings.setAyahTextSize(19)
+      awaitState {
+        val verses = it.body as? InlineTranslationBody.Verses
+        verses?.translationTextSize == 22 && verses.ayahTextSize == 19
+      }
+      assertThat(loads).isEqualTo(1)
       cancelAndIgnoreRemainingEvents()
     }
   }
