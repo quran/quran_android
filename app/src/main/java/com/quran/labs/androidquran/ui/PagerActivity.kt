@@ -1922,10 +1922,12 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       }
       slidingPanel.hidePane()
       readingEventPresenter.onPanelClosed()
+      onClearAyahModeBackCallback.isEnabled = false
     }
 
     override fun onPanelExpanded(panel: View) {
       readingEventPresenter.onPanelOpened()
+      onClearAyahModeBackCallback.isEnabled = true
     }
 
     override fun onPanelAnchored(panel: View) {
