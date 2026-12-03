@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Prehrať</string>
+  <string name="ayahmenu_translation">Preklad</string>
+  <string name="ayahmenu_copy">Skopírovať</string>
+  <string name="ayahmenu_share">Zdieľať</string>
+  <string name="ayahmenu_share_link">Zdieľať odkaz</string>
+  <string name="ayahmenu_share_text">Zdieľať text</string>
+  <string name="ayahmenu_recite">Recitovať odtiaľto</string>
+  <string name="ayahmenu_back">Späť</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s je tu</string>
+  <string name="ayahmenu_reading_bookmark_move">Presunúť sem</string>
+  <string name="ayahmenu_reading_bookmark_set">Nastaviť sem</string>
+  <string name="ayahmenu_reading_bookmark_clear">Vymazať</string>
+  <string name="ayahmenu_other_reading_bookmarks">Ďalšie záložky čítania</string>
+  <string name="ayahmenu_collections">Kolekcie</string>
+</resources>

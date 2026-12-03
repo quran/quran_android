@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Dinle</string>
+  <string name="ayahmenu_translation">Tərcümə</string>
+  <string name="ayahmenu_copy">Kopyala</string>
+  <string name="ayahmenu_share">Paylaşın</string>
+  <string name="ayahmenu_share_link">Linki paylaş</string>
+  <string name="ayahmenu_share_text">Mətni paylaş</string>
+  <string name="ayahmenu_recite">Buradan oxu</string>
+  <string name="ayahmenu_back">Geri</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s buradadır</string>
+  <string name="ayahmenu_reading_bookmark_move">Bura köçür</string>
+  <string name="ayahmenu_reading_bookmark_set">Bura qoy</string>
+  <string name="ayahmenu_reading_bookmark_clear">Təmizlə</string>
+  <string name="ayahmenu_other_reading_bookmarks">Digər oxu əlfəcinləri</string>
+  <string name="ayahmenu_collections">Kolleksiyalar</string>
+</resources>

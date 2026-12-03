@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Redă</string>
+  <string name="ayahmenu_translation">Traducere</string>
+  <string name="ayahmenu_copy">Copiază</string>
+  <string name="ayahmenu_share">Trimite</string>
+  <string name="ayahmenu_share_link">Trimite linkul</string>
+  <string name="ayahmenu_share_text">Trimite textul</string>
+  <string name="ayahmenu_recite">Recită de aici</string>
+  <string name="ayahmenu_back">Înapoi</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s este aici</string>
+  <string name="ayahmenu_reading_bookmark_move">Mută aici</string>
+  <string name="ayahmenu_reading_bookmark_set">Setează aici</string>
+  <string name="ayahmenu_reading_bookmark_clear">Șterge</string>
+  <string name="ayahmenu_other_reading_bookmarks">Alte semne de carte de lectură</string>
+  <string name="ayahmenu_collections">Colecții</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Afspelen</string>
+  <string name="ayahmenu_translation">Vertaling</string>
+  <string name="ayahmenu_copy">Kopieer</string>
+  <string name="ayahmenu_share">Deel</string>
+  <string name="ayahmenu_share_link">Deel Ayah Link</string>
+  <string name="ayahmenu_share_text">Deel Ayah Tekst</string>
+  <string name="ayahmenu_recite">Reciteer vanaf hier</string>
+  <string name="ayahmenu_back">Terug</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s is hier</string>
+  <string name="ayahmenu_reading_bookmark_move">Hierheen verplaatsen</string>
+  <string name="ayahmenu_reading_bookmark_set">Hier plaatsen</string>
+  <string name="ayahmenu_reading_bookmark_clear">Wissen</string>
+  <string name="ayahmenu_other_reading_bookmarks">Andere leesbladwijzers</string>
+  <string name="ayahmenu_collections">Collecties</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">تشغيل</string>
+  <string name="ayahmenu_translation">ترجمة</string>
+  <string name="ayahmenu_copy">نسخ</string>
+  <string name="ayahmenu_share">مشاركة</string>
+  <string name="ayahmenu_share_link">شارك رابط الآية</string>
+  <string name="ayahmenu_share_text">شارك نص الآية</string>
+  <string name="ayahmenu_recite">اقرأ من هنا</string>
+  <string name="ayahmenu_back">رجوع</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s هنا</string>
+  <string name="ayahmenu_reading_bookmark_move">انقل إلى هنا</string>
+  <string name="ayahmenu_reading_bookmark_set">ضع هنا</string>
+  <string name="ayahmenu_reading_bookmark_clear">إزالة</string>
+  <string name="ayahmenu_other_reading_bookmarks">علامات قراءة أخرى</string>
+  <string name="ayahmenu_collections">المجموعات</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Graj</string>
+  <string name="ayahmenu_translation">Tłumaczenie</string>
+  <string name="ayahmenu_copy">Kopiuj</string>
+  <string name="ayahmenu_share">Udostępnij</string>
+  <string name="ayahmenu_share_link">Udostępnij link do Ajatu</string>
+  <string name="ayahmenu_share_text">Udostępnij tekst Ajatu</string>
+  <string name="ayahmenu_recite">Recytuj odtąd</string>
+  <string name="ayahmenu_back">Wstecz</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s jest tutaj</string>
+  <string name="ayahmenu_reading_bookmark_move">Przenieś tutaj</string>
+  <string name="ayahmenu_reading_bookmark_set">Ustaw tutaj</string>
+  <string name="ayahmenu_reading_bookmark_clear">Wyczyść</string>
+  <string name="ayahmenu_other_reading_bookmarks">Inne zakładki czytania</string>
+  <string name="ayahmenu_collections">Kolekcje</string>
+</resources>

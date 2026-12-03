@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Слухати</string>
+  <string name="ayahmenu_translation">Переклад</string>
+  <string name="ayahmenu_copy">Копіювати</string>
+  <string name="ayahmenu_share">Поділитися</string>
+  <string name="ayahmenu_share_link">Поділитися посиланням</string>
+  <string name="ayahmenu_share_text">Поділитися текстом</string>
+  <string name="ayahmenu_recite">Читати звідси</string>
+  <string name="ayahmenu_back">Назад</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s тут</string>
+  <string name="ayahmenu_reading_bookmark_move">Перемістити сюди</string>
+  <string name="ayahmenu_reading_bookmark_set">Поставити тут</string>
+  <string name="ayahmenu_reading_bookmark_clear">Прибрати</string>
+  <string name="ayahmenu_other_reading_bookmarks">Інші закладки читання</string>
+  <string name="ayahmenu_collections">Колекції</string>
+</resources>

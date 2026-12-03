@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">گوێبگرە</string>
+  <string name="ayahmenu_translation">وەرگێڕان</string>
+  <string name="ayahmenu_copy">لەبەرگرتنەوە</string>
+  <string name="ayahmenu_share">ناردن</string>
+  <string name="ayahmenu_share_link">ناردنی بەستەری ئایەت</string>
+  <string name="ayahmenu_share_text">ناردنی دەقی ئایەت</string>
+  <string name="ayahmenu_recite">لێرەوە بخوێنەوە</string>
+  <string name="ayahmenu_back">گەڕانەوە</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s لێرەیە</string>
+  <string name="ayahmenu_reading_bookmark_move">بیگوازەرەوە بۆ ئێرە</string>
+  <string name="ayahmenu_reading_bookmark_set">لێرە دایبنێ</string>
+  <string name="ayahmenu_reading_bookmark_clear">لابردن</string>
+  <string name="ayahmenu_other_reading_bookmarks">نیشانەکانی خوێندنەوەی تر</string>
+  <string name="ayahmenu_collections">کۆکراوەکان</string>
+</resources>
