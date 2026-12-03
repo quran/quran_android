@@ -394,12 +394,20 @@ class AyahTrackerPresenter @Inject constructor(
       }
     }
 
-    val toolBarPosition = getToolBarPosition(selectedAyah.sura, selectedAyah.ayah)
+    val position = getToolBarPosition(selectedAyah.sura, selectedAyah.ayah)
     return if (endAyah == null) {
-      AyahSelection.Ayah(startAyah, toolBarPosition)
+      AyahSelection.Ayah(startAyah, position)
     } else {
-      AyahSelection.AyahRange(startAyah, endAyah, toolBarPosition)
+      AyahSelection.AyahRange(startAyah, endAyah, rangePosition(startAyah, endAyah) ?: position)
     }
+  }
+
+  private fun rangePosition(start: SuraAyah, end: SuraAyah): SelectionIndicator? {
+    val isOnOnePage = quranInfo.getPageFromSuraAyah(start.sura, start.ayah) ==
+      quranInfo.getPageFromSuraAyah(end.sura, end.ayah)
+    val first = getToolBarPosition(start.sura, start.ayah) as? SelectionIndicator.SelectedItemPosition
+    val last = getToolBarPosition(end.sura, end.ayah) as? SelectionIndicator.SelectedItemPosition
+    return if (isOnOnePage && first != null) last?.copy(firstItem = first.firstItem) else null
   }
 
   private fun getAyahForPosition(page: Int, x: Float, y: Float): SuraAyah? {

@@ -150,30 +150,47 @@ class AyahMenuPresenterTest {
     }
   }
 
+  @Test fun `a range is highlighted together`() = runTest {
+    highlights.highlights.value = listOf(Highlight(first, HighlightColor.BLUE, Instant.DISTANT_PAST))
+    selection.onAyahSelection(rangeSelection)
+
+    states().test {
+      val mixed = awaitVisible()
+      assertThat(mixed.highlight).isNull()
+      assertThat(mixed.hasMixedHighlights).isTrue()
+
+      mixed.eventSink(AyahMenuEvent.SetHighlight(HighlightColor.YELLOW))
+      runCurrent()
+      val yellow = expectMostRecentItem() as AyahMenuState.Visible
+      assertThat(yellow.highlight).isEqualTo(HighlightColor.YELLOW)
+      assertThat(yellow.hasMixedHighlights).isFalse()
+
+      yellow.eventSink(AyahMenuEvent.ClearHighlight)
+      runCurrent()
+      val cleared = expectMostRecentItem() as AyahMenuState.Visible
+      assertThat(cleared.highlight).isNull()
+      assertThat(cleared.hasMixedHighlights).isFalse()
+      assertThat(highlights.highlights.value).isEmpty()
+    }
+  }
+
   @Test fun `a range omits single ayah data and ignores single ayah events`() = runTest {
-    val highlight = Highlight(first, HighlightColor.BLUE, Instant.DISTANT_PAST)
-    highlights.highlights.value = listOf(highlight)
     readingBookmarks.bookmarks.value = listOf(pin(first, ReadingBookmarkType.RED, 1))
     collections.collections.value = listOf(collection("first", first))
     selection.onAyahSelection(rangeSelection)
 
     states().test {
-      val visible = awaitItem() as AyahMenuState.Visible
+      val visible = awaitVisible()
       assertThat(visible.start).isEqualTo(first)
       assertThat(visible.end).isEqualTo(second)
-      assertThat(visible.highlight).isNull()
-      assertThat(visible.hasMixedHighlights).isFalse()
       assertThat(visible.readingBookmarks).isNull()
       assertThat(visible.collectionCount).isNull()
 
       val sink = visible.eventSink
-      sink(AyahMenuEvent.SetHighlight(HighlightColor.YELLOW))
-      sink(AyahMenuEvent.ClearHighlight)
       sink(AyahMenuEvent.PlaceReadingBookmark)
       sink(AyahMenuEvent.ClearReadingBookmark)
       sink(AyahMenuEvent.ShowOtherReadingBookmarks)
       sink(AyahMenuEvent.ShowCollections)
-      assertThat(highlights.highlights.value).containsExactly(highlight)
       assertThat(updater.placements).isEmpty()
       assertThat(updater.clears).isEmpty()
       assertThat(actions).isEmpty()
@@ -310,7 +327,7 @@ class AyahMenuPresenterTest {
 
   private fun states(isSharingEnabled: Boolean = true) = AyahMenuPresenter(
     isSharingEnabled, { actions += it }, selection, highlights, readingBookmarks, collections,
-    suggestion, updater, recitation, appScope
+    suggestion, updater, recitation, quranInfo, appScope
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }

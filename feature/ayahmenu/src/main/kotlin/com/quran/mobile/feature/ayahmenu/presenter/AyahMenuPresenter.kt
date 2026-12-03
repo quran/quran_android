@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkUpdater
 import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.dao.BookmarksDao
@@ -17,6 +18,7 @@ import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.isAt
+import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.data.model.selection.endSuraAyah
@@ -49,6 +51,7 @@ class AyahMenuPresenter(
   private val suggestedReadingBookmark: SuggestedReadingBookmark,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val recitationPresenter: RecitationPresenter,
+  private val quranInfo: QuranInfo,
   private val appCoroutineScope: AppCoroutineScope
 ) {
   @AssistedFactory
@@ -73,23 +76,28 @@ class AyahMenuPresenter(
     val position = selection.menuPosition() ?: return AyahMenuState.Hidden
     val start = selection.startSuraAyah() ?: return AyahMenuState.Hidden
     val end = selection.endSuraAyah() ?: return AyahMenuState.Hidden
+    val loadedHighlights = highlights.value ?: return AyahMenuState.Hidden
+    val ayat = remember(start, end) { ayatBetween(start, end).toSet() }
+    val colors = remember(ayat, loadedHighlights) {
+      val highlighted = loadedHighlights.filter { it.suraAyah in ayat }
+      val colors = highlighted.mapTo(mutableSetOf<HighlightColor?>()) { it.color }
+      if (highlighted.size < ayat.size) colors + null else colors
+    }
     val visible = AyahMenuState.Visible(
       start = start,
       end = end,
       position = position,
+      highlight = colors.singleOrNull(),
+      hasMixedHighlights = colors.size > 1,
       isSharingEnabled = isSharingEnabled,
       isRecitationEnabled = isRecitationEnabled,
       eventSink = eventSink
     )
     if (selection is AyahSelection.AyahRange) return visible
 
-    val loadedHighlights = highlights.value ?: return AyahMenuState.Hidden
     val loadedBookmarks = readingBookmarks.value ?: return AyahMenuState.Hidden
     val loadedCollections = collections.value ?: return AyahMenuState.Hidden
     return visible.copy(
-      highlight = remember(start, loadedHighlights) {
-        loadedHighlights.firstOrNull { it.suraAyah == start }?.color
-      },
       readingBookmarks = remember(start, loadedBookmarks, suggestedType) {
         readingBookmarksFor(start, loadedBookmarks, suggestedType)
       },
@@ -145,11 +153,11 @@ class AyahMenuPresenter(
       AyahMenuEvent.ShowCollections -> if (ayah != null) {
         onAction(AyahMenuAction.ShowCollections(ayah))
       }
-      is AyahMenuEvent.SetHighlight -> if (ayah != null) {
-        writeHighlight { highlightsDao.setHighlight(ayah, event.color) }
+      is AyahMenuEvent.SetHighlight -> writeHighlights {
+        ayatBetween(start, end).forEach { highlightsDao.setHighlight(it, event.color) }
       }
-      AyahMenuEvent.ClearHighlight -> if (ayah != null) {
-        writeHighlight { highlightsDao.clearHighlight(ayah) }
+      AyahMenuEvent.ClearHighlight -> writeHighlights {
+        ayatBetween(start, end).forEach { highlightsDao.clearHighlight(it) }
       }
       AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark -> {
         if (ayah == null || bookmarks == null) return
@@ -166,11 +174,14 @@ class AyahMenuPresenter(
     }
   }
 
-  private fun writeHighlight(write: suspend () -> Unit) {
+  private fun writeHighlights(write: suspend () -> Unit) {
     appCoroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
       highlightWrites.withLock { write() }
     }
   }
+
+  private fun ayatBetween(start: SuraAyah, end: SuraAyah): Sequence<SuraAyah> =
+    generateSequence(start) { it.next(quranInfo) }.takeWhile { it <= end }
 
   private fun AyahSelection.menuPosition(): SelectionIndicator? = when (val position = selectionIndicator()) {
     SelectionIndicator.None, SelectionIndicator.ScrollOnly -> null
