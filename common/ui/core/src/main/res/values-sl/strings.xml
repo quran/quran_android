@@ -8,6 +8,7 @@
     <item quantity="other">%d zbirk</item>
   </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Brez</string>
   <string name="highlight_color_yellow">Rumena</string>
   <string name="highlight_color_green">Zelena</string>
   <string name="highlight_color_blue">Modra</string>

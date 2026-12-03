@@ -8,6 +8,7 @@
     <item quantity="other">%d kolekcií</item>
   </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Žiadna</string>
   <string name="highlight_color_yellow">Žltá</string>
   <string name="highlight_color_green">Zelená</string>
   <string name="highlight_color_blue">Modrá</string>
