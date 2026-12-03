@@ -178,7 +178,6 @@
   <string name="quran_ayah_details">%1$s %2$s.âyet, %3$s.cüz</string>
   <string name="quran_sura_title">%1$s suresi</string>
   <string name="sura_ayah_notification_str">Sure %1$s, âyet %2$d</string>
-  <string name="sura_ayah_sharing_str">Sure %1$s: %2$d</string>
 
   <string name="update_available">Güncelleme var</string>
   <string name="translation_updates_available">Meâller için güncelleme mevcut. Meâl indirme sayfasını şimdi gözetmek istermisiniz?</string>
@@ -256,9 +255,6 @@
 
   <string name="playback_prompt_title">Şuradan başlat:</string>
   <string name="starting_page_label">Sayfa başlangıcı</string>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">Âyet kopyalandı</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Sayfa işareti etiketi</string>
