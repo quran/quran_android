@@ -313,11 +313,12 @@ class AyahTrackerPresenter @Inject constructor(
     page: Int,
     ayahCoordinatesError: Boolean
   ): Boolean {
-    if (eventType === DOUBLE_TAP) {
-      readingEventPresenter.onAyahSelection(AyahSelection.None)
-    } else if (eventType == LONG_PRESS ||
-      readingEventPresenter.currentAyahSelection() != AyahSelection.None
+    val hasSelection = readingEventPresenter.currentAyahSelection() != AyahSelection.None
+    if (eventType === DOUBLE_TAP ||
+      (eventType == SINGLE_TAP && hasSelection && !readingEventPresenter.isDetailsPanelOpen)
     ) {
+      endAyahMode()
+    } else if (eventType == LONG_PRESS || hasSelection) {
       // press or long press when an ayah is selected
       if (ayahCoordinatesError) {
         checkCoordinateData(activity)
