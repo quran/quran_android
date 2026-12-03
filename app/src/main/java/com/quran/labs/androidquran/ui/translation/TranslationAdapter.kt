@@ -79,25 +79,6 @@ internal class TranslationAdapter(
   private val expandClickListener = View.OnClickListener { v -> toggleExpandTafseer(v) }
   private val expandHyperlinkClickListener = View.OnClickListener { v -> toggleTafseerJump(v) }
 
-  fun getSelectedVersePopupPosition(): IntArray? {
-    return if (highlightedStartPosition > -1) {
-      val highlightedEndPosition = highlightedStartPosition + highlightedRowCount
-
-      // find the row with the verse number
-      val versePosition = data.withIndex().firstOrNull {
-        it.index in highlightedStartPosition until highlightedEndPosition &&
-            it.value.type == TranslationViewRow.Type.VERSE_NUMBER
-      }
-
-      // find out where to position the popup based on the center of the box
-      versePosition?.let {
-        positionForViewHolderIndex(versePosition.index)
-      }
-    } else {
-      null
-    }
-  }
-
   fun getSelectedVersePopupPosition(sura: Int, ayah: Int): IntArray? {
     val (startPosition, _) = adapterInfoForAyah(sura, ayah)
     return if (startPosition > -1) {

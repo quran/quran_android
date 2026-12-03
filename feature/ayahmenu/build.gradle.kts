@@ -8,6 +8,7 @@ android.testOptions.unitTests.isIncludeAndroidResources = true
 
 dependencies {
   implementation(project(":common:data"))
+  implementation(project(":common:di"))
   implementation(project(":common:reading"))
   implementation(project(":common:recitation"))
   implementation(project(":common:ui:core"))
