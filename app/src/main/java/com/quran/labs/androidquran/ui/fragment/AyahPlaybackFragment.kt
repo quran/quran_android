@@ -286,10 +286,10 @@ class AyahPlaybackFragment : AyahActionFragment() {
   }
 
   override fun onToggleDetailsPanel(isVisible: Boolean) {
+    // playback may have changed since the last refresh
+    isOpen = false
+    refreshView()
     isOpen = isVisible
-    if (!isOpen) {
-      refreshView()
-    }
   }
 
   override fun refreshView() {
