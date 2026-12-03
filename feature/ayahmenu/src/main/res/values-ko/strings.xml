@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">재생</string>
+  <string name="ayahmenu_translation">번역</string>
+  <string name="ayahmenu_copy">복사</string>
+  <string name="ayahmenu_share">공유</string>
+  <string name="ayahmenu_share_link">링크 공유</string>
+  <string name="ayahmenu_share_text">텍스트 공유</string>
+  <string name="ayahmenu_recite">여기서부터 낭송</string>
+  <string name="ayahmenu_back">뒤로</string>
+  <string name="ayahmenu_reading_bookmark_here">여기: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move">여기로 이동</string>
+  <string name="ayahmenu_reading_bookmark_set">여기에 설정</string>
+  <string name="ayahmenu_reading_bookmark_clear">지우기</string>
+  <string name="ayahmenu_other_reading_bookmarks">다른 읽기 책갈피</string>
+  <string name="ayahmenu_collections">컬렉션</string>
+</resources>

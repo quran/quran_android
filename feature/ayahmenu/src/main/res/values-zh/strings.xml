@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">播放</string>
+  <string name="ayahmenu_translation">翻译</string>
+  <string name="ayahmenu_copy">复制</string>
+  <string name="ayahmenu_share">分享</string>
+  <string name="ayahmenu_share_link">分享链接</string>
+  <string name="ayahmenu_share_text">分享文字</string>
+  <string name="ayahmenu_recite">从这里背诵</string>
+  <string name="ayahmenu_back">返回</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s在这里</string>
+  <string name="ayahmenu_reading_bookmark_move">移到这里</string>
+  <string name="ayahmenu_reading_bookmark_set">设在这里</string>
+  <string name="ayahmenu_reading_bookmark_clear">清除</string>
+  <string name="ayahmenu_other_reading_bookmarks">其他阅读书签</string>
+  <string name="ayahmenu_collections">收藏集</string>
+</resources>

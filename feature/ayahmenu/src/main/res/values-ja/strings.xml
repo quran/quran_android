@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">再生</string>
+  <string name="ayahmenu_translation">翻訳</string>
+  <string name="ayahmenu_copy">コピー</string>
+  <string name="ayahmenu_share">共有</string>
+  <string name="ayahmenu_share_link">リンクを共有</string>
+  <string name="ayahmenu_share_text">テキストを共有</string>
+  <string name="ayahmenu_recite">ここから朗読</string>
+  <string name="ayahmenu_back">戻る</string>
+  <string name="ayahmenu_reading_bookmark_here">ここ：%1$s</string>
+  <string name="ayahmenu_reading_bookmark_move">ここに移動</string>
+  <string name="ayahmenu_reading_bookmark_set">ここに設定</string>
+  <string name="ayahmenu_reading_bookmark_clear">クリア</string>
+  <string name="ayahmenu_other_reading_bookmarks">その他の読書ブックマーク</string>
+  <string name="ayahmenu_collections">コレクション</string>
+</resources>

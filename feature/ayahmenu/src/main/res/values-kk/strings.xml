@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Тыңдау</string>
+  <string name="ayahmenu_translation">Аударма</string>
+  <string name="ayahmenu_copy">Көшіру</string>
+  <string name="ayahmenu_share">Бөлісу</string>
+  <string name="ayahmenu_share_link">Аят сілтемесімен бөлісу</string>
+  <string name="ayahmenu_share_text">Аят мәтінімен бөлісу</string>
+  <string name="ayahmenu_recite">Осы жерден айт</string>
+  <string name="ayahmenu_back">Артқа</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s осында</string>
+  <string name="ayahmenu_reading_bookmark_move">Осында жылжыту</string>
+  <string name="ayahmenu_reading_bookmark_set">Осында қою</string>
+  <string name="ayahmenu_reading_bookmark_clear">Тазалау</string>
+  <string name="ayahmenu_other_reading_bookmarks">Басқа оқу бетбелгілері</string>
+  <string name="ayahmenu_collections">Жинақтар</string>
+</resources>

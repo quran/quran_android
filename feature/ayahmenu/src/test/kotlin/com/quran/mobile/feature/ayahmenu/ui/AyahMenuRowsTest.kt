@@ -116,9 +116,9 @@ class AyahMenuRowsTest {
 
     compose.runOnIdle { count.intValue = 3 }
     val numeral = compose.onNodeWithText("٣", useUnmergedTree = true).getUnclippedBoundsInRoot()
-    val label = compose.onNodeWithText("Collections", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    val label = compose.onNodeWithText("المجموعات", useUnmergedTree = true).getUnclippedBoundsInRoot()
     assertThat(numeral.right <= label.left).isTrue()
-    compose.onNodeWithText("Collections").performClick()
+    compose.onNodeWithText("المجموعات").performClick()
     compose.runOnIdle { assertThat(clicks).isEqualTo(1) }
   }
 

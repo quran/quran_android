@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Atskaņot</string>
+  <string name="ayahmenu_translation">Tulkojums</string>
+  <string name="ayahmenu_copy">Kopēt</string>
+  <string name="ayahmenu_share">Kopīgot</string>
+  <string name="ayahmenu_share_link">Kopīgot saiti</string>
+  <string name="ayahmenu_share_text">Kopīgot tekstu</string>
+  <string name="ayahmenu_recite">Lasīt no šejienes</string>
+  <string name="ayahmenu_back">Atpakaļ</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s ir šeit</string>
+  <string name="ayahmenu_reading_bookmark_move">Pārvietot šurp</string>
+  <string name="ayahmenu_reading_bookmark_set">Iestatīt šeit</string>
+  <string name="ayahmenu_reading_bookmark_clear">Notīrīt</string>
+  <string name="ayahmenu_other_reading_bookmarks">Citas lasīšanas grāmatzīmes</string>
+  <string name="ayahmenu_collections">Kolekcijas</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">เล่น</string>
+  <string name="ayahmenu_translation">คำแปล</string>
+  <string name="ayahmenu_copy">คัดลอก</string>
+  <string name="ayahmenu_share">แชร์</string>
+  <string name="ayahmenu_share_link">แชร์ลิงก์</string>
+  <string name="ayahmenu_share_text">แชร์ข้อความ</string>
+  <string name="ayahmenu_recite">อ่านจากตรงนี้</string>
+  <string name="ayahmenu_back">กลับ</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s อยู่ที่นี่</string>
+  <string name="ayahmenu_reading_bookmark_move">ย้ายมาที่นี่</string>
+  <string name="ayahmenu_reading_bookmark_set">ตั้งไว้ที่นี่</string>
+  <string name="ayahmenu_reading_bookmark_clear">ลบ</string>
+  <string name="ayahmenu_other_reading_bookmarks">ที่คั่นการอ่านอื่น ๆ</string>
+  <string name="ayahmenu_collections">คอลเลกชัน</string>
+</resources>
