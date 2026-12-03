@@ -40,7 +40,6 @@ import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
 
 private val ColumnMinHeight = 64.dp
-private val RowMinHeight = 48.dp
 private val IconSize = 24.dp
 private val MinLabelGap = 8.dp
 
@@ -131,7 +130,7 @@ internal fun AyahMenuActions(
       if (layout == AyahMenuActionsLayout.Rows) {
         Column(modifier = Modifier.fillMaxWidth()) {
           buttons.forEach { button ->
-            MenuRow(
+            AyahMenuRow(
               icon = button.icon,
               iconTint = button.iconTint,
               label = button.label,
@@ -149,9 +148,8 @@ internal fun AyahMenuActions(
     }
 
     if (state.isRecitationEnabled) {
-      MenuRow(
+      AyahMenuRow(
         icon = QuranIcons.Mic,
-        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
         label = stringResource(R.string.ayahmenu_recite),
         onClick = { state.eventSink(AyahMenuEvent.Recite) }
       )
@@ -165,30 +163,25 @@ internal fun AyahMenuShareOptions(
   onBack: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
   Column(modifier = modifier.fillMaxWidth()) {
-    MenuRow(
+    AyahMenuRow(
       icon = QuranIcons.ArrowBack,
-      iconTint = onSurfaceVariant,
       label = stringResource(R.string.ayahmenu_share),
       onClick = onBack,
       onClickLabel = stringResource(R.string.ayahmenu_back)
     )
-    MenuRow(
+    AyahMenuRow(
       icon = QuranIcons.Share,
-      iconTint = onSurfaceVariant,
       label = stringResource(R.string.ayahmenu_share_link),
       onClick = { state.eventSink(AyahMenuEvent.ShareLink) }
     )
-    MenuRow(
+    AyahMenuRow(
       icon = QuranIcons.Notes,
-      iconTint = onSurfaceVariant,
       label = stringResource(R.string.ayahmenu_share_text),
       onClick = { state.eventSink(AyahMenuEvent.ShareText) }
     )
-    MenuRow(
+    AyahMenuRow(
       icon = QuranIcons.ContentCopy,
-      iconTint = onSurfaceVariant,
       label = stringResource(R.string.ayahmenu_copy),
       onClick = { state.eventSink(AyahMenuEvent.Copy) }
     )
@@ -206,7 +199,7 @@ private class ActionButton(
 private fun ColumnButton(button: ActionButton, modifier: Modifier = Modifier) {
   Column(
     modifier = modifier
-      .clip(RoundedCornerShape(8.dp))
+      .clip(AyahMenuItemShape)
       .clickable(role = Role.Button, onClick = button.onClick)
       .heightIn(min = ColumnMinHeight)
       .padding(vertical = 8.dp),
@@ -227,40 +220,6 @@ private fun ColumnButton(button: ActionButton, modifier: Modifier = Modifier) {
       maxLines = 1,
       softWrap = false,
       textAlign = TextAlign.Center
-    )
-  }
-}
-
-@Composable
-private fun MenuRow(
-  icon: ImageVector,
-  iconTint: Color,
-  label: String,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-  onClickLabel: String? = null
-) {
-  Row(
-    modifier = modifier
-      .fillMaxWidth()
-      .clip(RoundedCornerShape(8.dp))
-      .clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
-      .heightIn(min = RowMinHeight)
-      .padding(horizontal = 8.dp, vertical = 8.dp),
-    verticalAlignment = Alignment.CenterVertically
-  ) {
-    Icon(
-      imageVector = icon,
-      contentDescription = null,
-      tint = iconTint,
-      modifier = Modifier.size(IconSize)
-    )
-    Spacer(modifier = Modifier.width(12.dp))
-    Text(
-      text = label,
-      style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.onSurface,
-      modifier = Modifier.weight(1f)
     )
   }
 }
