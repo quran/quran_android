@@ -15,6 +15,7 @@ import androidx.core.view.doOnLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.VerseRange
+import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.presenter.translation.InlineTranslationPresenterFactory
 import com.quran.labs.androidquran.ui.PagerActivity
@@ -34,7 +35,7 @@ class AyahTranslationFragment : AyahActionFragment() {
 
   object Provider : AyahActionFragmentProvider {
     override val order = SlidingPagerAdapter.TRANSLATION_PAGE
-    override val iconResId = com.quran.labs.androidquran.common.toolbar.R.drawable.ic_translation
+    override val iconResId = R.drawable.ic_translation
     override fun newAyahActionFragment() = AyahTranslationFragment()
   }
 

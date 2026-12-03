@@ -300,4 +300,5 @@
   <string name="prefs_category_dual_screen">Preferensi Halaman Ganda</string>
   <string name="prefs_split_page_and_translation_title">Al-Quran dan terjemahan dalam mode ganda</string>
   <string name="prefs_split_page_and_translation_summary">Dalam mode halaman ganda dengan terjemahan, halaman Quran dan terjemahan ditampilkan</string>
+  <string name="search_key">Tekan butang carian untuk mencari ayat</string>
 </resources>

@@ -59,7 +59,7 @@ class AyahPlaybackFragment : AyahActionFragment() {
 
   object Provider : AyahActionFragmentProvider {
     override val order = SlidingPagerAdapter.AUDIO_PAGE
-    override val iconResId = com.quran.labs.androidquran.common.toolbar.R.drawable.ic_play
+    override val iconResId = R.drawable.ic_play
     override fun newAyahActionFragment() = AyahPlaybackFragment()
   }
 

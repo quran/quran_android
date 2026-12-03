@@ -302,4 +302,5 @@
   <string name="prefs_split_page_and_translation_summary">Kettős oldalas módban a fordításokkal, a Korán oldal és a fordítás jelenik meg.</string>
   <string name="notification_channel_download">Korán letöltések</string>
   <string name="notification_channel_audio">Korán szavalás</string>
+  <string name="search_key">Nyomja meg a keresés gombot egy vers kereséséhez</string>
 </resources>

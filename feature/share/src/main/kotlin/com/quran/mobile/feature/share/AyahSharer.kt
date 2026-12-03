@@ -9,7 +9,6 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
-import com.quran.labs.androidquran.common.toolbar.R as ToolbarR
 import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.page.common.data.QuranNaming
 import dev.zacsweers.metro.Inject
@@ -21,7 +20,7 @@ sealed interface AyahShareText {
   data object Empty : AyahShareText
   data class Ready(val text: String) : AyahShareText {
     fun share(activity: Activity) {
-      sendText(activity, text, ToolbarR.string.share_ayah_text)
+      sendText(activity, text, R.string.share_ayah_text)
     }
 
     fun copyToClipboard(context: Context, label: String) {
@@ -41,7 +40,7 @@ class AyahSharer @Inject internal constructor(
       start, end, quranInfo.getNumberOfAyahs(start.sura), naming.getSuraName(activity, start.sura),
       NumberFormat.getIntegerInstance(activity.resources.configuration.locales[0])
     )
-    sendText(activity, link.url, ToolbarR.string.share_ayah, link.previewTitle)
+    sendText(activity, link.url, R.string.share_ayah, link.previewTitle)
   }
 
   suspend fun prepareText(

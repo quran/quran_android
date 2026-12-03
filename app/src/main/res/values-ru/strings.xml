@@ -360,4 +360,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_audio">Рецитация Корана</string>
   <string name="notification_channel_download">Загрузки Корана</string>
+  <string name="search_key">Нажмите кнопку поиска, чтобы найти стих</string>
 </resources>
