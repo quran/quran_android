@@ -2,6 +2,7 @@ package com.quran.mobile.feature.ayahbookmark
 
 import android.content.Context
 import android.widget.FrameLayout
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -129,6 +130,8 @@ class AyahBookmarkWrapper(
         notifyDismissed(state)
       }
     }
+
+    BackHandler(enabled = !state.isDismissed) { state.eventSink(AyahBookmarkEvent.Done) }
 
     Box(
       modifier = Modifier
