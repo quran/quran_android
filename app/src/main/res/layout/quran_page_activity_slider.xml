@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="bottom"
+    android:saveEnabled="false"
     app:panelHeight="@dimen/sliding_panel_min_height"
     app:shadowHeight="4dp"
     app:overlay="true"
