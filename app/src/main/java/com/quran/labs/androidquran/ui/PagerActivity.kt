@@ -51,11 +51,9 @@ import androidx.window.layout.WindowInfoTracker
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.model.Page
-import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.selection.AyahSelection
-import com.quran.data.model.selection.AyahSelection.AyahRange
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.data.model.selection.endSuraAyah
 import com.quran.data.model.selection.selectionIndicator
@@ -85,7 +83,6 @@ import com.quran.labs.androidquran.feature.reading.presenter.ReadingBookmarkChan
 import com.quran.labs.androidquran.feature.reading.presenter.ReadingBookmarkPresenter
 import com.quran.labs.androidquran.feature.reading.presenter.RecentPagePresenter
 import com.quran.labs.androidquran.feature.reading.presenter.recitation.PagerActivityRecitationPresenter
-import com.quran.labs.androidquran.model.translation.ArabicDatabaseUtils
 import com.quran.labs.androidquran.presenter.data.QuranEventLogger
 import com.quran.labs.androidquran.presenter.translationlist.TranslationListPresenter
 import com.quran.labs.androidquran.service.AudioService
@@ -117,7 +114,6 @@ import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
-import com.quran.labs.androidquran.util.ShareUtil
 import com.quran.labs.androidquran.view.IconPageIndicator
 import com.quran.labs.androidquran.view.QuranSpinner
 import com.quran.labs.androidquran.view.SlidingUpPanelLayout
@@ -137,6 +133,9 @@ import com.quran.mobile.feature.ayahbookmark.readingbookmark.di.ReadingBookmarkS
 import com.quran.mobile.feature.pagetheme.PageThemeSheetWrapper
 import com.quran.mobile.feature.qarilist.QariListWrapper
 import com.quran.mobile.feature.qarilist.di.QariListWrapperInjector
+import com.quran.mobile.feature.share.AyahShareText
+import com.quran.mobile.feature.share.AyahSharer
+import com.quran.mobile.feature.share.R as ShareR
 import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.page.common.data.QuranNaming
@@ -237,8 +236,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   @Inject lateinit var quranSettings: QuranSettings
   @Inject lateinit var quranNaming: QuranNaming
   @Inject lateinit var quranScreenInfo: QuranScreenInfo
-  @Inject lateinit var arabicDatabaseUtils: ArabicDatabaseUtils
-  @Inject lateinit var shareUtil: ShareUtil
+  @Inject lateinit var ayahSharer: AyahSharer
   @Inject lateinit var audioUtils: AudioUtils
   @Inject lateinit var quranDisplayData: QuranDisplayData
   @Inject lateinit var quranInfo: QuranInfo
@@ -756,28 +754,11 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
 
     if (haveSelection) {
-      val startPosition = startPosition(ayahSelection)
-      updateSelectedTranslationAyah(startPosition)
+      updateSelectedTranslationAyah(ayahSelection.startSuraAyah())
       onClearAyahModeBackCallback.isEnabled = selectionStart != null
     } else {
       endAyahMode()
       onClearAyahModeBackCallback.isEnabled = false
-    }
-  }
-
-  private fun startPosition(ayahSelection: AyahSelection): SuraAyah? {
-    return when (ayahSelection) {
-      is AyahSelection.Ayah -> {
-        ayahSelection.suraAyah
-      }
-
-      is AyahRange -> {
-        ayahSelection.startSuraAyah
-      }
-
-      else -> {
-        null
-      }
     }
   }
 
@@ -1915,58 +1896,29 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private fun shareAyah(start: SuraAyah, end: SuraAyah, isCopy: Boolean) {
-    val quranAyahInfo = if (showingTranslation && !translations.isNullOrEmpty()) {
-      // temporarily required so "lastSelectedTranslationAyah" isn't null
-      // the real solution is to move this sharing logic out of PagerActivity
-      // in the future and avoid this back and forth with the translation fragment.
-
+    val translation = if (showingTranslation && !translations.isNullOrEmpty()) {
       updateSelectedTranslationAyah(start)
       lastSelectedTranslationAyah
-    } else {
-      null
-    }
+    } else null
 
     scope.launch {
-      val hasArabicDatabase = withContext(Dispatchers.IO) {
-        quranFileUtils.hasArabicSearchDatabase()
-      }
-
-      val canShowUi = canShowUi()
-      if (canShowUi && !hasArabicDatabase) {
-        showGetRequiredFilesDialog()
-      } else if (canShowUi && quranAyahInfo != null) {
-        val shareText = shareUtil.getShareText(this@PagerActivity, quranAyahInfo)
-        if (isCopy) {
-          shareUtil.copyToClipboard(this@PagerActivity, shareText)
+      val result = ayahSharer.prepareText(this@PagerActivity, start, end, translation)
+      if (!canShowUi()) return@launch
+      when (result) {
+        AyahShareText.MissingDatabase -> showGetRequiredFilesDialog()
+        AyahShareText.Empty -> Unit
+        is AyahShareText.Ready -> if (isCopy) {
+          result.copyToClipboard(this@PagerActivity, getString(R.string.app_name))
+          makeText(this@PagerActivity, ShareR.string.ayah_copied_popup, Toast.LENGTH_SHORT).show()
         } else {
-          shareUtil.shareViaIntent(
-            this@PagerActivity,
-            shareText,
-            com.quran.labs.androidquran.common.toolbar.R.string.share_ayah_text
-          )
+          result.share(this@PagerActivity)
         }
-      } else if (canShowUi) {
-        compositeDisposable.add(
-          arabicDatabaseUtils
-            .getVerses(start, end)
-            .filter { quranAyahs: List<QuranText?> -> quranAyahs.isNotEmpty() }
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe { quranAyahs: List<QuranText> ->
-              if (!canShowUi()) {
-                return@subscribe
-              }
-              if (isCopy) {
-                shareUtil.copyVerses(this@PagerActivity, quranAyahs)
-              } else {
-                shareUtil.shareVerses(this@PagerActivity, quranAyahs)
-              }
-            })
       }
     }
   }
 
   fun shareAyahLink(start: SuraAyah, end: SuraAyah) {
-    shareUtil.shareAyahLink(this, start, end)
+    if (canShowUi()) ayahSharer.shareLink(this, start, end)
   }
 
   private fun showSlider(sliderPage: Int) {

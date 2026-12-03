@@ -238,6 +238,7 @@ dependencies {
   implementation(project(":feature:pagetheme"))
   implementation(project(":feature:downloadmanager"))
   implementation(project(":feature:qarilist"))
+  implementation(project(":feature:share"))
   implementation(project(":feature:sync"))
   implementation(project(":feature:translation"))
 

@@ -197,7 +197,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Del %3$s</string>
   <string name="quran_sura_title">Surah %1$s</string>
   <string name="sura_ayah_notification_str">Surah %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Surah %1$s: %2$d</string>
 
   <string name="juz2_description">Del %1$s</string>
   <string name="page_description">Sidan %1$s, Del %2$s</string>
@@ -264,9 +263,6 @@
 
   <string name="playback_prompt_title">Starta uppspelning från:</string>
   <string name="starting_page_label">Början av sidan</string>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Kopierad</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Bookmark</string>
