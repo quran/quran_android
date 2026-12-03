@@ -36,7 +36,7 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
 
   private SuraAyah selectedAyah;
   private int selectedAyahId = -1;
-  private boolean isScrollingToSelection;
+  private SuraAyah pressedAyah;
   private OnClickListener onClickListener;
   private final LinearLayoutManager layoutManager;
   private PageController pageController;
@@ -64,11 +64,13 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
       public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
         super.onScrollStateChanged(recyclerView, newState);
         if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
-          isScrollingToSelection = false;
+          pressedAyah = null;
           pageController.onScrollChanged(0);
-        } else if (newState == RecyclerView.SCROLL_STATE_IDLE && isScrollingToSelection && selectedAyah != null) {
-          isScrollingToSelection = false;
-          pageController.handleLongPress(selectedAyah);
+        } else if (newState == RecyclerView.SCROLL_STATE_IDLE && pressedAyah != null) {
+          if (pressedAyah.equals(selectedAyah)) {
+            pageController.handleLongPress(pressedAyah);
+          }
+          pressedAyah = null;
         }
       }
     });
@@ -280,7 +282,7 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
       hideMenu();
     }
 
-    isScrollingToSelection = true;
+    pressedAyah = suraAyah;
     pageController.handleLongPress(suraAyah);
   }
 
