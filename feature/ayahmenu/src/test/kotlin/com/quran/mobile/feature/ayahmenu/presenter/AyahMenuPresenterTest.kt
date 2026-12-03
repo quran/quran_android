@@ -84,10 +84,36 @@ class AyahMenuPresenterTest {
       assertThat(visible.isSharingEnabled).isFalse()
       assertThat(visible.isRecitationEnabled).isFalse()
 
-      recitation.enabled.value = true
-      assertThat(awaitVisible().isRecitationEnabled).isTrue()
       selection.onAyahSelection(AyahSelection.Ayah(first, SelectionIndicator.ScrollOnly))
       assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
+    }
+  }
+
+  @Test fun `recitation is offered only if it was on when the reader opened`() = runTest {
+    selectFirst()
+    states().test {
+      awaitVisible()
+      recitation.enabled.value = true
+      runCurrent()
+      expectNoEvents()
+    }
+    states().test {
+      assertThat(awaitVisible().isRecitationEnabled).isTrue()
+      recitation.enabled.value = false
+      assertThat(awaitVisible().isRecitationEnabled).isFalse()
+    }
+  }
+
+  @Test fun `the menu stays hidden while the translation panel is open`() = runTest {
+    selection.onPanelOpened()
+    selectFirst()
+
+    states().test {
+      runCurrent()
+      assertThat(expectMostRecentItem()).isEqualTo(AyahMenuState.Hidden)
+      selection.onPanelClosed()
+      assertThat(awaitItem()).isInstanceOf(AyahMenuState.Visible::class.java)
+      cancelAndIgnoreRemainingEvents()
     }
   }
 
@@ -137,13 +163,10 @@ class AyahMenuPresenterTest {
         assertThat(highlight.suraAyah).isEqualTo(second)
         assertThat(highlight.color).isEqualTo(HighlightColor.BLUE)
       }
-      runCurrent()
-      val highlighted = expectMostRecentItem() as AyahMenuState.Visible
-      assertThat(highlighted.start).isEqualTo(second)
-      assertThat(highlighted.highlight).isEqualTo(HighlightColor.BLUE)
+      assertThat(awaitHighlight(HighlightColor.BLUE).start).isEqualTo(second)
 
       sink(AyahMenuEvent.ClearHighlight)
-      assertThat(awaitVisible().highlight).isNull()
+      awaitHighlight(null)
       assertThat(highlights.highlights.value).isEmpty()
       assertThat(selection.currentAyahSelection()).isEqualTo(secondSelection)
       assertThat(actions).isEmpty()
@@ -160,16 +183,8 @@ class AyahMenuPresenterTest {
       assertThat(mixed.hasMixedHighlights).isTrue()
 
       mixed.eventSink(AyahMenuEvent.SetHighlight(HighlightColor.YELLOW))
-      runCurrent()
-      val yellow = expectMostRecentItem() as AyahMenuState.Visible
-      assertThat(yellow.highlight).isEqualTo(HighlightColor.YELLOW)
-      assertThat(yellow.hasMixedHighlights).isFalse()
-
-      yellow.eventSink(AyahMenuEvent.ClearHighlight)
-      runCurrent()
-      val cleared = expectMostRecentItem() as AyahMenuState.Visible
-      assertThat(cleared.highlight).isNull()
-      assertThat(cleared.hasMixedHighlights).isFalse()
+      awaitHighlight(HighlightColor.YELLOW).eventSink(AyahMenuEvent.ClearHighlight)
+      awaitHighlight(null)
       assertThat(highlights.highlights.value).isEmpty()
     }
   }
@@ -351,6 +366,13 @@ class AyahMenuPresenterTest {
   private suspend fun ReceiveTurbine<AyahMenuState>.awaitVisible(): AyahMenuState.Visible {
     val state = awaitItem()
     return (if (state == AyahMenuState.Hidden) awaitItem() else state) as AyahMenuState.Visible
+  }
+
+  private suspend fun ReceiveTurbine<AyahMenuState>.awaitHighlight(color: HighlightColor?): AyahMenuState.Visible {
+    while (true) {
+      val state = awaitVisible()
+      if (state.highlight == color && !state.hasMixedHighlights) return state
+    }
   }
 
   private fun pin(ayah: SuraAyah, slot: ReadingBookmarkType, timestamp: Long) =

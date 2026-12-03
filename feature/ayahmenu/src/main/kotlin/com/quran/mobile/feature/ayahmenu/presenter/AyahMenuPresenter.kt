@@ -34,7 +34,6 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -68,10 +67,15 @@ class AyahMenuPresenter(
     val readingBookmarks = remember { readingBookmarksDao.readingBookmarksFlow() }.collectAsState(null)
     val collections = remember { bookmarksDao.collectionsWithBookmarksFlow() }.collectAsState(null)
     val suggestedType by suggestedReadingBookmark.bookmarkType.collectAsState()
+    // recitation is only set up when it's on as the reader opens
+    val isRecitationReady = remember { recitationPresenter.isRecitationEnabledFlow().value }
     val isRecitationEnabled by remember { recitationPresenter.isRecitationEnabledFlow() }.collectAsState()
     val eventSink: (AyahMenuEvent) -> Unit = remember {
       { event -> handleEvent(event, readingBookmarks.value) }
     }
+
+    val isPanelOpen by readingEventPresenter.detailsPanelFlow.collectAsState(false)
+    if (isPanelOpen) return AyahMenuState.Hidden
 
     val position = selection.menuPosition() ?: return AyahMenuState.Hidden
     val start = selection.startSuraAyah() ?: return AyahMenuState.Hidden
@@ -90,7 +94,7 @@ class AyahMenuPresenter(
       highlight = colors.singleOrNull(),
       hasMixedHighlights = colors.size > 1,
       isSharingEnabled = isSharingEnabled,
-      isRecitationEnabled = isRecitationEnabled,
+      isRecitationEnabled = isRecitationReady && isRecitationEnabled,
       eventSink = eventSink
     )
     if (start != end) return visible
@@ -175,7 +179,7 @@ class AyahMenuPresenter(
   }
 
   private fun writeHighlights(write: suspend () -> Unit) {
-    appCoroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
+    appCoroutineScope.launch {
       highlightWrites.withLock { write() }
     }
   }
