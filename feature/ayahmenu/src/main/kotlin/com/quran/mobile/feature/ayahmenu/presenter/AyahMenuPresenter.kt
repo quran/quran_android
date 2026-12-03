@@ -93,7 +93,7 @@ class AyahMenuPresenter(
       isRecitationEnabled = isRecitationEnabled,
       eventSink = eventSink
     )
-    if (selection is AyahSelection.AyahRange) return visible
+    if (start != end) return visible
 
     val loadedBookmarks = readingBookmarks.value ?: return AyahMenuState.Hidden
     val loadedCollections = collections.value ?: return AyahMenuState.Hidden
@@ -138,7 +138,7 @@ class AyahMenuPresenter(
     selection.menuPosition() ?: return
     val start = selection.startSuraAyah() ?: return
     val end = selection.endSuraAyah() ?: return
-    val ayah = (selection as? AyahSelection.Ayah)?.suraAyah
+    val ayah = start.takeIf { it == end }
 
     when (event) {
       AyahMenuEvent.Play -> onAction(AyahMenuAction.Play(start, end))
