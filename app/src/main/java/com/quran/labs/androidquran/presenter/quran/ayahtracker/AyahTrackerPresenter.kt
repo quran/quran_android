@@ -33,6 +33,8 @@ import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.DOUBLE_TAP
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.LONG_PRESS
+import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.LONG_PRESS_DRAG
+import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.LONG_PRESS_END
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.SINGLE_TAP
 import com.quran.labs.androidquran.ui.helpers.AyahTracker
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes
@@ -85,6 +87,8 @@ class AyahTrackerPresenter @Inject constructor(
   private var items: Array<AyahTrackerItem> = emptyArray()
   private var pendingHighlightInfo: HighlightInfo? = null
   private var lastHighlightedSelection: Pair<SuraAyah?, SuraAyah?>? = null
+  private var longPressAnchor: SuraAyah? = null
+  private var longPressAyah: SuraAyah? = null
   private var lastHighlightedAudioAyah: SuraAyah? = null
 
   private val isRecitationEnabled = recitationPresenter.isRecitationEnabled()
@@ -300,7 +304,7 @@ class AyahTrackerPresenter @Inject constructor(
   }
 
   fun onLongPress(suraAyah: SuraAyah) {
-    handleLongPress(suraAyah)
+    select(selectionAnchor(suraAyah), suraAyah, showMenu = true)
   }
 
   fun endAyahMode() {
@@ -319,6 +323,8 @@ class AyahTrackerPresenter @Inject constructor(
       (eventType == SINGLE_TAP && hasSelection && !readingEventPresenter.isDetailsPanelOpen)
     ) {
       endAyahMode()
+    } else if (eventType == LONG_PRESS_DRAG || eventType == LONG_PRESS_END) {
+      handleLongPress(event, eventType, page)
     } else if (eventType == LONG_PRESS || hasSelection) {
       // press or long press when an ayah is selected
       if (ayahCoordinatesError) {
@@ -341,15 +347,13 @@ class AyahTrackerPresenter @Inject constructor(
     eventType: EventType,
     page: Int
   ) {
-    val result = getAyahForPosition(page, ev.x, ev.y)
-    if (result != null) {
-      if (eventType == SINGLE_TAP) {
-        readingEventPresenter.onAyahSelection(
-          AyahSelection.Ayah(result, getToolBarPosition(result.sura, result.ayah))
-        )
-      } else if (eventType == LONG_PRESS) {
-        handleLongPress(result)
+    if (eventType == SINGLE_TAP) {
+      val ayah = getAyahForPosition(page, ev.x, ev.y)
+      if (ayah != null) {
+        select(ayah, ayah, showMenu = true)
       }
+    } else if (eventType == LONG_PRESS) {
+      handleLongPress(ev, eventType, page)
     }
   }
 
@@ -371,37 +375,37 @@ class AyahTrackerPresenter @Inject constructor(
     }
   }
 
-  private fun handleLongPress(selectedSuraAyah: SuraAyah) {
-    val current = readingEventPresenter.currentAyahSelection()
-    val updatedAyahSelection = updateAyahRange(selectedSuraAyah, current)
-    readingEventPresenter.onAyahSelection(updatedAyahSelection)
+  private fun handleLongPress(event: MotionEvent, eventType: EventType, page: Int) {
+    if (eventType != LONG_PRESS_END) {
+      longPressAyah = getAyahForPosition(page, event.x, event.y)
+    }
+    if (eventType == LONG_PRESS) {
+      longPressAnchor = longPressAyah?.let { selectionAnchor(it) }
+    }
+
+    val ayah = longPressAyah
+    val anchor = longPressAnchor
+    if (ayah != null && anchor != null) {
+      // the menu waits for the finger to lift
+      select(anchor, ayah, showMenu = eventType == LONG_PRESS_END)
+    }
   }
 
-  private fun updateAyahRange(selectedAyah: SuraAyah, ayahSelection: AyahSelection): AyahSelection {
-    val (startAyah, endAyah) = when (ayahSelection) {
-      is AyahSelection.None -> selectedAyah to null
-      is AyahSelection.Ayah -> {
-        if (selectedAyah > ayahSelection.suraAyah) {
-          ayahSelection.suraAyah to selectedAyah
-        } else {
-          selectedAyah to ayahSelection.suraAyah
-        }
-      }
-      is AyahSelection.AyahRange -> {
-        if (selectedAyah > ayahSelection.startSuraAyah) {
-          ayahSelection.startSuraAyah to selectedAyah
-        } else {
-          selectedAyah to ayahSelection.startSuraAyah
-        }
-      }
+  private fun selectionAnchor(ayah: SuraAyah): SuraAyah =
+    readingEventPresenter.currentAyahSelection().startSuraAyah() ?: ayah
+
+  private fun select(anchor: SuraAyah, ayah: SuraAyah, showMenu: Boolean) {
+    val start = SuraAyah.min(anchor, ayah)
+    val end = SuraAyah.max(anchor, ayah)
+    val position = if (showMenu) {
+      rangePosition(start, end) ?: getToolBarPosition(ayah.sura, ayah.ayah)
+    } else {
+      SelectionIndicator.None
     }
 
-    val position = getToolBarPosition(selectedAyah.sura, selectedAyah.ayah)
-    return if (endAyah == null) {
-      AyahSelection.Ayah(startAyah, position)
-    } else {
-      AyahSelection.AyahRange(startAyah, endAyah, rangePosition(startAyah, endAyah) ?: position)
-    }
+    readingEventPresenter.onAyahSelection(
+      if (start == end) AyahSelection.Ayah(start, position) else AyahSelection.AyahRange(start, end, position)
+    )
   }
 
   private fun rangePosition(start: SuraAyah, end: SuraAyah): SelectionIndicator? {
