@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
@@ -80,6 +81,7 @@ class BookmarksDaoImpl(
     return bookmarkCollectionsState.collectionsWithBookmarks
       .filterNotNull()
       .map { collections -> collections.map { it.asReadingCollectionBookmarks() } }
+      .flowOn(Dispatchers.IO)
   }
 
   override suspend fun addCollection(name: String): ReadingCollection {
