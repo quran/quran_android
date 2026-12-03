@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.quran.labs.androidquran.common.ui.core.LocalQuranColors
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.mobile.feature.audiobar.R
 import com.quran.mobile.feature.audiobar.state.AudioBarState
 import com.quran.mobile.feature.audiobar.state.AudioBarUiEvent
 
@@ -50,6 +51,10 @@ internal fun StoppedAudioBar(
       IconButton(onClick = { eventSink(AudioBarUiEvent.StoppedPlaybackEvent.Record) }) {
         Icon(QuranIcons.Mic, contentDescription = "")
       }
+    }
+
+    IconButton(onClick = { eventSink(AudioBarUiEvent.StoppedPlaybackEvent.ShowSettings) }) {
+      Icon(QuranIcons.Settings, contentDescription = stringResource(R.string.audio_options))
     }
   }
 }

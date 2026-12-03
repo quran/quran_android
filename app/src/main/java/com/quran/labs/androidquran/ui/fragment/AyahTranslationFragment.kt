@@ -54,8 +54,8 @@ class AyahTranslationFragment : AyahActionFragment() {
         QuranTheme {
           InlineTranslationContent(
             state = state,
-            onNextAyah = readingEventPresenter::selectNextAyah,
-            onPreviousAyah = readingEventPresenter::selectPreviousAyah,
+            onNextAyah = { readingEventPresenter.selectNextAyah(fallback = end) },
+            onPreviousAyah = { readingEventPresenter.selectPreviousAyah(fallback = end) },
             onManageTranslations = { (activity as? PagerActivity)?.startTranslationManager() }
           ) { verses ->
             key(verses.range) {

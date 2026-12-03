@@ -1872,6 +1872,13 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   private fun showSlider(sliderPage: Int) {
     readingEventPresenterBridge.clearMenuForSelection()
+    if (selectionStart == null && lastAudioRequest == null) {
+      // start from the same ayah as the play button
+      val page = currentPage
+      readingEventPresenter.setDetailsPanelAyah(
+        SuraAyah(quranDisplayData.safelyGetSuraOnPage(page), quranInfo.getFirstAyahOnPage(page))
+      )
+    }
     slidingPager.currentItem = sliderPage
     slidingPanel.showPane()
     // TODO there's got to be a better way than this hack

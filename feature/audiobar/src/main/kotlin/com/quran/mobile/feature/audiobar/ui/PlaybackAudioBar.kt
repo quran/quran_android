@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.mobile.feature.audiobar.R
 import com.quran.mobile.feature.audiobar.state.AudioBarState
 import com.quran.mobile.feature.audiobar.state.AudioBarUiEvent
 
@@ -135,7 +136,7 @@ internal fun AudioBar(
           .width(40.dp)
           .weight(1f),
         onClick = { sink(AudioBarUiEvent.CommonPlaybackEvent.ShowSettings) }) {
-        Icon(QuranIcons.Settings, contentDescription = "")
+        Icon(QuranIcons.Settings, contentDescription = stringResource(R.string.audio_options))
       }
     }
   }
