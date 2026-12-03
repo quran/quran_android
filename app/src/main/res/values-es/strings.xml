@@ -246,4 +246,5 @@
   <string name="notification_channel_download">Descargas del Corán</string>
   <string name="notification_channel_audio">Recitación del Corán</string>
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Yuz\' %3$s</string>
+  <string name="search_key">Pulse la tecla de búsqueda para buscar un versículo</string>
 </resources>

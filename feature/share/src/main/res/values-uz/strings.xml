@@ -2,4 +2,6 @@
 <resources>
   <string name="sura_ayah_sharing_str">%1$s - %2$d</string>
   <string name="ayah_copied_popup">Oyat xotiraga koʻchirildi</string>
+  <string name="share_ayah">Oyat bogʻichini boʻlishish</string>
+  <string name="share_ayah_text">Oyat matnini boʻlishish</string>
 </resources>

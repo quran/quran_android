@@ -331,4 +331,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Unduhan Quran</string>
   <string name="notification_channel_audio">Bacaan Quran</string>
+  <string name="search_key">Tekan tombol pencarian untuk mencari ayat</string>
 </resources>

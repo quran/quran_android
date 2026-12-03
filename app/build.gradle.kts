@@ -227,7 +227,6 @@ dependencies {
   implementation(project(":common:reading"))
   implementation(project(":common:recitation"))
   implementation(project(":common:search"))
-  implementation(project(":common:toolbar"))
   implementation(project(":common:translation"))
   implementation(project(":common:upgrade"))
   implementation(project(":common:ui:core"))

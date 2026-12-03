@@ -1405,7 +1405,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private fun refreshBookmarksMenu(isBookmarked: Boolean) {
     val menuItem = bookmarksMenuItem
     if (menuItem != null) {
-      menuItem.setIcon(if (isBookmarked) com.quran.labs.androidquran.common.toolbar.R.drawable.ic_favorite else com.quran.labs.androidquran.common.toolbar.R.drawable.ic_not_favorite)
+      menuItem.setIcon(if (isBookmarked) R.drawable.ic_favorite else R.drawable.ic_not_favorite)
     } else {
       supportInvalidateOptionsMenu()
     }

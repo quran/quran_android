@@ -339,4 +339,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Quran Tải xuống</string>
   <string name="notification_channel_audio">Quran Xướng đọc</string>
+  <string name="search_key">Ấn nút tìm để tìm một câu kinh</string>
 </resources>

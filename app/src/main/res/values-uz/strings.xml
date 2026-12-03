@@ -343,4 +343,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Qurʼon yuklamalari</string>
   <string name="notification_channel_audio">Qurʼon qiroati</string>
+  <string name="search_key">Sura topish uchun izlash tugmasiga bosing</string>
 </resources>
