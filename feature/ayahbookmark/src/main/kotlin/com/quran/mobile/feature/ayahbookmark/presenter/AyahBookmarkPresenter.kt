@@ -136,7 +136,9 @@ class AyahBookmarkPresenter(
     val commit: () -> Unit = {
       isDismissed.value = true
       appCoroutineScope.launch {
-        bookmarksDao.replaceAyahBookmarkCollections(currentAyah, checkedCollectionIds.value)
+        if (didSeedCollectionIds.value) {
+          bookmarksDao.replaceAyahBookmarkCollections(currentAyah, checkedCollectionIds.value)
+        }
 
         val pendingHighlight = currentHighlight.value
         if (pendingHighlight?.color != highlight.value?.color) {
