@@ -48,6 +48,7 @@ import androidx.viewpager.widget.ViewPager.OnPageChangeListener
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
+import com.google.android.gms.cast.framework.CastButtonFactory
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.model.Page
@@ -56,6 +57,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.AyahSelection.AyahRange
+import com.quran.labs.androidquran.cast.CastAvailability
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.data.model.selection.endSuraAyah
 import com.quran.data.model.selection.selectionIndicator
@@ -1156,6 +1158,14 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     super.onCreateOptionsMenu(menu)
     val inflater = menuInflater
     inflater.inflate(R.menu.quran_menu, menu)
+
+    // Cast button: only when Google Play services exists; otherwise hide it
+    if (CastAvailability.isPlayServicesAvailable(this)) {
+      CastButtonFactory.setUpMediaRouteButton(this, menu, R.id.media_route_menu_item)
+    } else {
+      menu.findItem(R.id.media_route_menu_item)?.isVisible = false
+    }
+
     val item = menu.findItem(R.id.search)
     val searchView = item.actionView as SearchView
     val searchManager = getSystemService(SEARCH_SERVICE) as SearchManager

@@ -21,6 +21,7 @@
   <string name="menu_back_to_page">إلى التلاوة</string>
   <string name="menu_help">مساعدة</string>
   <string name="menu_search">بحث</string>
+  <string name="menu_cast">بث</string>
   <string name="menu_get_translations">حمل التفاسير/التراجم</string>
   <string name="menu_jump">انتقال سريع</string>
   <string name="gotoPage">أدخل رقم الصفحة</string>

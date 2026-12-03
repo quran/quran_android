@@ -23,14 +23,21 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
+import com.google.android.gms.cast.framework.CastContext
+import com.quran.labs.androidquran.cast.CastAvailability
+import com.quran.labs.androidquran.cast.CastPositions
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.net.toUri
 import androidx.media.session.MediaButtonReceiver
+import androidx.media3.cast.CastPlayer
+import androidx.media3.cast.SessionAvailabilityListener
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -107,6 +114,19 @@ class AudioService : Service(), Player.Listener {
 
   // the playback queue
   private var audioQueue: AudioQueue? = null
+
+  // Cast: the player for a speaker or TV, and whether playback is currently on it
+  private var castPlayer: CastPlayer? = null
+  private var isCasting = false
+  // true once the speaker has the current file ready; IDLE only ends a file after this
+  private var castItemReady = false
+  // set when the service stops, so a stopped service ignores speaker events
+  private var isServiceDestroyed = false
+  // a button press came in while the speaker was loading; the latest ayah loads when it's ready
+  private var castWantsReload = false
+  // the surah and file type currently on the speaker, to choose between a seek and a reload
+  private var castLoadedSura = -1
+  private var castLoadedGapless = false
 
   // indicates the state our service:
   private enum class State {
@@ -321,6 +341,12 @@ class AudioService : Service(), Player.Listener {
         Maybe.fromCallable { generateNotificationIcon() ?: icon }
           .subscribeOn(Schedulers.io())
           .subscribe { bitmap: Bitmap? -> notificationIcon = bitmap })
+    }
+
+    // Cast: create the CastPlayer once the Cast SDK is ready (skipped without Play services)
+    if (CastAvailability.isPlayServicesAvailable(this)) {
+      CastContext.getSharedInstance(this, ContextCompat.getMainExecutor(this))
+        .addOnSuccessListener { castContext -> ensureCastPlayer(castContext) }
     }
   }
 
@@ -611,6 +637,16 @@ class AudioService : Service(), Player.Listener {
   }
 
   private fun processPlayRequest() {
+    if (isCasting) {
+      // resume on the speaker, and update the phone's bar to match
+      if (State.Paused == state) {
+        state = State.Playing
+        withCast { it.play() }
+        setState(PlaybackStateCompat.STATE_PLAYING)
+        updateAudioPlaybackStatus()
+      }
+      return
+    }
     val localAudioRequest = audioRequest
     val localAudioQueue = audioQueue
     if (localAudioRequest == null || localAudioQueue == null) {
@@ -634,6 +670,17 @@ class AudioService : Service(), Player.Listener {
   }
 
   private fun processPauseRequest() {
+    if (isCasting) {
+      // pause the speaker, and update the phone's bar to match
+      if (State.Playing == state) {
+        state = State.Paused
+        withCast { it.pause() }
+        setState(PlaybackStateCompat.STATE_PAUSED)
+        pauseNotification()
+        updateAudioPlaybackStatus()
+      }
+      return
+    }
     if (State.Playing == state) {
       // Pause exo player and cancel the 'foreground service' state.
       state = State.Paused
@@ -655,6 +702,12 @@ class AudioService : Service(), Player.Listener {
   }
 
   private fun processRewindRequest() {
+    if (isCasting) {
+      // on the speaker, rewind goes to the previous ayah
+      audioQueue?.playPreviousAyah(true)
+      castLoadIntendedAyah()
+      return
+    }
     if (State.Playing == state || State.Paused == state) {
       setState(PlaybackStateCompat.STATE_REWINDING)
       val localPlayer = player ?: return
@@ -691,11 +744,21 @@ class AudioService : Service(), Player.Listener {
   private fun processUpdatePlaybackSpeed(speed: Float) {
     val shouldUpdatePlaybackSpeed = State.Playing === state || State.Preparing === state
     if (shouldUpdatePlaybackSpeed) {
-      player?.setPlaybackSpeed(speed)
+      if (isCasting) {
+        withCast { it.setPlaybackParameters(PlaybackParameters(speed)) }
+      } else {
+        player?.setPlaybackSpeed(speed)
+      }
     }
   }
 
   private fun processSkipRequest() {
+    if (isCasting) {
+      // on the speaker, Next moves the queue and loads that ayah on the speaker
+      audioQueue?.playNextAyah(true)
+      castLoadIntendedAyah()
+      return
+    }
     if (audioRequest == null) {
       return
     }
@@ -713,7 +776,7 @@ class AudioService : Service(), Player.Listener {
         if (localAudioRequest.isGapless() && sura == localAudioQueue.getCurrentSura()) {
           val timing = getSeekPosition(false)
           if (timing > -1) {
-            localPlayer.seekTo(timing)
+            if (isCasting) withCast { it.seekTo(timing) } else localPlayer.seekTo(timing)
             state = State.Playing // in case we were paused
           }
           updateNotification()
@@ -725,6 +788,10 @@ class AudioService : Service(), Player.Listener {
   }
 
   private fun processStopRequest(force: Boolean = false) {
+    if (isCasting) {
+      isCasting = false
+      withCast { it.stop() }
+    }
     setState(PlaybackStateCompat.STATE_STOPPED)
     serviceHandler.removeMessages(MSG_UPDATE_AUDIO_POS)
     currentWord = null
@@ -831,6 +898,8 @@ class AudioService : Service(), Player.Listener {
    */
   private fun configAndStartExoPlayer() {
     Timber.d("configAndStartExoPlayer()")
+    // while casting, the speaker plays; the phone's own player must stay silent
+    if (isCasting) return
 
     val player = player ?: return
 
@@ -902,6 +971,36 @@ class AudioService : Service(), Player.Listener {
       val localAudioQueue = audioQueue
       val localAudioRequest = audioRequest
 
+      // A speaker is connected: send this ayah to it first. This runs before the local-file
+      // check, so the speaker keeps going even when the next file isn't downloaded.
+      // (Repeat separators and ayah timing aren't handled on the speaker yet.)
+      if (castPlayer == null && CastAvailability.isPlayServicesAvailable(this)) {
+        ContextCompat.getMainExecutor(this).execute {
+          runCatching { ensureCastPlayer(CastContext.getSharedInstance(this)) }
+        }
+      }
+      val cast = castPlayer
+      val castUrl = castableUrl()
+      if (cast?.isCastSessionAvailable == true && castUrl != null) {
+        isCasting = true
+        setPhoneMediaControlsVisible(false)
+        startCastSync()
+        player?.pause()
+        castLoadedSura = audioQueue?.getCurrentSura() ?: -1
+        castLoadedGapless = audioRequest?.isGapless() == true
+        val castItem = castMediaItem(castUrl)
+        // gapless surahs start at the ayah's position inside the surah file
+        val startMs = if (timings != null) getSeekPosition(false).coerceAtLeast(0L) else 0L
+        castItemReady = false
+        ContextCompat.getMainExecutor(this).execute {
+          cast.setMediaItem(castItem, startMs)
+          cast.prepare()
+          cast.play()
+        }
+        isCasting = true
+        return
+      }
+
       val url = audioQueue?.getUrl()
       if (localAudioRequest == null || localAudioQueue == null || url == null) {
         processStopRequest(true) // stop everything!
@@ -971,6 +1070,296 @@ class AudioService : Service(), Player.Listener {
     }
   }
 
+  /** Every half second while casting, reads the speaker's position and syncs the ayah. */
+  private val castPositionPoller = object : Runnable {
+    override fun run() {
+      if (isServiceDestroyed || !isCasting) return
+      val cast = castPlayer
+      if (cast != null) {
+        // reading the Cast player must happen on the main thread
+        ContextCompat.getMainExecutor(this@AudioService).execute {
+          val position = cast.currentPosition
+          serviceHandler.post { syncAyahWithSpeaker(position) }
+        }
+      }
+      serviceHandler.postDelayed(this, 500L)
+    }
+  }
+
+  private fun startCastSync() {
+    serviceHandler.removeCallbacks(castPositionPoller)
+    serviceHandler.post(castPositionPoller)
+  }
+
+  /**
+   * For a gapless surah file, the speaker's position tells us the current ayah. Keep the
+   * phone's queue and highlight on that ayah, so Previous and Next start from the right place.
+   */
+  private fun syncAyahWithSpeaker(positionMs: Long) {
+    val request = audioRequest ?: return
+    val localQueue = audioQueue ?: return
+    // wait until the speaker reports the new file as ready, or its position is still the old one
+    if (!isCasting || !request.isGapless() || !castItemReady || castWantsReload) return
+    val sura = localQueue.getCurrentSura()
+    val timings = gaplessSuraData
+    val count = timings.ayahTimings.size()
+    if (gaplessSura != sura || count == 0) return
+    val ayah = CastPositions.ayahAt(positionMs, { timings.ayahTimings[it] }, count)
+    val current = localQueue.getCurrentAyah()
+    if (ayah == current) return
+    if (ayah < current) {
+      // the speaker went back: follow it without touching the repeat counts
+      localQueue.playAt(sura, ayah, true)
+      notifyAyahChanged()
+    } else {
+      castAtAyahBoundary(sura, current, ayah)
+    }
+  }
+
+  /**
+   * While casting, the speaker's media panel is the one to use, so the phone's own media
+   * controls are hidden. Google's Cast session shows its own panel. (Temporary: the proper fix
+   * moves to a Media3 session, see the follow-up plan item.)
+   */
+  private fun setPhoneMediaControlsVisible(visible: Boolean) {
+    serviceHandler.post {
+      mediaSession.isActive = visible
+      // drop the media card from the phone's playback notification while casting
+      val builder = notificationBuilder
+      if (builder != null) {
+        builder.setStyle(
+          if (visible) {
+            androidx.media.app.NotificationCompat.MediaStyle()
+              .setShowActionsInCompactView(0, 1, 2)
+              .setMediaSession(mediaSession.sessionToken)
+          } else {
+            null
+          }
+        )
+        notificationManager.notify(NOTIFICATION_ID, builder.build())
+      }
+    }
+  }
+
+  /**
+   * Moves the speaker to the ayah the queue points at. A gapless surah seeks inside its file;
+   * anything else loads the file for that ayah. A press during a load waits, and the latest
+   * ayah loads once the speaker is ready.
+   */
+  private fun castLoadIntendedAyah(force: Boolean = false) {
+    val request = audioRequest ?: return
+    val queue = audioQueue ?: return
+    // force is for the end of a file: the speaker is idle then, but nothing is loading
+    if (!castItemReady && !force) {
+      castWantsReload = true
+      return
+    }
+    val sura = queue.getCurrentSura()
+    val ayah = queue.getCurrentAyah()
+    // a finished speaker can't seek, so after the end of a file, always reload instead
+    if (!force && request.isGapless() && castLoadedGapless && castLoadedSura == sura &&
+      gaplessSura == sura
+    ) {
+      val timing = getSeekPosition(false)
+      if (timing > -1) {
+        withCast { it.seekTo(timing) }
+        return
+      }
+    }
+    val url = castableUrl() ?: return
+    castItemReady = false
+    val dbPath = request.audioPathInfo.gaplessDatabase
+    scope.launch {
+      val startMs = if (request.isGapless() && dbPath != null) {
+        updateGaplessData(dbPath, sura)
+        getSeekPosition(false).coerceAtLeast(0L)
+      } else {
+        0L
+      }
+      loadCastItem(url, startMs, sura, request.isGapless())
+    }
+  }
+
+  private fun loadCastItem(url: String, startMs: Long, sura: Int, gapless: Boolean) {
+    val cast = castPlayer ?: return
+    castLoadedSura = sura
+    castLoadedGapless = gapless
+    val item = castMediaItem(url)
+    ContextCompat.getMainExecutor(this).execute {
+      cast.setMediaItem(item, startMs)
+      cast.prepare()
+      cast.play()
+    }
+  }
+
+  /**
+   * The speaker moved from the finished ayah into the next one. Apply the phone's rules:
+   * a verse repeat jumps back to the finished ayah, a range repeat jumps to the range start,
+   * and otherwise the queue moves on to the next ayah.
+   */
+  private fun castAtAyahBoundary(sura: Int, finished: Int, next: Int) {
+    val queue = audioQueue ?: return
+    if (!queue.playAt(sura, next, false)) {
+      // the requested range ended with no repeat left, so playback stops, as on the phone
+      processStopRequest(true)
+      return
+    }
+    val nowSura = queue.getCurrentSura()
+    val nowAyah = queue.getCurrentAyah()
+    when {
+      nowSura == sura && nowAyah == finished -> {
+        // verse repeat: play the finished ayah again from its start
+        val start = gaplessSuraData.ayahTimings[finished]
+        withCast { it.seekTo(start) }
+      }
+      nowSura == sura && nowAyah == next -> notifyAyahChanged()
+      else -> {
+        // a range repeat went to a different ayah: load that one on the speaker
+        castLoadIntendedAyah(force = true)
+      }
+    }
+  }
+
+  /** Runs a call on the Cast player, on the main thread the Cast library requires. */
+  private fun withCast(block: (CastPlayer) -> Unit) {
+    val cast = castPlayer ?: return
+    ContextCompat.getMainExecutor(this).execute { block(cast) }
+  }
+
+  /** Creates the CastPlayer once, and routes its speaker events to this service. */
+  private fun ensureCastPlayer(castContext: CastContext) {
+    if (castPlayer != null) return
+    castPlayer = CastPlayer(castContext).apply {
+      setSessionAvailabilityListener(object : SessionAvailabilityListener {
+        override fun onCastSessionAvailable() = startCasting()
+        override fun onCastSessionUnavailable() = stopCasting()
+      })
+      // when the speaker finishes a file, advance to the next ayah, as the phone does
+      addListener(object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+          if (isServiceDestroyed) return
+          // while casting, the speaker's play/pause state drives the bar
+          serviceHandler.post {
+            if (isCasting) {
+              state = if (isPlaying) State.Playing else State.Paused
+              updateAudioPlaybackStatus()
+            }
+          }
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+          Timber.e(error, "Cast player error")
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+          if (isServiceDestroyed) return
+          // the speaker also goes IDLE while a new file loads, so IDLE only counts as the end
+          // after the current file has been ready
+          when (playbackState) {
+            Player.STATE_READY -> {
+              castItemReady = true
+              if (castWantsReload) {
+                castWantsReload = false
+                serviceHandler.post { castLoadIntendedAyah() }
+              }
+            }
+            Player.STATE_IDLE, Player.STATE_ENDED -> if (isCasting && castItemReady) {
+              castItemReady = false
+              serviceHandler.post { onPlayerCompleted() }
+            }
+          }
+        }
+      })
+    }
+  }
+
+  /**
+   * The media item sent to the speaker. The title is the surah name only: changing the
+   * title mid-recitation would reload the speaker, so it only changes when the surah does.
+   */
+  private fun castMediaItem(url: String): MediaItem {
+    val sura = audioQueue?.getCurrentSura()
+    val surahName = if (sura == null) "" else quranDisplayData.getSuraName(this, sura, true)
+    val reciterName = audioRequest?.qari?.name.orEmpty()
+    // the Default Media Receiver shows the title only, so the reciter goes in the title too
+    val title = listOf(surahName, reciterName).filter { it.isNotEmpty() }.joinToString(" - ")
+    val metadata = MediaMetadata.Builder()
+      .setTitle(title)
+      .setArtist(reciterName)
+      .build()
+    return MediaItem.Builder().setUri(url).setMediaMetadata(metadata).build()
+  }
+
+  /**
+   * The internet (streaming) URL for the current ayah, or null when this reciter has no
+   * streaming URL. Built from the reciter's URL format, so downloaded files are ignored.
+   */
+  private fun castableUrl(): String? {
+    val request = audioRequest ?: return null
+    val queue = audioQueue ?: return null
+    // the file type this ayah uses (usually mp3 or opus), taken from the current file
+    val extension = (queue.getUrl() ?: return null).substringAfterLast('.', "mp3")
+    val base = try {
+      request.qari.url(extension)
+    } catch (e: IllegalArgumentException) {
+      return null
+    }
+    if (!base.startsWith("http://") && !base.startsWith("https://")) return null
+    return CastPositions.streamUrl(
+      base, extension, request.isGapless(), queue.getCurrentSura(), queue.getCurrentAyah()
+    )
+  }
+
+  /** Hands playback from this phone to the Cast device, at the same position. */
+  private fun startCasting() {
+    val cast = castPlayer ?: return
+    // the phone's ExoPlayer lives on the service thread, so the work happens there
+    serviceHandler.post {
+      val url = castableUrl()
+      if (url == null) {
+        // downloaded-only audio can't be reached by the speaker, so it stays on the phone
+        Timber.w("Cast: current audio can't be streamed, so it stays on the phone")
+        return@post
+      }
+      val localPlayer = player
+      val position = localPlayer?.currentPosition ?: 0L
+      val wasPlaying = localPlayer?.isPlaying == true
+      isCasting = true
+      setPhoneMediaControlsVisible(false)
+      startCastSync()
+      localPlayer?.pause()
+      // the Cast player must be called from the main (UI) thread
+      castLoadedSura = audioQueue?.getCurrentSura() ?: -1
+      castLoadedGapless = audioRequest?.isGapless() == true
+      val castItem = castMediaItem(url)
+      castItemReady = false
+      ContextCompat.getMainExecutor(this).execute {
+        cast.setMediaItem(castItem, position)
+        cast.prepare()
+        if (wasPlaying) cast.play()
+      }
+    }
+  }
+
+  /** Hands playback back from the Cast device to this phone, at the same position. */
+  private fun stopCasting() {
+    val cast = castPlayer ?: return
+    if (!isCasting) return
+    val position = cast.currentPosition
+    val wasPlaying = cast.isPlaying
+    cast.stop()
+    isCasting = false
+    castWantsReload = false
+    setPhoneMediaControlsVisible(true)
+    serviceHandler.post {
+      val url = castableUrl() ?: return@post
+      val localPlayer = makeOrResetExoPlayer()
+      localPlayer.setMediaSource(buildMediaSource(url.toUri()), position)
+      localPlayer.prepare()
+      if (wasPlaying) localPlayer.play()
+    }
+  }
+
   private fun setState(state: Int) {
     var position: Long = 0
     val localPlayer = player
@@ -1033,7 +1422,8 @@ class AudioService : Service(), Player.Listener {
       }
       Player.STATE_ENDED -> {
         Timber.d("Player ended")
-        onPlayerCompleted()
+        // while casting, the speaker's end event moves the queue, not the phone's player
+        if (!isCasting) onPlayerCompleted()
       }
       Player.STATE_BUFFERING -> {
         Timber.d("Player buffering")
@@ -1063,6 +1453,8 @@ class AudioService : Service(), Player.Listener {
 
   // Called when the player starts or stops playing
   override fun onIsPlayingChanged(isPlaying: Boolean) {
+    // while casting, the phone's own player is paused, so it must not change the bar
+    if (isCasting) return
     // Ensure UI stays in sync with actual ExoPlayer state changes
     // Only update state if it's a legitimate transition
     if (isPlaying && state == State.Paused) {
@@ -1099,8 +1491,22 @@ class AudioService : Service(), Player.Listener {
     }
   }
 
+  /**
+   * Moves the queue on after the speaker finishes a file. Verse repeats, range repeats, and the
+   * "play selected" limit all work as they do on the phone.
+   */
+  private fun castAdvanceQueue(): Boolean {
+    val queue = audioQueue ?: return false
+    return queue.playNextAyah(false)
+  }
+
   private fun onPlayerCompleted() {
     Timber.d("onPlayerCompleted")
+    if (isCasting) {
+      // the speaker finished a file: move the queue on (repeats included), then load it there
+      if (castAdvanceQueue()) castLoadIntendedAyah(force = true) else processStopRequest(true)
+      return
+    }
     // The exo player finished playing the current file, so
     // we go ahead and start the next.
     if (playerOverride) {
@@ -1118,7 +1524,7 @@ class AudioService : Service(), Player.Listener {
           // is played instead of skipping straight to ayah 1 (ayahTimings[1]).
           val seekPosition = getSeekPosition(false)
           if (seekPosition > -1) {
-            player?.seekTo(seekPosition)
+            if (isCasting) withCast { it.seekTo(seekPosition) } else player?.seekTo(seekPosition)
           }
         } else {
           // we actually switched to a different ayah - so if the
@@ -1251,7 +1657,7 @@ class AudioService : Service(), Player.Listener {
         .setWhen(0) // older platforms seem to ignore setShowWhen(false)
         .setLargeIcon(icon)
         .setStyle(
-          androidx.media.app.NotificationCompat.MediaStyle()
+          if (isCasting) null else androidx.media.app.NotificationCompat.MediaStyle()
             .setShowActionsInCompactView(0, 1, 2)
             .setMediaSession(mediaSession.sessionToken)
         )
@@ -1314,7 +1720,7 @@ class AudioService : Service(), Player.Listener {
         .setWhen(0)
         .setLargeIcon(notificationIcon)
         .setStyle(
-          androidx.media.app.NotificationCompat.MediaStyle()
+          if (isCasting) null else androidx.media.app.NotificationCompat.MediaStyle()
             .setShowActionsInCompactView(0, 1)
             .setMediaSession(mediaSession.sessionToken)
         )
@@ -1352,12 +1758,17 @@ class AudioService : Service(), Player.Listener {
   }
 
   override fun onDestroy() {
+    isServiceDestroyed = true
     compositeDisposable.clear()
     // Service is being killed, so make sure we release our resources
     serviceHandler.removeCallbacksAndMessages(null)
     serviceLooper.quitSafely()
     state = State.Stopped
     relaxResources(true, true)
+    // Don't release the CastPlayer: releasing it ends the speaker session.
+    // Clear the listener so this service isn't kept in memory by it.
+    castPlayer?.setSessionAvailabilityListener(null)
+    castPlayer = null
     mediaSession.release()
     timingRepository.clear()
     scope.cancel()
