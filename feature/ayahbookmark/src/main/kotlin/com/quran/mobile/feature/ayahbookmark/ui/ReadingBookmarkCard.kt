@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,15 +29,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
+import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkStack
+import com.quran.labs.androidquran.common.ui.core.icons.BookmarkIcon
+import com.quran.labs.androidquran.common.ui.core.icons.BookmarkOutlineIcon
 import com.quran.mobile.feature.ayahbookmark.R
-import com.quran.mobile.feature.ayahbookmark.ui.icons.BookmarkIcon
-import com.quran.mobile.feature.ayahbookmark.ui.icons.BookmarkOutlineIcon
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
@@ -186,22 +185,7 @@ private fun OtherReadingBookmarksRow(
       .padding(horizontal = 14.dp, vertical = 11.dp),
     verticalAlignment = Alignment.CenterVertically
   ) {
-    // the remaining pins, overlapping like a stack of cards, each one showing whether it is placed
-    Row(
-      verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier.width(others.stackWidth())
-    ) {
-      others.forEachIndexed { index, bookmark ->
-        Icon(
-          imageVector = if (bookmark is EmptyReadingBookmark) BookmarkOutlineIcon else BookmarkIcon,
-          contentDescription = null,
-          tint = colorResource(ReadingBookmarkSlots[bookmark.slot].colorResourceId),
-          modifier = Modifier
-            .offset(x = -GlyphOverlap * index)
-            .size(GlyphSize)
-        )
-      }
-    }
+    ReadingBookmarkStack(others)
 
     Text(
       text = stringResource(R.string.ayahbookmark_other_reading_bookmark),
@@ -222,8 +206,3 @@ private fun OtherReadingBookmarksRow(
 }
 
 private val ButtonContentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-private val GlyphSize = 14.dp
-private val GlyphOverlap = 5.dp
-
-private fun ImmutableList<ReadingBookmark>.stackWidth(): Dp =
-  if (isEmpty()) 0.dp else GlyphSize * size - GlyphOverlap * (size - 1)

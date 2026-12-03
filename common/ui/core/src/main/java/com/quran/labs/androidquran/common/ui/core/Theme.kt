@@ -89,6 +89,7 @@ object QuranIcons {
   val CheckCircle: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.CheckCircle
   val ChevronRight: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ChevronRight
   val Close: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Close
+  val CollectionsBookmark: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.CollectionsBookmark
   val ContentCopy: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ContentCopy
   val ErrorOutline: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ErrorOutline
   val ExpandMore: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ExpandMore

@@ -40,10 +40,10 @@ import androidx.compose.ui.unit.dp
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
+import com.quran.labs.androidquran.common.ui.core.icons.BookmarkIcon
+import com.quran.labs.androidquran.common.ui.core.icons.BookmarkOutlineIcon
 import com.quran.mobile.feature.ayahbookmark.R
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.state.ReadingBookmarkSlotItem
-import com.quran.mobile.feature.ayahbookmark.ui.icons.BookmarkIcon
-import com.quran.mobile.feature.ayahbookmark.ui.icons.BookmarkOutlineIcon
 
 @Composable
 internal fun ReadingBookmarkSlotRow(
