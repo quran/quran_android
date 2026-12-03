@@ -80,23 +80,3 @@ internal val HighlightIcon: ImageVector by lazy {
     }
   }.build()
 }
-
-internal val NoHighlightIcon: ImageVector by lazy {
-  ImageVector.Builder(
-    name = "AyahBookmarkNoHighlight",
-    defaultWidth = IconDimension.dp,
-    defaultHeight = IconDimension.dp,
-    viewportWidth = IconDimension,
-    viewportHeight = IconDimension
-  ).apply {
-    path(
-      fill = null,
-      stroke = SolidColor(Color.Black),
-      strokeLineWidth = 2f,
-      strokeLineCap = StrokeCap.Round
-    ) {
-      moveTo(6f, 18f)
-      lineTo(18f, 6f)
-    }
-  }.build()
-}

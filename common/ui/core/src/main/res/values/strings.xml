@@ -18,6 +18,7 @@
   <string name="old_page_bookmarks">Old Page Bookmarks</string>
 
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">None</string>
   <string name="highlight_color_yellow">Yellow</string>
   <string name="highlight_color_green">Green</string>
   <string name="highlight_color_blue">Blue</string>

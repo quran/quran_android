@@ -5,6 +5,7 @@
     <item quantity="other">컬렉션 %d개</item>
   </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">없음</string>
   <string name="highlight_color_yellow">노랑</string>
   <string name="highlight_color_green">초록</string>
   <string name="highlight_color_blue">파랑</string>
