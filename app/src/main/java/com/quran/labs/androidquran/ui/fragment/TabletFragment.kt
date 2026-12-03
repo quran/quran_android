@@ -13,7 +13,8 @@ import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.selection.AyahSelection
+import com.quran.data.model.selection.SelectionIndicator.SelectedPointPosition
+import com.quran.data.model.selection.selectionIndicator
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.presenter.quran.QuranPagePresenter
 import com.quran.labs.androidquran.presenter.quran.QuranPageScreen
@@ -480,22 +481,8 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
   }
 
   override fun onScrollChanged(y: Float) {
-    if (isVisible) {
-      val views = arrayOf(rightTranslation, leftTranslation)
-      for (view in views) {
-        if (view != null) {
-          val ayahSelection = readingEventPresenter.currentAyahSelection()
-          if (ayahSelection is AyahSelection.Ayah) {
-            val (suraAyah) = ayahSelection
-            readingEventPresenter.onAyahSelection(
-              AyahSelection.Ayah(
-                suraAyah,
-                view.getToolbarPosition(suraAyah.sura, suraAyah.ayah)
-              )
-            )
-          }
-        }
-      }
+    if (isVisible && readingEventPresenter.currentAyahSelection().selectionIndicator() is SelectedPointPosition) {
+      endAyahMode()
     }
   }
 

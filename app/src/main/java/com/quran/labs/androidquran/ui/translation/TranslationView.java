@@ -59,26 +59,11 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     translationRecycler.setAdapter(translationAdapter);
     addView(translationRecycler, LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
     translationRecycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
-      boolean isDragging = false;
-
-      @Override
-      public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-        super.onScrolled(recyclerView, dx, dy);
-
-        // do not modify the RecyclerView from this method or any method called from
-        // the onScrolled listener, since most modification methods cannot be called
-        // while the RecyclerView is computing layout or scrolling
-        if (selectedAyah != null && isDragging) {
-          updateAyahToolBarPosition();
-        }
-      }
-
       @Override
       public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
         super.onScrollStateChanged(recyclerView, newState);
-        isDragging = newState == RecyclerView.SCROLL_STATE_DRAGGING;
-        if (selectedAyah != null && newState == RecyclerView.SCROLL_STATE_IDLE) {
-          updateAyahToolBarPosition();
+        if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+          pageController.onScrollChanged(0);
         }
       }
     });
@@ -264,46 +249,15 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     return SelectionIndicator.None.INSTANCE;
   }
 
-  public SelectionIndicator getToolbarPosition() {
-    int[] versePopupPosition = translationAdapter.getSelectedVersePopupPosition();
-    if (versePopupPosition != null) {
-      return getToolbarPosition(versePopupPosition);
-    }
-    return SelectionIndicator.None.INSTANCE;
-  }
-
   private SelectionIndicator getToolbarPosition(int[] versePopupPosition) {
-    // for dual screen tablet mode, we need to add the view's x (so clicks on the
-    // right page properly show on the right page and not on the left one).
-    final int[] positionOnScreen = new int[2];
-    getLocationOnScreen(positionOnScreen);
-    final int xOffset = positionOnScreen[0];
-
+    final int[] location = new int[2];
+    getLocationInWindow(location);
     return new SelectionIndicator.SelectedPointPosition(
-        xOffset + versePopupPosition[0],
-        versePopupPosition[1],
+        location[0] + getPaddingLeft() + versePopupPosition[0],
+        location[1] + versePopupPosition[1],
         0f,
         0f
     );
-  }
-
-  /**
-   * This method updates the toolbar position when an ayah is selected
-   * This method is called from the onScroll listener, and as thus must make sure not to ask
-   * the RecyclerView to change anything (otherwise, it will result in a crash, as methods to
-   * update the RecyclerView cannot be called amidst scrolling or computing of a layout).
-   */
-  private void updateAyahToolBarPosition() {
-    final SelectionIndicator position = getToolbarPosition();
-    if (position instanceof SelectionIndicator.SelectedPointPosition) {
-      final SelectionIndicator.SelectedPointPosition selectedPointPosition =
-          (SelectionIndicator.SelectedPointPosition) position;
-      if (selectedPointPosition.getY() > getHeight() || selectedPointPosition.getY() < 0) {
-        hideMenu();
-      } else {
-        pageController.onScrollChanged(0);
-      }
-    }
   }
 
   @Override

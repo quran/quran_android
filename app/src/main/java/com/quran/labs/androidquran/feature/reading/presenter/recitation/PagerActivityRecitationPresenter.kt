@@ -11,11 +11,9 @@ import androidx.lifecycle.LifecycleOwner
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.selection.startSuraAyah
-import com.quran.labs.androidquran.common.toolbar.R
 import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.ui.helpers.SlidingPagerAdapter
 import com.quran.labs.androidquran.ui.listener.AudioBarRecitationListener
-import com.quran.page.common.toolbar.AyahToolBar
 import com.quran.reading.common.ReadingEventPresenter
 import com.quran.recitation.events.RecitationEventPresenter
 import com.quran.recitation.events.RecitationSelection
@@ -44,7 +42,6 @@ class PagerActivityRecitationPresenter @Inject constructor(
   class Bridge(
     val isDualPageVisible: () -> Boolean,
     val currentPage: () -> Int,
-    val ayahToolBar: () -> AyahToolBar?,
     val ensurePage: (ayah: SuraAyah) -> Unit,
     val showSlider: (sliderPage: Int) -> Unit,
   )
@@ -88,11 +85,6 @@ class PagerActivityRecitationPresenter @Inject constructor(
   }
 
   private fun subscribe() {
-    // Handle Changes to Recitation Enabled
-    recitationPresenter.isRecitationEnabledFlow()
-      .onEach { onRecitationEnabledStateChanged(it) }
-      .launchIn(scope)
-
     // Recitation Events
     recitationEventPresenter.recitationChangeFlow
       .onEach { onRecitationChange(it) }
@@ -119,15 +111,6 @@ class PagerActivityRecitationPresenter @Inject constructor(
   }
 
   // Recitation Events
-
-  private fun onRecitationEnabledStateChanged(isEnabled: Boolean) {
-    bridge.ayahToolBar()?.apply {
-      if (isRecitationEnabled != isEnabled) {
-        isRecitationEnabled = isEnabled
-        setMenuItemVisibility(R.id.cab_recite_from_here, isEnabled)
-      }
-    }
-  }
 
   private fun onRecitationChange(ayah: SuraAyah) {
     val curAyah = recitationEventPresenter.recitationSession()?.currentAyah() ?: ayah
