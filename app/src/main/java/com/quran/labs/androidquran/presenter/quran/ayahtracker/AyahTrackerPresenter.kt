@@ -21,6 +21,7 @@ import com.quran.data.model.highlight.HighlightInfo
 import com.quran.data.model.highlight.HighlightType
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
+import com.quran.data.model.selection.endSuraAyah
 import com.quran.data.model.selection.startSuraAyah
 import com.quran.labs.androidquran.common.audio.model.playback.currentPlaybackAyah
 import com.quran.labs.androidquran.common.audio.repository.AudioStatusRepository
@@ -83,7 +84,7 @@ class AyahTrackerPresenter @Inject constructor(
 
   private var items: Array<AyahTrackerItem> = emptyArray()
   private var pendingHighlightInfo: HighlightInfo? = null
-  private var lastHighlightedAyah: SuraAyah? = null
+  private var lastHighlightedSelection: Pair<SuraAyah?, SuraAyah?>? = null
   private var lastHighlightedAudioAyah: SuraAyah? = null
 
   private val isRecitationEnabled = recitationPresenter.isRecitationEnabled()
@@ -147,13 +148,13 @@ class AyahTrackerPresenter @Inject constructor(
   }
 
   private fun onAyahSelectionChanged(ayahSelection: AyahSelection) {
-    val startSuraAyah = ayahSelection.startSuraAyah()
+    val selectedAyat = ayahSelection.startSuraAyah() to ayahSelection.endSuraAyah()
 
-    // optimization - if the current ayah is still highlighted, don't issue a request
+    // optimization - if the same ayat are still highlighted, don't issue a request
     // to unhighlight.
-    if (startSuraAyah != lastHighlightedAyah) {
+    if (selectedAyat != lastHighlightedSelection) {
       unHighlightAyahs(HighlightTypes.SELECTION)
-      lastHighlightedAyah = startSuraAyah
+      lastHighlightedSelection = selectedAyat
     }
 
     when (ayahSelection) {
