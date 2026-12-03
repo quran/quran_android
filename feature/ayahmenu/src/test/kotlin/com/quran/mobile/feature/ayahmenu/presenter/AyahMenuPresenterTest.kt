@@ -174,6 +174,20 @@ class AyahMenuPresenterTest {
     }
   }
 
+  @Test fun `a range of one ayah is a single ayah`() = runTest {
+    selection.onAyahSelection(AyahSelection.AyahRange(first, first, position))
+
+    states().test {
+      val visible = awaitVisible()
+      assertThat(visible.readingBookmarks).isNotNull()
+      assertThat(visible.collectionCount).isEqualTo(0)
+
+      visible.eventSink(AyahMenuEvent.ShowCollections)
+      assertThat(actions).containsExactly(AyahMenuAction.ShowCollections(first))
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
   @Test fun `a range omits single ayah data and ignores single ayah events`() = runTest {
     readingBookmarks.bookmarks.value = listOf(pin(first, ReadingBookmarkType.RED, 1))
     collections.collections.value = listOf(collection("first", first))
