@@ -33,6 +33,9 @@ class ReadingEventPresenter @Inject constructor(private val quranInfo: QuranInfo
   val detailsPanelFlow: Flow<Boolean> = detailsPanelInternalFlow.asSharedFlow()
   val ayahSelectionFlow: StateFlow<AyahSelection> = ayahSelectionInternalFlow.asStateFlow()
 
+  val isDetailsPanelOpen: Boolean
+    get() = detailsPanelInternalFlow.value
+
   fun onClick() {
     clicksInternalFlow.tryEmit(Unit)
   }
