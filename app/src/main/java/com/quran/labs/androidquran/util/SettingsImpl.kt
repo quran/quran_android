@@ -73,6 +73,10 @@ class SettingsImpl @Inject constructor(
     }
   }
 
+  override suspend fun appTheme(): String {
+    return quranSettings.currentTheme()
+  }
+
   override suspend fun pageTextBrightness(): Int {
     return quranSettings.pageTextBrightness
   }

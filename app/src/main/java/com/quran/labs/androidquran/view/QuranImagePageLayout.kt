@@ -1,6 +1,7 @@
 package com.quran.labs.androidquran.view
 
 import android.content.Context
+import android.graphics.Color
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
@@ -49,16 +50,16 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
   override fun updateView(quranSettings: QuranSettings) {
     super.updateView(quranSettings)
     if (resolvedNightMode) {
-      imageView.setNightMode(
+      imageView.setNightModeWithBackgroundColor(
         true,
         resolvedTextBrightness,
-        quranSettings.nightModeBackgroundBrightness
+        resolvedPageBgColor
       )
     } else {
-      imageView.setNightMode(
+      imageView.setNightModeWithBackgroundColor(
         false,
         Constants.DEFAULT_NIGHT_MODE_TEXT_BRIGHTNESS,
-        Constants.DEFAULT_NIGHT_MODE_BACKGROUND_BRIGHTNESS
+        Color.BLACK
       )
     }
   }
