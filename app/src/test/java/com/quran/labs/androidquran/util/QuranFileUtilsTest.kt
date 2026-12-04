@@ -97,9 +97,27 @@ class QuranFileUtilsTest {
 
   @Test
   fun `getPageFileName formats three digit zero padded filenames`() {
+    assertThat(QuranFileUtils.getPageFileName(0)).isEqualTo("page000.png")
     assertThat(QuranFileUtils.getPageFileName(1)).isEqualTo("page001.png")
+    assertThat(QuranFileUtils.getPageFileName(9)).isEqualTo("page009.png")
     assertThat(QuranFileUtils.getPageFileName(10)).isEqualTo("page010.png")
+    assertThat(QuranFileUtils.getPageFileName(99)).isEqualTo("page099.png")
+    assertThat(QuranFileUtils.getPageFileName(100)).isEqualTo("page100.png")
     assertThat(QuranFileUtils.getPageFileName(604)).isEqualTo("page604.png")
+    assertThat(QuranFileUtils.getPageFileName(1000)).isEqualTo("page1000.png")
+  }
+
+  @Test
+  fun `hasPageImageOnDisk reflects local file presence accurately`() {
+    val quranFileUtils = quranFileUtils(ayahInfoDirectory = "new_madani/databases")
+    val width = "_1024"
+    val filename = QuranFileUtils.getPageFileName(1)
+    assertThat(quranFileUtils.hasPageImageOnDisk(width, filename)).isFalse()
+
+    val imagesDir = quranFileUtils.getQuranImagesDirectory(width)
+    imagesDir.mkdirs()
+    File(imagesDir, filename).writeBytes(byteArrayOf(1, 2, 3))
+    assertThat(quranFileUtils.hasPageImageOnDisk(width, filename)).isTrue()
   }
 
   @Test

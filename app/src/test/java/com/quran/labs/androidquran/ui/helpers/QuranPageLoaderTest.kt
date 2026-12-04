@@ -14,6 +14,7 @@ import com.quran.labs.androidquran.fakes.FakePageProvider
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
 import okhttp3.OkHttpClient
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +33,13 @@ class QuranPageLoaderTest {
 
   @Before
   fun setUp() {
+    PageBitmapCache.clear()
     File(context.filesDir, "quran_android").deleteRecursively()
+  }
+
+  @After
+  fun tearDown() {
+    PageBitmapCache.clear()
   }
 
   @Test
@@ -125,5 +132,91 @@ class QuranPageLoaderTest {
     assertThat(response.sourceHeight).isEqualTo(320)
     assertThat(response.bitmap).isNotNull()
     response.bitmap?.recycle()
+  }
+
+  @Test
+  fun `PageBitmapCache enforces exclusive ownership and clears safely on BitmapPoolTrimRegistry`() {
+    val bitmaps = (1..4).map { Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888) }
+    for (i in 0 until 4) {
+      val accepted = PageBitmapCache.put(
+        key = PageBitmapCache.Key("_1024", i + 1, 1080),
+        bitmap = bitmaps[i],
+        sourceWidth = 16,
+        sourceHeight = 16
+      )
+      assertThat(accepted).isTrue()
+    }
+
+    // Bounded to MAX_ENTRIES = 3; oldest (page 1) evicted.
+    assertThat(PageBitmapCache.sizeForTest()).isEqualTo(3)
+    assertThat(PageBitmapCache.contains(PageBitmapCache.Key("_1024", 1, 1080))).isFalse()
+
+    // Taking transfers exclusive ownership to caller so trim cannot recycle the taken bitmap.
+    val taken = PageBitmapCache.take(PageBitmapCache.Key("_1024", 4, 1080))
+    assertThat(taken).isNotNull()
+    assertThat(taken!!.bitmap).isSameInstanceAs(bitmaps[3])
+    assertThat(PageBitmapCache.sizeForTest()).isEqualTo(2)
+
+    PageBitmapCache.clear()
+    assertThat(PageBitmapCache.sizeForTest()).isEqualTo(0)
+    assertThat(taken.bitmap.isRecycled).isFalse()
+    taken.bitmap.recycle()
+  }
+
+  @Test
+  fun `releasePageBitmapToCache serves subsequent loadPages from memory without disk file`() {
+    val pageProvider = object : PageProvider by FakePageProvider() {
+      override fun getImagesDirectoryName(): String = "images"
+    }
+    val display = context.getSystemService(DisplayManager::class.java)
+      .getDisplay(Display.DEFAULT_DISPLAY)!!
+    val screenInfo = QuranScreenInfo(
+      context, display, pageProvider.getPageSizeCalculator(DisplaySize(0, 0))
+    )
+    val quranFileUtils = QuranFileUtils(context, pageProvider, screenInfo)
+    val width = "_1024"
+    val imagesDir = quranFileUtils.getQuranImagesDirectory(width)
+    imagesDir.mkdirs()
+
+    val pageFile = File(imagesDir, QuranFileUtils.getPageFileName(1))
+    val sourceBmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+    FileOutputStream(pageFile).use { out ->
+      sourceBmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+    }
+    sourceBmp.recycle()
+
+    val loader = QuranPageLoader(
+      activityContext = context,
+      appContext = context,
+      okHttpClient = OkHttpClient.Builder().build(),
+      imageWidth = width,
+      quranScreenInfo = screenInfo,
+      quranFileUtils = quranFileUtils,
+    )
+
+    val firstObserver = loader.loadPages(arrayOf(1)).test()
+    assertThat(firstObserver.await(5, TimeUnit.SECONDS)).isTrue()
+    firstObserver.assertNoErrors()
+    val firstResponse = firstObserver.values().single()
+    val loadedBitmap = firstResponse.bitmap!!
+
+    // Delete file from disk and return bitmap to cache; subsequent load must hit memory directly.
+    assertThat(pageFile.delete()).isTrue()
+    assertThat(
+      loader.releasePageBitmapToCache(
+        page = 1,
+        bitmap = loadedBitmap,
+        sourceWidth = firstResponse.sourceWidth,
+        sourceHeight = firstResponse.sourceHeight
+      )
+    ).isTrue()
+
+    val secondObserver = loader.loadPages(arrayOf(1)).test()
+    assertThat(secondObserver.await(5, TimeUnit.SECONDS)).isTrue()
+    secondObserver.assertNoErrors()
+    val secondResponse = secondObserver.values().single()
+    assertThat(secondResponse.isSuccessful).isTrue()
+    assertThat(secondResponse.bitmap).isSameInstanceAs(loadedBitmap)
+    loadedBitmap.recycle()
   }
 }

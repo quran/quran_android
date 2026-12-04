@@ -733,6 +733,34 @@ class BookmarksDaoImplTest {
       .isSameInstanceAs(flowUpdated.first { it.sura == 2 && it.ayah == 255 })
   }
 
+  @Test
+  fun `constructing BookmarksDaoImpl does not eagerly subscribe to collections state until observed`() = runTest {
+    var flowAccessCount = 0
+    val lazyState = object : BookmarkCollectionsState {
+      private val backing = MutableStateFlow<List<CollectionWithAyahBookmarks>?>(emptyList())
+      override val collectionsWithBookmarks: StateFlow<List<CollectionWithAyahBookmarks>?>
+        get() {
+          flowAccessCount++
+          return backing
+        }
+    }
+
+    val lazyDao = BookmarksDaoImpl(
+      quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
+      bookmarksRepository = BookmarksRepositoryImpl(database.synced),
+      collectionsRepository = CollectionsRepositoryImpl(database.synced),
+      collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced),
+      bookmarkCollectionsState = lazyState,
+      timestampProvider = timestampProvider,
+      appCoroutineScope = appCoroutineScope
+    )
+
+    assertThat(flowAccessCount).isEqualTo(0)
+    assertThat(lazyDao.bookmarksFlow().first()).isEmpty()
+    assertThat(flowAccessCount).isGreaterThan(0)
+  }
+
   /** Seeds a default-collection bookmark for tests exercising another DAO behavior. */
   private suspend fun addDefaultBookmark(suraAyah: SuraAyah) {
     val defaultCollectionId = CollectionsRepositoryImpl(database.synced)

@@ -32,6 +32,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.Collections
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 class QuranFileUtils @Inject constructor(
   @ApplicationContext context: Context,
@@ -56,6 +57,10 @@ class QuranFileUtils @Inject constructor(
   private val appContext: Context = context.applicationContext
   override val gaplessDatabaseRootUrl: String = pageProvider.getAudioDatabasesBaseUrl()
   private val recitationPath = "recitation"
+  private val cachedImagesBaseDir: File by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    File(File(appContext.filesDir, QURAN_BASE), imagesDirectory)
+  }
+  private val imagesDirCache = ConcurrentHashMap<String, File>(4)
 
   // check if the images with the given width param have a version
   // that we specify (ex if version is 3, check for a .v3 file).
@@ -183,6 +188,10 @@ class QuranFileUtils @Inject constructor(
     val decoded = decodePageBitmapFromFile(file, maxTargetWidth)
     return decoded?.let { Response(it.bitmap, 0, it.sourceWidth, it.sourceHeight) }
       ?: Response(Response.ERROR_FILE_NOT_FOUND)
+  }
+
+  internal fun hasPageImageOnDisk(widthParam: String, filename: String): Boolean {
+    return File(getQuranImagesDirectory(widthParam), filename).isFile
   }
 
   private fun writeNoMediaFile(parentDir: File): Boolean {
@@ -444,9 +453,7 @@ class QuranFileUtils @Inject constructor(
     return DecodedPageBitmap(bitmap, sourceWidth, sourceHeight)
   }
 
-  private fun isRobolectricRuntime(): Boolean {
-    return "robolectric".equals(Build.FINGERPRINT, ignoreCase = true)
-  }
+  private fun isRobolectricRuntime(): Boolean = IS_ROBOLECTRIC
 
   internal data class DecodedPageBitmap(
     val bitmap: Bitmap,
@@ -548,7 +555,7 @@ class QuranFileUtils @Inject constructor(
   }
 
   fun getQuranImagesBaseDirectory(): File {
-    return File(quranInternalBaseDirectory, imagesDirectory)
+    return cachedImagesBaseDir
   }
 
   private fun getQuranImagesDirectory(): File {
@@ -558,8 +565,9 @@ class QuranFileUtils @Inject constructor(
   fun getQuranImagesDirectory(
     widthParam: String
   ): File {
-    val base = getQuranImagesBaseDirectory()
-    return File(base, "width$widthParam")
+    return imagesDirCache.getOrPut(widthParam) {
+      File(cachedImagesBaseDir, "width$widthParam")
+    }
   }
 
   private fun recitationsDirectory(): String {
@@ -811,8 +819,16 @@ class QuranFileUtils @Inject constructor(
 
   companion object {
     private const val QURAN_BASE = "quran_android/"
+    private val IS_ROBOLECTRIC: Boolean =
+      "robolectric".equals(Build.FINGERPRINT, ignoreCase = true)
+
     @JvmStatic fun getPageFileName(p: Int): String {
-      return String.format(Locale.US, "page%03d.png", p)
+      return when {
+        p in 1..9 -> "page00$p.png"
+        p in 10..99 -> "page0$p.png"
+        p in 100..999 -> "page$p.png"
+        else -> String.format(Locale.US, "page%03d.png", p)
+      }
     }
 
     /**

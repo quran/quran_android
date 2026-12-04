@@ -76,14 +76,16 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
   private var quranPageLayout: QuranImagePageLayout? = null
   private var pooledLayoutToRelease: QuranImagePageLayout? = null
   private var currentPageBitmap: Bitmap? = null
+  private var currentPageSourceWidth = 0
+  private var currentPageSourceHeight = 0
   private var ayahCoordinatesError = false
   private var isAyahTrackerBound = false
+  private var isCoordinatesRequested = false
   private var isFragmentStarted = false
   private var deferredBindRunnable: Runnable? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setHasOptionsMenu(true)
   }
 
   override fun onResume() {
@@ -173,25 +175,38 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
   override fun onStart() {
     super.onStart()
     isFragmentStarted = true
+    isCoordinatesRequested = false
     val pagerActivity = activity as? PagerActivity
     val layout = quranPageLayout
-    if (pagerActivity != null && layout != null && pagerActivity.shouldDeferPageSecondaryBind(pageNumber)) {
+    if (pagerActivity != null && layout != null) {
       quranPagePresenter.bindImagesOnly(this)
       deferredBindRunnable?.let { layout.removeCallbacks(it) }
       val runnable = Runnable {
         deferredBindRunnable = null
         if (isFragmentStarted && isAdded && quranPageLayout != null) {
-          quranPagePresenter.loadCoordinates()
-          if (!isAyahTrackerBound) {
-            isAyahTrackerBound = true
-            ayahTrackerPresenter.bind(this)
-          }
+          bindSecondaryIfNeeded()
         }
       }
       deferredBindRunnable = runnable
-      layout.post(runnable)
+      if (pagerActivity.shouldDeferPageSecondaryBind(pageNumber)) {
+        layout.postDelayed(runnable, OFFSCREEN_SECONDARY_BIND_DELAY_MS)
+      } else {
+        layout.post(runnable)
+      }
     } else {
       quranPagePresenter.bind(this)
+      isCoordinatesRequested = true
+      isAyahTrackerBound = true
+      ayahTrackerPresenter.bind(this)
+    }
+  }
+
+  private fun bindSecondaryIfNeeded() {
+    if (!isCoordinatesRequested) {
+      isCoordinatesRequested = true
+      quranPagePresenter.loadCoordinates()
+    }
+    if (!isAyahTrackerBound) {
       isAyahTrackerBound = true
       ayahTrackerPresenter.bind(this)
     }
@@ -199,6 +214,7 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
 
   override fun onStop() {
     isFragmentStarted = false
+    isCoordinatesRequested = false
     deferredBindRunnable?.let { quranPageLayout?.removeCallbacks(it) }
     deferredBindRunnable = null
     quranPagePresenter.unbind(this)
@@ -213,6 +229,7 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
     Timber.d("cleaning up page %d", pageNumber)
     deferredBindRunnable?.let { quranPageLayout?.removeCallbacks(it) }
     deferredBindRunnable = null
+    isCoordinatesRequested = false
     ayahTrackerItems = null
     imageView?.setImageDrawable(null)
     imageView = null
@@ -223,12 +240,30 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
       pooledLayoutToRelease = layoutToPool
     }
     val bitmapToRecycle = currentPageBitmap
+    val sourceWidth = currentPageSourceWidth
+    val sourceHeight = currentPageSourceHeight
     currentPageBitmap = null
+    currentPageSourceWidth = 0
+    currentPageSourceHeight = 0
     if (bitmapToRecycle != null) {
+      val hostActivity = activity
+      val canReturnToCache = hostActivity != null &&
+        !hostActivity.isFinishing &&
+        !hostActivity.isDestroyed &&
+        ::quranPagePresenter.isInitialized
       if (::quranPagePresenter.isInitialized) {
         quranPagePresenter.resetImageState()
       }
-      PageBitmapRecycler.scheduleRecycle(bitmapToRecycle)
+      val cached = canReturnToCache &&
+        quranPagePresenter.releasePageBitmapToCache(
+          pageNumber,
+          bitmapToRecycle,
+          sourceWidth,
+          sourceHeight
+        )
+      if (!cached) {
+        PageBitmapRecycler.scheduleRecycle(bitmapToRecycle)
+      }
     }
   }
 
@@ -292,6 +327,8 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
     val targetView = imageView
     if (targetView != null) {
       currentPageBitmap = pageBitmap
+      currentPageSourceWidth = sourceWidth
+      currentPageSourceHeight = sourceHeight
       targetView.setImageDrawable(
         ScaledPageBitmapDrawable.create(resources, pageBitmap, sourceWidth, sourceHeight)
       )
@@ -300,6 +337,8 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
       }
     } else {
       currentPageBitmap = null
+      currentPageSourceWidth = 0
+      currentPageSourceHeight = 0
       quranPagePresenter.resetImageState()
       PageBitmapRecycler.scheduleRecycle(previousBitmap)
       PageBitmapRecycler.scheduleRecycle(pageBitmap)
@@ -324,7 +363,13 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
     eventType: AyahSelectedListener.EventType,
     page: Int
   ): Boolean {
-    return isVisible && ayahTrackerPresenter.handleTouchEvent(
+    if (!isVisible) return false
+    if (!isAyahTrackerBound && isFragmentStarted && isAdded) {
+      deferredBindRunnable?.let { quranPageLayout?.removeCallbacks(it) }
+      deferredBindRunnable = null
+      bindSecondaryIfNeeded()
+    }
+    return ayahTrackerPresenter.handleTouchEvent(
       requireActivity(), event, eventType,
       page, ayahCoordinatesError
     )
@@ -332,18 +377,29 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
 
   override fun handleLongPress(suraAyah: SuraAyah) {
     if (isVisible) {
+      if (!isAyahTrackerBound && isFragmentStarted && isAdded) {
+        deferredBindRunnable?.let { quranPageLayout?.removeCallbacks(it) }
+        deferredBindRunnable = null
+        bindSecondaryIfNeeded()
+      }
       ayahTrackerPresenter.onLongPress(suraAyah)
     }
   }
 
   override fun endAyahMode() {
     if (isVisible) {
+      if (!isAyahTrackerBound && isFragmentStarted && isAdded) {
+        deferredBindRunnable?.let { quranPageLayout?.removeCallbacks(it) }
+        deferredBindRunnable = null
+        bindSecondaryIfNeeded()
+      }
       ayahTrackerPresenter.endAyahMode()
     }
   }
 
   companion object {
     private const val PAGE_NUMBER_EXTRA = "pageNumber"
+    private const val OFFSCREEN_SECONDARY_BIND_DELAY_MS = 64L
 
     fun newInstance(page: Int): QuranPageFragment {
       val f = QuranPageFragment()

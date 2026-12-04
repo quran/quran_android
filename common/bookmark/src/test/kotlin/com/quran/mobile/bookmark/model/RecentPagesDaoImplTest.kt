@@ -220,6 +220,32 @@ class RecentPagesDaoImplTest {
     assertThat(countedDao.recentPages().map { it.page }).containsExactly(1, 2, 3).inOrder()
   }
 
+  @Test
+  fun `constructing RecentPagesDaoImpl does not eagerly open reading sessions flow until observed`() = runTest {
+    var flowCalls = 0
+    val spyRepo = object : ReadingSessionsRepository by repository {
+      override fun getReadingSessionsFlow(): kotlinx.coroutines.flow.Flow<List<ReadingSession>> {
+        flowCalls++
+        return repository.getReadingSessionsFlow()
+      }
+    }
+
+    val lazyDao = RecentPagesDaoImpl(
+      quranInfoProvider = { quranInfo },
+      settings = settings,
+      readingSessionsRepository = spyRepo,
+      timestampProvider = timestampProvider,
+      appCoroutineScope = appCoroutineScope
+    )
+
+    assertThat(flowCalls).isEqualTo(0)
+    lazyDao.recentPagesFlow().test {
+      assertThat(awaitItem()).isEmpty()
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertThat(flowCalls).isEqualTo(1)
+  }
+
   private class CountingReadingSessionsRepository(
     private val delegate: ReadingSessionsRepository
   ) : ReadingSessionsRepository by delegate {

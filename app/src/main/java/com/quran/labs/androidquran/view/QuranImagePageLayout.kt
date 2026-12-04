@@ -1,11 +1,11 @@
 package com.quran.labs.androidquran.view
 
 import android.content.Context
-import android.graphics.PointF
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener
 import com.quran.labs.androidquran.ui.util.PageController
 import com.quran.labs.androidquran.util.QuranSettings
@@ -20,8 +20,10 @@ import kotlin.math.hypot
 open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
 
   private lateinit var imageView: HighlightingImageView
-  private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-  private var longPressPoint: PointF? = null
+  private val touchSlop = resolveTouchSlop(context)
+  private var hasLongPressPoint = false
+  private var longPressStartX = 0f
+  private var longPressStartY = 0f
   private var isDragging = false
   private var isTouchListenerAttached = false
   private val gestureDetector: GestureDetector by lazy(LazyThreadSafetyMode.NONE) {
@@ -46,11 +48,19 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
 
   override fun updateView(quranSettings: QuranSettings) {
     super.updateView(quranSettings)
-    imageView.setNightMode(
-      quranSettings.isNightMode,
-      quranSettings.pageTextBrightness,
-      quranSettings.nightModeBackgroundBrightness
-    )
+    if (resolvedNightMode) {
+      imageView.setNightMode(
+        true,
+        resolvedTextBrightness,
+        quranSettings.nightModeBackgroundBrightness
+      )
+    } else {
+      imageView.setNightMode(
+        false,
+        Constants.DEFAULT_NIGHT_MODE_TEXT_BRIGHTNESS,
+        Constants.DEFAULT_NIGHT_MODE_BACKGROUND_BRIGHTNESS
+      )
+    }
   }
 
   override fun setPageController(controller: PageController?, pageNumber: Int, skips: Int) {
@@ -64,7 +74,7 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
   }
 
   fun resetForReuse() {
-    longPressPoint = null
+    hasLongPressPoint = false
     isDragging = false
     pageController = null
     setOnClickListener(null)
@@ -77,10 +87,10 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
 
   // GestureDetector doesn't report any movement after a long press
   private fun handleLongPressDrag(event: MotionEvent) {
-    val start = longPressPoint ?: return
+    if (!hasLongPressPoint) return
     when (event.actionMasked) {
       MotionEvent.ACTION_MOVE -> {
-        isDragging = isDragging || hypot(event.x - start.x, event.y - start.y) > touchSlop
+        isDragging = isDragging || hypot(event.x - longPressStartX, event.y - longPressStartY) > touchSlop
         if (isDragging) {
           pageController?.handleTouchEvent(
             event,
@@ -90,7 +100,7 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
         }
       }
       MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-        longPressPoint = null
+        hasLongPressPoint = false
         isDragging = false
         pageController?.handleTouchEvent(
           event,
@@ -121,13 +131,29 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
     }
 
     override fun onLongPress(event: MotionEvent) {
-      longPressPoint = PointF(event.x, event.y)
+      hasLongPressPoint = true
+      longPressStartX = event.x
+      longPressStartY = event.y
       imageView.parent?.requestDisallowInterceptTouchEvent(true)
       pageController?.handleTouchEvent(
         event,
         AyahSelectedListener.EventType.LONG_PRESS,
         pageNumber
       )
+    }
+  }
+
+  private companion object {
+    private var cachedTouchSlopDensityDpi: Int = -1
+    private var cachedTouchSlop: Int = 0
+
+    private fun resolveTouchSlop(context: Context): Int {
+      val dpi = context.resources.displayMetrics.densityDpi
+      if (cachedTouchSlopDensityDpi != dpi || cachedTouchSlop <= 0) {
+        cachedTouchSlop = ViewConfiguration.get(context).scaledTouchSlop
+        cachedTouchSlopDensityDpi = dpi
+      }
+      return cachedTouchSlop
     }
   }
 }

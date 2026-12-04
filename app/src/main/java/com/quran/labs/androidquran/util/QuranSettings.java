@@ -26,12 +26,61 @@ import java.util.Set;
 
 public class QuranSettings implements PageThemeSettings {
   private static final String PREFS_FILE = "com.quran.labs.androidquran.per_installation";
+  private static final Object UNSET = new Object();
+  private static final String DEFAULT_DOWNLOAD_AMOUNT_STR =
+      Integer.toString(AudioUtils.LookAheadAmount.PAGE);
 
   private static QuranSettings instance;
 
   private final Context appContext;
   private final SharedPreferences prefs;
   private final SharedPreferences perInstallationPrefs;
+
+  // Volatile hot-path caches invalidated synchronously via SharedPreferences change listener
+  // and setters so repeated reads during startup, page flips, and drawing avoid HashMap locks.
+  private volatile String cachedDefaultLocation;
+  private volatile Object cachedPageType = UNSET;
+  private volatile Object cachedAppTheme = UNSET;
+  private volatile Object cachedPageAppearance = UNSET;
+  private volatile Object cachedPageTheme = UNSET;
+  private volatile Boolean cachedDisplayMarkerPopup;
+  private volatile Boolean cachedOverlayPageInfo;
+  private volatile Boolean cachedHighlightBookmarks;
+
+  // Strong reference required because Android SharedPreferences stores listeners weakly.
+  private final SharedPreferences.OnSharedPreferenceChangeListener cacheInvalidationListener =
+      (sharedPreferences, key) -> {
+        if (key == null) {
+          invalidateHotCaches();
+        } else {
+          switch (key) {
+            case Constants.PREF_PAGE_TYPE:
+              cachedPageType = UNSET;
+              break;
+            case Constants.PREF_APP_THEME:
+              cachedAppTheme = UNSET;
+              break;
+            case Constants.PREF_PAGE_APPEARANCE:
+            case Constants.PREF_NIGHT_MODE:
+              cachedPageAppearance = UNSET;
+              break;
+            case Constants.PREF_PAGE_THEME:
+              cachedPageTheme = UNSET;
+              break;
+            case Constants.PREF_DISPLAY_MARKER_POPUP:
+              cachedDisplayMarkerPopup = null;
+              break;
+            case Constants.PREF_OVERLAY_PAGE_INFO:
+              cachedOverlayPageInfo = null;
+              break;
+            case Constants.PREF_HIGHLIGHT_BOOKMARKS:
+              cachedHighlightBookmarks = null;
+              break;
+            default:
+              break;
+          }
+        }
+      };
 
   public static synchronized QuranSettings getInstance(@NonNull Context context) {
     if (instance == null) {
@@ -49,6 +98,17 @@ public class QuranSettings implements PageThemeSettings {
     this.appContext = appContext;
     prefs = PreferenceManager.getDefaultSharedPreferences(appContext);
     perInstallationPrefs = appContext.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE);
+    prefs.registerOnSharedPreferenceChangeListener(cacheInvalidationListener);
+  }
+
+  private void invalidateHotCaches() {
+    cachedPageType = UNSET;
+    cachedAppTheme = UNSET;
+    cachedPageAppearance = UNSET;
+    cachedPageTheme = UNSET;
+    cachedDisplayMarkerPopup = null;
+    cachedOverlayPageInfo = null;
+    cachedHighlightBookmarks = null;
   }
 
   public void registerPreferencesListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
@@ -79,9 +139,16 @@ public class QuranSettings implements PageThemeSettings {
   public boolean isNightMode() {
     String appearance = getPageAppearance();
     if (PageThemeConstants.PAGE_APPEARANCE_AUTOMATIC.equals(appearance)) {
+      String appTheme = currentTheme();
+      if (Constants.THEME_LIGHT.equals(appTheme)) {
+        return false;
+      }
+      if (Constants.THEME_DARK.equals(appTheme)) {
+        return true;
+      }
       boolean systemNight = (Resources.getSystem().getConfiguration().uiMode
           & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-      return ThemeUtil.isDarkAppearance(currentTheme(), systemNight);
+      return ThemeUtil.isDarkAppearance(appTheme, systemNight);
     }
     return PageThemeConstants.PAGE_APPEARANCE_DARK.equals(appearance);
   }
@@ -133,23 +200,42 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public boolean highlightBookmarks() {
-    return prefs.getBoolean(Constants.PREF_HIGHLIGHT_BOOKMARKS, true);
+    return shouldHighlightBookmarks();
   }
 
   public boolean shouldOverlayPageInfo() {
-    return prefs.getBoolean(Constants.PREF_OVERLAY_PAGE_INFO, true);
+    Boolean cached = cachedOverlayPageInfo;
+    if (cached != null) {
+      return cached;
+    }
+    boolean value = prefs.getBoolean(Constants.PREF_OVERLAY_PAGE_INFO, true);
+    cachedOverlayPageInfo = value;
+    return value;
   }
 
   public void setShouldOverlayPageInfo(boolean shouldOverlay) {
+    cachedOverlayPageInfo = shouldOverlay;
     prefs.edit().putBoolean(Constants.PREF_OVERLAY_PAGE_INFO, shouldOverlay).apply();
   }
 
   public boolean shouldDisplayMarkerPopup() {
-    return prefs.getBoolean(Constants.PREF_DISPLAY_MARKER_POPUP, true);
+    Boolean cached = cachedDisplayMarkerPopup;
+    if (cached != null) {
+      return cached;
+    }
+    boolean value = prefs.getBoolean(Constants.PREF_DISPLAY_MARKER_POPUP, true);
+    cachedDisplayMarkerPopup = value;
+    return value;
   }
 
   public boolean shouldHighlightBookmarks() {
-    return prefs.getBoolean(Constants.PREF_HIGHLIGHT_BOOKMARKS, true);
+    Boolean cached = cachedHighlightBookmarks;
+    if (cached != null) {
+      return cached;
+    }
+    boolean value = prefs.getBoolean(Constants.PREF_HIGHLIGHT_BOOKMARKS, true);
+    cachedHighlightBookmarks = value;
+    return value;
   }
 
   public boolean wantArabicInTranslationView() {
@@ -161,8 +247,7 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public int getPreferredDownloadAmount() {
-    String str = prefs.getString(Constants.PREF_DOWNLOAD_AMOUNT,
-        "" + AudioUtils.LookAheadAmount.PAGE);
+    String str = prefs.getString(Constants.PREF_DOWNLOAD_AMOUNT, DEFAULT_DOWNLOAD_AMOUNT_STR);
     int val = AudioUtils.LookAheadAmount.PAGE;
     try {
       val = Integer.parseInt(str);
@@ -212,7 +297,13 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public String getPageType() {
-    return prefs.getString(Constants.PREF_PAGE_TYPE, null);
+    Object cached = cachedPageType;
+    if (cached != UNSET) {
+      return (String) cached;
+    }
+    String value = prefs.getString(Constants.PREF_PAGE_TYPE, null);
+    cachedPageType = value;
+    return value;
   }
 
   // only available for Naskh, should return false by default for non-Naskh pages
@@ -234,6 +325,7 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public void setPageType(String pageType) {
+    cachedPageType = pageType;
     prefs.edit().putString(Constants.PREF_PAGE_TYPE, pageType).apply();
     clearDefaultImagesDirectory();
   }
@@ -277,11 +369,17 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public boolean isShowSuraTranslatedName() {
-    return prefs.getBoolean(Constants.PREF_SURA_TRANSLATED_NAME,
-        appContext.getResources().getBoolean(R.bool.show_sura_names_translation));
+    if (prefs.contains(Constants.PREF_SURA_TRANSLATED_NAME)) {
+      return prefs.getBoolean(Constants.PREF_SURA_TRANSLATED_NAME, false);
+    }
+    return appContext.getResources().getBoolean(R.bool.show_sura_names_translation);
   }
 
   public String currentTheme() {
+    Object cached = cachedAppTheme;
+    if (cached != UNSET) {
+      return (String) cached;
+    }
     final String theme = prefs.getString(Constants.PREF_APP_THEME, null);
     if (theme == null) {
       final int version = getVersion();
@@ -291,36 +389,51 @@ public class QuranSettings implements PageThemeSettings {
       } else {
         defaultTheme = Constants.THEME_DARK;
       }
+      cachedAppTheme = defaultTheme;
       prefs.edit().putString(Constants.PREF_APP_THEME, defaultTheme).apply();
       return defaultTheme;
     }
+    cachedAppTheme = theme;
     return theme;
   }
 
   @Override
   public String getPageAppearance() {
+    Object cached = cachedPageAppearance;
+    if (cached != UNSET) {
+      return (String) cached;
+    }
     String appearance = prefs.getString(Constants.PREF_PAGE_APPEARANCE, null);
     if (appearance == null) {
-      return prefs.getBoolean(Constants.PREF_NIGHT_MODE, false) ?
+      appearance = prefs.getBoolean(Constants.PREF_NIGHT_MODE, false) ?
           PageThemeConstants.PAGE_APPEARANCE_DARK : PageThemeConstants.PAGE_APPEARANCE_LIGHT;
     }
+    cachedPageAppearance = appearance;
     return appearance;
   }
 
   @Override
   public void setPageAppearance(String appearance) {
+    cachedPageAppearance = appearance != null ? appearance : UNSET;
     prefs.edit().putString(Constants.PREF_PAGE_APPEARANCE, appearance).apply();
   }
 
   @NonNull
   @Override
   public String getPageTheme() {
-    return PageTheme.fromKey(prefs.getString(Constants.PREF_PAGE_THEME,
+    Object cached = cachedPageTheme;
+    if (cached != UNSET) {
+      return (String) cached;
+    }
+    String resolved = PageTheme.fromKey(prefs.getString(Constants.PREF_PAGE_THEME,
         PageThemeConstants.PAGE_THEME_LIGHT)).getStorageKey();
+    cachedPageTheme = resolved;
+    return resolved;
   }
 
   @Override
   public void setPageTheme(@NonNull String pageTheme) {
+    cachedPageTheme = PageTheme.fromKey(pageTheme).getStorageKey();
     prefs.edit().putString(Constants.PREF_PAGE_THEME, pageTheme).apply();
   }
 
@@ -350,6 +463,7 @@ public class QuranSettings implements PageThemeSettings {
       }
 
       PageThemePreferences.migrate(prefs, version != 0);
+      invalidateHotCaches();
 
       // allow specific flavors of the app to handle their own upgrade logic.
       // this is important because different flavors have different version codes, so
@@ -410,7 +524,7 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public String getAppCustomLocation() {
-    final String path = perInstallationPrefs.getString(Constants.PREF_APP_LOCATION, getDefaultLocation());
+    final String path = perInstallationPrefs.getString(Constants.PREF_APP_LOCATION, null);
     if (path == null) {
       return getDefaultLocation();
     } else {
@@ -430,7 +544,12 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public String getDefaultLocation() {
-    return appContext.getFilesDir().getAbsolutePath();
+    String cached = cachedDefaultLocation;
+    if (cached == null) {
+      cached = appContext.getFilesDir().getAbsolutePath();
+      cachedDefaultLocation = cached;
+    }
+    return cached;
   }
 
   public void setAppCustomLocation(String newLocation) {

@@ -32,7 +32,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -43,20 +45,24 @@ import com.quran.shared.persistence.model.Collection as SyncCollection
 @Inject
 class BookmarksDaoImpl(
   private val quranInfoProvider: () -> QuranInfo,
-  settings: Settings,
+  private val settings: Settings,
   private val bookmarksRepository: BookmarksRepository,
   private val collectionsRepository: CollectionsRepository,
   private val collectionBookmarksRepository: CollectionBookmarksRepository,
   private val bookmarkCollectionsState: BookmarkCollectionsState,
   private val timestampProvider: MobileSyncTimestampProvider,
-  appCoroutineScope: AppCoroutineScope
+  private val appCoroutineScope: AppCoroutineScope
 ) : BookmarksDao {
   private val cacheLock = Any()
   private var cachedCollectionData: CachedCollectionData? = null
   private var directReadSequence: Long = 0L
 
-  private val quranInfoFlow = settings.pageTypeFlow().map { quranInfoProvider() }
-  private val bookmarkCollectionDataState: StateFlow<BookmarkCollectionData?> =
+  private val quranInfoFlow by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    settings.pageTypeFlow().map { quranInfoProvider() }
+  }
+  private val bookmarkCollectionDataState: StateFlow<BookmarkCollectionData?> by lazy(
+    LazyThreadSafetyMode.SYNCHRONIZED
+  ) {
     bookmarkCollectionsState.collectionsWithBookmarks
       .filterNotNull()
       .combine(quranInfoFlow) { collectionsWithBookmarks, quranInfo ->
@@ -68,12 +74,18 @@ class BookmarksDaoImpl(
         )
       }
       .distinctUntilChanged()
+      .flowOn(Dispatchers.IO)
       .stateIn(appCoroutineScope, SharingStarted.Eagerly, null)
+  }
 
-  override val changes: Flow<Unit> = bookmarkCollectionDataState
-    .filterNotNull()
-    .map { }
-    .drop(1)
+  override val changes: Flow<Unit> = flow {
+    emitAll(
+      bookmarkCollectionDataState
+        .filterNotNull()
+        .map { }
+        .drop(1)
+    )
+  }
 
   override suspend fun bookmarks(sortOrder: Int): List<Bookmark> {
     return withContext(Dispatchers.IO) {
