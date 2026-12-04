@@ -2,9 +2,10 @@ package com.quran.labs.androidquran
 
 import android.app.Application
 import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import android.database.sqlite.SQLiteDatabase
 import androidx.annotation.VisibleForTesting
-import androidx.work.Configuration
+import androidx.work.Configuration as WorkConfiguration
 import com.quran.common.search.RustArabicSearchEngine
 import com.quran.data.di.AppCoroutineScope
 import com.quran.labs.androidquran.common.audio.util.AudioDecoderCapabilities
@@ -14,6 +15,8 @@ import com.quran.labs.androidquran.core.worker.QuranWorkerFactory
 import com.quran.labs.androidquran.di.component.application.ApplicationComponent
 import com.quran.labs.androidquran.hybrid.contract.DailyWirdRepository
 import com.quran.labs.androidquran.hybrid.hub.HybridIndexDataSource
+import com.quran.labs.androidquran.hybrid.ui.HybridViewPalette
+import com.quran.labs.androidquran.hybrid.ui.RubElHizbView
 import com.quran.labs.androidquran.hybrid.ui.VectorPathDrawable
 import com.quran.labs.androidquran.presenter.data.QuranDataPresenter
 import com.quran.labs.androidquran.util.QuranSettings
@@ -36,7 +39,7 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 @HasMemberInjections
-open class QuranApplication : Application(), QuranApplicationComponentProvider, Configuration.Provider {
+open class QuranApplication : Application(), QuranApplicationComponentProvider, WorkConfiguration.Provider {
   lateinit var applicationComponent: ApplicationComponent
 
   @Inject lateinit var quranWorkerFactory: Provider<QuranWorkerFactory>
@@ -81,13 +84,13 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
       .generate(this)
   }
 
-  override val workManagerConfiguration: Configuration
-    get() = Configuration.Builder()
+  override val workManagerConfiguration: WorkConfiguration
+    get() = WorkConfiguration.Builder()
       .setWorkerFactory(quranWorkerFactory())
       .build()
 
   /**
-   * WorkManager uses on-demand initialization via [Configuration.Provider] when first requested
+   * WorkManager uses on-demand initialization via [WorkConfiguration.Provider] when first requested
    * off the main thread; retained as an open hook for test subclasses.
    */
   open fun initializeWorkManager() {
@@ -100,11 +103,20 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
     appCoroutineScope.launch(Dispatchers.IO) {
       quranDataPresenter().prefetchPagesIfReady()
     }
-    // Preload DailyWird SharedPreferences, Hub SVG vector paths, and 114 suras off the main thread
-    // immediately so QuranActivity.onCreate() avoids main-thread prefs wait and duplicate sura build.
+    // Preload DailyWird SharedPreferences, Hub SVG vector paths + Frame-1 icon/medallion bitmaps,
+    // and 114 suras off the main thread so QuranActivity avoids UI-thread rasterization & prefs wait.
     appCoroutineScope.launch(Dispatchers.IO) {
       dailyWirdRepository().stateFlow
       VectorPathDrawable.prewarmHubPaths()
+      val isSystemDark =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+          Configuration.UI_MODE_NIGHT_YES
+      val isDark = ThemeUtil.isDarkAppearance(quranSettings.currentTheme(), isSystemDark)
+      val style = AppThemeStyle.fromPreference(quranSettings.appThemeStyle)
+      val oled = quranSettings.isOledDarkMode
+      val palette = HybridViewPalette.from(style, isDark, oled)
+      VectorPathDrawable.prewarmHubBitmaps(this@QuranApplication, palette)
+      RubElHizbView.prewarmMedallionFrame(this@QuranApplication, palette)
       if (!quranSettings.isFreshInstall && quranSettings.version == BuildConfig.VERSION_CODE) {
         hybridIndexDataSource().prewarmSuras(this@QuranApplication)
       }

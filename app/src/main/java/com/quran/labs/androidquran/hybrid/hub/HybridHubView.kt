@@ -281,8 +281,8 @@ class HybridHubView(
       clipToPadding = false
       itemAnimator = null
       setHasFixedSize(true)
-      setItemViewCacheSize(6)
-      recycledViewPool.setMaxRecycledViews(HybridIndexAdapter.TYPE_SURA, 16)
+      setItemViewCacheSize(8)
+      recycledViewPool.setMaxRecycledViews(HybridIndexAdapter.TYPE_SURA, 18)
       recycledViewPool.setMaxRecycledViews(HybridIndexAdapter.TYPE_JUZ, 12)
       recycledViewPool.setMaxRecycledViews(HybridIndexAdapter.TYPE_HIZB, 12)
       addOnScrollListener(object : RecyclerView.OnScrollListener() {

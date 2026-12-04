@@ -845,4 +845,72 @@ class HybridReaderFloatingLayersTest {
     measureAndLayout(overlay)
     assertThat(overlay.drawerTabButtonsForTest().containsKey(StudyTab.TAFSIR)).isTrue()
   }
+
+  @Test
+  fun `hidden top pills and bottom capsule defer mid-swipe text updates and flush cleanly before reveal`() {
+    val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+    val overlay = HybridReaderOverlayView(activity)
+    activity.setContentView(overlay)
+    measureAndLayout(overlay)
+
+    // 1. Initial visible render on page 1
+    overlay.render(
+      HybridReaderUiState(
+        currentPage = 1,
+        suraNumber = 1,
+        suraName = "الفاتحة",
+        firstAyahOnPage = 1,
+        isChromeVisible = true
+      )
+    )
+    assertThat(overlay.suraTitleForTest().text.toString()).isEqualTo("الفاتحة")
+    assertThat(overlay.isTopPillsContentDirtyForTest()).isFalse()
+    assertThat(overlay.isCapsuleContentDirtyForTest()).isFalse()
+
+    // 2. Hide chrome and finish visibility transition so top pills & audio capsule are hidden
+    overlay.render(
+      HybridReaderUiState(
+        currentPage = 1,
+        suraNumber = 1,
+        suraName = "الفاتحة",
+        firstAyahOnPage = 1,
+        isChromeVisible = false
+      )
+    )
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(400, TimeUnit.MILLISECONDS)
+
+    // 3. Swipe to page 2 while chrome is hidden -> text mutations deferred (zero mid-swipe relayout)
+    overlay.render(
+      HybridReaderUiState(
+        currentPage = 2,
+        suraNumber = 2,
+        suraName = "البقرة",
+        firstAyahOnPage = 5,
+        isCurrentPageBookmarked = true,
+        isChromeVisible = false
+      )
+    )
+    assertThat(overlay.isTopPillsContentDirtyForTest()).isTrue()
+    assertThat(overlay.isCapsuleContentDirtyForTest()).isTrue()
+    assertThat(overlay.suraTitleForTest().text.toString()).isEqualTo("الفاتحة")
+
+    // 4. Tap to reveal chrome -> deferred updates flush immediately before becoming visible
+    overlay.render(
+      HybridReaderUiState(
+        currentPage = 2,
+        suraNumber = 2,
+        suraName = "البقرة",
+        firstAyahOnPage = 5,
+        isCurrentPageBookmarked = true,
+        isChromeVisible = true
+      )
+    )
+    assertThat(overlay.isTopPillsContentDirtyForTest()).isFalse()
+    assertThat(overlay.isCapsuleContentDirtyForTest()).isFalse()
+    assertThat(overlay.suraTitleForTest().text.toString()).isEqualTo("البقرة")
+    assertThat(overlay.pageNumberForTest().text.toString())
+      .contains(QuranUtils.getLocalizedNumber(2))
+    assertThat(overlay.capsuleMetaForTest().text.toString())
+      .contains(QuranUtils.getLocalizedNumber(5))
+  }
 }

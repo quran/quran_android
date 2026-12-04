@@ -348,7 +348,9 @@ class NativeHybridSearchView @JvmOverloads constructor(
       pagePillLayoutProvider = { page, textColorArgb ->
         engine?.getCachedPagePillStaticLayout(page, textColorArgb)
       },
-      tafsirLayoutProvider = { stableKey -> engine?.getCachedTafsirStaticLayout(stableKey) }
+      tafsirLayoutProvider = { stableKey -> engine?.getCachedTafsirStaticLayout(stableKey) },
+      verseHighlightRectsProvider = { sura, ayah -> engine?.getCachedVerseHighlightRects(sura, ayah) },
+      tafsirHighlightRectsProvider = { stableKey -> engine?.getCachedTafsirHighlightRects(stableKey) }
     )
 
     layoutManager.initialPrefetchItemCount = 6
@@ -424,10 +426,12 @@ class NativeHybridSearchView @JvmOverloads constructor(
     actionHandler = handler
     restoreInputIfNeeded()
     if (engine === searchEngine && stateCollectionJob?.isActive == true) {
+      searchEngine.updateHighlightPaletteArgb(palette.searchHighlight, palette.searchHighlightBg)
       syncExpectedVerseAvailWidth()
       return
     }
     engine = searchEngine
+    searchEngine.updateHighlightPaletteArgb(palette.searchHighlight, palette.searchHighlightBg)
     syncExpectedVerseAvailWidth()
     scope.launch(Dispatchers.IO) {
       NativeUthmaniTypefaceCache.get(context.applicationContext)
@@ -576,6 +580,7 @@ class NativeHybridSearchView @JvmOverloads constructor(
     lastRenderedScope = latestState.scope
     updateScopeChips(latestState.scope)
     updateRecentChips(latestState)
+    engine?.updateHighlightPaletteArgb(newPalette.searchHighlight, newPalette.searchHighlightBg)
     adapter.updatePalette(newPalette)
   }
 
@@ -659,7 +664,7 @@ class NativeHybridSearchView @JvmOverloads constructor(
       prevState.ayahHits !== state.ayahHits ||
       prevState.suraHits !== state.suraHits ||
       prevState.tafsirHits !== state.tafsirHits ||
-      prevState.bookmarkedKeys != state.bookmarkedKeys ||
+      (prevState.bookmarkedKeys !== state.bookmarkedKeys && prevState.bookmarkedKeys != state.bookmarkedKeys) ||
       prevState.isLoading != state.isLoading ||
       prevState.hasSearchedAyahs != state.hasSearchedAyahs ||
       prevState.hasSearchedTafsir != state.hasSearchedTafsir ||

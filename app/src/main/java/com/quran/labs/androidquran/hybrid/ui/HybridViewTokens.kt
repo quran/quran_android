@@ -1478,6 +1478,23 @@ class VectorPathDrawable private constructor(
       }
     }
 
+    /**
+     * Pre-rasterizes the 7 Frame-1 Hub architectural icon bitmaps off the main thread for the
+     * active [palette] so [QuranActivity]'s first frame draws straight from [rasterBitmapCache].
+     */
+    fun prewarmHubBitmaps(context: Context, palette: HybridViewPalette) {
+      val headerIconPx = HybridViewTokens.dp(context, 17f)
+      val navIconPx = HybridViewTokens.dp(context, 18f)
+      val ctaArrowPx = HybridViewTokens.dp(context, 13f)
+      prewarmBitmap(HybridArchitecturalIcons.APPEARANCE_FILLED, palette.editorialAccent, headerIconPx)
+      prewarmBitmap(HybridArchitecturalIcons.SETTINGS, palette.textSecondary, headerIconPx)
+      prewarmBitmap(HybridArchitecturalIcons.BOOK, palette.textSecondary, navIconPx)
+      prewarmBitmap(HybridArchitecturalIcons.INDEX, palette.accent, navIconPx)
+      prewarmBitmap(HybridArchitecturalIcons.SEARCH, palette.textSecondary, navIconPx)
+      prewarmBitmap(HybridArchitecturalIcons.BOOKMARK, palette.textSecondary, navIconPx)
+      prewarmBitmap(HybridArchitecturalIcons.CHEVRON_LEFT, palette.onCta, ctaArrowPx)
+    }
+
     fun prewarmBitmap(
       pathData: String,
       @ColorInt color: Int,

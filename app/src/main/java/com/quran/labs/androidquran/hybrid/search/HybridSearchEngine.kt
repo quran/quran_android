@@ -5,6 +5,8 @@ import android.content.res.Configuration
 import android.database.Cursor
 import android.database.CursorWrapper
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Process
@@ -160,9 +162,11 @@ class HybridSearchEngine internal constructor(
   private var highlightBgArgb: Int = 0
 
   private val staticLayoutCache = LruCache<Int, StaticLayout>(STATIC_LAYOUT_CACHE_SIZE)
+  private val verseHighlightRectsCache = LruCache<Int, FloatArray>(STATIC_LAYOUT_CACHE_SIZE)
   private val refLayoutCache = LruCache<Int, StaticLayout>(REF_LAYOUT_CACHE_SIZE)
   private val pagePillLayoutCache = LruCache<Long, StaticLayout>(PAGE_PILL_LAYOUT_CACHE_SIZE)
   private val tafsirLayoutCache = LruCache<String, StaticLayout>(TAFSIR_LAYOUT_CACHE_SIZE)
+  private val tafsirHighlightRectsCache = LruCache<String, FloatArray>(TAFSIR_LAYOUT_CACHE_SIZE)
 
   @Volatile
   private var staticLayoutConfigSig: String = ""
@@ -311,6 +315,11 @@ class HybridSearchEngine internal constructor(
     highlightBgArgb = highlightBg.toArgb()
   }
 
+  fun updateHighlightPaletteArgb(@ColorInt highlightColor: Int, @ColorInt highlightBg: Int) {
+    highlightColorArgb = highlightColor
+    highlightBgArgb = highlightBg
+  }
+
   private fun resolvePaletteColors(): ResolvedPaletteColors {
     val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
       Configuration.UI_MODE_NIGHT_YES
@@ -321,7 +330,10 @@ class HybridSearchEngine internal constructor(
     val style = runCatching {
       quranSettings?.appThemeStyle?.let { AppThemeStyle.fromPreference(it) } ?: AppThemeStyle.current
     }.getOrDefault(AppThemeStyle.current)
-    val palette = style.palette(isDark)
+    val oled = runCatching {
+      quranSettings?.isOledDarkMode ?: AppThemeStyle.isOledDarkMode
+    }.getOrDefault(AppThemeStyle.isOledDarkMode)
+    val palette = style.palette(isDark = isDark, oled = isDark && oled)
 
     val cachedColor = highlightColorArgb
     val cachedBg = highlightBgArgb
@@ -351,6 +363,12 @@ class HybridSearchEngine internal constructor(
     }
   }
 
+  fun getCachedVerseHighlightRects(sura: Int, ayah: Int): FloatArray? {
+    return synchronized(staticLayoutCache) {
+      verseHighlightRectsCache.get(staticLayoutKey(sura, ayah))
+    }
+  }
+
   fun getCachedRefStaticLayout(sura: Int, ayah: Int): StaticLayout? {
     return synchronized(refLayoutCache) {
       refLayoutCache.get(staticLayoutKey(sura, ayah))
@@ -369,9 +387,16 @@ class HybridSearchEngine internal constructor(
     }
   }
 
+  fun getCachedTafsirHighlightRects(stableKey: String): FloatArray? {
+    return synchronized(tafsirLayoutCache) {
+      tafsirHighlightRectsCache.get(stableKey)
+    }
+  }
+
   fun clearStaticLayoutCache() {
     synchronized(staticLayoutCache) {
       staticLayoutCache.evictAll()
+      verseHighlightRectsCache.evictAll()
       staticLayoutCacheGen = -1L
     }
     synchronized(refLayoutCache) {
@@ -382,6 +407,7 @@ class HybridSearchEngine internal constructor(
     }
     synchronized(tafsirLayoutCache) {
       tafsirLayoutCache.evictAll()
+      tafsirHighlightRectsCache.evictAll()
       tafsirLayoutCacheGen = -1L
     }
   }
@@ -390,6 +416,7 @@ class HybridSearchEngine internal constructor(
     synchronized(staticLayoutCache) {
       if (staticLayoutCacheGen != gen) {
         staticLayoutCache.evictAll()
+        verseHighlightRectsCache.evictAll()
         staticLayoutCacheGen = gen
       }
     }
@@ -399,6 +426,7 @@ class HybridSearchEngine internal constructor(
     synchronized(tafsirLayoutCache) {
       if (tafsirLayoutCacheGen != gen) {
         tafsirLayoutCache.evictAll()
+        tafsirHighlightRectsCache.evictAll()
         tafsirLayoutCacheGen = gen
       }
     }
@@ -411,12 +439,14 @@ class HybridSearchEngine internal constructor(
     if (prevExpected != availWidthPx) {
       synchronized(staticLayoutCache) {
         staticLayoutCache.evictAll()
+        verseHighlightRectsCache.evictAll()
       }
       synchronized(refLayoutCache) {
         refLayoutCache.evictAll()
       }
       synchronized(tafsirLayoutCache) {
         tafsirLayoutCache.evictAll()
+        tafsirHighlightRectsCache.evictAll()
       }
     }
   }
@@ -424,6 +454,12 @@ class HybridSearchEngine internal constructor(
   internal fun staticLayoutCacheCountForTest(): Int {
     return synchronized(staticLayoutCache) {
       staticLayoutCache.size()
+    }
+  }
+
+  internal fun verseHighlightRectsCacheCountForTest(): Int {
+    return synchronized(staticLayoutCache) {
+      verseHighlightRectsCache.size()
     }
   }
 
@@ -442,6 +478,12 @@ class HybridSearchEngine internal constructor(
   internal fun tafsirLayoutCacheCountForTest(): Int {
     return synchronized(tafsirLayoutCache) {
       tafsirLayoutCache.size()
+    }
+  }
+
+  internal fun tafsirHighlightRectsCacheCountForTest(): Int {
+    return synchronized(tafsirLayoutCache) {
+      tafsirHighlightRectsCache.size()
     }
   }
 
@@ -482,13 +524,18 @@ class HybridSearchEngine internal constructor(
       if (queryGeneration.get() != gen) return
       if (staticLayoutConfigSig != configSig) {
         staticLayoutCache.evictAll()
+        verseHighlightRectsCache.evictAll()
         synchronized(refLayoutCache) { refLayoutCache.evictAll() }
         synchronized(pagePillLayoutCache) { pagePillLayoutCache.evictAll() }
-        synchronized(tafsirLayoutCache) { tafsirLayoutCache.evictAll() }
+        synchronized(tafsirLayoutCache) {
+          tafsirLayoutCache.evictAll()
+          tafsirHighlightRectsCache.evictAll()
+        }
         staticLayoutConfigSig = configSig
       }
       if (staticLayoutCacheGen != gen) {
         staticLayoutCache.evictAll()
+        verseHighlightRectsCache.evictAll()
         staticLayoutCacheGen = gen
       }
     }
@@ -501,7 +548,7 @@ class HybridSearchEngine internal constructor(
     val refPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
       density = dm.density
       textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11.5f, dm)
-      typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+      typeface = boldTypeface
       color = paletteColors.refAccentArgb
     }
     val pagePillPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -510,6 +557,11 @@ class HybridSearchEngine internal constructor(
       typeface = Typeface.DEFAULT
       color = paletteColors.pillSecondaryArgb
     }
+    val highlightPadHPx = HybridViewTokens.dpF(context, 2f)
+    val highlightPadVPx = HybridViewTokens.dpF(context, 1f)
+    val scratchPath = Path()
+    val scratchBoundsRect = RectF()
+    val scratchFontMetrics = Paint.FontMetrics()
     val pillPadH = HybridViewTokens.dp(context, 8f)
     val headerGap = HybridViewTokens.dp(context, 8f)
     val maxPillTextW = (availW - pillPadH * 2).coerceAtLeast(0)
@@ -633,12 +685,28 @@ class HybridSearchEngine internal constructor(
         highlightColor = highlightColorArgb
       )
       val built = buildStaticLayout(highlightedSource, batchPaint, availW, isArabic = true) ?: continue
+      val rects = if (ranges.isNotEmpty()) {
+        HybridSearchAdapter.computePrebuiltHighlightRects(
+          layout = built,
+          ranges = ranges,
+          padHPx = highlightPadHPx,
+          padVPx = highlightPadVPx,
+          path = scratchPath,
+          boundsRect = scratchBoundsRect,
+          fontMetrics = scratchFontMetrics
+        )
+      } else {
+        null
+      }
       synchronized(staticLayoutCache) {
         if (staticLayoutConfigSig == configSig &&
           queryGeneration.get() == gen &&
           staticLayoutCacheGen == gen
         ) {
           staticLayoutCache.put(key, built)
+          if (rects != null) {
+            verseHighlightRectsCache.put(key, rects)
+          }
         }
       }
     }
@@ -668,13 +736,18 @@ class HybridSearchEngine internal constructor(
       if (queryGeneration.get() != gen) return
       if (staticLayoutConfigSig != configSig) {
         staticLayoutCache.evictAll()
+        verseHighlightRectsCache.evictAll()
         synchronized(refLayoutCache) { refLayoutCache.evictAll() }
         synchronized(pagePillLayoutCache) { pagePillLayoutCache.evictAll() }
-        synchronized(tafsirLayoutCache) { tafsirLayoutCache.evictAll() }
+        synchronized(tafsirLayoutCache) {
+          tafsirLayoutCache.evictAll()
+          tafsirHighlightRectsCache.evictAll()
+        }
         staticLayoutConfigSig = configSig
       }
       if (staticLayoutCacheGen != gen) {
         staticLayoutCache.evictAll()
+        verseHighlightRectsCache.evictAll()
         staticLayoutCacheGen = gen
       }
     }
@@ -687,7 +760,7 @@ class HybridSearchEngine internal constructor(
     val refPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
       density = dm.density
       textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11.5f, dm)
-      typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+      typeface = boldTypeface
       color = paletteColors.refAccentArgb
     }
     val pagePillPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -696,6 +769,11 @@ class HybridSearchEngine internal constructor(
       typeface = Typeface.DEFAULT
       color = paletteColors.pillSecondaryArgb
     }
+    val highlightPadHPx = HybridViewTokens.dpF(context, 2f)
+    val highlightPadVPx = HybridViewTokens.dpF(context, 1f)
+    val scratchPath = Path()
+    val scratchBoundsRect = RectF()
+    val scratchFontMetrics = Paint.FontMetrics()
     val pillPadH = HybridViewTokens.dp(context, 8f)
     val headerGap = HybridViewTokens.dp(context, 8f)
     val maxPillTextW = (availW - pillPadH * 2).coerceAtLeast(0)
@@ -765,12 +843,28 @@ class HybridSearchEngine internal constructor(
       if (existingVerse == null || existingVerse.width != availW) {
         val source = hit.precomputedNativeText ?: hit.text
         val built = buildStaticLayout(source, batchPaint, availW, hit.isArabic) ?: continue
+        val rects = if (hit.highlightRanges.isNotEmpty()) {
+          HybridSearchAdapter.computePrebuiltHighlightRects(
+            layout = built,
+            ranges = hit.highlightRanges,
+            padHPx = highlightPadHPx,
+            padVPx = highlightPadVPx,
+            path = scratchPath,
+            boundsRect = scratchBoundsRect,
+            fontMetrics = scratchFontMetrics
+          )
+        } else {
+          null
+        }
         synchronized(staticLayoutCache) {
           if (staticLayoutConfigSig == configSig &&
             queryGeneration.get() == gen &&
             staticLayoutCacheGen == gen
           ) {
             staticLayoutCache.put(key, built)
+            if (rects != null) {
+              verseHighlightRectsCache.put(key, rects)
+            }
           }
         }
       }
@@ -835,9 +929,13 @@ class HybridSearchEngine internal constructor(
       if (queryGeneration.get() != gen) return
       if (staticLayoutConfigSig != configSig) {
         staticLayoutCache.evictAll()
+        verseHighlightRectsCache.evictAll()
         synchronized(refLayoutCache) { refLayoutCache.evictAll() }
         synchronized(pagePillLayoutCache) { pagePillLayoutCache.evictAll() }
-        synchronized(tafsirLayoutCache) { tafsirLayoutCache.evictAll() }
+        synchronized(tafsirLayoutCache) {
+          tafsirLayoutCache.evictAll()
+          tafsirHighlightRectsCache.evictAll()
+        }
         staticLayoutConfigSig = configSig
       }
     }
@@ -845,6 +943,7 @@ class HybridSearchEngine internal constructor(
       if (queryGeneration.get() != gen) return
       if (tafsirLayoutCacheGen != gen) {
         tafsirLayoutCache.evictAll()
+        tafsirHighlightRectsCache.evictAll()
         tafsirLayoutCacheGen = gen
       }
     }
@@ -854,6 +953,11 @@ class HybridSearchEngine internal constructor(
       typeface = Typeface.DEFAULT
       color = paletteColors.versePrimaryArgb
     }
+    val highlightPadHPx = HybridViewTokens.dpF(context, 2f)
+    val highlightPadVPx = HybridViewTokens.dpF(context, 1f)
+    val scratchPath = Path()
+    val scratchBoundsRect = RectF()
+    val scratchFontMetrics = Paint.FontMetrics()
 
     val effectiveStart = maxOf(clampedStart, clampedEnd - TAFSIR_LAYOUT_CACHE_SIZE)
     for (i in effectiveStart until clampedEnd) {
@@ -864,12 +968,28 @@ class HybridSearchEngine internal constructor(
       if (existing != null && existing.width == availW) continue
       val source = hit.precomputedNativeText ?: hit.text
       val built = buildTafsirStaticLayout(source, snippetPaint, availW, hit.isArabic) ?: continue
+      val rects = if (hit.highlightRanges.isNotEmpty()) {
+        HybridSearchAdapter.computePrebuiltHighlightRects(
+          layout = built,
+          ranges = hit.highlightRanges,
+          padHPx = highlightPadHPx,
+          padVPx = highlightPadVPx,
+          path = scratchPath,
+          boundsRect = scratchBoundsRect,
+          fontMetrics = scratchFontMetrics
+        )
+      } else {
+        null
+      }
       synchronized(tafsirLayoutCache) {
         if (staticLayoutConfigSig == configSig &&
           queryGeneration.get() == gen &&
           tafsirLayoutCacheGen == gen
         ) {
           tafsirLayoutCache.put(key, built)
+          if (rects != null) {
+            tafsirHighlightRectsCache.put(key, rects)
+          }
         }
       }
     }
@@ -1445,25 +1565,23 @@ class HybridSearchEngine internal constructor(
       val (highlightColor, highlightBg) = resolveHighlightPalette()
       resolvedHighlightColorArgb = highlightColor.toArgb()
       resolvedHighlightBgArgb = highlightBg.toArgb()
-      withContext(computeDispatcher) {
-        val built = materializeAyahWindow(
-          source = source,
-          startIndex = 0,
-          endIndex = initialEnd,
-          highlightColor = highlightColor,
-          highlightBg = highlightBg
-        )
-        val syncEnd = min(INITIAL_SYNC_PREBUILD_COUNT, built.size)
-        prebuildStaticLayouts(
-          hits = built,
-          highlightColorArgb = resolvedHighlightColorArgb,
-          highlightBgArgb = resolvedHighlightBgArgb,
-          gen = gen,
-          startIndex = 0,
-          endIndex = syncEnd
-        )
-        built
-      }
+      val built = materializeAyahWindow(
+        source = source,
+        startIndex = 0,
+        endIndex = initialEnd,
+        highlightColor = highlightColor,
+        highlightBg = highlightBg
+      )
+      val syncEnd = min(INITIAL_SYNC_PREBUILD_COUNT, built.size)
+      prebuildStaticLayouts(
+        hits = built,
+        highlightColorArgb = resolvedHighlightColorArgb,
+        highlightBgArgb = resolvedHighlightBgArgb,
+        gen = gen,
+        startIndex = 0,
+        endIndex = syncEnd
+      )
+      built
     } else {
       emptyList()
     }
@@ -1925,11 +2043,11 @@ class HybridSearchEngine internal constructor(
   }
 
   companion object {
-    private const val TYPING_DEBOUNCE_MS = 160L
+    internal const val TYPING_DEBOUNCE_MS = 110L
     private const val TEMPLATE_SENTINEL_1 = "\uFFF0"
     private const val TEMPLATE_SENTINEL_2 = "\uFFF1"
     internal const val INITIAL_WINDOW_SIZE = 40
-    internal const val INITIAL_SYNC_PREBUILD_COUNT = 10
+    internal const val INITIAL_SYNC_PREBUILD_COUNT = 6
     internal const val TRANSIENT_TRIM_WINDOW_SIZE = 16
     internal const val LOAD_MORE_BATCH_SIZE = 60
     internal const val LOAD_MORE_PREFETCH_THRESHOLD = 24
@@ -1939,6 +2057,9 @@ class HybridSearchEngine internal constructor(
     internal const val TAFSIR_LAYOUT_CACHE_SIZE = 60
     internal const val PROGRESSIVE_PREBUILD_LIMIT = 120
     private const val PROGRESSIVE_PREBUILD_CHUNK_SIZE = 25
+    private val boldTypeface: Typeface by lazy(LazyThreadSafetyMode.PUBLICATION) {
+      Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    }
 
     private fun staticLayoutKey(sura: Int, ayah: Int): Int = (sura shl 16) or (ayah and 0xFFFF)
     private fun pagePillLayoutKey(page: Int, @ColorInt textColorArgb: Int): Long =

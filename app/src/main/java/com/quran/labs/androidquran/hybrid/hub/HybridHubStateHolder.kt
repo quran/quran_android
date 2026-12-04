@@ -340,7 +340,7 @@ class HybridHubStateHolder internal constructor(
           ayahBookmarks.forEach { bookmark ->
             val sura = bookmark.sura
             val ayah = bookmark.ayah
-            if (sura != null && ayah != null) {
+            if (bookmark.ayahText == null && sura != null && ayah != null) {
               add(SuraAyah(sura, ayah))
             }
           }

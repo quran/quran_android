@@ -328,6 +328,8 @@ class HybridReaderOverlayView @JvmOverloads constructor(
   private var lastTopChromeVisible: Boolean? = null
   private var lastCapsuleVisible: Boolean? = null
   private var lastAyahBarVisible: Boolean? = null
+  private var topPillsContentDirty: Boolean = false
+  private var capsuleContentDirty: Boolean = false
   private var lastRenderedPageNumber: Int = -1
   private var lastSuraTitleText: String? = null
   private var lastPageNumberText: String? = null
@@ -2376,35 +2378,17 @@ class HybridReaderOverlayView @JvmOverloads constructor(
       }
     }
 
-    // Top Pills
+    // Top Pills — defer TextView/icon mutations while hidden so page swipes trigger 0 relayouts.
     val showTopChrome = uiState.isChromeVisible
+    if (showTopChrome || topPillsRow.visibility == View.VISIBLE) {
+      topPillsContentDirty = false
+      updateTopPillsContent(uiState)
+    } else {
+      topPillsContentDirty = true
+    }
     if (lastTopChromeVisible != showTopChrome) {
       lastTopChromeVisible = showTopChrome
       HybridViewTokens.animateVisibilityTransition(topPillsRow, showTopChrome, translateYDp = -8f)
-    }
-    if (lastSuraTitleText != uiState.suraName) {
-      lastSuraTitleText = uiState.suraName
-      suraTitleText.text = uiState.suraName
-    }
-    if (lastRenderedPageNumber != uiState.currentPage) {
-      lastRenderedPageNumber = uiState.currentPage
-      val nextPageText = context.getString(
-        R.string.hybrid_search_page_pill,
-        QuranUtils.getLocalizedNumber(uiState.currentPage)
-      )
-      if (lastPageNumberText != nextPageText) {
-        lastPageNumberText = nextPageText
-        pageNumberText.text = nextPageText
-      }
-    }
-    if (lastRenderedPageBookmarked != uiState.isCurrentPageBookmarked) {
-      lastRenderedPageBookmarked = uiState.isCurrentPageBookmarked
-      toolSaveIconView.setImageDrawable(
-        if (uiState.isCurrentPageBookmarked) toolSaveFilledIcon else toolSaveOutlineIcon
-      )
-      toolSaveText.setTextColor(
-        if (uiState.isCurrentPageBookmarked) palette.editorialAccent else palette.textPrimary
-      )
     }
 
     // Floating Ayah Bar — NEVER show while Study/Appearance sheet is open or before valid on-screen bounds exist!
@@ -2467,8 +2451,16 @@ class HybridReaderOverlayView @JvmOverloads constructor(
       }
     }
 
-    // Audio Capsule
+    // Audio Capsule — defer hidden-chrome text/icon updates during page swipes (0 mid-swipe relayouts).
     val showCapsule = uiState.isChromeVisible && !uiState.isAnySheetOpen
+    val shouldUpdateCapsuleContent =
+      showCapsule || uiState.isAnySheetOpen || audioCapsuleOuter.visibility == View.VISIBLE
+    if (shouldUpdateCapsuleContent) {
+      capsuleContentDirty = false
+      updateCapsuleContent(uiState)
+    } else {
+      capsuleContentDirty = true
+    }
     if (lastCapsuleVisible != showCapsule) {
       lastCapsuleVisible = showCapsule
       HybridViewTokens.animateVisibilityTransition(
@@ -2478,84 +2470,7 @@ class HybridReaderOverlayView @JvmOverloads constructor(
         hiddenVisibility = View.INVISIBLE
       )
     }
-    val nextQariTitle = uiState.qariShortName.ifBlank { context.getString(R.string.app_name) }
-    if (lastQariTitleText != nextQariTitle) {
-      lastQariTitleText = nextQariTitle
-      capsuleQariTitle.text = nextQariTitle
-    }
-    val playingAyah = uiState.playbackAyah
-    val idleAyah = uiState.selectedStart
-    val idleFallbackAyah = uiState.tafsirState.ayah
-      .takeIf { it > 0 && uiState.tafsirState.sura == uiState.suraNumber }
-      ?: uiState.firstAyahOnPage.coerceAtLeast(1)
-    val metaTargetSura = playingAyah?.sura ?: idleAyah?.sura ?: uiState.suraNumber.coerceAtLeast(1)
-    val metaTargetAyah = playingAyah?.ayah ?: idleAyah?.ayah ?: idleFallbackAyah
-    val metaSuraKey = if (playingAyah != null) uiState.suraName else null
-    if (lastMetaPlayingAyah != playingAyah ||
-      lastMetaTargetSura != metaTargetSura ||
-      lastMetaTargetAyah != metaTargetAyah ||
-      lastMetaSuraName != metaSuraKey
-    ) {
-      lastMetaPlayingAyah = playingAyah
-      lastMetaTargetSura = metaTargetSura
-      lastMetaTargetAyah = metaTargetAyah
-      lastMetaSuraName = metaSuraKey
-      val nextCapsuleMeta = if (playingAyah != null) {
-        context.getString(
-          R.string.hybrid_reader_capsule_meta_format,
-          uiState.suraName,
-          QuranUtils.getLocalizedNumber(metaTargetSura),
-          QuranUtils.getLocalizedNumber(metaTargetAyah)
-        )
-      } else {
-        context.getString(
-          R.string.hybrid_reader_qari_subtitle_format,
-          QuranUtils.getLocalizedNumber(metaTargetSura),
-          QuranUtils.getLocalizedNumber(metaTargetAyah)
-        )
-      }
-      if (lastCapsuleMetaText != nextCapsuleMeta) {
-        lastCapsuleMetaText = nextCapsuleMeta
-        capsuleMetaText.text = nextCapsuleMeta
-      }
-    }
     val isPlaying = uiState.playbackStatus == PlaybackStatus.PLAYING
-    if (lastRenderedCapsulePlaying != isPlaying) {
-      lastRenderedCapsulePlaying = isPlaying
-      capsulePlayBtn.contentDescription = context.getString(
-        if (isPlaying) R.string.hybrid_reader_pause_cd else R.string.hybrid_reader_play_cd
-      )
-      capsulePlayBtn.setImageDrawable(if (isPlaying) capsulePauseIcon else capsulePlayIcon)
-    }
-
-    // Download / Network Prompt banner
-    val nextCapsuleDownloadMode = when {
-      uiState.showNetworkPrompt -> 1
-      uiState.downloadProgress != null -> 2
-      else -> 0
-    }
-    if (lastCapsuleDownloadMode != nextCapsuleDownloadMode) {
-      lastCapsuleDownloadMode = nextCapsuleDownloadMode
-      when (nextCapsuleDownloadMode) {
-        1 -> {
-          capsuleDownloadRow.visibility = View.VISIBLE
-          capsuleDownloadText.text = context.getString(R.string.hybrid_reader_download_mobile_prompt)
-          capsuleDownloadAction.text = context.getString(R.string.hybrid_reader_download_allow)
-          capsuleDownloadAction.setOnClickListener { onAllowMobileDownload?.invoke() }
-        }
-        2 -> {
-          capsuleDownloadRow.visibility = View.VISIBLE
-          capsuleDownloadText.text = context.getString(R.string.hybrid_reader_downloading)
-          capsuleDownloadAction.text = context.getString(R.string.hybrid_reader_download_cancel)
-          capsuleDownloadAction.setOnClickListener { onCancelDownload?.invoke() }
-        }
-        else -> {
-          if (capsuleDownloadRow.visibility != View.GONE) {
-            capsuleDownloadRow.visibility = View.GONE
-          }
-        }
-      }
-    }
 
     // Strict Zero-Idle-Draw timer gating
     if (isPlaying && !progressTickActive) {
@@ -4807,8 +4722,120 @@ class HybridReaderOverlayView @JvmOverloads constructor(
   internal fun recStopBtnForTest(): View? = if (isRecitationTabBuilt) recStopBtn else null
   internal fun recSpeedBtnForTest(): TextView? = if (isRecitationTabBuilt) recSpeedBtn else null
   internal fun recQariSubtitleForTest(): TextView? = if (isRecitationTabBuilt) recQariSubtitleText else null
+  private fun updateTopPillsContent(uiState: HybridReaderUiState) {
+    if (lastSuraTitleText != uiState.suraName) {
+      lastSuraTitleText = uiState.suraName
+      suraTitleText.text = uiState.suraName
+    }
+    if (lastRenderedPageNumber != uiState.currentPage) {
+      lastRenderedPageNumber = uiState.currentPage
+      val nextPageText = context.getString(
+        R.string.hybrid_search_page_pill,
+        QuranUtils.getLocalizedNumber(uiState.currentPage)
+      )
+      if (lastPageNumberText != nextPageText) {
+        lastPageNumberText = nextPageText
+        pageNumberText.text = nextPageText
+      }
+    }
+    if (lastRenderedPageBookmarked != uiState.isCurrentPageBookmarked) {
+      lastRenderedPageBookmarked = uiState.isCurrentPageBookmarked
+      toolSaveIconView.setImageDrawable(
+        if (uiState.isCurrentPageBookmarked) toolSaveFilledIcon else toolSaveOutlineIcon
+      )
+      toolSaveText.setTextColor(
+        if (uiState.isCurrentPageBookmarked) palette.editorialAccent else palette.textPrimary
+      )
+    }
+  }
+
+  private fun updateCapsuleContent(uiState: HybridReaderUiState) {
+    val nextQariTitle = uiState.qariShortName.ifBlank { context.getString(R.string.app_name) }
+    if (lastQariTitleText != nextQariTitle) {
+      lastQariTitleText = nextQariTitle
+      capsuleQariTitle.text = nextQariTitle
+    }
+    val playingAyah = uiState.playbackAyah
+    val idleAyah = uiState.selectedStart
+    val idleFallbackAyah = uiState.tafsirState.ayah
+      .takeIf { it > 0 && uiState.tafsirState.sura == uiState.suraNumber }
+      ?: uiState.firstAyahOnPage.coerceAtLeast(1)
+    val metaTargetSura = playingAyah?.sura ?: idleAyah?.sura ?: uiState.suraNumber.coerceAtLeast(1)
+    val metaTargetAyah = playingAyah?.ayah ?: idleAyah?.ayah ?: idleFallbackAyah
+    val metaSuraKey = if (playingAyah != null) uiState.suraName else null
+    if (lastMetaPlayingAyah != playingAyah ||
+      lastMetaTargetSura != metaTargetSura ||
+      lastMetaTargetAyah != metaTargetAyah ||
+      lastMetaSuraName != metaSuraKey
+    ) {
+      lastMetaPlayingAyah = playingAyah
+      lastMetaTargetSura = metaTargetSura
+      lastMetaTargetAyah = metaTargetAyah
+      lastMetaSuraName = metaSuraKey
+      val nextCapsuleMeta = if (playingAyah != null) {
+        context.getString(
+          R.string.hybrid_reader_capsule_meta_format,
+          uiState.suraName,
+          QuranUtils.getLocalizedNumber(metaTargetSura),
+          QuranUtils.getLocalizedNumber(metaTargetAyah)
+        )
+      } else {
+        context.getString(
+          R.string.hybrid_reader_qari_subtitle_format,
+          QuranUtils.getLocalizedNumber(metaTargetSura),
+          QuranUtils.getLocalizedNumber(metaTargetAyah)
+        )
+      }
+      if (lastCapsuleMetaText != nextCapsuleMeta) {
+        lastCapsuleMetaText = nextCapsuleMeta
+        capsuleMetaText.text = nextCapsuleMeta
+      }
+    }
+    val isPlaying = uiState.playbackStatus == PlaybackStatus.PLAYING
+    if (lastRenderedCapsulePlaying != isPlaying) {
+      lastRenderedCapsulePlaying = isPlaying
+      capsulePlayBtn.contentDescription = context.getString(
+        if (isPlaying) R.string.hybrid_reader_pause_cd else R.string.hybrid_reader_play_cd
+      )
+      capsulePlayBtn.setImageDrawable(if (isPlaying) capsulePauseIcon else capsulePlayIcon)
+    }
+
+    // Download / Network Prompt banner
+    val nextCapsuleDownloadMode = when {
+      uiState.showNetworkPrompt -> 1
+      uiState.downloadProgress != null -> 2
+      else -> 0
+    }
+    if (lastCapsuleDownloadMode != nextCapsuleDownloadMode) {
+      lastCapsuleDownloadMode = nextCapsuleDownloadMode
+      when (nextCapsuleDownloadMode) {
+        1 -> {
+          capsuleDownloadRow.visibility = View.VISIBLE
+          capsuleDownloadText.text = context.getString(R.string.hybrid_reader_download_mobile_prompt)
+          capsuleDownloadAction.text = context.getString(R.string.hybrid_reader_download_allow)
+          capsuleDownloadAction.setOnClickListener { onAllowMobileDownload?.invoke() }
+        }
+        2 -> {
+          capsuleDownloadRow.visibility = View.VISIBLE
+          capsuleDownloadText.text = context.getString(R.string.hybrid_reader_downloading)
+          capsuleDownloadAction.text = context.getString(R.string.hybrid_reader_download_cancel)
+          capsuleDownloadAction.setOnClickListener { onCancelDownload?.invoke() }
+        }
+        else -> {
+          if (capsuleDownloadRow.visibility != View.GONE) {
+            capsuleDownloadRow.visibility = View.GONE
+          }
+        }
+      }
+    }
+  }
+
   internal fun recDownloadRowForTest(): View? = if (isRecitationTabBuilt) recDownloadRow else null
   internal fun capsuleMetaForTest(): TextView = capsuleMetaText
+  internal fun suraTitleForTest(): TextView = suraTitleText
+  internal fun pageNumberForTest(): TextView = pageNumberText
+  internal fun isTopPillsContentDirtyForTest(): Boolean = topPillsContentDirty
+  internal fun isCapsuleContentDirtyForTest(): Boolean = capsuleContentDirty
   internal fun tafsirListBtnForTest(): View? = if (isTafsirTabBuilt) tafsirListBtn else null
   internal fun tafsirBodyCardForTest(): View? = if (isTafsirTabBuilt) tafsirBodyCard else null
   internal fun tafsirExpandBtnForTest(): View? = if (isTafsirTabBuilt) tafsirExpandBtn else null

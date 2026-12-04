@@ -27,6 +27,7 @@ class DatabaseHandlerAndTimingTest {
     DatabaseHandler.clearDatabaseHandlerIfExists("fts3.db")
     DatabaseHandler.clearDatabaseHandlerIfExists("ar_norm.db")
     DatabaseHandler.clearDatabaseHandlerIfExists("ar_comp.db")
+    DatabaseHandler.clearDatabaseHandlerIfExists("ar_unord.db")
   }
 
   @Test
@@ -343,6 +344,8 @@ class DatabaseHandlerAndTimingTest {
     val path = dbFile.absolutePath
     try {
       val handler = SuraTimingDatabaseHandler.getDatabaseHandler(path)
+      assertThat(SuraTimingDatabaseHandler.getDatabaseHandler(path)).isSameInstanceAs(handler)
+      assertThat(handler.getVersion()).isEqualTo(3)
       assertThat(handler.getVersion()).isEqualTo(3)
       assertThat(handler.getSchemaVersion()).isEqualTo(2)
       // Cached second call returns same schemaVersion
@@ -363,6 +366,77 @@ class DatabaseHandlerAndTimingTest {
       }
     } finally {
       SuraTimingDatabaseHandler.clearDatabaseHandlerIfExists(path)
+      dbFile.delete()
+    }
+  }
+
+  @Test
+  fun `unordered FTS3 rows keep tier order and cache versions`() {
+    val quranFileUtils = FakeQuranFileUtils.create(context)
+    val dbDir = quranFileUtils.getQuranDatabaseDirectory().apply { mkdirs() }
+    val dbFile = File(dbDir, "ar_unord.db").apply { delete() }
+    DatabaseHandler.clearDatabaseHandlerIfExists("ar_unord.db")
+
+    SQLiteDatabase.openOrCreateDatabase(dbFile, null).use { db ->
+      db.execSQL("CREATE TABLE properties(property TEXT, value INTEGER)")
+      db.execSQL("INSERT INTO properties VALUES ('schema_version', 2)")
+      db.execSQL("INSERT INTO properties VALUES ('text_version', 7)")
+      db.execSQL("CREATE VIRTUAL TABLE verses USING fts3 (sura INTEGER, ayah INTEGER, text TEXT)")
+      val unorderedRows = listOf(
+        Triple(53, 25, "فَلِلَّهِ الآخرة والأولى"),
+        Triple(40, 2, "طريق مُسْتَقِيمٌ واضح"),
+        Triple(18, 33, "كلتا الجَنَّتَيْنِ آتت أكلها"),
+        Triple(6, 100, "وجعلوا لِلَّهِ شركاء الجِنَّ"),
+        Triple(3, 133, "وسارعوا إلى مغفرة وجَنَّةٍ عرضها السماوات"),
+        Triple(2, 35, "اسكن أنت وزوجك الجَنَّةَ"),
+        Triple(2, 25, "وبشر الذين آمنوا بأن لهم جَنَّاتٍ تجري"),
+        Triple(1, 6, "اهدنا الصراط المُسْتَقِيمَ"),
+        Triple(1, 2, "الحمد لِلَّهِ رب العالمين")
+      )
+      val stmt = db.compileStatement("INSERT INTO verses(sura, ayah, text) VALUES (?, ?, ?)")
+      for ((s, a, t) in unorderedRows) {
+        stmt.clearBindings()
+        stmt.bindLong(1, s.toLong())
+        stmt.bindLong(2, a.toLong())
+        stmt.bindString(3, t)
+        stmt.executeInsert()
+      }
+    }
+
+    try {
+      val handler = DatabaseHandler.getDatabaseHandler(context, "ar_unord.db", quranFileUtils)
+      assertThat(DatabaseHandler.getDatabaseHandler(context, "ar_unord.db", quranFileUtils))
+        .isSameInstanceAs(handler)
+      assertThat(handler.getSchemaVersion()).isEqualTo(2)
+      assertThat(handler.getTextVersion()).isEqualTo(7)
+      assertThat(handler.getTextVersion()).isEqualTo(7)
+
+      handler.searchArabicNormalized("الله")!!.use { c ->
+        val pairs = mutableListOf<String>()
+        while (c.moveToNext()) {
+          pairs.add("${c.getInt(1)}:${c.getInt(2)}")
+        }
+        assertThat(pairs).containsExactly("1:2", "6:100", "53:25").inOrder()
+      }
+
+      handler.searchArabicNormalized("الجنة")!!.use { c ->
+        val pairs = mutableListOf<String>()
+        while (c.moveToNext()) {
+          pairs.add("${c.getInt(1)}:${c.getInt(2)}")
+        }
+        assertThat(pairs).containsExactly("2:35", "3:133", "2:25", "18:33").inOrder()
+      }
+
+      // Mid-typing prefix fallback also preserves ascending (sura, ayah) order
+      handler.searchArabicNormalized("مستقي")!!.use { c ->
+        val pairs = mutableListOf<String>()
+        while (c.moveToNext()) {
+          pairs.add("${c.getInt(1)}:${c.getInt(2)}")
+        }
+        assertThat(pairs).containsExactly("1:6", "40:2").inOrder()
+      }
+    } finally {
+      DatabaseHandler.clearDatabaseHandlerIfExists("ar_unord.db")
       dbFile.delete()
     }
   }

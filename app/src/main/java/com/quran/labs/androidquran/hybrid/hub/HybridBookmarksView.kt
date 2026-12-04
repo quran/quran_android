@@ -6,8 +6,10 @@ import android.graphics.Typeface
 import android.os.Build
 import android.text.Layout
 import android.text.TextUtils
+import android.util.SparseArray
 import android.util.SparseIntArray
 import android.util.TypedValue
+import java.util.Locale
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -107,6 +109,90 @@ class HybridBookmarksView(
   private var headerTopPaddingPx: Int = 0
   private var bottomInsetPx: Int = 0
   private var lastRenderedBookmarks: HubBookmarksUiState? = null
+  private var labelCacheLocaleSig: String = ""
+  private var pagePillPrefix: String = ""
+  private var pagePillSuffix: String = ""
+  private var hasPagePillTemplate: Boolean = false
+  private var ayahRefPrefix: String = ""
+  private var ayahRefMiddle: String = ""
+  private var ayahRefSuffix: String = ""
+  private var ayahRefFirstIsSura: Boolean = true
+  private var hasAyahRefTemplate: Boolean = false
+  private val pagePillLabelCache = SparseArray<String>(32)
+
+  private fun ensureLabelTemplates() {
+    val sig = "${context.resources.configuration.locales.toLanguageTags()}|" +
+      "${Locale.getDefault().toLanguageTag()}|${QuranUtils.getLocalizedNumber(1)}"
+    if (labelCacheLocaleSig == sig) return
+    labelCacheLocaleSig = sig
+    pagePillLabelCache.clear()
+
+    val pageSample = context.getString(R.string.hybrid_hub_page_pill_format, LABEL_SENTINEL_1)
+    val pageIdx = pageSample.indexOf(LABEL_SENTINEL_1)
+    if (pageIdx >= 0) {
+      pagePillPrefix = pageSample.substring(0, pageIdx)
+      pagePillSuffix = pageSample.substring(pageIdx + LABEL_SENTINEL_1.length)
+      hasPagePillTemplate = true
+    } else {
+      hasPagePillTemplate = false
+    }
+
+    val refSample = context.getString(
+      R.string.hybrid_hub_ayah_ref_format,
+      LABEL_SENTINEL_1,
+      LABEL_SENTINEL_2
+    )
+    val idx1 = refSample.indexOf(LABEL_SENTINEL_1)
+    val idx2 = refSample.indexOf(LABEL_SENTINEL_2)
+    if (idx1 >= 0 && idx2 >= 0) {
+      hasAyahRefTemplate = true
+      if (idx1 < idx2) {
+        ayahRefFirstIsSura = true
+        ayahRefPrefix = refSample.substring(0, idx1)
+        ayahRefMiddle = refSample.substring(idx1 + LABEL_SENTINEL_1.length, idx2)
+        ayahRefSuffix = refSample.substring(idx2 + LABEL_SENTINEL_2.length)
+      } else {
+        ayahRefFirstIsSura = false
+        ayahRefPrefix = refSample.substring(0, idx2)
+        ayahRefMiddle = refSample.substring(idx2 + LABEL_SENTINEL_2.length, idx1)
+        ayahRefSuffix = refSample.substring(idx1 + LABEL_SENTINEL_1.length)
+      }
+    } else {
+      hasAyahRefTemplate = false
+    }
+  }
+
+  private fun formatPagePill(page: Int): String {
+    ensureLabelTemplates()
+    pagePillLabelCache.get(page)?.let { return it }
+    val num = QuranUtils.getLocalizedNumber(page)
+    val formatted = if (hasPagePillTemplate) {
+      pagePillPrefix + num + pagePillSuffix
+    } else {
+      context.getString(R.string.hybrid_hub_page_pill_format, num)
+    }
+    pagePillLabelCache.put(page, formatted)
+    return formatted
+  }
+
+  private fun formatAyahRef(suraName: String, ayah: Int): String {
+    ensureLabelTemplates()
+    val num = QuranUtils.getLocalizedNumber(ayah)
+    if (!hasAyahRefTemplate) {
+      return context.getString(R.string.hybrid_hub_ayah_ref_format, suraName, num)
+    }
+    val a = if (ayahRefFirstIsSura) suraName else num
+    val b = if (ayahRefFirstIsSura) num else suraName
+    return StringBuilder(
+      ayahRefPrefix.length + a.length + ayahRefMiddle.length + b.length + ayahRefSuffix.length
+    )
+      .append(ayahRefPrefix)
+      .append(a)
+      .append(ayahRefMiddle)
+      .append(b)
+      .append(ayahRefSuffix)
+      .toString()
+  }
 
   init {
     layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -218,11 +304,7 @@ class HybridBookmarksView(
       )
       reading.forEach { item ->
         val cardTitle = if (item.sura != null && item.ayah != null) {
-          context.getString(
-            R.string.hybrid_hub_ayah_ref_format,
-            item.suraName,
-            QuranUtils.getLocalizedNumber(item.ayah)
-          )
+          formatAyahRef(item.suraName, item.ayah)
         } else {
           item.suraName
         }
@@ -230,10 +312,7 @@ class HybridBookmarksView(
           HybridBookmarkRow.SavedCard(
             key = "reading_${item.slot}_${item.page}",
             title = cardTitle,
-            subtitle = context.getString(
-              R.string.hybrid_hub_page_pill_format,
-              QuranUtils.getLocalizedNumber(item.page)
-            ),
+            subtitle = formatPagePill(item.page),
             page = item.page,
             sura = item.sura ?: 0,
             ayah = item.ayah ?: 0,
@@ -258,10 +337,7 @@ class HybridBookmarksView(
           HybridBookmarkRow.SavedCard(
             key = "recent_${item.page}",
             title = item.suraName,
-            subtitle = context.getString(
-              R.string.hybrid_hub_page_pill_format,
-              QuranUtils.getLocalizedNumber(item.page)
-            ),
+            subtitle = formatPagePill(item.page),
             page = item.page,
             kind = HybridBookmarkRow.SavedCard.Kind.RECENT
           )
@@ -280,15 +356,8 @@ class HybridBookmarksView(
         rows.add(
           HybridBookmarkRow.SavedCard(
             key = "ayah_${item.sura}_${item.ayah}",
-            title = context.getString(
-              R.string.hybrid_hub_ayah_ref_format,
-              item.suraName,
-              QuranUtils.getLocalizedNumber(item.ayah)
-            ),
-            subtitle = context.getString(
-              R.string.hybrid_hub_page_pill_format,
-              QuranUtils.getLocalizedNumber(item.page)
-            ),
+            title = formatAyahRef(item.suraName, item.ayah),
+            subtitle = formatPagePill(item.page),
             page = item.page,
             sura = item.sura,
             ayah = item.ayah,
@@ -309,15 +378,8 @@ class HybridBookmarksView(
         rows.add(
           HybridBookmarkRow.SavedCard(
             key = "hl_${item.sura}_${item.ayah}",
-            title = context.getString(
-              R.string.hybrid_hub_ayah_ref_format,
-              item.suraName,
-              QuranUtils.getLocalizedNumber(item.ayah)
-            ),
-            subtitle = context.getString(
-              R.string.hybrid_hub_page_pill_format,
-              QuranUtils.getLocalizedNumber(item.page)
-            ),
+            title = formatAyahRef(item.suraName, item.ayah),
+            subtitle = formatPagePill(item.page),
             page = item.page,
             sura = item.sura,
             ayah = item.ayah,
@@ -960,5 +1022,10 @@ class HybridBookmarksView(
         }
       }
     }
+  }
+
+  private companion object {
+    const val LABEL_SENTINEL_1 = "\uFFF0"
+    const val LABEL_SENTINEL_2 = "\uFFF1"
   }
 }

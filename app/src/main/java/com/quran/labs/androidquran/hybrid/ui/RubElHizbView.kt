@@ -218,6 +218,25 @@ class RubElHizbView @JvmOverloads constructor(
       }
     }
 
+    /**
+     * Pre-renders the shared 8-point medallion frame bitmap off the main thread during cold start
+     * so Frame 1 of the Hub Index avoids UI-thread Canvas allocation and rotated RRect rasterization.
+     */
+    fun prewarmMedallionFrame(
+      context: Context,
+      palette: HybridViewPalette,
+      sizeDp: Float = 38f
+    ) {
+      val sidePx = HybridViewTokens.dp(context, sizeDp)
+      val strokeWidthPx = HybridViewTokens.dpF(context, 1.35f)
+      getOrRenderFrameBitmap(
+        sidePx = sidePx,
+        fillColor = palette.medallionFill,
+        borderColor = palette.medallionBorder,
+        strokeWidthPx = strokeWidthPx
+      )
+    }
+
     internal fun medallionFrameCacheSizeForTest(): Int {
       return synchronized(frameBitmapCache) { frameBitmapCache.size() }
     }

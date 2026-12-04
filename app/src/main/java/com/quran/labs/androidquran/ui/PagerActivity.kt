@@ -134,10 +134,12 @@ import com.quran.labs.androidquran.ui.fragment.TranslationFragment
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener
 import com.quran.labs.androidquran.ui.helpers.AyahTracker
 import com.quran.labs.androidquran.ui.helpers.JumpDestination
+import com.quran.labs.androidquran.ui.helpers.PooledQuranImagePageView
 import com.quran.labs.androidquran.ui.helpers.QuranDisplayHelper
 import com.quran.labs.androidquran.ui.helpers.QuranNavigator
 import com.quran.labs.androidquran.ui.helpers.QuranPage
 import com.quran.labs.androidquran.ui.helpers.QuranPageAdapter
+import com.quran.labs.androidquran.ui.helpers.QuranPageLoader
 import com.quran.labs.androidquran.ui.helpers.SlidingPagerAdapter
 import com.quran.labs.androidquran.ui.listener.AudioBarListener
 import com.quran.labs.androidquran.ui.listener.AudioBarRecitationListener
@@ -159,6 +161,7 @@ import com.quran.labs.androidquran.util.SearchResultFormatter
 import com.quran.labs.androidquran.util.ThemeUtil
 import com.quran.labs.androidquran.util.TranslationUtil
 import com.quran.labs.androidquran.view.IconPageIndicator
+import com.quran.labs.androidquran.view.QuranPageLayout
 import com.quran.labs.androidquran.view.QuranSpinner
 import com.quran.labs.androidquran.view.SlidingUpPanelLayout
 import com.quran.mobile.common.download.DownloadInfoStreams
@@ -269,6 +272,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       refreshQuranPages()
       applyHybridMushafBackdrop()
       updateSystemBarAppearance()
+      val updatedNightMode = quranSettings.isNightMode
+      scope.launch(Dispatchers.IO) {
+        QuranPageLayout.prewarmBordersSync(applicationContext, updatedNightMode)
+      }
     }
   }
   private lateinit var pagerAdapter: QuranPageAdapter
@@ -294,6 +301,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private var pageChangeListener: OnPageChangeListener? = null
   private var pendingMarkerPopupPage: Int? = null
   private var lastViewPagerScrollState: Int = ViewPager.SCROLL_STATE_IDLE
+  private var lastSelectedSinglePage: Int = -1
   private var lastScrolledBoundsOffsetPx: Int = Int.MIN_VALUE
   private var statusBarTopInsetPx: Int = 0
   private var mushafClipRect: Rect? = null
@@ -347,6 +355,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   @Inject lateinit var quranDisplayData: QuranDisplayData
   @Inject lateinit var quranInfo: QuranInfo
   @Inject lateinit var quranFileUtilsProvider: Provider<QuranFileUtils>
+  @Inject lateinit var quranPageLoader: QuranPageLoader
   @Inject lateinit var audioPresenterProvider: Provider<AudioPresenter>
   @Inject lateinit var quranEventLoggerProvider: Provider<QuranEventLogger>
   @Inject lateinit var audioStatusRepository: AudioStatusRepository
@@ -442,6 +451,11 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     // field injection
     pagerActivityComponent.inject(this)
     AppThemeStyle.setOledDarkMode(quranSettings.isOledDarkMode)
+    // Pre-decode & GPU-upload page border PNGs off the UI thread before Frame 1 onDraw().
+    val initialNightMode = quranSettings.isNightMode
+    scope.launch(Dispatchers.IO) {
+      QuranPageLayout.prewarmBordersSync(applicationContext, initialNightMode)
+    }
 
     isFoldableDeviceOpenAndVertical =
       savedInstanceState?.getBoolean(LAST_FOLDING_STATE, isFoldableDeviceOpenAndVertical)
@@ -773,6 +787,17 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         Timber.d("onPageSelected(): %d", position)
         lastScrolledBoundsOffsetPx = Int.MIN_VALUE
         val page = quranInfo.getPageFromPosition(position, isDualPageVisible)
+        val prevPage = lastSelectedSinglePage
+        lastSelectedSinglePage = page
+        if (!isDualPageVisible && !showingTranslation && prevPage > 0) {
+          val delta = page - prevPage
+          if (abs(delta) == 1) {
+            val nextLookahead = page + delta
+            if (quranInfo.isValidPage(nextLookahead)) {
+              quranPageLoader.prefetchPage(nextLookahead)
+            }
+          }
+        }
         hybridReaderController.updateCurrentPage(page)
         schedulePageSettle(page)
 
@@ -830,6 +855,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
 
     val pageIndex = quranInfo.getPositionFromPage(page, isDualPageVisible)
+    lastSelectedSinglePage = page
     viewPager.setCurrentItem(pageIndex)
     hybridReaderController.updateCurrentPage(page)
     if (page == 0) {
@@ -1228,6 +1254,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   override fun onStart() {
     super.onStart()
     BitmapPoolTrimRegistry.notifyRestore()
+    if (::pagerAdapter.isInitialized) {
+      pagerAdapter.onHostStart()
+    }
   }
 
   public override fun onResume() {
@@ -1461,6 +1490,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         // this will jump to the right page automagically
         ensurePage(highlightedSura, highlightedAyah)
       } else {
+        lastSelectedSinglePage = page
         val pagePosition = quranInfo.getPositionFromPage(page, isDualPageVisible)
         viewPager.currentItem = pagePosition
       }
@@ -1531,6 +1561,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         if (isFinishing) {
           pagerAdapter.clearViewPool()
         } else {
+          pagerAdapter.onHostStop()
           pagerAdapter.clearDetachedViewPool()
         }
       }
@@ -1756,6 +1787,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       val f = pagerAdapter.getFragmentIfExists(i)
       if (f is QuranPage) {
         (f as QuranPage).updateView()
+      } else {
+        (pagerAdapter.getActiveViewIfExists(i) as? QuranPage)?.updateView()
       }
     }
     pagerAdapter.invalidateActivePageViews()
@@ -2483,6 +2516,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   private fun resolveCurrentTracker(): AyahTracker? {
     val position = viewPager.currentItem
+    val activeView = pagerAdapter.getActiveViewIfExists(position)
+    if (activeView is QuranPage && activeView.isAttachedToWindow) {
+      return activeView.getAyahTracker()
+    }
     val f = pagerAdapter.getFragmentIfExists(position)
     return if (f is QuranPage && f.isVisible) {
       (f as QuranPage).getAyahTracker()
@@ -2965,7 +3002,11 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     val wrappers = findVisibleLineByLineWrapperViews()
     if (wrappers.isEmpty()) {
       // ViewPager may not have populated the pooled QuranLineByLineWrapperView child yet on cold start.
-      if (pagerAdapter.getFragmentIfExists(viewPager.currentItem) == null && lineByLineAttachRetries < 2) {
+      val existingView = pagerAdapter.getActiveViewIfExists(viewPager.currentItem)
+      if (existingView == null &&
+        pagerAdapter.getFragmentIfExists(viewPager.currentItem) == null &&
+        lineByLineAttachRetries < 2
+      ) {
         lineByLineAttachRetries++
         viewPager.post {
           if (!isFinishing && !isDestroyed) {
@@ -3071,6 +3112,38 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
     val minBottomPx = statusBarTopInsetPx.toFloat()
     val maxTopPx = hybridReaderOverlay.height.toFloat()
+    val activeView = pagerAdapter.getActiveViewIfExists(ayahPos)
+    if (activeView is PooledQuranImagePageView) {
+      val startRects = activeView.getAyahOverlayRects(start.sura, start.ayah, hybridReaderOverlay)
+      if (!startRects.isNullOrEmpty()) {
+        val first = startRects.first()
+        val lastRects = if (end != null && end != start) {
+          val endPage = quranInfo.getPageFromSuraAyah(end.sura, end.ayah)
+          val endPos = quranInfo.getPositionFromPage(endPage, isDualPageVisible)
+          val endView = if (endPos == ayahPos) {
+            activeView
+          } else {
+            pagerAdapter.getActiveViewIfExists(endPos) as? PooledQuranImagePageView
+          }
+          endView?.getAyahOverlayRects(end.sura, end.ayah, hybridReaderOverlay)
+        } else {
+          null
+        }
+        val last = (lastRects?.takeIf { it.isNotEmpty() } ?: startRects).last()
+        return AyahOverlayBounds(
+          firstLineLeft = first.left,
+          firstLineTop = first.top,
+          firstLineRight = first.right,
+          firstLineBottom = first.bottom,
+          lastLineLeft = last.left,
+          lastLineTop = last.top,
+          lastLineRight = last.right,
+          lastLineBottom = last.bottom,
+          unNudgedLastLineBottom = last.bottom - viewPager.translationY
+        ).takeIf { it.isValidForOverlay(minBottomPx = minBottomPx, maxTopPx = maxTopPx) }
+      }
+    }
+
     val fragment = pagerAdapter.getFragmentIfExists(ayahPos)
     if (fragment is QuranPageFragment) {
       val startRects = fragment.getAyahOverlayRects(start.sura, start.ayah, hybridReaderOverlay)
@@ -3099,8 +3172,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       }
     }
 
-    if (fragment is AyahTrackerPresenter.AyahInteractionHandler && ayahPos == currentPos) {
-      val trackerItem = fragment.getAyahTrackerItems()
+    val interactionHandler = (activeView as? AyahTrackerPresenter.AyahInteractionHandler)
+      ?: (fragment as? AyahTrackerPresenter.AyahInteractionHandler)
+    if (interactionHandler != null && ayahPos == currentPos) {
+      val trackerItem = interactionHandler.getAyahTrackerItems()
         .firstOrNull { it.page == ayahPage } as? AyahImageTrackerItem
       val iv = trackerItem?.ayahView
       if (trackerItem != null && iv != null && iv.isLaidOut && iv.width > 0 && iv.height > 0) {

@@ -31,6 +31,8 @@ HSPLcom/quran/labs/androidquran/util/QuranSettings;->currentTheme()Ljava/lang/St
 HSPLcom/quran/labs/androidquran/util/QuranSettings;->getAppThemeStyle()Ljava/lang/String;
 HSPLcom/quran/labs/androidquran/util/QuranSettings;->isOledDarkMode()Z
 HSPLcom/quran/labs/androidquran/util/QuranSettings;->isNightMode()Z
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->getNightModeTextBrightness()I
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->getNightModeBackgroundBrightness()I
 HSPLcom/quran/labs/androidquran/util/QuranSettings;->getPageAppearance()Ljava/lang/String;
 HSPLcom/quran/labs/androidquran/util/QuranSettings;->getPageTheme()Ljava/lang/String;
 HSPLcom/quran/labs/androidquran/hybrid/contract/DailyWirdRepository;->loadState()Lcom/quran/labs/androidquran/hybrid/contract/DailyWirdState;
@@ -45,6 +47,8 @@ HSPLcom/quran/labs/androidquran/hybrid/hub/HybridIndexAdapter;-><init>(Lkotlin/j
 HSPLcom/quran/labs/androidquran/hybrid/ui/FloatingBottomNavView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V
 HSPLcom/quran/labs/androidquran/hybrid/ui/FloatingBottomNavView;-><init>(Landroid/content/Context;)V
 HSPLcom/quran/labs/androidquran/hybrid/ui/VectorPathDrawable$Companion;->getOrParsePath(Ljava/lang/String;)Landroid/graphics/Path;
+HSPLcom/quran/labs/androidquran/hybrid/ui/VectorPathDrawable$Companion;->prewarmHubBitmaps(Landroid/content/Context;Lcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;)V
+HSPLcom/quran/labs/androidquran/hybrid/ui/RubElHizbView$Companion;->prewarmMedallionFrame(Landroid/content/Context;Lcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;F)V
 
 # Search RecyclerView & Uthmani Card Rendering
 HSPLcom/quran/labs/androidquran/hybrid/search/HybridSearchAdapter;->getItemViewType(I)I
@@ -53,10 +57,14 @@ HSPLcom/quran/labs/androidquran/hybrid/search/HybridSearchAdapter;->onBindViewHo
 HSPLcom/quran/labs/androidquran/hybrid/search/HybridSearchAdapter$AyahViewHolder;->bind(Lcom/quran/labs/androidquran/hybrid/search/HybridSearchRow$AyahCard;Lcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;)V
 HSPLcom/quran/labs/androidquran/hybrid/search/HybridSearchAdapter$SuraViewHolder;->bind(Lcom/quran/labs/androidquran/hybrid/search/HybridSearchRow$SuraCard;Lcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;)V
 HSPLcom/quran/labs/androidquran/hybrid/search/HybridSearchAdapter$ActionBarViews;->bind(IILcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+HSPLcom/quran/labs/androidquran/hybrid/search/HybridSearchAdapter$Companion;->computePrebuiltHighlightRects(Landroid/text/Layout;Ljava/util/List;FFLandroid/graphics/Path;Landroid/graphics/RectF;Landroid/graphics/Paint$FontMetrics;)[F
 HSPLcom/quran/labs/androidquran/hybrid/search/NativeHybridSearchView;->render(Lcom/quran/labs/androidquran/hybrid/search/HybridSearchUiState;)V
 HSPLcom/quran/labs/androidquran/hybrid/search/NativeHybridSearchView;->buildRows(Lcom/quran/labs/androidquran/hybrid/search/HybridSearchUiState;)Ljava/util/List;
 HSPLcom/quran/labs/androidquran/hybrid/ui/HybridViewTokensKt;->buildHybridHighlightedSpan(Ljava/lang/String;Ljava/util/List;II)Ljava/lang/CharSequence;
 HSPLcom/quran/labs/androidquran/hybrid/ui/NativeUthmaniTypefaceCache;->get(Landroid/content/Context;)Landroid/graphics/Typeface;
+HSPLcom/quran/labs/androidquran/database/DatabaseHandler;->searchArabicNormalized(Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;
+HSPLcom/quran/labs/androidquran/data/AyahInfoDatabaseHandler;->getVersesBoundsForPage(I)Lcom/quran/page/common/data/AyahCoordinates;
+HSPLcom/quran/labs/androidquran/data/AyahInfoDatabaseHandler;->getPageInfo(IZ)Lcom/quran/page/common/data/PageCoordinates;
 
 # Main Hub RecyclerView & Medallion Rendering
 HSPLcom/quran/labs/androidquran/hybrid/hub/HybridHubView;->render(Lcom/quran/labs/androidquran/hybrid/hub/HybridHubUiState;Z)V
@@ -98,18 +106,28 @@ HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->updateView()V
 HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->setPageBitmap(ILandroid/graphics/Bitmap;II)V
 HSPLcom/quran/labs/androidquran/ui/helpers/QuranPageAdapter;->instantiateItem(Landroid/view/ViewGroup;I)Ljava/lang/Object;
 HSPLcom/quran/labs/androidquran/ui/helpers/QuranPageAdapter;->destroyItem(Landroid/view/ViewGroup;ILjava/lang/Object;)V
+HSPLcom/quran/labs/androidquran/ui/helpers/PooledQuranImagePageView;->rebindPage(I)V
+HSPLcom/quran/labs/androidquran/ui/helpers/PooledQuranImagePageView;->cleanup()V
+HSPLcom/quran/labs/androidquran/ui/helpers/PooledQuranImagePageView;->setPageBitmap(ILandroid/graphics/Bitmap;II)V
 HSPLcom/quran/labs/androidquran/ui/helpers/QuranPageLoader;->loadPages([Ljava/lang/Integer;)Lio/reactivex/rxjava3/core/Observable;
+HSPLcom/quran/labs/androidquran/ui/helpers/QuranPageLoader;->prefetchPage(I)V
+HSPLcom/quran/labs/androidquran/ui/helpers/QuranPageLoader;->takeCachedPageSync(I)Lcom/quran/labs/androidquran/common/Response;
 HSPLcom/quran/labs/androidquran/ui/helpers/QuranDisplayHelper;->getQuranPage(Lokhttp3/OkHttpClient;Landroid/content/Context;Ljava/lang/String;ILcom/quran/labs/androidquran/util/QuranFileUtils;I)Lcom/quran/labs/androidquran/common/Response;
 HSPLcom/quran/labs/androidquran/util/QuranFileUtils;->getImageFromSD(Ljava/lang/String;Ljava/lang/String;I)Lcom/quran/labs/androidquran/common/Response;
 HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->initialize()V
+HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->prewarmBordersSync(Landroid/content/Context;Z)V
 HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->onMeasure(II)V
 HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->onLayout(ZIIII)V
 HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->onDraw(Landroid/graphics/Canvas;)V
 HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->updateView(Lcom/quran/labs/androidquran/util/QuranSettings;)V
 HSPLcom/quran/labs/androidquran/view/QuranImagePageLayout;->updateView(Lcom/quran/labs/androidquran/util/QuranSettings;)V
 HSPLcom/quran/labs/androidquran/view/HighlightingImageView;->onDraw(Landroid/graphics/Canvas;)V
+HSPLcom/quran/labs/androidquran/view/SlidingUpPanelLayout;->onInterceptTouchEvent(Landroid/view/MotionEvent;)Z
+HSPLcom/quran/labs/androidquran/view/SlidingUpPanelLayout;->drawChild(Landroid/graphics/Canvas;Landroid/view/View;J)Z
 HSPLcom/quran/labs/androidquran/presenter/quran/QuranPagePresenter;->bind(Lcom/quran/labs/androidquran/presenter/quran/QuranPageScreen;)V
 HSPLcom/quran/labs/androidquran/presenter/quran/QuranPagePresenter;->bindImagesOnly(Lcom/quran/labs/androidquran/presenter/quran/QuranPageScreen;)V
+HSPLcom/quran/labs/androidquran/presenter/quran/QuranPagePresenter;->rebindPage(I)V
+HSPLcom/quran/labs/androidquran/presenter/quran/QuranPagePresenter;->downloadImages()V
 HSPLcom/quran/labs/androidquran/presenter/quran/QuranPagePresenter;->loadCoordinates()V
 HSPLcom/quran/labs/androidquran/view/QuranImagePageLayout;->resetForReuse()V
 HSPLcom/quran/labs/androidquran/view/HighlightingImageView;->resetForReuse()V
@@ -138,6 +156,11 @@ HSPLandroidx/recyclerview/widget/RecyclerView$ViewFlinger;->run()V
 HSPLandroidx/recyclerview/widget/RecyclerView$Recycler;->tryGetViewHolderForPositionByDeadline(IZJ)Landroidx/recyclerview/widget/RecyclerView$ViewHolder;
 HSPLandroidx/recyclerview/widget/LinearLayoutManager;->fill(Landroidx/recyclerview/widget/RecyclerView$Recycler;Landroidx/recyclerview/widget/LinearLayoutManager$LayoutState;Landroidx/recyclerview/widget/RecyclerView$State;Z)I
 HSPLandroidx/recyclerview/widget/LinearLayoutManager;->layoutChunk(Landroidx/recyclerview/widget/RecyclerView$Recycler;Landroidx/recyclerview/widget/RecyclerView$State;Landroidx/recyclerview/widget/LinearLayoutManager$LayoutState;Landroidx/recyclerview/widget/LinearLayoutManager$LayoutChunkResult;)V
+HSPLandroidx/viewpager/widget/NonRestoringViewPager;->smoothScrollTo(III)V
+HSPLandroidx/viewpager/widget/NonRestoringViewPager;->onInterceptTouchEvent(Landroid/view/MotionEvent;)Z
+HSPLandroidx/viewpager/widget/NonRestoringViewPager;->onTouchEvent(Landroid/view/MotionEvent;)Z
+HSPLandroidx/viewpager/widget/NonRestoringViewPager;->computeSettleDurationMs(IIIF)I
+HSPLandroidx/viewpager/widget/NonRestoringViewPager$SnappyPageScroller;->startScroll(IIIII)V
 HSPLandroidx/viewpager/widget/ViewPager;->onInterceptTouchEvent(Landroid/view/MotionEvent;)Z
 HSPLandroidx/viewpager/widget/ViewPager;->onTouchEvent(Landroid/view/MotionEvent;)Z
 HSPLandroidx/viewpager/widget/ViewPager;->computeScroll()V

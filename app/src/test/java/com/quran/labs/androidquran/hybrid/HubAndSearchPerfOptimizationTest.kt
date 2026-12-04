@@ -7,6 +7,7 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.RectF
 import android.net.Uri
 import android.text.Layout
 import android.text.StaticLayout
@@ -32,17 +33,21 @@ import com.quran.labs.androidquran.hybrid.hub.HubIndexSegment
 import com.quran.labs.androidquran.hybrid.hub.HybridIndexAdapter
 import com.quran.labs.androidquran.hybrid.hub.HybridIndexRow
 import com.quran.labs.androidquran.hybrid.hub.SuraIndexItem
+import com.quran.labs.androidquran.hybrid.search.AyahSearchHit
 import com.quran.labs.androidquran.hybrid.search.HighlightSpanRange
 import com.quran.labs.androidquran.hybrid.search.HybridBookmarkToggler
 import com.quran.labs.androidquran.hybrid.search.HybridSearchAdapter
 import com.quran.labs.androidquran.hybrid.search.HybridSearchEngine
 import com.quran.labs.androidquran.hybrid.search.HybridSearchHighlighter
+import com.quran.labs.androidquran.hybrid.search.HybridSearchRow
 import com.quran.labs.androidquran.hybrid.search.HybridSearchScope
 import com.quran.labs.androidquran.hybrid.search.NativeHybridSearchView
 import com.quran.labs.androidquran.hybrid.search.SuraSearchIndex
 import com.quran.labs.androidquran.hybrid.ui.HybridViewPalette
 import com.quran.labs.androidquran.hybrid.ui.RubElHizbView
+import com.quran.labs.androidquran.hybrid.ui.VectorPathDrawable
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.androidquran.ui.QuranActivity
 import com.quran.mobile.translation.model.LocalTranslation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -215,16 +220,21 @@ class HubAndSearchPerfOptimizationTest {
       assertThat(state.tafsirHits.first().pageLabel).isNotEmpty()
       assertThat(state.tafsirHits.first().precomputedNativeText).isNotNull()
       assertThat(engine.tafsirLayoutCacheCountForTest()).isEqualTo(15)
+      assertThat(engine.tafsirHighlightRectsCacheCountForTest()).isEqualTo(15)
       assertThat(engine.getCachedTafsirStaticLayout(state.tafsirHits.first().stableKey)).isNotNull()
+      assertThat(engine.getCachedTafsirHighlightRects(state.tafsirHits.first().stableKey)).isNotNull()
 
       engine.updateExpectedVerseAvailWidthPx(720)
       assertThat(engine.tafsirLayoutCacheCountForTest()).isEqualTo(0)
+      assertThat(engine.tafsirHighlightRectsCacheCountForTest()).isEqualTo(0)
 
       engine.submitQuery("الله", scopeOverride = HybridSearchScope.TAFSIR)
       assertThat(engine.tafsirLayoutCacheCountForTest()).isEqualTo(15)
+      assertThat(engine.tafsirHighlightRectsCacheCountForTest()).isEqualTo(15)
 
       engine.clearStaticLayoutCache()
       assertThat(engine.tafsirLayoutCacheCountForTest()).isEqualTo(0)
+      assertThat(engine.tafsirHighlightRectsCacheCountForTest()).isEqualTo(0)
     } finally {
       engineScope.cancel()
     }
@@ -297,6 +307,114 @@ class HubAndSearchPerfOptimizationTest {
     assertThat(surasTab.isSelected).isTrue()
     assertThat(juzTab.isSelected).isFalse()
     assertThat(surasTab.background.callback).isSameInstanceAs(surasTab)
+  }
+
+  @Test
+  fun `cold-start Hub bitmap and medallion prewarm populates caches and clears on trim`() {
+    BitmapPoolTrimRegistry.clearAll()
+    val palette = HybridViewPalette.from(AppThemeStyle.BEIGE, isDark = false)
+    assertThat(RubElHizbView.medallionFrameCacheSizeForTest()).isEqualTo(0)
+
+    VectorPathDrawable.prewarmHubBitmaps(context, palette)
+    RubElHizbView.prewarmMedallionFrame(context, palette)
+    assertThat(RubElHizbView.medallionFrameCacheSizeForTest()).isEqualTo(1)
+
+    BitmapPoolTrimRegistry.clearAll()
+    assertThat(RubElHizbView.medallionFrameCacheSizeForTest()).isEqualTo(0)
+  }
+
+  @Test
+  fun `StaticLayoutVerseView uses prebuilt highlight rects without UI build and never mutates shared array`() {
+    val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+    val palette = HybridViewPalette.from(AppThemeStyle.BEIGE, isDark = false)
+    val view = HybridSearchAdapter.StaticLayoutVerseView(activity)
+
+    val text = "بسم الله الرحمن الرحيم"
+    val ranges1 = listOf(HighlightSpanRange(4, 8))
+    val ranges2 = listOf(HighlightSpanRange(9, 15))
+    val spanned1 = HybridSearchHighlighter.buildForegroundHighlightedSpan(text, ranges1, palette.searchHighlight)
+    val paint = TextPaint().apply { textSize = 36f }
+    val layout = StaticLayout.Builder.obtain(spanned1, 0, spanned1.length, paint, 400)
+      .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+      .setMaxLines(Int.MAX_VALUE)
+      .build()
+
+    val prebuilt = floatArrayOf(10f, 2f, 50f, 22f)
+    val expectedPrebuiltCopy = prebuilt.copyOf()
+    view.setPrebuiltContent(
+      newText = spanned1,
+      layout = layout,
+      ranges = ranges1,
+      highlightBg = palette.searchHighlightBg,
+      prebuiltHighlightRects = prebuilt
+    )
+
+    val rects = view.computeHighlightRectsForTest(layout)
+    assertThat(view.highlightRectBuildCountForTest()).isEqualTo(0)
+    assertThat(rects).containsExactly(RectF(10f, 2f, 50f, 22f))
+
+    // Rebinding the recycled view without prebuilt rects computes into private scratch storage
+    // and must never mutate the shared cached FloatArray from the previous card.
+    val spanned2 = HybridSearchHighlighter.buildForegroundHighlightedSpan(text, ranges2, palette.searchHighlight)
+    view.setPrebuiltContent(
+      newText = spanned2,
+      layout = layout,
+      ranges = ranges2,
+      highlightBg = palette.searchHighlightBg,
+      prebuiltHighlightRects = null
+    )
+    view.computeHighlightRectsForTest(layout)
+    assertThat(view.highlightRectBuildCountForTest()).isEqualTo(1)
+    assertThat(prebuilt).isEqualTo(expectedPrebuiltCopy)
+  }
+
+  @Test
+  fun `v7 Search responsiveness constants, disjoint adapter replacement, and Hub housekeeping delay stay within budget`() {
+    assertThat(HybridSearchEngine.INITIAL_SYNC_PREBUILD_COUNT).isEqualTo(6)
+    assertThat(HybridSearchEngine.TYPING_DEBOUNCE_MS).isEqualTo(110L)
+    assertThat(QuranActivity.POST_START_HOUSEKEEPING_DELAY_MS).isAtLeast(5000L)
+
+    val adapter = HybridSearchAdapter(
+      onOpenPage = { _, _, _ -> },
+      onPlayAyah = { _, _ -> },
+      onToggleBookmark = { _, _, _ -> },
+      onDownloadArabicDb = {},
+      onOpenTranslationManager = {}
+    )
+    fun row(id: Long, sura: Int, ayah: Int, bookmarked: Boolean = false): HybridSearchRow.AyahCard {
+      return HybridSearchRow.AyahCard(
+        hit = AyahSearchHit(
+          id = id,
+          sura = sura,
+          ayah = ayah,
+          page = 1,
+          suraName = "الفاتحة",
+          text = "بسم الله الرحمن الرحيم",
+          highlightRanges = emptyList(),
+          isArabic = true
+        ),
+        isBookmarked = bookmarked
+      )
+    }
+
+    val queryARows = (1..5).map { idx -> row(idx.toLong(), 1, idx) }
+    val queryBRows = (10..14).map { idx -> row(idx.toLong(), 2, idx) }
+
+    adapter.submitList(queryARows)
+    assertThat(adapter.itemCount).isEqualTo(5)
+    assertThat(adapter.getItemId(0)).isEqualTo(queryARows[0].stableId)
+
+    // Disjoint query replacement skips O(N*M) DiffUtil while updating list cleanly
+    adapter.submitList(queryBRows)
+    assertThat(adapter.itemCount).isEqualTo(5)
+    assertThat(adapter.getItemId(0)).isEqualTo(queryBRows[0].stableId)
+
+    // Single-item bookmark update still flows through DiffUtil cleanly
+    val toggled = queryBRows.mapIndexed { idx, card ->
+      if (idx == 1) card.copy(isBookmarked = true) else card
+    }
+    adapter.submitList(toggled)
+    assertThat((adapter.getItem(1) as HybridSearchRow.AyahCard).isBookmarked).isTrue()
   }
 
   class FakeTafsirProvider : ContentProvider() {

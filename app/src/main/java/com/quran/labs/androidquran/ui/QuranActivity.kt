@@ -6,6 +6,8 @@ import android.content.res.Configuration
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
+import android.os.MessageQueue
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
@@ -83,6 +85,8 @@ class QuranActivity : AppCompatActivity(),
   private var isRtl = false
   private var isPaused = false
   private var hasCompletedInitialResume = false
+  private var hasExecutedPostStartHousekeeping = false
+  private var postStartHousekeepingIdleHandler: MessageQueue.IdleHandler? = null
   private var supportActionMode: ActionMode? = null
   private var audioStopJob: Job? = null
   private val frameOneRendered = CompletableDeferred<Unit>()
@@ -390,9 +394,27 @@ class QuranActivity : AppCompatActivity(),
     }
     lifecycleScope.launch {
       delay(POST_START_HOUSEKEEPING_DELAY_MS)
-      if (!isFinishing && !isDestroyed) {
-        updateTranslationsListAsNeeded()
-        quranIndexEventLogger().logAnalytics()
+      repeatOnLifecycle(Lifecycle.State.RESUMED) {
+        if (hasExecutedPostStartHousekeeping || isFinishing || isDestroyed) {
+          return@repeatOnLifecycle
+        }
+        if (postStartHousekeepingIdleHandler == null) {
+          val idleHandler = MessageQueue.IdleHandler {
+            postStartHousekeepingIdleHandler = null
+            if (!hasExecutedPostStartHousekeeping &&
+              !isFinishing &&
+              !isDestroyed &&
+              lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            ) {
+              hasExecutedPostStartHousekeeping = true
+              updateTranslationsListAsNeeded()
+              quranIndexEventLogger().logAnalytics()
+            }
+            false
+          }
+          postStartHousekeepingIdleHandler = idleHandler
+          Looper.myQueue().addIdleHandler(idleHandler)
+        }
       }
     }
   }
@@ -488,6 +510,10 @@ class QuranActivity : AppCompatActivity(),
   }
 
   override fun onPause() {
+    postStartHousekeepingIdleHandler?.let {
+      Looper.myQueue().removeIdleHandler(it)
+      postStartHousekeepingIdleHandler = null
+    }
     audioStopJob?.cancel()
     audioStopJob = null
     isPaused = true
@@ -506,6 +532,10 @@ class QuranActivity : AppCompatActivity(),
   }
 
   override fun onDestroy() {
+    postStartHousekeepingIdleHandler?.let {
+      Looper.myQueue().removeIdleHandler(it)
+      postStartHousekeepingIdleHandler = null
+    }
     upgradeDialog?.dismiss()
     upgradeDialog = null
     wirdGoalDialog?.dismiss()
@@ -747,7 +777,7 @@ class QuranActivity : AppCompatActivity(),
     const val EXTRA_INITIAL_NAV_TAB = "hybrid_initial_nav_tab"
     private const val SI_SHOWED_UPGRADE_DIALOG = "si_showed_dialog"
     private const val SI_SHOW_PALETTE_SHEET = "si_show_palette_sheet"
-    private const val POST_START_HOUSEKEEPING_DELAY_MS = 2000L
+    internal const val POST_START_HOUSEKEEPING_DELAY_MS = 5500L
     private var updatedTranslations = false
   }
 }

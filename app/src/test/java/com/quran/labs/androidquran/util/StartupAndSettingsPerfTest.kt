@@ -145,6 +145,59 @@ class StartupAndSettingsPerfTest {
   }
 
   @Test
+  fun `QuranSettings reader and hub hot caches stay coherent across setters, direct prefs edits, and clear`() {
+    val settings = QuranSettings.getInstance(context)
+
+    // Initial reads populate all 7 caches
+    assertThat(settings.nightModeTextBrightness).isEqualTo(Constants.DEFAULT_NIGHT_MODE_TEXT_BRIGHTNESS)
+    assertThat(settings.nightModeBackgroundBrightness).isEqualTo(Constants.DEFAULT_NIGHT_MODE_BACKGROUND_BRIGHTNESS)
+    assertThat(settings.useOldBackground()).isFalse()
+    assertThat(settings.isQuranSplitWithTranslation).isFalse()
+    assertThat(settings.isLockOrientation).isFalse()
+    assertThat(settings.isLandscapeOrientation).isFalse()
+    val defaultSuraTranslated = settings.isShowSuraTranslatedName
+
+    // Setter writes immediately update caches (including min brightness clamp)
+    settings.nightModeTextBrightness = 10
+    assertThat(settings.nightModeTextBrightness).isEqualTo(PageThemeConstants.MIN_NIGHT_MODE_TEXT_BRIGHTNESS)
+    settings.nightModeTextBrightness = 210
+    settings.nightModeBackgroundBrightness = 42
+    settings.setUseOldBackground(true)
+    assertThat(settings.nightModeTextBrightness).isEqualTo(210)
+    assertThat(settings.nightModeBackgroundBrightness).isEqualTo(42)
+    assertThat(settings.useOldBackground()).isTrue()
+
+    // Direct SharedPreferences edits invalidate caches coherently
+    prefs.edit()
+      .putInt(Constants.PREF_NIGHT_MODE_TEXT_BRIGHTNESS, 180)
+      .putInt(Constants.PREF_NIGHT_MODE_BACKGROUND_BRIGHTNESS, 15)
+      .putBoolean(Constants.PREF_USE_OLD_BACKGROUND, false)
+      .putBoolean(Constants.PREF_SPLIT_PAGE_AND_TRANSLATION, true)
+      .putBoolean(Constants.PREF_LOCK_ORIENTATION, true)
+      .putBoolean(Constants.PREF_LANDSCAPE_ORIENTATION, true)
+      .putBoolean(Constants.PREF_SURA_TRANSLATED_NAME, !defaultSuraTranslated)
+      .commit()
+
+    assertThat(settings.nightModeTextBrightness).isEqualTo(180)
+    assertThat(settings.nightModeBackgroundBrightness).isEqualTo(15)
+    assertThat(settings.useOldBackground()).isFalse()
+    assertThat(settings.isQuranSplitWithTranslation).isTrue()
+    assertThat(settings.isLockOrientation).isTrue()
+    assertThat(settings.isLandscapeOrientation).isTrue()
+    assertThat(settings.isShowSuraTranslatedName).isEqualTo(!defaultSuraTranslated)
+
+    // Clear invalidates all 7 caches back to defaults
+    prefs.edit().clear().commit()
+    assertThat(settings.nightModeTextBrightness).isEqualTo(Constants.DEFAULT_NIGHT_MODE_TEXT_BRIGHTNESS)
+    assertThat(settings.nightModeBackgroundBrightness).isEqualTo(Constants.DEFAULT_NIGHT_MODE_BACKGROUND_BRIGHTNESS)
+    assertThat(settings.useOldBackground()).isFalse()
+    assertThat(settings.isQuranSplitWithTranslation).isFalse()
+    assertThat(settings.isLockOrientation).isFalse()
+    assertThat(settings.isLandscapeOrientation).isFalse()
+    assertThat(settings.isShowSuraTranslatedName).isEqualTo(defaultSuraTranslated)
+  }
+
+  @Test
   fun `ThemeUtil applyActivityTheme skips window background when requested and preserves style and OLED state`() {
     val settings = QuranSettings.getInstance(context)
     settings.appThemeStyle = AppThemeStyle.BLUE.storageKey

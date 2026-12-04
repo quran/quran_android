@@ -111,7 +111,9 @@ class HybridSearchAdapter(
   private val staticLayoutProvider: ((sura: Int, ayah: Int) -> StaticLayout?)? = null,
   private val refLayoutProvider: ((sura: Int, ayah: Int) -> StaticLayout?)? = null,
   private val pagePillLayoutProvider: ((page: Int, textColorArgb: Int) -> StaticLayout?)? = null,
-  private val tafsirLayoutProvider: ((stableKey: String) -> StaticLayout?)? = null
+  private val tafsirLayoutProvider: ((stableKey: String) -> StaticLayout?)? = null,
+  private val verseHighlightRectsProvider: ((sura: Int, ayah: Int) -> FloatArray?)? = null,
+  private val tafsirHighlightRectsProvider: ((stableKey: String) -> FloatArray?)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
   private class SingleArgTemplate(val prefix: String, val suffix: String) {
@@ -270,11 +272,18 @@ class HybridSearchAdapter(
       return
     }
 
+    if (isDisjointReplacement(oldRows, target)) {
+      notifyDataSetChanged()
+      return
+    }
+
     val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
       override fun getOldListSize(): Int = oldRows.size
       override fun getNewListSize(): Int = target.size
       override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-        return oldRows[oldItemPosition].stableKey == target[newItemPosition].stableKey
+        val oldItem = oldRows[oldItemPosition]
+        val newItem = target[newItemPosition]
+        return oldItem.stableId == newItem.stableId && oldItem.stableKey == newItem.stableKey
       }
 
       override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
@@ -282,6 +291,24 @@ class HybridSearchAdapter(
       }
     })
     diff.dispatchUpdatesTo(this)
+  }
+
+  private fun isDisjointReplacement(
+    oldRows: List<HybridSearchRow>,
+    newRows: List<HybridSearchRow>
+  ): Boolean {
+    if (oldRows.size < 4 || newRows.size < 4) return false
+    if (oldRows[0].stableId == newRows[0].stableId) return false
+    val oldIds = HashSet<Long>(oldRows.size * 2)
+    for (i in 0 until oldRows.size) {
+      oldIds.add(oldRows[i].stableId)
+    }
+    for (i in 0 until newRows.size) {
+      if (oldIds.contains(newRows[i].stableId)) {
+        return false
+      }
+    }
+    return true
   }
 
   fun updatePalette(newPalette: HybridViewPalette) {
@@ -731,6 +758,7 @@ class HybridSearchAdapter(
     private var cachedHighlightRanges: List<HighlightSpanRange>? = null
     private var cachedHighlightWidth: Int = -1
     private var cachedHighlightRects: FloatArray = EMPTY_FLOAT_ARRAY
+    private var scratchHighlightRects: FloatArray = EMPTY_FLOAT_ARRAY
     private var cachedHighlightRectCount: Int = 0
     private var highlightRectBuildCount: Int = 0
 
@@ -776,20 +804,28 @@ class HybridSearchAdapter(
       newText: CharSequence,
       layout: StaticLayout?,
       ranges: List<HighlightSpanRange> = emptyList(),
-      @ColorInt highlightBg: Int = Color.TRANSPARENT
+      @ColorInt highlightBg: Int = Color.TRANSPARENT,
+      prebuiltHighlightRects: FloatArray? = null
     ) {
       val sameText = boundText === newText
       val prevLayout = prebuiltLayout
       val rangesChanged = highlightRanges !== ranges && highlightRanges != ranges
       val highlightChanged = highlightBgColor != highlightBg || rangesChanged
-      if (!sameText || prevLayout !== layout || rangesChanged) {
-        invalidateHighlightRectCache()
-      }
       prebuiltLayout = layout
       boundText = newText
       highlightRanges = ranges
       highlightBgColor = highlightBg
       highlightPaint.color = highlightBg
+
+      if (layout != null && prebuiltHighlightRects != null) {
+        cachedHighlightLayout = layout
+        cachedHighlightRanges = ranges
+        cachedHighlightWidth = layout.width
+        cachedHighlightRects = prebuiltHighlightRects
+        cachedHighlightRectCount = prebuiltHighlightRects.size / 4
+      } else if (!sameText || prevLayout !== layout || rangesChanged) {
+        invalidateHighlightRectCache()
+      }
 
       if (layout != null) {
         val expectedH = layout.height + compoundPaddingTop + compoundPaddingBottom
@@ -894,14 +930,14 @@ class HybridSearchAdapter(
             if (right <= left) continue
 
             val base = rectCount * 4
-            if (base + 4 > cachedHighlightRects.size) {
-              val nextSize = maxOf(16, cachedHighlightRects.size * 2)
-              cachedHighlightRects = cachedHighlightRects.copyOf(nextSize)
+            if (base + 4 > scratchHighlightRects.size) {
+              val nextSize = maxOf(16, scratchHighlightRects.size * 2)
+              scratchHighlightRects = scratchHighlightRects.copyOf(nextSize)
             }
-            cachedHighlightRects[base] = left
-            cachedHighlightRects[base + 1] = glyphTop
-            cachedHighlightRects[base + 2] = right
-            cachedHighlightRects[base + 3] = glyphBottom
+            scratchHighlightRects[base] = left
+            scratchHighlightRects[base + 1] = glyphTop
+            scratchHighlightRects[base + 2] = right
+            scratchHighlightRects[base + 3] = glyphBottom
             rectCount++
           }
         }
@@ -910,6 +946,7 @@ class HybridSearchAdapter(
       cachedHighlightLayout = layout
       cachedHighlightRanges = highlightRanges
       cachedHighlightWidth = layoutWidth
+      cachedHighlightRects = scratchHighlightRects
       cachedHighlightRectCount = rectCount
       return rectCount
     }
@@ -1777,7 +1814,12 @@ class HybridSearchAdapter(
         newText = verseContent,
         layout = prebuiltLayout,
         ranges = hit.highlightRanges,
-        highlightBg = palette.searchHighlightBg
+        highlightBg = palette.searchHighlightBg,
+        prebuiltHighlightRects = if (prebuiltLayout != null) {
+          verseHighlightRectsProvider?.invoke(hit.sura, hit.ayah)
+        } else {
+          null
+        }
       )
     }
 
@@ -2197,7 +2239,12 @@ class HybridSearchAdapter(
         newText = snippetContent,
         layout = prebuiltLayout,
         ranges = hit.highlightRanges,
-        highlightBg = palette.searchHighlightBg
+        highlightBg = palette.searchHighlightBg,
+        prebuiltHighlightRects = if (prebuiltLayout != null) {
+          tafsirHighlightRectsProvider?.invoke(hit.stableKey)
+        } else {
+          null
+        }
       )
 
       actionBar.bind(
@@ -2512,6 +2559,77 @@ class HybridSearchAdapter(
     private val ARABIC_LOCALE = Locale("ar")
     private val ARABIC_INT_FORMAT = object : ThreadLocal<NumberFormat>() {
       override fun initialValue(): NumberFormat = NumberFormat.getIntegerInstance(ARABIC_LOCALE)
+    }
+
+    /**
+     * Computes packed `[left, top, right, bottom, ...]` rounded highlight background rects clamped
+     * strictly to unmultiplied glyph `ascent..descent` off the UI thread alongside [StaticLayout]
+     * construction so `onDraw()` performs zero `Layout.getSelectionPath()` work on Frame 1.
+     */
+    internal fun computePrebuiltHighlightRects(
+      layout: Layout,
+      ranges: List<HighlightSpanRange>,
+      padHPx: Float,
+      padVPx: Float,
+      path: Path,
+      boundsRect: RectF,
+      fontMetrics: Paint.FontMetrics
+    ): FloatArray {
+      if (ranges.isEmpty()) return EMPTY_FLOAT_ARRAY
+      val textLen = layout.text.length
+      val lineCount = layout.lineCount
+      if (textLen <= 0 || lineCount <= 0) return EMPTY_FLOAT_ARRAY
+
+      val lastVisibleEnd = layout.getLineEnd(lineCount - 1)
+      layout.paint.getFontMetrics(fontMetrics)
+      val fmAscent = fontMetrics.ascent
+      val fmDescent = fontMetrics.descent
+      val layoutW = layout.width.toFloat()
+
+      var out = FloatArray(max(16, ranges.size * 4))
+      var rectCount = 0
+      for (i in 0 until ranges.size) {
+        val range = ranges[i]
+        val start = range.start.coerceIn(0, textLen)
+        val end = range.end.coerceIn(start, textLen)
+        if (start >= end || start >= lastVisibleEnd) continue
+        val clampedEnd = end.coerceAtMost(lastVisibleEnd)
+        val startLine = layout.getLineForOffset(start)
+        val endLine = layout.getLineForOffset((clampedEnd - 1).coerceAtLeast(start))
+        for (line in startLine..endLine) {
+          val lineStart = maxOf(start, layout.getLineStart(line))
+          val lineEnd = minOf(clampedEnd, layout.getLineVisibleEnd(line))
+          if (lineEnd <= lineStart) continue
+          path.rewind()
+          layout.getSelectionPath(lineStart, lineEnd, path)
+          path.computeBounds(boundsRect, true)
+          if (boundsRect.width() <= 0f) continue
+
+          val baseline = layout.getLineBaseline(line).toFloat()
+          val lineTop = layout.getLineTop(line).toFloat()
+          val lineBottom = layout.getLineBottom(line).toFloat()
+          val glyphTop = (baseline + fmAscent - padVPx).coerceAtLeast(lineTop)
+          val glyphBottom = (baseline + fmDescent + padVPx).coerceAtMost(lineBottom)
+          if (glyphBottom <= glyphTop) continue
+
+          val left = (boundsRect.left - padHPx).coerceAtLeast(0f)
+          val right = (boundsRect.right + padHPx).coerceAtMost(layoutW)
+          if (right <= left) continue
+
+          val base = rectCount * 4
+          if (base + 4 > out.size) {
+            out = out.copyOf(out.size * 2)
+          }
+          out[base] = left
+          out[base + 1] = glyphTop
+          out[base + 2] = right
+          out[base + 3] = glyphBottom
+          rectCount++
+        }
+      }
+      if (rectCount == 0) return EMPTY_FLOAT_ARRAY
+      val exactLen = rectCount * 4
+      return if (exactLen == out.size) out else out.copyOf(exactLen)
     }
 
     fun formatCountLocalized(count: Int): String {

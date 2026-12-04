@@ -1,5 +1,6 @@
 package com.quran.labs.androidquran.database
 
+import android.app.ActivityManager
 import android.content.Context
 import android.database.Cursor
 import android.database.DefaultDatabaseErrorHandler
@@ -25,6 +26,7 @@ import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.TranslationUtil
 import timber.log.Timber
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 class DatabaseHandler private constructor(
   context: Context,
@@ -32,6 +34,8 @@ class DatabaseHandler private constructor(
   quranFileUtils: QuranFileUtils
 ) {
   private var schemaVersion = 1
+  @Volatile
+  private var cachedTextVersion: Int? = null
   private var database: SQLiteDatabase? = null
 
   private val matchStart: String
@@ -55,8 +59,15 @@ class DatabaseHandler private constructor(
     private const val SNIPPET_TARGET_LEN = 220
     private const val SNIPPET_MAX_FULL_LEN = 260
     private const val WORD_BOUNDARY_LOOKAHEAD = 28
+    private const val READ_ONLY_CACHE_SIZE_KB = -2048
+    private const val READ_ONLY_MMAP_SIZE_BYTES = 16L * 1024L * 1024L
+    private const val READ_ONLY_MMAP_SIZE_LOW_RAM_BYTES = 8L * 1024L * 1024L
 
-    private val databaseMap: MutableMap<String, DatabaseHandler> = HashMap()
+    private val VERSE_COLUMNS = arrayOf("rowid as _id", COL_SURA, COL_AYAH, COL_TEXT)
+    private val SEARCH_COLUMNS = arrayOf(BaseColumns._ID, COL_SURA, COL_AYAH, COL_TEXT)
+    private val PROPERTY_VALUE_COLUMNS = arrayOf(COL_VALUE)
+
+    private val databaseMap: ConcurrentHashMap<String, DatabaseHandler> = ConcurrentHashMap()
 
     @VisibleForTesting
     internal fun normalizeArabicQuery(query: String): String {
@@ -140,6 +151,9 @@ class DatabaseHandler private constructor(
       var ayahs = IntArray(initialCapacity)
       val snippets = ArrayList<String>(initialCapacity)
       var size = 0
+      private var sorted = true
+      private var lastSura = Int.MIN_VALUE
+      private var lastAyah = Int.MIN_VALUE
 
       fun add(id: Long, sura: Int, ayah: Int, snippet: String) {
         if (size == ids.size) {
@@ -148,6 +162,11 @@ class DatabaseHandler private constructor(
           suras = suras.copyOf(newCap)
           ayahs = ayahs.copyOf(newCap)
         }
+        if (sorted && (sura < lastSura || (sura == lastSura && ayah < lastAyah))) {
+          sorted = false
+        }
+        lastSura = sura
+        lastAyah = ayah
         ids[size] = id
         suras[size] = sura
         ayahs[size] = ayah
@@ -156,12 +175,28 @@ class DatabaseHandler private constructor(
       }
 
       fun appendTo(cursor: MatrixCursor) {
-        for (i in 0 until size) {
+        if (size == 0) return
+        if (sorted || size <= 1) {
+          for (i in 0 until size) {
+            cursor.newRow()
+              .add(ids[i])
+              .add(suras[i])
+              .add(ayahs[i])
+              .add(snippets[i])
+          }
+          return
+        }
+        val order = Array(size) { it }
+        order.sortWith { a, b ->
+          val sCmp = suras[a].compareTo(suras[b])
+          if (sCmp != 0) sCmp else ayahs[a].compareTo(ayahs[b])
+        }
+        for (idx in order) {
           cursor.newRow()
-            .add(ids[i])
-            .add(suras[i])
-            .add(ayahs[i])
-            .add(snippets[i])
+            .add(ids[idx])
+            .add(suras[idx])
+            .add(ayahs[idx])
+            .add(snippets[idx])
         }
       }
     }
@@ -301,16 +336,21 @@ class DatabaseHandler private constructor(
     }
 
     @JvmStatic
-    @Synchronized
     fun getDatabaseHandler(
       context: Context, databaseName: String, quranFileUtils: QuranFileUtils
     ): DatabaseHandler {
-      var handler = databaseMap[databaseName]
-      if (handler == null) {
-        handler = DatabaseHandler(context.applicationContext, databaseName, quranFileUtils)
-        databaseMap[databaseName] = handler
+      val existing = databaseMap[databaseName]
+      if (existing != null && existing.validDatabase()) {
+        return existing
       }
-      return handler
+      synchronized(this) {
+        var handler = databaseMap[databaseName]
+        if (handler == null || !handler.validDatabase()) {
+          handler = DatabaseHandler(context.applicationContext, databaseName, quranFileUtils)
+          databaseMap[databaseName] = handler
+        }
+        return handler
+      }
     }
 
     @JvmStatic
@@ -321,12 +361,41 @@ class DatabaseHandler private constructor(
           RustArabicSearchEngine.releaseIndex()
         }
         val handler = databaseMap.remove(databaseName)
-        if (handler != null) {
-          handler.database?.close()
-          databaseMap.remove(databaseName)
-        }
+        handler?.database?.close()
       } catch (e: Exception) {
         Timber.e(e)
+      }
+    }
+
+    private fun configureReadOnlyPragmas(context: Context, db: SQLiteDatabase) {
+      if (!db.isOpen) return
+      try {
+        db.execSQL("PRAGMA query_only = ON")
+      } catch (_: Exception) {
+        // ignore if unsupported
+      }
+      try {
+        db.execSQL("PRAGMA temp_store = MEMORY")
+      } catch (_: Exception) {
+        // ignore if unsupported
+      }
+      try {
+        db.execSQL("PRAGMA cache_size = $READ_ONLY_CACHE_SIZE_KB")
+      } catch (_: Exception) {
+        // keep default cache size if PRAGMA is unsupported
+      }
+      val isLowRam = try {
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
+      } catch (_: Exception) {
+        false
+      }
+      val mmapBytes = if (isLowRam) READ_ONLY_MMAP_SIZE_LOW_RAM_BYTES else READ_ONLY_MMAP_SIZE_BYTES
+      try {
+        db.rawQuery("PRAGMA mmap_size = $mmapBytes", null).use { cursor ->
+          cursor.moveToFirst()
+        }
+      } catch (_: Exception) {
+        // ignore if mmap is unsupported
       }
     }
   }
@@ -360,11 +429,7 @@ class DatabaseHandler private constructor(
         SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
         DefaultDatabaseErrorHandler()
       ).also { db ->
-        try {
-          db.execSQL("PRAGMA cache_size = -512")
-        } catch (_: Exception) {
-          // keep default cache size if PRAGMA is unsupported
-        }
+        configureReadOnlyPragmas(context, db)
       }
     } catch (sce: SQLiteDatabaseCorruptException) {
       Timber.d("corrupt database: %s", dbFile.name)
@@ -374,7 +439,7 @@ class DatabaseHandler private constructor(
       throw se
     }
 
-    schemaVersion = getSchemaVersion()
+    schemaVersion = getProperty("schema_version")
   }
 
   @Retention(AnnotationRetention.SOURCE)
@@ -394,7 +459,7 @@ class DatabaseHandler private constructor(
 
     var cursor: Cursor? = null
     return try {
-      cursor = database?.query(PROPERTIES_TABLE, arrayOf(COL_VALUE),
+      cursor = database?.query(PROPERTIES_TABLE, PROPERTY_VALUE_COLUMNS,
         "$COL_PROPERTY= ?", arrayOf(column), null, null, null)
       if (cursor != null && cursor.moveToFirst()) {
         value = cursor.getInt(0)
@@ -407,9 +472,12 @@ class DatabaseHandler private constructor(
     }
   }
 
-  fun getSchemaVersion(): Int = getProperty("schema_version")
+  fun getSchemaVersion(): Int = schemaVersion
 
-  fun getTextVersion(): Int = getProperty("text_version")
+  fun getTextVersion(): Int {
+    cachedTextVersion?.let { return it }
+    return getProperty("text_version").also { cachedTextVersion = it }
+  }
 
   private fun getVerses(sura: Int, minAyah: Int, maxAyah: Int, table: String): Cursor? {
     return getVerses(sura, minAyah, sura, maxAyah, table)
@@ -535,7 +603,7 @@ class DatabaseHandler private constructor(
     }
 
     return database?.query(
-      table, arrayOf("rowid as _id", COL_SURA, COL_AYAH, COL_TEXT),
+      table, VERSE_COLUMNS,
       whereQuery, whereArgs, null, null,
       "$COL_SURA,$COL_AYAH"
     )
@@ -581,9 +649,8 @@ class DatabaseHandler private constructor(
    */
   fun searchArabicNormalized(q: String, table: String = VERSE_TABLE): Cursor? {
     if (!validDatabase()) return null
-    val columns = arrayOf(BaseColumns._ID, COL_SURA, COL_AYAH, COL_TEXT)
     val matcher = ArabicMorphologicalQuery.compile(q)
-      ?: return MatrixCursor(columns)
+      ?: return MatrixCursor(SEARCH_COLUMNS)
 
     val matchStarts = ArrayList<Int>(8)
     val matchEnds = ArrayList<Int>(8)
@@ -594,8 +661,9 @@ class DatabaseHandler private constructor(
     val tier3Rows = TierBuffer(32)
     val isWordLevel = matcher.isWordLevel()
 
-    val sql =
-      "SELECT rowid as ${BaseColumns._ID}, $COL_SURA, $COL_AYAH, $COL_TEXT FROM $table ORDER BY $COL_SURA, $COL_AYAH"
+    // Stream directly off the table without SQLite ORDER BY temp-sorting all ~6,236 full HTML
+    // rows on FTS3 virtual tables; TierBuffer preserves (sura, ayah) order in-memory for matches.
+    val sql = "SELECT rowid as ${BaseColumns._ID}, $COL_SURA, $COL_AYAH, $COL_TEXT FROM $table"
     try {
       database?.rawQuery(sql, null)?.use { cursor ->
         while (cursor.moveToNext()) {
@@ -638,52 +706,45 @@ class DatabaseHandler private constructor(
 
       val totalRows = tier1Rows.size + tier2Rows.size + tier3Rows.size
       if (totalRows == 0 && isWordLevel) {
-        val fallbackCursor = MatrixCursor(columns)
+        val fallbackRows = TierBuffer(32)
         // Mid-typing prefix / partial-word fallback so live typing in Tafsir never drops to 0 hits
-        try {
-          database?.rawQuery(sql, null)?.use { cursor ->
-            while (cursor.moveToNext()) {
-              val rawText = cursor.getString(3) ?: continue
-              if (rawText.isEmpty() || isPureNumericHyperlink(rawText)) continue
-              val cleanText = if (rawText.indexOf('<') >= 0 || rawText.indexOf('&') >= 0) {
-                cleanTafsirHtml(rawText, cleanBuilder)
-              } else {
-                rawText
-              }
-              if (cleanText.isEmpty()) continue
-
-              val tier = matcher.matchAndCollectSpans(
-                text = cleanText,
-                startsOut = matchStarts,
-                endsOut = matchEnds,
-                allowNonContiguousMultiWord = false,
-                allowSubstringFallback = true
-              )
-              if (tier == ArabicMorphologicalQuery.NO_MATCH || matchStarts.isEmpty()) continue
-
-              val snippet = buildHighlightedSnippet(
-                text = cleanText,
-                matchStarts = matchStarts,
-                matchEnds = matchEnds,
-                matchStartTag = matchStart,
-                matchEndTag = MATCH_END,
-                buffer = snippetBuilder
-              )
-              fallbackCursor.newRow()
-                .add(cursor.getLong(0))
-                .add(cursor.getInt(1))
-                .add(cursor.getInt(2))
-                .add(snippet)
+        database?.rawQuery(sql, null)?.use { cursor ->
+          while (cursor.moveToNext()) {
+            val rawText = cursor.getString(3) ?: continue
+            if (rawText.isEmpty() || isPureNumericHyperlink(rawText)) continue
+            val cleanText = if (rawText.indexOf('<') >= 0 || rawText.indexOf('&') >= 0) {
+              cleanTafsirHtml(rawText, cleanBuilder)
+            } else {
+              rawText
             }
+            if (cleanText.isEmpty()) continue
+
+            val tier = matcher.matchAndCollectSpans(
+              text = cleanText,
+              startsOut = matchStarts,
+              endsOut = matchEnds,
+              allowNonContiguousMultiWord = false,
+              allowSubstringFallback = true
+            )
+            if (tier == ArabicMorphologicalQuery.NO_MATCH || matchStarts.isEmpty()) continue
+
+            val snippet = buildHighlightedSnippet(
+              text = cleanText,
+              matchStarts = matchStarts,
+              matchEnds = matchEnds,
+              matchStartTag = matchStart,
+              matchEndTag = MATCH_END,
+              buffer = snippetBuilder
+            )
+            fallbackRows.add(cursor.getLong(0), cursor.getInt(1), cursor.getInt(2), snippet)
           }
-        } catch (e: Exception) {
-          fallbackCursor.close()
-          throw e
         }
+        val fallbackCursor = MatrixCursor(SEARCH_COLUMNS, maxOf(16, fallbackRows.size))
+        fallbackRows.appendTo(fallbackCursor)
         return fallbackCursor
       }
 
-      val resultCursor = MatrixCursor(columns, maxOf(16, totalRows))
+      val resultCursor = MatrixCursor(SEARCH_COLUMNS, maxOf(16, totalRows))
       tier1Rows.appendTo(resultCursor)
       tier2Rows.appendTo(resultCursor)
       tier3Rows.appendTo(resultCursor)
