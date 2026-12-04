@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Looper
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -23,6 +24,16 @@ import com.quran.labs.androidquran.common.ui.core.AppThemeStyle
 import com.quran.labs.androidquran.data.Constants
 
 object ThemeUtil {
+
+  private val mainThreadTypedValue = TypedValue()
+
+  private fun acquireTypedValue(): TypedValue {
+    return if (Looper.myLooper() === Looper.getMainLooper()) {
+      mainThreadTypedValue
+    } else {
+      TypedValue()
+    }
+  }
 
   fun setTheme(theme: String) {
     val mappedTheme = when (theme) {
@@ -72,7 +83,8 @@ object ThemeUtil {
     AppThemeStyle.GRAY -> R.style.ThemeOverlay_Quran_Popup_Gray
   }
 
-  fun applyActivityTheme(activity: Activity): AppThemeStyle {
+  @JvmOverloads
+  fun applyActivityTheme(activity: Activity, setWindowBackground: Boolean = true): AppThemeStyle {
     val settings = QuranSettings.getInstance(activity)
     val intentExtraStyle = if (BuildConfig.DEBUG) {
       activity.intent?.getStringExtra(Constants.PREF_APP_THEME_STYLE)
@@ -86,19 +98,24 @@ object ThemeUtil {
     } else {
       AppThemeStyle.fromPreference(settings.appThemeStyle)
     }
+    val oled = settings.isOledDarkMode
     AppThemeStyle.select(style)
-    AppThemeStyle.setOledDarkMode(settings.isOledDarkMode)
-    activity.theme.applyStyle(themeOverlayRes(style), true)
-    val isNight = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-      Configuration.UI_MODE_NIGHT_YES
-    val isDark = isDarkAppearance(settings.currentTheme(), isNight)
-    val surfaceColor = if (isDark && settings.isOledDarkMode) {
-      Color.BLACK
-    } else {
-      resolveThemeColor(activity, R.attr.quranSurface, Color.TRANSPARENT)
+    AppThemeStyle.setOledDarkMode(oled)
+    if (style != AppThemeStyle.DEFAULT) {
+      activity.theme.applyStyle(themeOverlayRes(style), true)
     }
-    if (surfaceColor != Color.TRANSPARENT) {
-      activity.window?.setBackgroundDrawable(ColorDrawable(surfaceColor))
+    if (setWindowBackground) {
+      val isNight = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
+      val isDark = isDarkAppearance(settings.currentTheme(), isNight)
+      val surfaceColor = if (isDark && oled) {
+        Color.BLACK
+      } else {
+        resolveThemeColor(activity, R.attr.quranSurface, Color.TRANSPARENT)
+      }
+      if (surfaceColor != Color.TRANSPARENT) {
+        activity.window?.setBackgroundDrawable(ColorDrawable(surfaceColor))
+      }
     }
     return style
   }
@@ -160,8 +177,16 @@ object ThemeUtil {
       Configuration.UI_MODE_NIGHT_YES
     val settings = QuranSettings.getInstance(activity)
     val isDark = isDarkAppearance(settings.currentTheme(), isNight)
-    val isOled = isDark && settings.isOledDarkMode
-    val isLightToolbar = if (isOled) {
+    enableThemedEdgeToEdge(activity, isDark = isDark, isOled = isDark && settings.isOledDarkMode)
+  }
+
+  fun enableThemedEdgeToEdge(
+    activity: ComponentActivity,
+    isDark: Boolean,
+    isOled: Boolean
+  ) {
+    val effectiveOled = isDark && isOled
+    val isLightToolbar = if (effectiveOled) {
       false
     } else {
       resolveThemeBoolean(
@@ -174,10 +199,10 @@ object ThemeUtil {
       statusBarStyle = if (isLightToolbar) {
         SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
       } else {
-        SystemBarStyle.dark(if (isOled) Color.BLACK else Color.TRANSPARENT)
+        SystemBarStyle.dark(if (effectiveOled) Color.BLACK else Color.TRANSPARENT)
       },
       navigationBarStyle = if (isDark) {
-        SystemBarStyle.dark(if (isOled) Color.BLACK else Color.TRANSPARENT)
+        SystemBarStyle.dark(if (effectiveOled) Color.BLACK else Color.TRANSPARENT)
       } else {
         SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
       }
@@ -191,7 +216,7 @@ object ThemeUtil {
     @AttrRes attrRes: Int,
     @ColorInt fallback: Int
   ): Int {
-    val typedValue = TypedValue()
+    val typedValue = acquireTypedValue()
     return if (context.theme.resolveAttribute(attrRes, typedValue, true)) {
       if (typedValue.resourceId != 0) {
         context.getColor(typedValue.resourceId)
@@ -209,7 +234,7 @@ object ThemeUtil {
     @AttrRes attrRes: Int,
     fallback: Boolean
   ): Boolean {
-    val typedValue = TypedValue()
+    val typedValue = acquireTypedValue()
     return if (context.theme.resolveAttribute(attrRes, typedValue, true) &&
       typedValue.type == TypedValue.TYPE_INT_BOOLEAN
     ) {

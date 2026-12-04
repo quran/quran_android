@@ -41,6 +41,8 @@ public class QuranSettings implements PageThemeSettings {
   private volatile String cachedDefaultLocation;
   private volatile Object cachedPageType = UNSET;
   private volatile Object cachedAppTheme = UNSET;
+  private volatile Object cachedAppThemeStyle = UNSET;
+  private volatile Boolean cachedOledDarkMode;
   private volatile Object cachedPageAppearance = UNSET;
   private volatile Object cachedPageTheme = UNSET;
   private volatile Boolean cachedDisplayMarkerPopup;
@@ -66,6 +68,12 @@ public class QuranSettings implements PageThemeSettings {
               break;
             case Constants.PREF_APP_THEME:
               cachedAppTheme = UNSET;
+              break;
+            case Constants.PREF_APP_THEME_STYLE:
+              cachedAppThemeStyle = UNSET;
+              break;
+            case Constants.PREF_OLED_DARK_MODE:
+              cachedOledDarkMode = null;
               break;
             case Constants.PREF_PAGE_APPEARANCE:
             case Constants.PREF_NIGHT_MODE:
@@ -132,6 +140,8 @@ public class QuranSettings implements PageThemeSettings {
   private void invalidateHotCaches() {
     cachedPageType = UNSET;
     cachedAppTheme = UNSET;
+    cachedAppThemeStyle = UNSET;
+    cachedOledDarkMode = null;
     cachedPageAppearance = UNSET;
     cachedPageTheme = UNSET;
     cachedDisplayMarkerPopup = null;
@@ -483,19 +493,33 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public String getAppThemeStyle() {
+    Object cached = cachedAppThemeStyle;
+    if (cached != UNSET) {
+      return (String) cached;
+    }
     final String style = prefs.getString(Constants.PREF_APP_THEME_STYLE, null);
-    return style != null ? style : "default";
+    final String resolved = style != null ? style : "default";
+    cachedAppThemeStyle = resolved;
+    return resolved;
   }
 
   public void setAppThemeStyle(String style) {
+    cachedAppThemeStyle = style != null ? style : "default";
     prefs.edit().putString(Constants.PREF_APP_THEME_STYLE, style).apply();
   }
 
   public boolean isOledDarkMode() {
-    return prefs.getBoolean(Constants.PREF_OLED_DARK_MODE, false);
+    Boolean cached = cachedOledDarkMode;
+    if (cached != null) {
+      return cached;
+    }
+    boolean enabled = prefs.getBoolean(Constants.PREF_OLED_DARK_MODE, false);
+    cachedOledDarkMode = enabled;
+    return enabled;
   }
 
   public void setOledDarkMode(boolean enabled) {
+    cachedOledDarkMode = enabled;
     prefs.edit().putBoolean(Constants.PREF_OLED_DARK_MODE, enabled).apply();
   }
 
