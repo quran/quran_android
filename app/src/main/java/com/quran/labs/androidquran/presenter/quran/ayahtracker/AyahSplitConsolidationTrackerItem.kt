@@ -48,6 +48,9 @@ class AyahSplitConsolidationTrackerItem(
     translationTrackerItem.onUnHighlightAyahType(type)
   }
 
+  override val observesAyahIndicators: Boolean
+    get() = true
+
   override fun onAyahIndicators(indicators: Map<SuraAyah, AyahIndicators>) {
     translationTrackerItem.onAyahIndicators(indicators)
   }

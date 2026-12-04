@@ -35,6 +35,9 @@ class AyahTranslationTrackerItem(
     ayahView.unhighlightAyat(type)
   }
 
+  override val observesAyahIndicators: Boolean
+    get() = true
+
   override fun onAyahIndicators(indicators: Map<SuraAyah, AyahIndicators>) {
     ayahView.setAyahIndicators(indicators)
   }

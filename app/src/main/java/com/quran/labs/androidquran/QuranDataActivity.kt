@@ -4,19 +4,20 @@ import android.Manifest.permission
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import androidx.annotation.RequiresApi
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.OnRequestPermissionsResultCallback
 import androidx.core.content.ContextCompat
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.work.WorkManager
 import com.quran.common.upgrade.PreferencesUpgrade
+import com.quran.data.core.QuranConstants
+import com.quran.data.core.QuranInfo
 import com.quran.data.model.Page
 import com.quran.data.model.QuranDataStatus
 import com.quran.data.model.SuraAyah
@@ -26,7 +27,6 @@ import com.quran.labs.androidquran.service.QuranDownloadService
 import com.quran.labs.androidquran.service.util.DefaultDownloadReceiver
 import com.quran.labs.androidquran.service.util.DefaultDownloadReceiver.SimpleDownloadListener
 import com.quran.labs.androidquran.service.util.PermissionUtil
-import com.quran.labs.androidquran.service.util.QuranDownloadNotifier.ProgressIntent
 import com.quran.labs.androidquran.service.util.ServiceIntentHelper
 import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.ui.QuranActivity
@@ -35,20 +35,21 @@ import com.quran.labs.androidquran.ui.whatsnew.AnnouncementActivity
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.labs.androidquran.util.ThemeUtil
 import com.quran.labs.androidquran.widget.ShowJumpFragmentActivity
 import com.quran.labs.androidquran.worker.WorkerConstants
 import dev.zacsweers.metro.Inject
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Single
-import io.reactivex.rxjava3.disposables.Disposable
+import dev.zacsweers.metro.Provider
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
-import java.util.concurrent.TimeUnit.MILLISECONDS
 
 /**
  * Launch [QuranActivity] after performing the following checks:
@@ -64,20 +65,23 @@ import java.util.concurrent.TimeUnit.MILLISECONDS
  */
 class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequestPermissionsResultCallback {
 
-  @Inject lateinit var quranNavigatorFactory: QuranNavigator.Factory
-  private val quranNavigator by lazy { quranNavigatorFactory.create(this) }
+  @Inject lateinit var quranNavigatorFactory: Provider<QuranNavigator.Factory>
+  private val quranNavigator by lazy { quranNavigatorFactory().create(this) }
 
   @Inject
-  lateinit var quranFileUtils: QuranFileUtils
+  lateinit var quranFileUtilsProvider: Provider<QuranFileUtils>
 
   @Inject
-  lateinit var quranScreenInfo: QuranScreenInfo
+  lateinit var quranScreenInfoProvider: Provider<QuranScreenInfo>
 
   @Inject
   lateinit var quranDataPresenter: QuranDataPresenter
 
   @Inject
-  lateinit var preferencesUpgrade: PreferencesUpgrade
+  lateinit var preferencesUpgrade: Provider<PreferencesUpgrade>
+
+  @Inject
+  lateinit var quranInfo: Provider<QuranInfo>
 
   private lateinit var quranSettings: QuranSettings
 
@@ -87,13 +91,19 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   private var downloadReceiver: DefaultDownloadReceiver? = null
   private var quranDataStatus: QuranDataStatus? = null
   private var updateDialog: AlertDialog? = null
-  private var disposable: Disposable? = null
+  private var migrationDialogJob: Job? = null
+  private var reconnectJob: Job? = null
   private var lastForceValue: Boolean = false
   private var didCheckPermissions: Boolean = false
 
-  private val scope = MainScope()
+  private var activityScope: CoroutineScope? = null
+
+  private fun ensureScope(): CoroutineScope {
+    return activityScope ?: MainScope().also { activityScope = it }
+  }
 
   public override fun onCreate(savedInstanceState: Bundle?) {
+    ThemeUtil.applyActivityTheme(this)
     super.onCreate(savedInstanceState)
     val quranApp = application as QuranApplication
     quranApp.applicationComponent.inject(this)
@@ -101,51 +111,25 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     if (quranSettings.isFreshInstall) {
       AnnouncementActivity.markSeen(quranSettings)
     }
-    quranSettings.upgradePreferences(preferencesUpgrade)
+    if (quranSettings.version != BuildConfig.VERSION_CODE) {
+      quranSettings.upgradePreferences(preferencesUpgrade())
+    }
+    quranDataPresenter.bind(this)
+    if (!didCheckPermissions) {
+      didCheckPermissions = true
+      checkPermissions()
+    }
   }
 
   override fun onResume() {
     super.onResume()
+    if (isFinishing || isDestroyed) {
+      return
+    }
     quranDataPresenter.bind(this)
-    val downloadReceiver = DefaultDownloadReceiver(
-        this,
-        QuranDownloadService.DOWNLOAD_TYPE_PAGES
-    )
-    downloadReceiver.setCanCancelDownload(true)
-    val action = ProgressIntent.INTENT_NAME
-    LocalBroadcastManager.getInstance(this)
-        .registerReceiver(
-            downloadReceiver,
-            IntentFilter(action)
-        )
-    downloadReceiver.setListener(this)
-    this.downloadReceiver = downloadReceiver
-
-    disposable = Single.timer(100, MILLISECONDS)
-        .observeOn(AndroidSchedulers.mainThread())
-        .subscribe { _: Long? ->
-          // try to reconnect to the service - delayed since some devices consider
-          // onResume as part of the app being in the background for starting-service
-          // purposes.
-          val reconnectIntent = Intent(this@QuranDataActivity, QuranDownloadService::class.java)
-          reconnectIntent.action = QuranDownloadService.ACTION_RECONNECT
-          reconnectIntent.putExtra(
-              QuranDownloadService.EXTRA_DOWNLOAD_TYPE,
-              QuranDownloadService.DOWNLOAD_TYPE_PAGES
-          )
-          try {
-            // this should be perfectly valid - on some devices though, despite the 100ms
-            // delay (or a longer one), some devices still complain about not being in the
-            // foreground.
-            //
-            // since this isn't strictly necessary (since the download service should emit
-            // periodically on its own anyway, and should handle multiple download requests,
-            // etc), let's just drop it if it fails since this is expected to rarely occur.
-            startService(reconnectIntent)
-          } catch (ise: IllegalStateException) {
-            Timber.e(ise)
-          }
-        }
+    if (QuranDownloadService.isRunning()) {
+      registerDownloadReceiverIfNeeded()
+    }
 
     if (!didCheckPermissions) {
       didCheckPermissions = true
@@ -153,12 +137,53 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     }
   }
 
+  private fun registerDownloadReceiverIfNeeded() {
+    if (downloadReceiver != null) return
+    val receiver = DefaultDownloadReceiver(
+      this,
+      QuranDownloadService.DOWNLOAD_TYPE_PAGES
+    )
+    receiver.setCanCancelDownload(true)
+    receiver.setListener(this)
+    receiver.register(this)
+    this.downloadReceiver = receiver
+
+    reconnectJob?.cancel()
+    reconnectJob = ensureScope().launch {
+      delay(100L)
+      if (isFinishing || isDestroyed || !QuranDownloadService.isRunning()) {
+        return@launch
+      }
+      // try to reconnect to the service - delayed since some devices consider
+      // onResume as part of the app being in the background for starting-service
+      // purposes.
+      val reconnectIntent = Intent(this@QuranDataActivity, QuranDownloadService::class.java)
+      reconnectIntent.action = QuranDownloadService.ACTION_RECONNECT
+      reconnectIntent.putExtra(
+        QuranDownloadService.EXTRA_DOWNLOAD_TYPE,
+        QuranDownloadService.DOWNLOAD_TYPE_PAGES
+      )
+      try {
+        // this should be perfectly valid - on some devices though, despite the 100ms
+        // delay (or a longer one), some devices still complain about not being in the
+        // foreground.
+        //
+        // since this isn't strictly necessary (since the download service should emit
+        // periodically on its own anyway, and should handle multiple download requests,
+        // etc), let's just drop it if it fails since this is expected to rarely occur.
+        startService(reconnectIntent)
+      } catch (ise: IllegalStateException) {
+        Timber.e(ise)
+      }
+    }
+  }
+
   override fun onPause() {
-    disposable?.dispose()
+    reconnectJob?.cancel()
+    reconnectJob = null
     quranDataPresenter.unbind(this)
     downloadReceiver?.let { receiver ->
-      receiver.setListener(null)
-      LocalBroadcastManager.getInstance(this).unregisterReceiver(receiver)
+      receiver.unregister()
       downloadReceiver = null
     }
 
@@ -173,7 +198,9 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   }
 
   override fun onDestroy() {
-    scope.cancel()
+    activityScope?.cancel()
+    activityScope = null
+    window?.setBackgroundDrawable(null)
     super.onDestroy()
   }
 
@@ -182,7 +209,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     val path = quranSettings.appCustomLocation
     val fallbackFile = filesDir
     val usesInternalDir = path == fallbackFile.absolutePath
-    val usesExternalFileDir =
+    val usesExternalFileDir = !usesInternalDir &&
         ContextCompat.getExternalFilesDirs(this, null).any { file: File? ->
           file?.absolutePath == path
         }
@@ -202,7 +229,24 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     }
   }
 
-  private fun showMigrationDialog() {
+  private fun showMigrationDialog(delayMs: Long = 0L) {
+    if (updateDialog != null) {
+      return
+    }
+    if (delayMs > 0L) {
+      migrationDialogJob?.cancel()
+      migrationDialogJob = ensureScope().launch {
+        delay(delayMs)
+        if (!isFinishing && !isDestroyed && updateDialog == null) {
+          showMigrationDialogNow()
+        }
+      }
+    } else {
+      showMigrationDialogNow()
+    }
+  }
+
+  private fun showMigrationDialogNow() {
     if (updateDialog == null) {
       val migrationDialog = AlertDialog.Builder(this)
         .setView(R.layout.migration_upgrade)
@@ -214,6 +258,8 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   }
 
   private fun hideMigrationDialog() {
+    migrationDialogJob?.cancel()
+    migrationDialogJob = null
     updateDialog?.dismiss()
     updateDialog = null
   }
@@ -221,9 +267,9 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   private fun migrateFromTo(destination: String) {
     showMigrationDialog()
 
-    scope.launch {
+    ensureScope().launch {
       withContext(Dispatchers.IO) {
-        if (quranFileUtils.moveAppFiles(applicationContext, destination)) {
+        if (quranFileUtilsProvider().moveAppFiles(applicationContext, destination)) {
           // only if we succeed...
           quranSettings.appCustomLocation = destination
         }
@@ -233,8 +279,10 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   }
 
   private fun checkPages() {
-    showMigrationDialog()
     quranDataPresenter.checkPages()
+    if (!isFinishing && !isDestroyed && quranDataStatus == null) {
+      showMigrationDialog(delayMs = MIGRATION_DIALOG_DELAY_MS)
+    }
   }
 
   @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -387,6 +435,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   }
 
   private fun actuallyDownloadQuranImages(force: Boolean) {
+    registerDownloadReceiverIfNeeded()
     // if any broadcasts were received, then we are already downloading
     // so unless we know what we are doing (via force), don't ask the
     // service to restart the download
@@ -401,6 +450,8 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
       return
     }
 
+    val quranFileUtils = quranFileUtilsProvider()
+    val quranScreenInfo = quranScreenInfoProvider()
     var url: String
     url = if (dataStatus.needPortrait() && !dataStatus.needLandscape()) {
       // phone (and tablet when upgrading on some devices, ex n10)
@@ -445,7 +496,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     val dataStatus = quranDataStatus ?: return
     val message = if (dataStatus.needPortrait()) {
       R.string.downloadPrompt
-    } else if (quranScreenInfo.isDualPageMode && dataStatus.needLandscape()) {
+    } else if (quranScreenInfoProvider().isDualPageMode && dataStatus.needLandscape()) {
       R.string.downloadTabletPrompt
     } else if (dataStatus.patchParam?.isNotEmpty() == true) {
       R.string.downloadImportantPrompt
@@ -492,6 +543,10 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   }
 
   private fun runListView() {
+    launchListViewNow()
+  }
+
+  private fun launchListViewNow() {
     if (!isFinishing && !isDestroyed) {
       if (intent?.action == ACTION_OPEN_PAGE) {
         jumpToRequestedPage(intent)
@@ -505,17 +560,29 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
         }
         startActivity(nextIntent)
       }
+      @Suppress("DEPRECATION")
+      overridePendingTransition(0, 0)
       finish()
     }
   }
 
-  private fun jumpToRequestedPage(sourceIntent: Intent) {
+  @VisibleForTesting
+  internal fun jumpToRequestedPage(sourceIntent: Intent) {
     val sura = sourceIntent.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_SURA, -1)
     val ayah = sourceIntent.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_AYAH, -1)
-    val location = if (sura > 0 && ayah > 0) {
+    val info = quranInfo()
+    val isValidSuraAyah = sura in 1..QuranConstants.NUMBER_OF_SURAS &&
+      ayah in 1..info.getNumberOfAyahs(sura)
+    val location = if (isValidSuraAyah) {
       SuraAyah(sura, ayah)
     } else {
-      Page(sourceIntent.getIntExtra("page", Constants.PAGES_FIRST))
+      val requestedPage = sourceIntent.getIntExtra("page", Constants.PAGES_FIRST)
+      val safePage = if (info.isValidPage(requestedPage)) {
+        requestedPage
+      } else {
+        Constants.PAGES_FIRST
+      }
+      Page(safePage)
     }
     val showTranslation = if (sourceIntent.hasExtra(PagerActivity.EXTRA_JUMP_TO_TRANSLATION)) {
       sourceIntent.getBooleanExtra(PagerActivity.EXTRA_JUMP_TO_TRANSLATION, false)
@@ -559,6 +626,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     const val ACTION_OPEN_PAGE = "com.quran.labs.androidquran.open_page"
     const val PAGES_DOWNLOAD_KEY = "PAGES_DOWNLOAD_KEY"
     private const val REQUEST_POST_NOTIFICATION_PERMISSIONS = 1
+    private const val MIGRATION_DIALOG_DELAY_MS = 150L
 
     fun openPageIntent(
       context: Context,
