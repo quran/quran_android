@@ -3,6 +3,7 @@ package com.quran.labs.androidquran.view;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -11,14 +12,15 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.PaintDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RectShape;
+import android.os.Build;
 import android.util.TypedValue;
-import android.view.Display;
 import android.view.View;
-import android.view.WindowManager;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.annotation.Px;
+import androidx.annotation.VisibleForTesting;
+import androidx.annotation.WorkerThread;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
@@ -27,6 +29,7 @@ import com.quran.labs.androidquran.data.Constants;
 import com.quran.labs.androidquran.ui.helpers.QuranDisplayHelper;
 import com.quran.labs.androidquran.ui.util.PageController;
 import com.quran.labs.androidquran.util.QuranSettings;
+import com.quran.mobile.feature.pagetheme.PageThemeConstants;
 
 /**
  * Generic layout class for a single page of the Quran.
@@ -48,23 +51,39 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     int LINE = 3;
   }
 
+  private static final int BG_NONE = 0;
+  private static final int BG_COLOR = 1;
+  private static final int BG_GRADIENT = 2;
+
+  private static final Object BORDER_LOCK = new Object();
+  private static final boolean IS_ROBOLECTRIC =
+      "robolectric".equalsIgnoreCase(Build.FINGERPRINT);
+
   private static PaintDrawable leftGradient;
   private static PaintDrawable rightGradient;
   private static int gradientForNumberOfPages;
+  private static int gradientWidth;
   private static boolean areGradientsLandscape;
-  private static BitmapDrawable leftPageBorder;
-  private static BitmapDrawable rightPageBorder;
-  private static BitmapDrawable leftPageBorderNight;
-  private static BitmapDrawable rightPageBorderNight;
+  private static volatile BitmapDrawable leftPageBorder;
+  private static volatile BitmapDrawable rightPageBorder;
+  private static volatile BitmapDrawable leftPageBorderNight;
+  private static volatile BitmapDrawable rightPageBorderNight;
 
-  private static int lineColor;
+  private static int lineColor = Color.BLACK;
   private static ShapeDrawable lineDrawable;
+  private static float cachedDimenDensity = -1f;
+  private static int cachedPaddingSmall;
+  private static int cachedPaddingLarge;
+  private static int cachedBorderWidthPx;
 
   protected Context context;
   protected PageController pageController;
   protected int pageNumber;
   protected boolean shouldHideLine;
   protected boolean isFullWidth;
+  protected boolean resolvedNightMode;
+  protected int resolvedTextBrightness = Constants.DEFAULT_NIGHT_MODE_TEXT_BRIGHTNESS;
+  protected int resolvedPageBgColor;
   private int skippedPages;
 
   private ObservableScrollView scrollView;
@@ -73,6 +92,11 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
   private View innerView;
   private int viewPaddingSmall;
   private int viewPaddingLarge;
+  private int borderWidthPx;
+  private int appliedBgType = BG_NONE;
+  private int appliedBgColor;
+  private Drawable appliedBgDrawable;
+  private int appliedLineColor = Color.TRANSPARENT;
 
   public QuranPageLayout(Context context) {
     super(context);
@@ -85,8 +109,17 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     final boolean isLandscape =
         resources.getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
     innerView = generateContentView(context, isLandscape);
-    viewPaddingSmall = resources.getDimensionPixelSize(R.dimen.page_margin_small);
-    viewPaddingLarge = resources.getDimensionPixelSize(R.dimen.page_margin_large);
+    final float density = resources.getDisplayMetrics().density;
+    if (cachedDimenDensity != density) {
+      cachedPaddingSmall = resources.getDimensionPixelSize(R.dimen.page_margin_small);
+      cachedPaddingLarge = resources.getDimensionPixelSize(R.dimen.page_margin_large);
+      cachedBorderWidthPx = (int) TypedValue.applyDimension(
+          TypedValue.COMPLEX_UNIT_DIP, 13f, resources.getDisplayMetrics());
+      cachedDimenDensity = density;
+    }
+    viewPaddingSmall = cachedPaddingSmall;
+    viewPaddingLarge = cachedPaddingLarge;
+    borderWidthPx = cachedBorderWidthPx;
 
     LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
     if (isLandscape && shouldWrapWithScrollView()) {
@@ -105,24 +138,156 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
       areGradientsLandscape = isLandscape;
     }
 
-    if (lineDrawable == null) {
-      lineDrawable = new ShapeDrawable(new RectShape());
-      lineDrawable.setIntrinsicWidth(1);
-      lineDrawable.setIntrinsicHeight(1);
-
-      // these bitmaps are 11x1, so fairly small to keep both day and night versions around
-      leftPageBorder = new BitmapDrawable(resources,
-          BitmapFactory.decodeResource(resources, R.drawable.border_left));
-      leftPageBorderNight = new BitmapDrawable(resources,
-          BitmapFactory.decodeResource(resources, R.drawable.night_left_border));
-      rightPageBorder = new BitmapDrawable(resources,
-          BitmapFactory.decodeResource(resources, R.drawable.border_right));
-      rightPageBorderNight = new BitmapDrawable(resources,
-          BitmapFactory.decodeResource(resources, R.drawable.night_right_border));
-    }
-
-    updateGradients();
     setWillNotDraw(false);
+  }
+
+  /**
+   * Decodes and pre-uploads the active page border PNGs on a background thread so Frame-1
+   * {@link #onDraw(Canvas)} never stalls on {@link BitmapFactory#decodeResource} or GPU upload.
+   */
+  @WorkerThread
+  public static void prewarmBordersSync(@NonNull Context context, boolean nightMode) {
+    final Resources appResources = context.getApplicationContext().getResources();
+    if (nightMode) {
+      if (leftPageBorderNight == null) {
+        final BitmapDrawable decoded = decodeBorderDrawable(appResources, R.drawable.night_left_border);
+        synchronized (BORDER_LOCK) {
+          if (leftPageBorderNight == null) {
+            leftPageBorderNight = decoded;
+          }
+        }
+      }
+      if (rightPageBorderNight == null) {
+        final BitmapDrawable decoded = decodeBorderDrawable(appResources, R.drawable.night_right_border);
+        synchronized (BORDER_LOCK) {
+          if (rightPageBorderNight == null) {
+            rightPageBorderNight = decoded;
+          }
+        }
+      }
+    } else {
+      if (leftPageBorder == null) {
+        final BitmapDrawable decoded = decodeBorderDrawable(appResources, R.drawable.border_left);
+        synchronized (BORDER_LOCK) {
+          if (leftPageBorder == null) {
+            leftPageBorder = decoded;
+          }
+        }
+      }
+      if (rightPageBorder == null) {
+        final BitmapDrawable decoded = decodeBorderDrawable(appResources, R.drawable.border_right);
+        synchronized (BORDER_LOCK) {
+          if (rightPageBorder == null) {
+            rightPageBorder = decoded;
+          }
+        }
+      }
+    }
+  }
+
+  private static BitmapDrawable decodeBorderDrawable(@NonNull Resources resources, int drawableRes) {
+    final Bitmap bitmap = BitmapFactory.decodeResource(resources, drawableRes);
+    if (bitmap != null && !IS_ROBOLECTRIC) {
+      bitmap.prepareToDraw();
+    }
+    return new BitmapDrawable(resources, bitmap);
+  }
+
+  @VisibleForTesting
+  static boolean areBordersPrewarmedForTest(boolean nightMode) {
+    return nightMode
+        ? (leftPageBorderNight != null && rightPageBorderNight != null)
+        : (leftPageBorder != null && rightPageBorder != null);
+  }
+
+  @VisibleForTesting
+  static void clearBorderCacheForTest() {
+    synchronized (BORDER_LOCK) {
+      leftPageBorder = null;
+      rightPageBorder = null;
+      leftPageBorderNight = null;
+      rightPageBorderNight = null;
+    }
+  }
+
+  private Drawable getBorderDrawable(@BorderMode int mode, boolean isLeft) {
+    if (mode == BorderMode.LINE) {
+      if (lineDrawable == null) {
+        lineDrawable = new ShapeDrawable(new RectShape());
+        lineDrawable.setIntrinsicWidth(1);
+        lineDrawable.setIntrinsicHeight(1);
+        lineDrawable.getPaint().setColor(QuranPageLayout.lineColor);
+      }
+      return lineDrawable;
+    }
+    final Resources resources = context.getApplicationContext().getResources();
+    if (isLeft) {
+      if (mode == BorderMode.LIGHT) {
+        BitmapDrawable cached = leftPageBorder;
+        if (cached == null) {
+          synchronized (BORDER_LOCK) {
+            cached = leftPageBorder;
+            if (cached == null) {
+              cached = decodeBorderDrawable(resources, R.drawable.border_left);
+              leftPageBorder = cached;
+            }
+          }
+        }
+        return cached;
+      } else {
+        BitmapDrawable cached = leftPageBorderNight;
+        if (cached == null) {
+          synchronized (BORDER_LOCK) {
+            cached = leftPageBorderNight;
+            if (cached == null) {
+              cached = decodeBorderDrawable(resources, R.drawable.night_left_border);
+              leftPageBorderNight = cached;
+            }
+          }
+        }
+        return cached;
+      }
+    } else {
+      if (mode == BorderMode.LIGHT) {
+        BitmapDrawable cached = rightPageBorder;
+        if (cached == null) {
+          synchronized (BORDER_LOCK) {
+            cached = rightPageBorder;
+            if (cached == null) {
+              cached = decodeBorderDrawable(resources, R.drawable.border_right);
+              rightPageBorder = cached;
+            }
+          }
+        }
+        return cached;
+      } else {
+        BitmapDrawable cached = rightPageBorderNight;
+        if (cached == null) {
+          synchronized (BORDER_LOCK) {
+            cached = rightPageBorderNight;
+            if (cached == null) {
+              cached = decodeBorderDrawable(resources, R.drawable.night_right_border);
+              rightPageBorderNight = cached;
+            }
+          }
+        }
+        return cached;
+      }
+    }
+  }
+
+  @Override
+  protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+    super.onSizeChanged(w, h, oldw, oldh);
+    if (w > 0 && w != oldw && (appliedBgType == BG_GRADIENT || getBackground() instanceof PaintDrawable)) {
+      updateGradients(w);
+      final Drawable targetGradient = pageNumber % 2 == 0 ? leftGradient : rightGradient;
+      if (appliedBgDrawable != targetGradient) {
+        appliedBgType = BG_GRADIENT;
+        appliedBgDrawable = targetGradient;
+        setBackground(targetGradient);
+      }
+    }
   }
 
   @Override
@@ -133,9 +298,8 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     if (view != null) {
       int width = MeasureSpec.getSize(widthMeasureSpec);
       int height = MeasureSpec.getSize(heightMeasureSpec);
-      int leftLineWidth = leftBorder == BorderMode.LINE ? 1 : getBorderWidth(leftPageBorder);
-      int rightLineWidth = rightBorder == BorderMode.HIDDEN ?
-          0 : getBorderWidth(rightPageBorder);
+      int leftLineWidth = leftBorder == BorderMode.LINE ? 1 : borderWidthPx;
+      int rightLineWidth = rightBorder == BorderMode.HIDDEN ? 0 : borderWidthPx;
       width = width - (leftLineWidth + rightLineWidth);
       if (!isFullWidth) {
         int headerFooterHeight = 0;
@@ -147,14 +311,11 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     }
   }
 
-  private int getBorderWidth(Drawable drawable) {
-    if (drawable == lineDrawable)
-      return lineDrawable.getIntrinsicWidth();
-
-    // enlarge the book side indicator to a sensible device-independent width
-    return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
-        13f,
-        getResources().getDisplayMetrics());
+  private int getBorderWidth(@BorderMode int mode) {
+    if (mode == BorderMode.LINE) {
+      return 1;
+    }
+    return borderWidthPx;
   }
 
   @Override
@@ -163,10 +324,8 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     if (view != null) {
       int width = getMeasuredWidth();
       int height = getMeasuredHeight();
-      @Px int leftLineWidth = leftBorder == BorderMode.LINE ?
-          1 : getBorderWidth(leftPageBorder);
-      @Px int rightLineWidth = rightBorder == BorderMode.HIDDEN ?
-          0 : getBorderWidth(rightPageBorder);
+      @Px int leftLineWidth = leftBorder == BorderMode.LINE ? 1 : borderWidthPx;
+      @Px int rightLineWidth = rightBorder == BorderMode.HIDDEN ? 0 : borderWidthPx;
       int headerFooterHeight = 0;
       view.layout(leftLineWidth, headerFooterHeight,
           width - rightLineWidth, height - headerFooterHeight);
@@ -181,15 +340,14 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     if (width > 0) {
       int height = getHeight();
       if (leftBorder != BorderMode.LINE || !shouldHideLine) {
-        Drawable left = leftBorder == BorderMode.LINE ? lineDrawable :
-            leftBorder == BorderMode.LIGHT ? leftPageBorder : leftPageBorderNight;
-        left.setBounds(0, 0, getBorderWidth(left), height);
+        Drawable left = getBorderDrawable(leftBorder, true);
+        left.setBounds(0, 0, getBorderWidth(leftBorder), height);
         left.draw(canvas);
       }
 
       if (rightBorder != BorderMode.HIDDEN) {
-        Drawable right = rightBorder == BorderMode.LIGHT ? rightPageBorder : rightPageBorderNight;
-        right.setBounds(width - getBorderWidth(right), 0, width, height);
+        Drawable right = getBorderDrawable(rightBorder, false);
+        right.setBounds(width - getBorderWidth(rightBorder), 0, width, height);
         right.draw(canvas);
       }
     }
@@ -215,17 +373,22 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     return 1;
   }
 
-  private void updateGradients() {
+  private void updateGradients(int measuredWidth) {
     int pagesVisible = getPagesVisible();
-    if (rightGradient == null || gradientForNumberOfPages != pagesVisible) {
-      final WindowManager mgr =
-          (WindowManager) context.getApplicationContext().getSystemService(Context.WINDOW_SERVICE);
-      Display display = mgr.getDefaultDisplay();
-      int width = QuranDisplayHelper.getWidthKitKat(display);
-      width = width / pagesVisible;
+    if (measuredWidth <= 0 && rightGradient != null && gradientForNumberOfPages == pagesVisible) {
+      return;
+    }
+    final int width;
+    if (measuredWidth > 0) {
+      width = measuredWidth / pagesVisible;
+    } else {
+      width = context.getResources().getDisplayMetrics().widthPixels / pagesVisible;
+    }
+    if (rightGradient == null || gradientForNumberOfPages != pagesVisible || gradientWidth != width) {
       leftGradient = QuranDisplayHelper.getPaintDrawable(width, 0);
       rightGradient = QuranDisplayHelper.getPaintDrawable(0, width);
       gradientForNumberOfPages = pagesVisible;
+      gradientWidth = width;
     }
   }
 
@@ -233,35 +396,78 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
   public void updateView(@NonNull QuranSettings quranSettings) {
     super.updateView(quranSettings);
     boolean nightMode = quranSettings.isNightMode();
-    int lineColor = Color.BLACK;
+    resolvedNightMode = nightMode;
+    int newLineColor = Color.BLACK;
     final int nightModeTextBrightness = nightMode ?
         quranSettings.getPageTextBrightness() : Constants.DEFAULT_NIGHT_MODE_TEXT_BRIGHTNESS;
+    resolvedTextBrightness = nightModeTextBrightness;
     if (nightMode) {
-      lineColor = Color.argb(nightModeTextBrightness, 255, 255, 255);
+      newLineColor = Color.argb(nightModeTextBrightness, 255, 255, 255);
     }
 
+    final int prevLeftBorder = leftBorder;
+    final int prevRightBorder = rightBorder;
+    boolean lineColorChanged = false;
     if ((pageNumber + skippedPages) % 2 == 0) {
       leftBorder = nightMode ? BorderMode.DARK : BorderMode.LIGHT;
       rightBorder = BorderMode.HIDDEN;
     } else {
       rightBorder = nightMode ? BorderMode.DARK : BorderMode.LIGHT;
-      if (QuranPageLayout.lineColor != lineColor) {
-        QuranPageLayout.lineColor = lineColor;
-        lineDrawable.getPaint().setColor(lineColor);
+      if (QuranPageLayout.lineColor != newLineColor) {
+        QuranPageLayout.lineColor = newLineColor;
+        if (lineDrawable != null) {
+          lineDrawable.getPaint().setColor(newLineColor);
+        }
+      }
+      if (appliedLineColor != newLineColor) {
+        appliedLineColor = newLineColor;
+        lineColorChanged = true;
       }
       leftBorder = BorderMode.LINE;
     }
 
     updateBackground(nightMode, quranSettings);
+    if (prevLeftBorder != leftBorder || prevRightBorder != rightBorder || lineColorChanged) {
+      if ((prevLeftBorder == BorderMode.LINE) != (leftBorder == BorderMode.LINE) ||
+          (prevRightBorder == BorderMode.HIDDEN) != (rightBorder == BorderMode.HIDDEN)) {
+        requestLayout();
+      }
+      invalidate();
+    }
   }
 
   protected void updateBackground(boolean nightMode, QuranSettings quranSettings) {
-    if (!quranSettings.isLightPage()) {
-      setBackgroundColor(quranSettings.getPageThemeBackgroundColor());
+    final boolean isLightPage =
+        !nightMode && PageThemeConstants.PAGE_THEME_LIGHT.equals(quranSettings.getPageTheme());
+    if (!isLightPage) {
+      final int bgColor = nightMode
+          ? quranSettings.getPageThemeBackgroundColor()
+          : quranSettings.getDayPageBackgroundColor();
+      resolvedPageBgColor = bgColor;
+      if (appliedBgType != BG_COLOR || appliedBgColor != bgColor) {
+        appliedBgType = BG_COLOR;
+        appliedBgColor = bgColor;
+        appliedBgDrawable = null;
+        setBackgroundColor(bgColor);
+      }
     } else if (quranSettings.useOldBackground()) {
-      setBackgroundColor(ContextCompat.getColor(context, com.quran.mobile.feature.pagetheme.R.color.page_background));
+      final int bgColor =
+          ContextCompat.getColor(context, com.quran.mobile.feature.pagetheme.R.color.page_background);
+      resolvedPageBgColor = bgColor;
+      if (appliedBgType != BG_COLOR || appliedBgColor != bgColor) {
+        appliedBgType = BG_COLOR;
+        appliedBgColor = bgColor;
+        appliedBgDrawable = null;
+        setBackgroundColor(bgColor);
+      }
     } else {
-      setBackgroundDrawable((pageNumber % 2 == 0 ? leftGradient : rightGradient));
+      updateGradients(getWidth());
+      final Drawable targetGradient = pageNumber % 2 == 0 ? leftGradient : rightGradient;
+      if (appliedBgType != BG_GRADIENT || appliedBgDrawable != targetGradient) {
+        appliedBgType = BG_GRADIENT;
+        appliedBgDrawable = targetGradient;
+        setBackground(targetGradient);
+      }
     }
   }
 
@@ -282,6 +488,12 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
 
   public void smoothScrollLayoutTo(int y) {
     scrollView.smoothScrollTo(scrollView.getScrollX(), y);
+  }
+
+  public void scrollToTop() {
+    if (scrollView != null && scrollView.getScrollY() != 0) {
+      scrollView.scrollTo(0, 0);
+    }
   }
 
   @Override
