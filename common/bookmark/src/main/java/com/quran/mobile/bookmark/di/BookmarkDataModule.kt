@@ -47,6 +47,8 @@ class BookmarkDataModule {
         override fun onConfigure(db: SupportSQLiteDatabase) {
           super.onConfigure(db)
           db.enableWriteAheadLogging()
+          runCatching { db.execSQL("PRAGMA synchronous = NORMAL") }
+          runCatching { db.execSQL("PRAGMA temp_store = MEMORY") }
         }
       },
     )

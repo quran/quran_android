@@ -14,6 +14,7 @@ import com.quran.page.common.data.SuraHeaderLocation
 import com.quran.page.common.data.coordinates.PageGlyphsCoords
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 class AyahInfoDatabaseHandler private constructor(
   databaseName: String,
@@ -45,7 +46,7 @@ class AyahInfoDatabaseHandler private constructor(
         targetCanonical,
         null,
         SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS
-      ).also { configureReadOnlyCacheSize(it) }
+      ).also { configureReadOnlyPragmas(it) }
     } catch (e: IOException) {
       throw SQLException("Failed to resolve database path", e)
     }
@@ -71,12 +72,8 @@ class AyahInfoDatabaseHandler private constructor(
   }
 
   private fun getPageBounds(page: Int): RectF {
-    val colNames = arrayOf(
-      "MIN($MIN_X)", "MIN($MIN_Y)",
-      "MAX($MAX_X)", "MAX($MAX_Y)"
-    )
     return database.query(
-      GLYPHS_TABLE, colNames, "$COL_PAGE = ?",
+      GLYPHS_TABLE, PAGE_BOUNDS_COLUMNS, "$COL_PAGE = ?",
       arrayOf(page.toString()), null, null, null
     ).use { cursor ->
       if (cursor.moveToFirst()) {
@@ -174,7 +171,7 @@ class AyahInfoDatabaseHandler private constructor(
     val markers = ArrayList<AyahMarkerLocation>()
     database.query(
       "ayah_markers",
-      arrayOf("sura_number", "ayah_number", "x", "y"),
+      VERSE_MARKERS_COLUMNS,
       "page_number = ?", arrayOf(page.toString()), null,
       null, "sura_number, ayah_number ASC"
     ).use { cursor ->
@@ -196,7 +193,7 @@ class AyahInfoDatabaseHandler private constructor(
     val headers = ArrayList<SuraHeaderLocation>()
     database.query(
       "sura_headers",
-      arrayOf("sura_number", "x", "y", "width", "height"),
+      SURA_HEADERS_COLUMNS,
       "page_number = ?", arrayOf(page.toString()), null,
       null, "sura_number ASC"
     ).use { cursor ->
@@ -216,11 +213,7 @@ class AyahInfoDatabaseHandler private constructor(
   }
 
   private fun getVersesBoundsCursorForPage(page: Int, withGlyphData: Boolean): Cursor {
-    val columns = if (withGlyphData) {
-      arrayOf(COL_PAGE, COL_LINE, COL_SURA, COL_AYAH, COL_POSITION, MIN_X, MIN_Y, MAX_X, MAX_Y, GLYPH_TYPE)
-    } else {
-      arrayOf(COL_PAGE, COL_LINE, COL_SURA, COL_AYAH, COL_POSITION, MIN_X, MIN_Y, MAX_X, MAX_Y)
-    }
+    val columns = if (withGlyphData) GLYPHS_WITH_TYPE_COLUMNS else GLYPHS_NO_TYPE_COLUMNS
 
     return database.query(
       GLYPHS_TABLE,
@@ -244,35 +237,60 @@ class AyahInfoDatabaseHandler private constructor(
     private const val MAX_Y = "max_y"
     private const val GLYPH_TYPE = "glyph_type"
     private const val GLYPHS_TABLE = "glyphs"
+    private const val READ_ONLY_CACHE_SIZE_KB = -2048
+    private const val READ_ONLY_MMAP_SIZE_BYTES = 8L * 1024L * 1024L
 
-    private val ayahInfoCache = HashMap<String, AyahInfoDatabaseHandler>()
+    private val PAGE_BOUNDS_COLUMNS = arrayOf(
+      "MIN($MIN_X)", "MIN($MIN_Y)",
+      "MAX($MAX_X)", "MAX($MAX_Y)"
+    )
+    private val VERSE_MARKERS_COLUMNS = arrayOf("sura_number", "ayah_number", "x", "y")
+    private val SURA_HEADERS_COLUMNS = arrayOf("sura_number", "x", "y", "width", "height")
+    private val GLYPHS_WITH_TYPE_COLUMNS = arrayOf(
+      COL_PAGE, COL_LINE, COL_SURA, COL_AYAH, COL_POSITION, MIN_X, MIN_Y, MAX_X, MAX_Y, GLYPH_TYPE
+    )
+    private val GLYPHS_NO_TYPE_COLUMNS = arrayOf(
+      COL_PAGE, COL_LINE, COL_SURA, COL_AYAH, COL_POSITION, MIN_X, MIN_Y, MAX_X, MAX_Y
+    )
+
+    private val ayahInfoCache = ConcurrentHashMap<String, AyahInfoDatabaseHandler>()
+    @Volatile
     private var quranDatabaseDirectory: File? = null
 
     @JvmStatic
-    @Synchronized
     internal fun getAyahInfoDatabaseHandler(
       databaseName: String,
       quranFileUtils: QuranFileUtils
     ): AyahInfoDatabaseHandler? {
       val currentAyahDatabaseDirectory = quranFileUtils.quranAyahDatabaseDirectory
-      if (currentAyahDatabaseDirectory != quranDatabaseDirectory) {
-        quranDatabaseDirectory = currentAyahDatabaseDirectory
-        clearAyahInfoCache()
-      }
-
-      var handler = ayahInfoCache[databaseName]
-      if (handler == null) {
-        try {
-          val db = AyahInfoDatabaseHandler(databaseName, quranFileUtils)
-          if (db.validDatabase()) {
-            ayahInfoCache[databaseName] = db
-            handler = db
-          }
-        } catch (_: SQLException) {
-          // it's okay, we'll try again later
+      if (currentAyahDatabaseDirectory == quranDatabaseDirectory) {
+        val existing = ayahInfoCache[databaseName]
+        if (existing != null && existing.validDatabase()) {
+          return existing
         }
       }
-      return handler
+
+      synchronized(this) {
+        if (currentAyahDatabaseDirectory != quranDatabaseDirectory) {
+          quranDatabaseDirectory = currentAyahDatabaseDirectory
+          clearAyahInfoCache()
+        }
+
+        var handler = ayahInfoCache[databaseName]
+        if (handler == null || !handler.validDatabase()) {
+          handler = null
+          try {
+            val db = AyahInfoDatabaseHandler(databaseName, quranFileUtils)
+            if (db.validDatabase()) {
+              ayahInfoCache[databaseName] = db
+              handler = db
+            }
+          } catch (_: SQLException) {
+            // it's okay, we'll try again later
+          }
+        }
+        return handler
+      }
     }
 
     @VisibleForTesting
@@ -289,14 +307,31 @@ class AyahInfoDatabaseHandler private constructor(
       ayahInfoCache.clear()
     }
 
-    private fun configureReadOnlyCacheSize(db: SQLiteDatabase) {
+    private fun configureReadOnlyPragmas(db: SQLiteDatabase) {
       if (!db.isOpen) {
         return
       }
       try {
-        db.execSQL("PRAGMA cache_size = -512")
+        db.execSQL("PRAGMA query_only = ON")
+      } catch (_: Exception) {
+        // ignore if unsupported
+      }
+      try {
+        db.execSQL("PRAGMA temp_store = MEMORY")
+      } catch (_: Exception) {
+        // ignore if unsupported
+      }
+      try {
+        db.execSQL("PRAGMA cache_size = $READ_ONLY_CACHE_SIZE_KB")
       } catch (_: Exception) {
         // keep default cache size if PRAGMA is unsupported
+      }
+      try {
+        db.rawQuery("PRAGMA mmap_size = $READ_ONLY_MMAP_SIZE_BYTES", null).use { cursor ->
+          cursor.moveToFirst()
+        }
+      } catch (_: Exception) {
+        // ignore if mmap is unsupported
       }
     }
   }

@@ -450,6 +450,9 @@ class QuranFileUtils @Inject constructor(
     if (decodeOptions.inScaled) {
       bitmap.density = Bitmap.DENSITY_NONE
     }
+    if (!isRobolectricRuntime()) {
+      bitmap.prepareToDraw()
+    }
     return DecodedPageBitmap(bitmap, sourceWidth, sourceHeight)
   }
 

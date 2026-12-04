@@ -7,12 +7,16 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import timber.log.Timber
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 class SuraTimingDatabaseHandler private constructor(path: String) {
   private var database: SQLiteDatabase? = null
 
   @Volatile
   private var cachedSchemaVersion: Int? = null
+
+  @Volatile
+  private var cachedVersion: Int? = null
 
   object TimingsTable {
     const val TABLE_NAME = "timings"
@@ -31,29 +35,72 @@ class SuraTimingDatabaseHandler private constructor(path: String) {
   }
 
   companion object {
-    private val databaseMap: MutableMap<String, SuraTimingDatabaseHandler> = HashMap()
+    private const val READ_ONLY_CACHE_SIZE_KB = -1024
+    private const val READ_ONLY_MMAP_SIZE_BYTES = 8L * 1024L * 1024L
+    private val TIMINGS_V1_COLUMNS = arrayOf(
+      TimingsTable.COL_SURA,
+      TimingsTable.COL_AYAH,
+      TimingsTable.COL_TIME
+    )
+    private val TIMINGS_V2_COLUMNS = arrayOf(
+      TimingsTable.COL_SURA,
+      TimingsTable.COL_AYAH,
+      TimingsTable.COL_TIME,
+      TimingsTable.COL_WORDS
+    )
+    private val PROPERTY_VALUE_COLUMNS = arrayOf(PropertiesTable.COL_VALUE)
+
+    private val databaseMap: ConcurrentHashMap<String, SuraTimingDatabaseHandler> = ConcurrentHashMap()
 
     @JvmStatic
-    @Synchronized
     fun getDatabaseHandler(path: String): SuraTimingDatabaseHandler {
-      var handler = databaseMap[path]
-      if (handler == null) {
-        handler = SuraTimingDatabaseHandler(path)
-        databaseMap[path] = handler
+      val existing = databaseMap[path]
+      if (existing != null) {
+        return existing
       }
-      return handler
+      synchronized(this) {
+        var handler = databaseMap[path]
+        if (handler == null) {
+          handler = SuraTimingDatabaseHandler(path)
+          databaseMap[path] = handler
+        }
+        return handler
+      }
     }
 
     @Synchronized
     fun clearDatabaseHandlerIfExists(databasePath: String) {
       try {
         val handler = databaseMap.remove(databasePath)
-        if (handler != null) {
-          handler.database?.close()
-          databaseMap.remove(databasePath)
-        }
+        handler?.database?.close()
       } catch (e: Exception) {
         Timber.e(e)
+      }
+    }
+
+    private fun configureReadOnlyPragmas(db: SQLiteDatabase) {
+      if (!db.isOpen) return
+      try {
+        db.execSQL("PRAGMA query_only = ON")
+      } catch (_: Exception) {
+        // ignore if unsupported
+      }
+      try {
+        db.execSQL("PRAGMA temp_store = MEMORY")
+      } catch (_: Exception) {
+        // ignore if unsupported
+      }
+      try {
+        db.execSQL("PRAGMA cache_size = $READ_ONLY_CACHE_SIZE_KB")
+      } catch (_: Exception) {
+        // keep default cache size if PRAGMA is unsupported
+      }
+      try {
+        db.rawQuery("PRAGMA mmap_size = $READ_ONLY_MMAP_SIZE_BYTES", null).use { cursor ->
+          cursor.moveToFirst()
+        }
+      } catch (_: Exception) {
+        // ignore if mmap is unsupported
       }
     }
   }
@@ -67,11 +114,7 @@ class SuraTimingDatabaseHandler private constructor(path: String) {
         SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
         DefaultDatabaseErrorHandler()
       ).also { db ->
-        try {
-          db.execSQL("PRAGMA cache_size = -512")
-        } catch (_: Exception) {
-          // keep default cache size if PRAGMA is unsupported
-        }
+        configureReadOnlyPragmas(db)
       }
     } catch (sce: SQLiteDatabaseCorruptException) {
       Timber.d("database corrupted: %s", dbFileName)
@@ -89,20 +132,12 @@ class SuraTimingDatabaseHandler private constructor(path: String) {
     return if (!validDatabase()) {
       null
     } else {
-      val version = getSchemaVersion()
-      val extraColumns = if (version > 1) {
-        arrayOf(TimingsTable.COL_WORDS)
-      } else {
-        arrayOf()
-      }
+      val columns = if (getSchemaVersion() > 1) TIMINGS_V2_COLUMNS else TIMINGS_V1_COLUMNS
 
       try {
         database?.query(
-          TimingsTable.TABLE_NAME, arrayOf(
-            TimingsTable.COL_SURA,
-            TimingsTable.COL_AYAH,
-            TimingsTable.COL_TIME
-          ) + extraColumns,
+          TimingsTable.TABLE_NAME,
+          columns,
           TimingsTable.COL_SURA + " = ?",
           arrayOf(sura.toString()), null, null, TimingsTable.COL_AYAH + " ASC"
         )
@@ -112,8 +147,18 @@ class SuraTimingDatabaseHandler private constructor(path: String) {
     }
   }
 
+  @Synchronized
   fun getVersion(): Int {
-    return findIntegerProperty("version")
+    val cached = cachedVersion
+    if (cached != null) {
+      return cached
+    }
+    if (!validDatabase()) {
+      return -1
+    }
+    return findIntegerProperty("version").also {
+      cachedVersion = it
+    }
   }
 
   @Synchronized
@@ -137,7 +182,7 @@ class SuraTimingDatabaseHandler private constructor(path: String) {
     var cursor: Cursor? = null
     return try {
       cursor = database?.query(
-        PropertiesTable.TABLE_NAME, arrayOf(PropertiesTable.COL_VALUE),
+        PropertiesTable.TABLE_NAME, PROPERTY_VALUE_COLUMNS,
         "${PropertiesTable.COL_PROPERTY} = ?", arrayOf(property), null, null, null
       )
       if (cursor != null && cursor.moveToFirst()) {

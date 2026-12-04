@@ -9,6 +9,7 @@ import com.quran.data.dao.BookmarksDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.collection.CollectionNameException
+import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.db.inMemoryMobileSyncDatabase
@@ -759,6 +760,63 @@ class BookmarksDaoImplTest {
     assertThat(flowAccessCount).isEqualTo(0)
     assertThat(lazyDao.bookmarksFlow().first()).isEmpty()
     assertThat(flowAccessCount).isGreaterThan(0)
+  }
+
+  @Test
+  fun `bookmarksForPage sorts same-page bookmarks by location and indexed lookup tracks deletes`() = runTest {
+    val p1A7 = SuraAyah(1, 7)
+    val p1A2 = SuraAyah(1, 2)
+    val p1A5 = SuraAyah(1, 5)
+    val otherPage = SuraAyah(2, 255)
+
+    addDefaultBookmark(p1A7)
+    addDefaultBookmark(p1A2)
+    addDefaultBookmark(p1A5)
+    addDefaultBookmark(otherPage)
+
+    dao.bookmarksFlow().first { it.size == 4 }
+
+    val page1Bookmarks = dao.bookmarksForPage(1).first()
+    assertThat(page1Bookmarks.map { it.sura to it.ayah })
+      .containsExactly(1 to 2, 1 to 5, 1 to 7)
+      .inOrder()
+
+    assertThat(dao.isSuraAyahBookmarked(p1A5)).isTrue()
+    dao.deleteAyahBookmark(p1A5)
+    assertThat(dao.isSuraAyahBookmarked(p1A5)).isFalse()
+    assertThat(dao.isSuraAyahBookmarked(p1A2)).isTrue()
+  }
+
+  @Test
+  fun `highlightsFlow for specific ayah suppresses duplicate emissions when unrelated ayahs change`() = runTest {
+    val highlightsDao = HighlightsDaoImpl(
+      timestampProvider = timestampProvider,
+      collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced),
+      appCoroutineScope = appCoroutineScope
+    )
+    val target = SuraAyah(2, 255)
+    val unrelated1 = SuraAyah(1, 1)
+    val unrelated2 = SuraAyah(3, 1)
+
+    highlightsDao.highlightsFlow(target).test {
+      assertThat(awaitItem()).isNull()
+
+      highlightsDao.setHighlight(unrelated1, HighlightColor.GREEN)
+      highlightsDao.highlightsFlow().first { list -> list.any { it.suraAyah == unrelated1 } }
+      expectNoEvents()
+
+      highlightsDao.setHighlight(target, HighlightColor.YELLOW)
+      val emitted = awaitItem()
+      assertThat(emitted).isNotNull()
+      assertThat(emitted!!.suraAyah).isEqualTo(target)
+      assertThat(emitted.color).isEqualTo(HighlightColor.YELLOW)
+
+      highlightsDao.setHighlight(unrelated2, HighlightColor.BLUE)
+      highlightsDao.highlightsFlow().first { list -> list.any { it.suraAyah == unrelated2 } }
+      expectNoEvents()
+
+      cancelAndIgnoreRemainingEvents()
+    }
   }
 
   /** Seeds a default-collection bookmark for tests exercising another DAO behavior. */

@@ -138,6 +138,48 @@ class QuranPageLoader @Inject internal constructor(
   }
 
   /**
+   * Synchronously claims an already-decoded page bitmap from [PageBitmapCache] (0ms, 0 extra
+   * Handler frames, 0 RxJava allocations). Returns `null` on cache miss so the caller falls
+   * through to [loadPages] (which will also join any in-flight [prefetchPage] task).
+   */
+  fun takeCachedPageSync(page: Int): Response? {
+    if (page <= 0) return null
+    val isDualPageLayout = (activityContext as? PagerActivity)?.isDualPageLayout()
+      ?: QuranUtils.isDualPages(activityContext, quranScreenInfo, false)
+    val targetPageWidth = resolveTargetPageWidthCached(isDualPageLayout)
+    lastTargetPageWidth = targetPageWidth
+    if (targetPageWidth <= 0) return null
+    val cacheKey = PageBitmapCache.Key(imageWidth, page, targetPageWidth)
+    val cached = PageBitmapCache.take(cacheKey) ?: return null
+    val prefetchTarget = if (!isDualPageLayout) computeLookaheadPage(page) else -1
+    if (prefetchTarget > 0) {
+      scheduleLookaheadPrefetch(prefetchTarget, targetPageWidth)
+    }
+    return Response(cached.bitmap, 0, cached.sourceWidth, cached.sourceHeight).apply {
+      setPageData(page)
+    }
+  }
+
+  /**
+   * Non-blocking background decode trigger for the next page in the user's swipe direction.
+   * Invoked on `ViewPager.onPageSelected()` (`ACTION_UP`) so the next+1 PNG decodes in parallel
+   * during the settle animation and hits [takeCachedPageSync] synchronously when populated.
+   */
+  fun prefetchPage(page: Int) {
+    if (page <= 0) return
+    val isDualPageLayout = (activityContext as? PagerActivity)?.isDualPageLayout()
+      ?: QuranUtils.isDualPages(activityContext, quranScreenInfo, false)
+    if (isDualPageLayout) return
+    val targetPageWidth = lastTargetPageWidth.takeIf { it > 0 }
+      ?: resolveTargetPageWidthCached(isDualPageLayout = false).also {
+        if (it > 0) lastTargetPageWidth = it
+      }
+    if (targetPageWidth > 0) {
+      scheduleLookaheadPrefetch(page, targetPageWidth)
+    }
+  }
+
+  /**
    * Returns a detached, exclusively owned page bitmap to [PageBitmapCache] so backward swipes
    * and revisits hit memory with 0ms decode latency. Returns `true` if cached (caller must not
    * recycle), or `false` if rejected (caller remains responsible for recycling).

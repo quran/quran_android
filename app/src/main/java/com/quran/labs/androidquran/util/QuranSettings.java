@@ -46,6 +46,13 @@ public class QuranSettings implements PageThemeSettings {
   private volatile Boolean cachedDisplayMarkerPopup;
   private volatile Boolean cachedOverlayPageInfo;
   private volatile Boolean cachedHighlightBookmarks;
+  private volatile Integer cachedNightModeTextBrightness;
+  private volatile Integer cachedNightModeBackgroundBrightness;
+  private volatile Boolean cachedUseOldBackground;
+  private volatile Boolean cachedSplitWithTranslation;
+  private volatile Boolean cachedLockOrientation;
+  private volatile Boolean cachedLandscapeOrientation;
+  private volatile Boolean cachedShowSuraTranslatedName;
 
   // Strong reference required because Android SharedPreferences stores listeners weakly.
   private final SharedPreferences.OnSharedPreferenceChangeListener cacheInvalidationListener =
@@ -75,6 +82,27 @@ public class QuranSettings implements PageThemeSettings {
               break;
             case Constants.PREF_HIGHLIGHT_BOOKMARKS:
               cachedHighlightBookmarks = null;
+              break;
+            case Constants.PREF_NIGHT_MODE_TEXT_BRIGHTNESS:
+              cachedNightModeTextBrightness = null;
+              break;
+            case Constants.PREF_NIGHT_MODE_BACKGROUND_BRIGHTNESS:
+              cachedNightModeBackgroundBrightness = null;
+              break;
+            case Constants.PREF_USE_OLD_BACKGROUND:
+              cachedUseOldBackground = null;
+              break;
+            case Constants.PREF_SPLIT_PAGE_AND_TRANSLATION:
+              cachedSplitWithTranslation = null;
+              break;
+            case Constants.PREF_LOCK_ORIENTATION:
+              cachedLockOrientation = null;
+              break;
+            case Constants.PREF_LANDSCAPE_ORIENTATION:
+              cachedLandscapeOrientation = null;
+              break;
+            case Constants.PREF_SURA_TRANSLATED_NAME:
+              cachedShowSuraTranslatedName = null;
               break;
             default:
               break;
@@ -109,6 +137,13 @@ public class QuranSettings implements PageThemeSettings {
     cachedDisplayMarkerPopup = null;
     cachedOverlayPageInfo = null;
     cachedHighlightBookmarks = null;
+    cachedNightModeTextBrightness = null;
+    cachedNightModeBackgroundBrightness = null;
+    cachedUseOldBackground = null;
+    cachedSplitWithTranslation = null;
+    cachedLockOrientation = null;
+    cachedLandscapeOrientation = null;
+    cachedShowSuraTranslatedName = null;
   }
 
   public void registerPreferencesListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
@@ -120,11 +155,23 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public boolean isLockOrientation() {
-    return prefs.getBoolean(Constants.PREF_LOCK_ORIENTATION, false);
+    Boolean cached = cachedLockOrientation;
+    if (cached != null) {
+      return cached;
+    }
+    boolean value = prefs.getBoolean(Constants.PREF_LOCK_ORIENTATION, false);
+    cachedLockOrientation = value;
+    return value;
   }
 
   public boolean isLandscapeOrientation() {
-    return prefs.getBoolean(Constants.PREF_LANDSCAPE_ORIENTATION, false);
+    Boolean cached = cachedLandscapeOrientation;
+    if (cached != null) {
+      return cached;
+    }
+    boolean value = prefs.getBoolean(Constants.PREF_LANDSCAPE_ORIENTATION, false);
+    cachedLandscapeOrientation = value;
+    return value;
   }
 
   public boolean navigateWithVolumeKeys() {
@@ -160,34 +207,56 @@ public class QuranSettings implements PageThemeSettings {
 
   @Override
   public boolean useOldBackground() {
-    return prefs.getBoolean(Constants.PREF_USE_OLD_BACKGROUND, false);
+    Boolean cached = cachedUseOldBackground;
+    if (cached != null) {
+      return cached;
+    }
+    boolean value = prefs.getBoolean(Constants.PREF_USE_OLD_BACKGROUND, false);
+    cachedUseOldBackground = value;
+    return value;
   }
 
   @Override
   public void setUseOldBackground(boolean useOldBackground) {
+    cachedUseOldBackground = useOldBackground;
     prefs.edit().putBoolean(Constants.PREF_USE_OLD_BACKGROUND, useOldBackground).apply();
   }
 
   @Override
   public int getNightModeTextBrightness() {
-    return Math.max(PageThemeConstants.MIN_NIGHT_MODE_TEXT_BRIGHTNESS,
+    Integer cached = cachedNightModeTextBrightness;
+    if (cached != null) {
+      return cached;
+    }
+    int value = Math.max(PageThemeConstants.MIN_NIGHT_MODE_TEXT_BRIGHTNESS,
         prefs.getInt(Constants.PREF_NIGHT_MODE_TEXT_BRIGHTNESS,
             Constants.DEFAULT_NIGHT_MODE_TEXT_BRIGHTNESS));
+    cachedNightModeTextBrightness = value;
+    return value;
   }
 
   @Override
   public void setNightModeTextBrightness(int brightness) {
+    cachedNightModeTextBrightness = Math.max(
+        PageThemeConstants.MIN_NIGHT_MODE_TEXT_BRIGHTNESS, brightness);
     prefs.edit().putInt(Constants.PREF_NIGHT_MODE_TEXT_BRIGHTNESS, brightness).apply();
   }
 
   @Override
   public int getNightModeBackgroundBrightness() {
-    return prefs.getInt(Constants.PREF_NIGHT_MODE_BACKGROUND_BRIGHTNESS,
+    Integer cached = cachedNightModeBackgroundBrightness;
+    if (cached != null) {
+      return cached;
+    }
+    int value = prefs.getInt(Constants.PREF_NIGHT_MODE_BACKGROUND_BRIGHTNESS,
         Constants.DEFAULT_NIGHT_MODE_BACKGROUND_BRIGHTNESS);
+    cachedNightModeBackgroundBrightness = value;
+    return value;
   }
 
   @Override
   public void setNightModeBackgroundBrightness(int brightness) {
+    cachedNightModeBackgroundBrightness = brightness;
     prefs.edit().putInt(Constants.PREF_NIGHT_MODE_BACKGROUND_BRIGHTNESS, brightness).apply();
   }
 
@@ -365,14 +434,28 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public boolean isQuranSplitWithTranslation() {
-    return prefs.getBoolean(Constants.PREF_SPLIT_PAGE_AND_TRANSLATION, false);
+    Boolean cached = cachedSplitWithTranslation;
+    if (cached != null) {
+      return cached;
+    }
+    boolean value = prefs.getBoolean(Constants.PREF_SPLIT_PAGE_AND_TRANSLATION, false);
+    cachedSplitWithTranslation = value;
+    return value;
   }
 
   public boolean isShowSuraTranslatedName() {
-    if (prefs.contains(Constants.PREF_SURA_TRANSLATED_NAME)) {
-      return prefs.getBoolean(Constants.PREF_SURA_TRANSLATED_NAME, false);
+    Boolean cached = cachedShowSuraTranslatedName;
+    if (cached != null) {
+      return cached;
     }
-    return appContext.getResources().getBoolean(R.bool.show_sura_names_translation);
+    boolean value;
+    if (prefs.contains(Constants.PREF_SURA_TRANSLATED_NAME)) {
+      value = prefs.getBoolean(Constants.PREF_SURA_TRANSLATED_NAME, false);
+    } else {
+      value = appContext.getResources().getBoolean(R.bool.show_sura_names_translation);
+    }
+    cachedShowSuraTranslatedName = value;
+    return value;
   }
 
   public String currentTheme() {

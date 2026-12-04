@@ -173,6 +173,52 @@ class AyahInfoDatabaseHandlerTest {
     assertThat(rejected).isTrue()
   }
 
+  @Test
+  fun `reuses cached handler and reopens after clear`() {
+    val quranFileUtils = createQuranFileUtils(hasGlyphData = false)
+    val dbDir = quranFileUtils.quranAyahDatabaseDirectory.apply { mkdirs() }
+    val dbFile = File(dbDir, "ai_cache.db")
+    dbFile.delete()
+
+    SQLiteDatabase.openOrCreateDatabase(dbFile, null).use { db ->
+      db.execSQL(
+        """
+        CREATE TABLE glyphs(
+          glyph_id INTEGER PRIMARY KEY,
+          page_number INTEGER,
+          line_number INTEGER,
+          sura_number INTEGER,
+          ayah_number INTEGER,
+          position INTEGER,
+          min_x INTEGER,
+          min_y INTEGER,
+          max_x INTEGER,
+          max_y INTEGER
+        )
+        """.trimIndent()
+      )
+      db.execSQL("INSERT INTO glyphs VALUES (1, 1, 1, 1, 1, 1, 10, 20, 80, 40)")
+    }
+
+    try {
+      val first = AyahInfoDatabaseHandler.getAyahInfoDatabaseHandler("ai_cache.db", quranFileUtils)
+      val second = AyahInfoDatabaseHandler.getAyahInfoDatabaseHandler("ai_cache.db", quranFileUtils)
+      assertThat(first).isNotNull()
+      assertThat(second).isSameInstanceAs(first)
+      assertThat(first!!.getVersesBoundsForPage(1).ayahCoordinates.keys).containsExactly("1:1")
+
+      AyahInfoDatabaseHandler.clearAyahInfoCache()
+
+      val reopened = AyahInfoDatabaseHandler.getAyahInfoDatabaseHandler("ai_cache.db", quranFileUtils)
+      assertThat(reopened).isNotNull()
+      assertThat(reopened).isNotSameInstanceAs(first)
+      assertThat(reopened!!.getVersesBoundsForPage(1).ayahCoordinates.keys).containsExactly("1:1")
+    } finally {
+      AyahInfoDatabaseHandler.clearAyahInfoCache()
+      dbFile.delete()
+    }
+  }
+
   private fun createQuranFileUtils(hasGlyphData: Boolean): QuranFileUtils {
     val delegate = FakePageProvider()
     val pageProvider: PageProvider = object : PageProvider by delegate {

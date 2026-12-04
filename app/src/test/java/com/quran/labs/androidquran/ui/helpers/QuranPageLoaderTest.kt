@@ -219,4 +219,56 @@ class QuranPageLoaderTest {
     assertThat(secondResponse.bitmap).isSameInstanceAs(loadedBitmap)
     loadedBitmap.recycle()
   }
+
+  @Test
+  fun `takeCachedPageSync serves memory hits synchronously and prefetchPage warms next page`() {
+    val pageProvider = object : PageProvider by FakePageProvider() {
+      override fun getImagesDirectoryName(): String = "images"
+    }
+    val display = context.getSystemService(DisplayManager::class.java)
+      .getDisplay(Display.DEFAULT_DISPLAY)!!
+    val screenInfo = QuranScreenInfo(
+      context, display, pageProvider.getPageSizeCalculator(DisplaySize(0, 0))
+    )
+    val quranFileUtils = QuranFileUtils(context, pageProvider, screenInfo)
+    val width = "_1024"
+    val imagesDir = quranFileUtils.getQuranImagesDirectory(width)
+    imagesDir.mkdirs()
+
+    val page3File = File(imagesDir, QuranFileUtils.getPageFileName(3))
+    val sourceBmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+    FileOutputStream(page3File).use { out ->
+      sourceBmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+    }
+    sourceBmp.recycle()
+
+    val loader = QuranPageLoader(
+      activityContext = context,
+      appContext = context,
+      okHttpClient = OkHttpClient.Builder().build(),
+      imageWidth = width,
+      quranScreenInfo = screenInfo,
+      quranFileUtils = quranFileUtils,
+    )
+
+    // Miss before prefetch
+    assertThat(loader.takeCachedPageSync(3)).isNull()
+
+    // Trigger non-blocking prefetch on swipe selection and await completion into PageBitmapCache
+    loader.prefetchPage(3)
+    val deadlineMs = System.currentTimeMillis() + 5_000L
+    var syncHit = loader.takeCachedPageSync(3)
+    while (syncHit == null && System.currentTimeMillis() < deadlineMs) {
+      Thread.sleep(15)
+      syncHit = loader.takeCachedPageSync(3)
+    }
+
+    assertThat(syncHit).isNotNull()
+    assertThat(syncHit!!.isSuccessful).isTrue()
+    assertThat(syncHit.pageNumber).isEqualTo(3)
+    assertThat(syncHit.bitmap).isNotNull()
+    // Exclusive ownership transferred; subsequent sync lookup misses cleanly
+    assertThat(loader.takeCachedPageSync(3)).isNull()
+    syncHit.bitmap?.recycle()
+  }
 }

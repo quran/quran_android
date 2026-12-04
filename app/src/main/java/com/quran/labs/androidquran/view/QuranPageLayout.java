@@ -3,6 +3,7 @@ package com.quran.labs.androidquran.view;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -11,12 +12,15 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.PaintDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RectShape;
+import android.os.Build;
 import android.util.TypedValue;
 import android.view.View;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.annotation.Px;
+import androidx.annotation.VisibleForTesting;
+import androidx.annotation.WorkerThread;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
@@ -51,15 +55,19 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
   private static final int BG_COLOR = 1;
   private static final int BG_GRADIENT = 2;
 
+  private static final Object BORDER_LOCK = new Object();
+  private static final boolean IS_ROBOLECTRIC =
+      "robolectric".equalsIgnoreCase(Build.FINGERPRINT);
+
   private static PaintDrawable leftGradient;
   private static PaintDrawable rightGradient;
   private static int gradientForNumberOfPages;
   private static int gradientWidth;
   private static boolean areGradientsLandscape;
-  private static BitmapDrawable leftPageBorder;
-  private static BitmapDrawable rightPageBorder;
-  private static BitmapDrawable leftPageBorderNight;
-  private static BitmapDrawable rightPageBorderNight;
+  private static volatile BitmapDrawable leftPageBorder;
+  private static volatile BitmapDrawable rightPageBorder;
+  private static volatile BitmapDrawable leftPageBorderNight;
+  private static volatile BitmapDrawable rightPageBorderNight;
 
   private static int lineColor = Color.BLACK;
   private static ShapeDrawable lineDrawable;
@@ -133,6 +141,75 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     setWillNotDraw(false);
   }
 
+  /**
+   * Decodes and pre-uploads the active page border PNGs on a background thread so Frame-1
+   * {@link #onDraw(Canvas)} never stalls on {@link BitmapFactory#decodeResource} or GPU upload.
+   */
+  @WorkerThread
+  public static void prewarmBordersSync(@NonNull Context context, boolean nightMode) {
+    final Resources appResources = context.getApplicationContext().getResources();
+    if (nightMode) {
+      if (leftPageBorderNight == null) {
+        final BitmapDrawable decoded = decodeBorderDrawable(appResources, R.drawable.night_left_border);
+        synchronized (BORDER_LOCK) {
+          if (leftPageBorderNight == null) {
+            leftPageBorderNight = decoded;
+          }
+        }
+      }
+      if (rightPageBorderNight == null) {
+        final BitmapDrawable decoded = decodeBorderDrawable(appResources, R.drawable.night_right_border);
+        synchronized (BORDER_LOCK) {
+          if (rightPageBorderNight == null) {
+            rightPageBorderNight = decoded;
+          }
+        }
+      }
+    } else {
+      if (leftPageBorder == null) {
+        final BitmapDrawable decoded = decodeBorderDrawable(appResources, R.drawable.border_left);
+        synchronized (BORDER_LOCK) {
+          if (leftPageBorder == null) {
+            leftPageBorder = decoded;
+          }
+        }
+      }
+      if (rightPageBorder == null) {
+        final BitmapDrawable decoded = decodeBorderDrawable(appResources, R.drawable.border_right);
+        synchronized (BORDER_LOCK) {
+          if (rightPageBorder == null) {
+            rightPageBorder = decoded;
+          }
+        }
+      }
+    }
+  }
+
+  private static BitmapDrawable decodeBorderDrawable(@NonNull Resources resources, int drawableRes) {
+    final Bitmap bitmap = BitmapFactory.decodeResource(resources, drawableRes);
+    if (bitmap != null && !IS_ROBOLECTRIC) {
+      bitmap.prepareToDraw();
+    }
+    return new BitmapDrawable(resources, bitmap);
+  }
+
+  @VisibleForTesting
+  static boolean areBordersPrewarmedForTest(boolean nightMode) {
+    return nightMode
+        ? (leftPageBorderNight != null && rightPageBorderNight != null)
+        : (leftPageBorder != null && rightPageBorder != null);
+  }
+
+  @VisibleForTesting
+  static void clearBorderCacheForTest() {
+    synchronized (BORDER_LOCK) {
+      leftPageBorder = null;
+      rightPageBorder = null;
+      leftPageBorderNight = null;
+      rightPageBorderNight = null;
+    }
+  }
+
   private Drawable getBorderDrawable(@BorderMode int mode, boolean isLeft) {
     if (mode == BorderMode.LINE) {
       if (lineDrawable == null) {
@@ -143,34 +220,58 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
       }
       return lineDrawable;
     }
-    final Resources resources = context.getResources();
+    final Resources resources = context.getApplicationContext().getResources();
     if (isLeft) {
       if (mode == BorderMode.LIGHT) {
-        if (leftPageBorder == null) {
-          leftPageBorder = new BitmapDrawable(resources,
-              BitmapFactory.decodeResource(resources, R.drawable.border_left));
+        BitmapDrawable cached = leftPageBorder;
+        if (cached == null) {
+          synchronized (BORDER_LOCK) {
+            cached = leftPageBorder;
+            if (cached == null) {
+              cached = decodeBorderDrawable(resources, R.drawable.border_left);
+              leftPageBorder = cached;
+            }
+          }
         }
-        return leftPageBorder;
+        return cached;
       } else {
-        if (leftPageBorderNight == null) {
-          leftPageBorderNight = new BitmapDrawable(resources,
-              BitmapFactory.decodeResource(resources, R.drawable.night_left_border));
+        BitmapDrawable cached = leftPageBorderNight;
+        if (cached == null) {
+          synchronized (BORDER_LOCK) {
+            cached = leftPageBorderNight;
+            if (cached == null) {
+              cached = decodeBorderDrawable(resources, R.drawable.night_left_border);
+              leftPageBorderNight = cached;
+            }
+          }
         }
-        return leftPageBorderNight;
+        return cached;
       }
     } else {
       if (mode == BorderMode.LIGHT) {
-        if (rightPageBorder == null) {
-          rightPageBorder = new BitmapDrawable(resources,
-              BitmapFactory.decodeResource(resources, R.drawable.border_right));
+        BitmapDrawable cached = rightPageBorder;
+        if (cached == null) {
+          synchronized (BORDER_LOCK) {
+            cached = rightPageBorder;
+            if (cached == null) {
+              cached = decodeBorderDrawable(resources, R.drawable.border_right);
+              rightPageBorder = cached;
+            }
+          }
         }
-        return rightPageBorder;
+        return cached;
       } else {
-        if (rightPageBorderNight == null) {
-          rightPageBorderNight = new BitmapDrawable(resources,
-              BitmapFactory.decodeResource(resources, R.drawable.night_right_border));
+        BitmapDrawable cached = rightPageBorderNight;
+        if (cached == null) {
+          synchronized (BORDER_LOCK) {
+            cached = rightPageBorderNight;
+            if (cached == null) {
+              cached = decodeBorderDrawable(resources, R.drawable.night_right_border);
+              rightPageBorderNight = cached;
+            }
+          }
         }
-        return rightPageBorderNight;
+        return cached;
       }
     }
   }
@@ -387,6 +488,12 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
 
   public void smoothScrollLayoutTo(int y) {
     scrollView.smoothScrollTo(scrollView.getScrollX(), y);
+  }
+
+  public void scrollToTop() {
+    if (scrollView != null && scrollView.getScrollY() != 0) {
+      scrollView.scrollTo(0, 0);
+    }
   }
 
   @Override

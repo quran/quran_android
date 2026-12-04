@@ -468,7 +468,7 @@ class QuranDataPresenter @Inject internal constructor(
   }
 
   private companion object {
-    const val POST_CHECK_HOUSEKEEPING_DELAY_MS = 2500L
+    const val POST_CHECK_HOUSEKEEPING_DELAY_MS = 5000L
     const val AUDIO_UPDATER_DELAY_MS = 9000L
     const val PARTIAL_CHECK_DEFER_MS = 9000L
     val audioUpdaterScheduled = AtomicBoolean(false)

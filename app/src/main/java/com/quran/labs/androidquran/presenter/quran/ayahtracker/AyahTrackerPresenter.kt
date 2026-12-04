@@ -487,6 +487,22 @@ class AyahTrackerPresenter @Inject constructor(
     scope.cancel()
   }
 
+  /**
+   * Resets per-page cached highlight and selection tracking state before rebinding this presenter
+   * to a different page in a pooled page view.
+   */
+  fun resetForRebind() {
+    pendingHighlightInfo = null
+    lastHighlightedSelection = null
+    longPressAnchor = null
+    longPressAyah = null
+    lastHighlightedAudioAyah = null
+    hasAppliedAudioHighlight = false
+    hasAppliedBookmarks = false
+    hasAppliedColorHighlights = false
+    hasAppliedReadingBookmarks = false
+  }
+
   interface AyahInteractionHandler {
     fun getAyahTrackerItems(): Array<AyahTrackerItem>
   }

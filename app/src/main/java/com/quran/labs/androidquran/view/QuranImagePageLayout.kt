@@ -80,6 +80,7 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
     setOnClickListener(null)
     isClickable = false
     hideError()
+    scrollToTop()
     imageView.resetForReuse()
   }
 

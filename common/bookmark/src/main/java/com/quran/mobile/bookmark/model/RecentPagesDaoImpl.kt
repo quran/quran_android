@@ -180,29 +180,23 @@ class RecentPagesDaoImpl(
 
   private suspend fun sortedSessions(): List<ReadingSession> {
     return readingSessionsRepository.getReadingSessions()
-      .sortedWith(
-        compareByDescending<ReadingSession> { it.lastUpdated.toEpochMilliseconds() }
-          .thenByDescending { it.id.toLongOrNull() ?: Long.MIN_VALUE }
-      )
+      .sortedWith(SESSION_COMPARATOR)
   }
 
   private fun recentPagesForSessions(sessions: List<ReadingSession>): List<RecentPage> {
+    if (sessions.isEmpty()) return emptyList()
     val quranInfo = quranInfoProvider()
     val seenPages = mutableSetOf<Int>()
-    return sessions
-      .sortedWith(
-        compareByDescending<ReadingSession> { it.lastUpdated.toEpochMilliseconds() }
-          .thenByDescending { it.id.toLongOrNull() ?: Long.MIN_VALUE }
-      )
-      .mapNotNull { session ->
-        val page = pageForSession(session, quranInfo)
-        if (page != null && seenPages.add(page)) {
-          RecentPage(page, session.lastUpdated)
-        } else {
-          null
-        }
+    val sorted = if (sessions.size <= 1) sessions else sessions.sortedWith(SESSION_COMPARATOR)
+    val result = ArrayList<RecentPage>(minOf(MAX_RECENT_PAGES, sorted.size))
+    for (session in sorted) {
+      val page = pageForSession(session, quranInfo)
+      if (page != null && seenPages.add(page)) {
+        result.add(RecentPage(page, session.lastUpdated))
+        if (result.size >= MAX_RECENT_PAGES) break
       }
-      .take(MAX_RECENT_PAGES)
+    }
+    return result
   }
 
   private fun pageForSession(session: ReadingSession, quranInfo: QuranInfo): Int? {
@@ -216,5 +210,8 @@ class RecentPagesDaoImpl(
 
   companion object {
     private const val MAX_RECENT_PAGES = 3
+    private val SESSION_COMPARATOR: Comparator<ReadingSession> =
+      compareByDescending<ReadingSession> { it.lastUpdated.toEpochMilliseconds() }
+        .thenByDescending { it.id.toLongOrNull() ?: Long.MIN_VALUE }
   }
 }

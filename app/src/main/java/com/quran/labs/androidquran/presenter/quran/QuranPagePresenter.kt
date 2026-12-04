@@ -1,6 +1,7 @@
 package com.quran.labs.androidquran.presenter.quran
 
 import android.graphics.Bitmap
+import android.os.Looper
 import com.quran.data.core.QuranInfo
 import com.quran.data.di.QuranPageScope
 import com.quran.labs.androidquran.R
@@ -26,10 +27,11 @@ class QuranPagePresenter @Inject constructor(
   private val quranSettings: QuranSettings,
   private val quranPageLoader: QuranPageLoaderInterface,
   private val quranInfo: QuranInfo,
-  private val pages: IntArray,
+  pages: IntArray,
 ) : Presenter<QuranPageScreen> {
 
   private val compositeDisposable: CompositeDisposable = CompositeDisposable()
+  private var activePages: IntArray = pages
 
   private var screen: QuranPageScreen? = null
   private var encounteredError = false
@@ -49,13 +51,24 @@ class QuranPagePresenter @Inject constructor(
 
   fun loadCoordinates() {
     if (screen != null) {
-      getPageCoordinates(pages)
+      getPageCoordinates(activePages)
     }
   }
 
   override fun unbind(screen: QuranPageScreen) {
     this.screen = null
     compositeDisposable.clear()
+  }
+
+  /**
+   * Rebinds this presenter to a new single page inside a pooled page view without allocating a
+   * fresh presenter or DI subcomponent.
+   */
+  fun rebindPage(page: Int) {
+    compositeDisposable.clear()
+    activePages = intArrayOf(page)
+    didDownloadImages = false
+    encounteredError = false
   }
 
   private fun getPageCoordinates(pages: IntArray) {
@@ -107,13 +120,31 @@ class QuranPagePresenter @Inject constructor(
     // drop empty pages - this happens in Shemerly, for example, where there are an odd number of
     // pages. in dual page mode, we have an empty page at the end, so we don't want to try to load
     // the empty page.
-    val actualPages = if (pages.size == 1) {
-      if (quranInfo.isValidPage(pages[0])) arrayOf(pages[0]) else emptyArray()
+    val currentPages = activePages
+    val actualPages = if (currentPages.size == 1) {
+      if (quranInfo.isValidPage(currentPages[0])) arrayOf(currentPages[0]) else emptyArray()
     } else {
-      pages.filter { quranInfo.isValidPage(it) }.toTypedArray()
+      currentPages.filter { quranInfo.isValidPage(it) }.toTypedArray()
     }
     if (actualPages.isEmpty()) {
       return
+    }
+    if (actualPages.size == 1 &&
+      Looper.myLooper() == Looper.getMainLooper() &&
+      quranPageLoader is QuranPageLoader
+    ) {
+      val cached = quranPageLoader.takeCachedPageSync(actualPages[0])
+      val cachedBitmap = cached?.bitmap
+      if (cached != null && cachedBitmap != null) {
+        didDownloadImages = true
+        screen?.setPageBitmap(
+          cached.pageNumber,
+          cachedBitmap,
+          cached.sourceWidth,
+          cached.sourceHeight
+        )
+        return
+      }
     }
     compositeDisposable.add(
       quranPageLoader.loadPages(actualPages)
@@ -167,7 +198,7 @@ class QuranPagePresenter @Inject constructor(
   fun refresh() {
     if (encounteredError) {
       encounteredError = false
-      getPageCoordinates(pages)
+      getPageCoordinates(activePages)
     }
   }
 
