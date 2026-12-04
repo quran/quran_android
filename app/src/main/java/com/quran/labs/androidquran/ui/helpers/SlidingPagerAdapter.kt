@@ -1,13 +1,16 @@
 package com.quran.labs.androidquran.ui.helpers
 
+import android.content.Context
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.quran.labs.androidquran.ui.fragment.AyahPlaybackFragment
 import com.quran.labs.androidquran.ui.fragment.AyahTranslationFragment
 import com.quran.labs.androidquran.view.IconPageIndicator
 import com.quran.mobile.di.AyahActionFragmentProvider
+import com.quran.mobile.feature.ayahmenu.R as AyahMenuR
 
 class SlidingPagerAdapter(
+  private val context: Context,
   fm: FragmentManager,
   private val isRtl: Boolean,
   additionalPanels: Set<AyahActionFragmentProvider>,
@@ -37,6 +40,17 @@ class SlidingPagerAdapter(
   override fun getItem(position: Int): Fragment {
     val pos = getPagePosition(position)
     return pages[pos].newAyahActionFragment()
+  }
+
+  override fun getPageTitle(position: Int): CharSequence? {
+    val pos = getPagePosition(position)
+    val resId = when (pages[pos].order) {
+      TRANSLATION_PAGE -> AyahMenuR.string.ayahmenu_translation
+      AUDIO_PAGE -> AyahMenuR.string.ayahmenu_play
+      TRANSCRIPT_PAGE -> AyahMenuR.string.ayahmenu_recite
+      else -> null
+    }
+    return resId?.let { context.getString(it) }
   }
 
   fun getPagePosition(page: Int): Int {

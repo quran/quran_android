@@ -27,9 +27,9 @@ class SettingsImpl @Inject constructor(
   private val quranSettings: QuranSettings,
   @param:Named(DependencyInjectionConstants.FALLBACK_PAGE_TYPE) private val fallbackPageType: String
 ) : Settings {
-  private val scope = MainScope()
+  private val scope by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { MainScope() }
 
-  private val preferencesFlow =
+  private val preferencesFlow by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
     callbackFlow {
       val prefsCallback =
         SharedPreferences.OnSharedPreferenceChangeListener { _, pref ->
@@ -42,15 +42,16 @@ class SettingsImpl @Inject constructor(
       awaitClose { quranSettings.unregisterPreferencesListener(prefsCallback) }
     }
 
-    // removing WhileSubscribed here breaks release versions of the app most likely
-    // due to being garbage collection with no strong references to the job (note
-    // that the callbacks are WeakReferences within SharedPreferences). see
-    // this issue for https://github.com/Kotlin/kotlinx.coroutines/issues/2557
-    // details. While the aforementioned issue is fixed in coroutines, this issue
-    // still happens unless we either use WhileSubscribed as here, or we keep a
-    // strong reference to the SharedPreferenceChangeListener. See also this issue
-    // https://github.com/Kotlin/kotlinx.coroutines/issues/1061.
-    .shareIn(scope, SharingStarted.WhileSubscribed())
+      // removing WhileSubscribed here breaks release versions of the app most likely
+      // due to being garbage collection with no strong references to the job (note
+      // that the callbacks are WeakReferences within SharedPreferences). see
+      // this issue for https://github.com/Kotlin/kotlinx.coroutines/issues/2557
+      // details. While the aforementioned issue is fixed in coroutines, this issue
+      // still happens unless we either use WhileSubscribed as here, or we keep a
+      // strong reference to the SharedPreferenceChangeListener. See also this issue
+      // https://github.com/Kotlin/kotlinx.coroutines/issues/1061.
+      .shareIn(scope, SharingStarted.WhileSubscribed())
+  }
 
   override suspend fun setVersion(version: Int) {
     quranSettings.version = version

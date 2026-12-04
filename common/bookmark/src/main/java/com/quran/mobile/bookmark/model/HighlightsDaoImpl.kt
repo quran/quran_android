@@ -17,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
@@ -27,13 +29,17 @@ import kotlinx.coroutines.withContext
 class HighlightsDaoImpl(
   private val timestampProvider: MobileSyncTimestampProvider,
   private val collectionBookmarksRepository: CollectionBookmarksRepository,
-  appCoroutineScope: AppCoroutineScope
+  private val appCoroutineScope: AppCoroutineScope
 ) : HighlightsDao {
 
-  private val highlightsDataState: StateFlow<List<Highlight>> =
+  private val highlightsDataState: StateFlow<List<Highlight>> by lazy(
+    LazyThreadSafetyMode.SYNCHRONIZED
+  ) {
     collectionBookmarksRepository.getHighlightsFlow()
       .map { it.map { highlight -> highlight.fromPlatform() } }
+      .flowOn(Dispatchers.IO)
       .stateIn(appCoroutineScope, SharingStarted.Eagerly, emptyList())
+  }
 
   override fun highlightsFlow(): Flow<List<Highlight>> {
     return highlightsDataState
@@ -42,6 +48,7 @@ class HighlightsDaoImpl(
   override fun highlightsFlow(currentAyah: SuraAyah): Flow<Highlight?> {
     return highlightsDataState
       .map { highlights -> highlights.firstOrNull { it.suraAyah == currentAyah } }
+      .distinctUntilChanged()
   }
 
   override suspend fun setHighlight(ayah: SuraAyah, color: HighlightColor) {
