@@ -31,21 +31,30 @@ open class ArabicDatabaseUtils @Inject internal constructor(
   private val quranInfo: QuranInfo,
   private val quranFileUtils: QuranFileUtils
 ) : ArabicShareTextSource {
+  @Volatile
   private var arabicDatabaseHandler: DatabaseHandler? = null
 
   // open only for testing
   @VisibleForTesting
   internal open fun getArabicDatabaseHandler(): DatabaseHandler? {
-    if (arabicDatabaseHandler == null) {
-      try {
-        arabicDatabaseHandler = getDatabaseHandler(
-          appContext.applicationContext, QuranDataProvider.QURAN_ARABIC_DATABASE, quranFileUtils
-        )
-      } catch (e: Exception) {
-        // ignore
-      }
+    val existing = arabicDatabaseHandler
+    if (existing != null) {
+      return existing
     }
-    return arabicDatabaseHandler
+    return synchronized(this) {
+      var handler = arabicDatabaseHandler
+      if (handler == null) {
+        try {
+          handler = getDatabaseHandler(
+            appContext.applicationContext, QuranDataProvider.QURAN_ARABIC_DATABASE, quranFileUtils
+          )
+          arabicDatabaseHandler = handler
+        } catch (e: Exception) {
+          // ignore
+        }
+      }
+      handler
+    }
   }
 
   override suspend fun hasArabicSearchDatabase(): Boolean = withContext(Dispatchers.IO) {
@@ -125,7 +134,7 @@ open class ArabicDatabaseUtils @Inject internal constructor(
       var cursor: Cursor? = null
       try {
         cursor = arabicDatabaseHandler.getVersesByIds(ayat)
-        while (cursor!!.moveToNext()) {
+        while (cursor != null && cursor.moveToNext()) {
           val id = cursor.getInt(0)
           val sura = cursor.getInt(1)
           val ayah = cursor.getInt(2)

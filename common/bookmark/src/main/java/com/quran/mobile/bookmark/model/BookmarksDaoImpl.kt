@@ -32,7 +32,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -43,26 +45,47 @@ import com.quran.shared.persistence.model.Collection as SyncCollection
 @Inject
 class BookmarksDaoImpl(
   private val quranInfoProvider: () -> QuranInfo,
-  settings: Settings,
+  private val settings: Settings,
   private val bookmarksRepository: BookmarksRepository,
   private val collectionsRepository: CollectionsRepository,
   private val collectionBookmarksRepository: CollectionBookmarksRepository,
   private val bookmarkCollectionsState: BookmarkCollectionsState,
   private val timestampProvider: MobileSyncTimestampProvider,
-  appCoroutineScope: AppCoroutineScope
+  private val appCoroutineScope: AppCoroutineScope
 ) : BookmarksDao {
-  private val quranInfoFlow = settings.pageTypeFlow().map { quranInfoProvider() }
-  private val bookmarkCollectionDataState: StateFlow<BookmarkCollectionData?> =
+  private val cacheLock = Any()
+  private var cachedCollectionData: CachedCollectionData? = null
+  private var directReadSequence: Long = 0L
+
+  private val quranInfoFlow by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    settings.pageTypeFlow().map { quranInfoProvider() }
+  }
+  private val bookmarkCollectionDataState: StateFlow<BookmarkCollectionData?> by lazy(
+    LazyThreadSafetyMode.SYNCHRONIZED
+  ) {
     bookmarkCollectionsState.collectionsWithBookmarks
       .filterNotNull()
-      .combine(quranInfoFlow, ::toBookmarkCollectionData)
+      .combine(quranInfoFlow) { collectionsWithBookmarks, quranInfo ->
+        toBookmarkCollectionData(
+          collectionsWithBookmarks = collectionsWithBookmarks,
+          quranInfo = quranInfo,
+          fromCurrentSnapshot = false,
+          readSequence = 0L
+        )
+      }
       .distinctUntilChanged()
+      .flowOn(Dispatchers.IO)
       .stateIn(appCoroutineScope, SharingStarted.Eagerly, null)
+  }
 
-  override val changes: Flow<Unit> = bookmarkCollectionDataState
-    .filterNotNull()
-    .map { }
-    .drop(1)
+  override val changes: Flow<Unit> = flow {
+    emitAll(
+      bookmarkCollectionDataState
+        .filterNotNull()
+        .map { }
+        .drop(1)
+    )
+  }
 
   override suspend fun bookmarks(sortOrder: Int): List<Bookmark> {
     return withContext(Dispatchers.IO) {
@@ -92,8 +115,16 @@ class BookmarksDaoImpl(
   }
 
   override fun bookmarksForPage(page: Int): Flow<List<Bookmark>> {
-    return bookmarksFlow(BookmarkSortOrder.SORT_LOCATION)
-      .map { bookmarks -> bookmarks.filter { it.page == page } }
+    return bookmarkCollectionDataState
+      .filterNotNull()
+      .map { bookmarkCollectionData ->
+        val pageBookmarks = bookmarkCollectionData.bookmarks.filter { it.page == page }
+        if (pageBookmarks.size <= 1) {
+          pageBookmarks
+        } else {
+          pageBookmarks.sortedWith(LOCATION_COMPARATOR)
+        }
+      }
       .distinctUntilChanged()
   }
 
@@ -296,51 +327,128 @@ class BookmarksDaoImpl(
   }
 
   private suspend fun bookmarkCollectionData(): BookmarkCollectionData {
-    val collections = bookmarkCollectionsState.currentCollectionsWithBookmarks()
-    return toBookmarkCollectionData(collections, quranInfoProvider())
+    val sequence = synchronized(cacheLock) { ++directReadSequence }
+    return toBookmarkCollectionData(
+      collectionsWithBookmarks = bookmarkCollectionsState.currentCollectionsWithBookmarks(),
+      quranInfo = quranInfoProvider(),
+      fromCurrentSnapshot = true,
+      readSequence = sequence
+    )
   }
 
   private fun toBookmarkCollectionData(
     collectionsWithBookmarks: List<CollectionWithAyahBookmarks>,
-    quranInfo: QuranInfo
+    quranInfo: QuranInfo,
+    fromCurrentSnapshot: Boolean,
+    readSequence: Long
   ): BookmarkCollectionData {
-    val defaultCollectionId = collectionsWithBookmarks
-      .firstOrNull { collectionWithBookmarks -> collectionWithBookmarks.collection.isDefault }
-      ?.collection
-      ?.id
-    val membershipsByBookmarkId = collectionsWithBookmarks
-      .flatMap { collectionWithBookmarks -> collectionWithBookmarks.bookmarks }
-      .groupBy { bookmark -> bookmark.bookmarkId }
-    val collectionIdsByBookmarkId = membershipsByBookmarkId.mapValues { (_, memberships) ->
-      memberships.mapTo(mutableSetOf()) { membership -> membership.collectionId }
-    }
-    val tagMembershipsByBookmarkId = membershipsByBookmarkId.mapValues { (_, memberships) ->
-      memberships.associateBy { membership -> membership.collectionId }
-    }
-    val representativeMembershipsByBookmarkId = membershipsByBookmarkId.mapValues { (_, memberships) ->
-      memberships.maxBy { membership ->
-        membership.bookmarkLastUpdated.fromPlatform().toEpochMilliseconds()
+    synchronized(cacheLock) {
+      val cached = cachedCollectionData
+      val latestFlowValue = bookmarkCollectionsState.collectionsWithBookmarks.value
+      val isLatestFlowValue = latestFlowValue == null ||
+        latestFlowValue === collectionsWithBookmarks ||
+        latestFlowValue == collectionsWithBookmarks
+      if (cached != null &&
+        (cached.quranInfo === quranInfo ||
+          (cached.quranInfo.suraPageStart === quranInfo.suraPageStart &&
+            cached.quranInfo.numberOfPages == quranInfo.numberOfPages)) &&
+        (cached.collectionsWithBookmarks === collectionsWithBookmarks ||
+          cached.collectionsWithBookmarks == collectionsWithBookmarks)
+      ) {
+        if (!fromCurrentSnapshot && cached.fromCurrentSnapshot && isLatestFlowValue) {
+          cached.fromCurrentSnapshot = false
+        }
+        return cached.data
       }
-    }
-    val ayahBookmarksById = representativeMembershipsByBookmarkId
-      .mapValues { (_, membership) -> membership.asAyahBookmark() }
-    val bookmarks = representativeMembershipsByBookmarkId
-      .map { (bookmarkId, bookmark) ->
-        toBookmark(bookmark, collectionIdsByBookmarkId[bookmarkId].orEmpty().toList(), quranInfo)
+
+      var defaultCollectionId: String? = null
+      val collectionCount = collectionsWithBookmarks.size
+      val collectionsById = LinkedHashMap<String, SyncCollection>(collectionCount * 2)
+      val tags = ArrayList<Tag>(collectionCount)
+      val collectionIdsByBookmarkId = LinkedHashMap<String, MutableSet<String>>()
+      val tagMembershipsByBookmarkId = LinkedHashMap<String, MutableMap<String, CollectionAyahBookmark>>()
+      val representativeMembershipsByBookmarkId = LinkedHashMap<String, CollectionAyahBookmark>()
+      val representativeTimestamps = HashMap<String, Long>()
+
+      for (collectionWithBookmarks in collectionsWithBookmarks) {
+        val collection = collectionWithBookmarks.collection
+        if (defaultCollectionId == null && collection.isDefault) {
+          defaultCollectionId = collection.id
+        }
+        collectionsById[collection.id] = collection
+        tags.add(collection.asTag())
+
+        for (membership in collectionWithBookmarks.bookmarks) {
+          val bookmarkId = membership.bookmarkId
+          collectionIdsByBookmarkId.getOrPut(bookmarkId) { LinkedHashSet() }
+            .add(membership.collectionId)
+          tagMembershipsByBookmarkId.getOrPut(bookmarkId) { LinkedHashMap() }[membership.collectionId] =
+            membership
+          val ts = membership.bookmarkLastUpdated.fromPlatform().toEpochMilliseconds()
+          val prevTs = representativeTimestamps[bookmarkId]
+          if (prevTs == null || ts > prevTs) {
+            representativeTimestamps[bookmarkId] = ts
+            representativeMembershipsByBookmarkId[bookmarkId] = membership
+          }
+        }
       }
-    return BookmarkCollectionData(
-      bookmarks = bookmarks,
-      ayahBookmarksById = ayahBookmarksById,
-      collectionIdsByBookmarkId = collectionIdsByBookmarkId,
-      tagMembershipsByBookmarkId = tagMembershipsByBookmarkId,
-      collectionsById = collectionsWithBookmarks
-        .map { collectionWithBookmarks -> collectionWithBookmarks.collection }
-        .associateBy { collection -> collection.id },
-      tags = collectionsWithBookmarks.map { collectionWithBookmarks ->
-        collectionWithBookmarks.collection.asTag()
-      },
-      defaultCollectionId = defaultCollectionId
-    )
+
+      val bookmarkCount = representativeMembershipsByBookmarkId.size
+      val ayahBookmarksById = LinkedHashMap<String, AyahBookmark>(bookmarkCount * 2)
+      val ayahBookmarksByKey = HashMap<Long, AyahBookmark>(bookmarkCount * 2)
+      val bookmarks = ArrayList<Bookmark>(bookmarkCount)
+      for ((bookmarkId, membership) in representativeMembershipsByBookmarkId) {
+        val ayahBookmark = membership.asAyahBookmark()
+        ayahBookmarksById[bookmarkId] = ayahBookmark
+        ayahBookmarksByKey.putIfAbsent(suraAyahKey(ayahBookmark.sura, ayahBookmark.ayah), ayahBookmark)
+        val tagIds = collectionIdsByBookmarkId[bookmarkId]?.let { ArrayList(it) } ?: emptyList()
+        val tsSeconds = (representativeTimestamps[bookmarkId] ?: 0L) / 1000L
+        val page = quranInfo.getPageFromSuraAyah(membership.sura, membership.ayah)
+        bookmarks.add(
+          Bookmark(
+            id = bookmarkId,
+            sura = membership.sura,
+            ayah = membership.ayah,
+            page = page,
+            timestamp = tsSeconds,
+            tags = tagIds
+          )
+        )
+      }
+
+      val result = BookmarkCollectionData(
+        bookmarks = bookmarks,
+        ayahBookmarksById = ayahBookmarksById,
+        ayahBookmarksByKey = ayahBookmarksByKey,
+        collectionIdsByBookmarkId = collectionIdsByBookmarkId,
+        tagMembershipsByBookmarkId = tagMembershipsByBookmarkId,
+        collectionsById = collectionsById,
+        tags = tags,
+        defaultCollectionId = defaultCollectionId
+      )
+
+      val shouldUpdateCache = if (fromCurrentSnapshot) {
+        cached == null || readSequence >= cached.directReadSequence
+      } else {
+        isLatestFlowValue && (
+          cached == null ||
+            !cached.fromCurrentSnapshot ||
+            cached.collectionsWithBookmarks === collectionsWithBookmarks ||
+            cached.collectionsWithBookmarks == collectionsWithBookmarks
+          )
+      }
+      if (shouldUpdateCache) {
+        val nextSequence = maxOf(cached?.directReadSequence ?: 0L, readSequence)
+        cachedCollectionData = CachedCollectionData(
+          collectionsWithBookmarks = collectionsWithBookmarks,
+          quranInfo = quranInfo,
+          data = result,
+          fromCurrentSnapshot = fromCurrentSnapshot,
+          directReadSequence = nextSequence
+        )
+      }
+      return result
+    }
   }
 
   private fun SyncCollection.asTag(): Tag =
@@ -357,9 +465,7 @@ class BookmarksDaoImpl(
   }
 
   private fun BookmarkCollectionData.ayahBookmark(suraAyah: SuraAyah): AyahBookmark? {
-    return ayahBookmarksById.values.firstOrNull { bookmark ->
-      bookmark.sura == suraAyah.sura && bookmark.ayah == suraAyah.ayah
-    }
+    return ayahBookmarksByKey[suraAyahKey(suraAyah.sura, suraAyah.ayah)]
   }
 
   private fun BookmarkCollectionData.tagIds(bookmarkId: String): List<String> {
@@ -376,38 +482,40 @@ class BookmarksDaoImpl(
     )
   }
 
-  private fun toBookmark(
-    bookmark: CollectionAyahBookmark,
-    tagIds: List<String>,
-    quranInfo: QuranInfo
-  ): Bookmark {
-    val timestampSeconds = bookmark.bookmarkLastUpdated.fromPlatform().toEpochMilliseconds() / 1000
-    val page = quranInfo.getPageFromSuraAyah(bookmark.sura, bookmark.ayah)
-    return Bookmark(
-      id = bookmark.bookmarkId,
-      sura = bookmark.sura,
-      ayah = bookmark.ayah,
-      page = page,
-      timestamp = timestampSeconds,
-      tags = tagIds
-    )
-  }
-
   private fun sortBookmarks(bookmarks: List<Bookmark>, sortOrder: Int): List<Bookmark> {
+    if (bookmarks.size <= 1) return bookmarks
     return when (sortOrder) {
-      BookmarkSortOrder.SORT_LOCATION ->
-        bookmarks.sortedWith(compareBy<Bookmark> { it.page }.thenBy { it.sura }.thenBy { it.ayah })
-      else -> bookmarks.sortedByDescending { it.timestamp }
+      BookmarkSortOrder.SORT_LOCATION -> bookmarks.sortedWith(LOCATION_COMPARATOR)
+      else -> bookmarks.sortedWith(DATE_ADDED_COMPARATOR)
     }
   }
+
+  private class CachedCollectionData(
+    val collectionsWithBookmarks: List<CollectionWithAyahBookmarks>,
+    val quranInfo: QuranInfo,
+    val data: BookmarkCollectionData,
+    var fromCurrentSnapshot: Boolean,
+    val directReadSequence: Long
+  )
 
   private data class BookmarkCollectionData(
     val bookmarks: List<Bookmark>,
     val ayahBookmarksById: Map<String, AyahBookmark>,
+    val ayahBookmarksByKey: Map<Long, AyahBookmark>,
     val collectionIdsByBookmarkId: Map<String, Set<String>>,
     val tagMembershipsByBookmarkId: Map<String, Map<String, CollectionAyahBookmark>>,
     val collectionsById: Map<String, SyncCollection>,
     val tags: List<Tag>,
     val defaultCollectionId: String?
   )
+
+  private companion object {
+    val LOCATION_COMPARATOR: Comparator<Bookmark> =
+      compareBy<Bookmark> { it.page }.thenBy { it.sura }.thenBy { it.ayah }
+    val DATE_ADDED_COMPARATOR: Comparator<Bookmark> =
+      compareByDescending { it.timestamp }
+
+    fun suraAyahKey(sura: Int, ayah: Int): Long =
+      (sura.toLong() shl 32) or (ayah.toLong() and 0xFFFFFFFFL)
+  }
 }

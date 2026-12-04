@@ -213,4 +213,25 @@ class QuranPagePresenterTest {
     // Assert: screen should NOT receive the late emission
     assertThat(fakeScreen.pageCoordinatesSet).doesNotContain(lateCoordinates)
   }
+
+  @Test
+  fun `rebindPage switches presenter to new single page and reloads images and coordinates`() {
+    val localLoader = FakeQuranPageLoader()
+    localLoader.loadPagesResult = Observable.empty()
+    val localPresenter = QuranPagePresenter(
+      coordinatesModel = fakeCoordinatesModel,
+      quranSettings = quranSettings,
+      quranPageLoader = localLoader,
+      quranInfo = quranInfo,
+      pages = intArrayOf(1)
+    )
+
+    localPresenter.bind(fakeScreen)
+    assertThat(localLoader.lastLoadedPages?.toList()).containsExactly(1)
+
+    localPresenter.unbind(fakeScreen)
+    localPresenter.rebindPage(7)
+    localPresenter.bind(fakeScreen)
+    assertThat(localLoader.lastLoadedPages?.toList()).containsExactly(7)
+  }
 }

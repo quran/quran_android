@@ -9,6 +9,7 @@ import com.quran.data.dao.BookmarksDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.collection.CollectionNameException
+import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.db.inMemoryMobileSyncDatabase
@@ -25,6 +26,7 @@ import com.quran.shared.persistence.util.fromPlatform
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -631,6 +633,190 @@ class BookmarksDaoImplTest {
     assertThat(dao.bookmarks()).isEmpty()
     assertThat(collectionBookmarksRepository.getHighlightsFlow().first().single().color)
       .isEqualTo(AyahHighlightColor.PURPLE)
+  }
+
+  @Test
+  fun `memoized collection data avoids rebuilding on repeated reads and updates on write or quranInfo change`() = runTest {
+    val collectionsRepository = CollectionsRepositoryImpl(database.synced)
+    val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
+    val state = RepositoryBackedTestBookmarkCollectionsState(
+      collectionsRepository,
+      collectionBookmarksRepository,
+      appCoroutineScope
+    )
+    var currentQuranInfo = QuranInfo(MadaniDataSource())
+    val trackedDao = BookmarksDaoImpl(
+      quranInfoProvider = { currentQuranInfo },
+      settings = FakeSettings(),
+      bookmarksRepository = BookmarksRepositoryImpl(database.synced),
+      collectionsRepository = collectionsRepository,
+      collectionBookmarksRepository = collectionBookmarksRepository,
+      bookmarkCollectionsState = state,
+      timestampProvider = timestampProvider,
+      appCoroutineScope = appCoroutineScope
+    )
+
+    addDefaultBookmark(SuraAyah(2, 255))
+    val firstRead = trackedDao.bookmarks()
+    val secondRead = trackedDao.bookmarks()
+    assertThat(firstRead).hasSize(1)
+    // Memoized BookmarkCollectionData returns identical bookmark list instances on unchanged state
+    assertThat(secondRead.single()).isSameInstanceAs(firstRead.single())
+
+    // Immediate write-then-read reflects new bookmark
+    addDefaultBookmark(SuraAyah(36, 1))
+    val thirdRead = trackedDao.bookmarks()
+    assertThat(thirdRead.map { it.sura to it.ayah }).containsExactly(2 to 255, 36 to 1)
+
+    // Changing QuranInfo invalidates memoized page numbers
+    currentQuranInfo = QuranInfo(com.quran.labs.androidquran.pages.data.warsh.WarshDataSource())
+    val fourthRead = trackedDao.bookmarks()
+    assertThat(fourthRead.first { it.sura == 2 && it.ayah == 255 }.page)
+      .isEqualTo(currentQuranInfo.getPageFromSuraAyah(2, 255))
+  }
+
+  @Test
+  fun `stale background flow emission does not clobber memoized current snapshot cache`() = runTest {
+    val collectionsRepository = CollectionsRepositoryImpl(database.synced)
+    val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
+    val repoBackedState = RepositoryBackedTestBookmarkCollectionsState(
+      collectionsRepository,
+      collectionBookmarksRepository,
+      appCoroutineScope
+    )
+    val emptySnapshot = repoBackedState.currentCollectionsWithBookmarks()
+    addDefaultBookmark(SuraAyah(2, 255))
+    val populatedSnapshot = repoBackedState.currentCollectionsWithBookmarks()
+
+    var currentSnapshot = populatedSnapshot
+    val flowState = MutableStateFlow<List<CollectionWithAyahBookmarks>?>(null)
+    val racingState = object : BookmarkCollectionsState {
+      override val collectionsWithBookmarks: StateFlow<List<CollectionWithAyahBookmarks>?> = flowState
+
+      override suspend fun currentCollectionsWithBookmarks(): List<CollectionWithAyahBookmarks> {
+        return currentSnapshot
+      }
+    }
+    val raceDao = BookmarksDaoImpl(
+      quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
+      bookmarksRepository = BookmarksRepositoryImpl(database.synced),
+      collectionsRepository = collectionsRepository,
+      collectionBookmarksRepository = collectionBookmarksRepository,
+      bookmarkCollectionsState = racingState,
+      timestampProvider = timestampProvider,
+      appCoroutineScope = appCoroutineScope
+    )
+
+    val firstRead = raceDao.bookmarks()
+    assertThat(firstRead).hasSize(1)
+
+    // Simulate a delayed pre-write snapshot arriving on the background StateFlow after a direct read
+    flowState.value = emptySnapshot
+    assertThat(raceDao.bookmarksFlow().first { it.isEmpty() }).isEmpty()
+
+    val secondRead = raceDao.bookmarks()
+    assertThat(secondRead).hasSize(1)
+    assertThat(secondRead.single()).isSameInstanceAs(firstRead.single())
+
+    // Once the flow catches up to the direct read snapshot, subsequent flow updates refresh cache
+    flowState.value = populatedSnapshot
+    assertThat(raceDao.bookmarksFlow().first { it.size == 1 }).hasSize(1)
+
+    addDefaultBookmark(SuraAyah(36, 1))
+    val updatedSnapshot = repoBackedState.currentCollectionsWithBookmarks()
+    currentSnapshot = updatedSnapshot
+    flowState.value = updatedSnapshot
+    val flowUpdated = raceDao.bookmarksFlow().first { it.size == 2 }
+    val thirdRead = raceDao.bookmarks()
+    assertThat(thirdRead.map { it.sura to it.ayah }).containsExactly(2 to 255, 36 to 1)
+    assertThat(thirdRead.first { it.sura == 2 && it.ayah == 255 })
+      .isSameInstanceAs(flowUpdated.first { it.sura == 2 && it.ayah == 255 })
+  }
+
+  @Test
+  fun `constructing BookmarksDaoImpl does not eagerly subscribe to collections state until observed`() = runTest {
+    var flowAccessCount = 0
+    val lazyState = object : BookmarkCollectionsState {
+      private val backing = MutableStateFlow<List<CollectionWithAyahBookmarks>?>(emptyList())
+      override val collectionsWithBookmarks: StateFlow<List<CollectionWithAyahBookmarks>?>
+        get() {
+          flowAccessCount++
+          return backing
+        }
+    }
+
+    val lazyDao = BookmarksDaoImpl(
+      quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
+      bookmarksRepository = BookmarksRepositoryImpl(database.synced),
+      collectionsRepository = CollectionsRepositoryImpl(database.synced),
+      collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced),
+      bookmarkCollectionsState = lazyState,
+      timestampProvider = timestampProvider,
+      appCoroutineScope = appCoroutineScope
+    )
+
+    assertThat(flowAccessCount).isEqualTo(0)
+    assertThat(lazyDao.bookmarksFlow().first()).isEmpty()
+    assertThat(flowAccessCount).isGreaterThan(0)
+  }
+
+  @Test
+  fun `bookmarksForPage sorts same-page bookmarks by location and indexed lookup tracks deletes`() = runTest {
+    val p1A7 = SuraAyah(1, 7)
+    val p1A2 = SuraAyah(1, 2)
+    val p1A5 = SuraAyah(1, 5)
+    val otherPage = SuraAyah(2, 255)
+
+    addDefaultBookmark(p1A7)
+    addDefaultBookmark(p1A2)
+    addDefaultBookmark(p1A5)
+    addDefaultBookmark(otherPage)
+
+    dao.bookmarksFlow().first { it.size == 4 }
+
+    val page1Bookmarks = dao.bookmarksForPage(1).first()
+    assertThat(page1Bookmarks.map { it.sura to it.ayah })
+      .containsExactly(1 to 2, 1 to 5, 1 to 7)
+      .inOrder()
+
+    assertThat(dao.isSuraAyahBookmarked(p1A5)).isTrue()
+    dao.deleteAyahBookmark(p1A5)
+    assertThat(dao.isSuraAyahBookmarked(p1A5)).isFalse()
+    assertThat(dao.isSuraAyahBookmarked(p1A2)).isTrue()
+  }
+
+  @Test
+  fun `highlightsFlow for specific ayah suppresses duplicate emissions when unrelated ayahs change`() = runTest {
+    val highlightsDao = HighlightsDaoImpl(
+      timestampProvider = timestampProvider,
+      collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced),
+      appCoroutineScope = appCoroutineScope
+    )
+    val target = SuraAyah(2, 255)
+    val unrelated1 = SuraAyah(1, 1)
+    val unrelated2 = SuraAyah(3, 1)
+
+    highlightsDao.highlightsFlow(target).test {
+      assertThat(awaitItem()).isNull()
+
+      highlightsDao.setHighlight(unrelated1, HighlightColor.GREEN)
+      highlightsDao.highlightsFlow().first { list -> list.any { it.suraAyah == unrelated1 } }
+      expectNoEvents()
+
+      highlightsDao.setHighlight(target, HighlightColor.YELLOW)
+      val emitted = awaitItem()
+      assertThat(emitted).isNotNull()
+      assertThat(emitted!!.suraAyah).isEqualTo(target)
+      assertThat(emitted.color).isEqualTo(HighlightColor.YELLOW)
+
+      highlightsDao.setHighlight(unrelated2, HighlightColor.BLUE)
+      highlightsDao.highlightsFlow().first { list -> list.any { it.suraAyah == unrelated2 } }
+      expectNoEvents()
+
+      cancelAndIgnoreRemainingEvents()
+    }
   }
 
   /** Seeds a default-collection bookmark for tests exercising another DAO behavior. */
