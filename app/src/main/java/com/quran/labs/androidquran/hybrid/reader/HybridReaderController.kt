@@ -73,6 +73,9 @@ class HybridReaderController(
   private var pageSettleJob: Job? = null
   private var lastPersistedPage: Int = -1
   private var lastTimingKey: Triple<String, Int, Int>? = null
+  private val showSuratPrefix: Boolean by lazy(LazyThreadSafetyMode.NONE) {
+    runCatching { appContext.resources.getBoolean(R.bool.show_surat_prefix) }.getOrDefault(false)
+  }
 
   fun startObserving() {
     currentQariManager.flow()
@@ -208,6 +211,10 @@ class HybridReaderController(
 
   fun updateCurrentPage(page: Int) {
     if (!quranInfo.isValidPage(page)) return
+    val current = _uiState.value
+    if (current.currentPage == page && current.suraName.isNotEmpty() && current.suraNumber > 0) {
+      return
+    }
     val sura = quranDisplayData.safelyGetSuraOnPage(page)
     val suraName = runCatching {
       quranDisplayData.getSuraNameFromPage(appContext, page, false)
@@ -239,8 +246,7 @@ class HybridReaderController(
     lastPersistedPage = page
     val sura = quranDisplayData.safelyGetSuraOnPage(page)
     val suraName = runCatching {
-      val wantPrefix = appContext.resources.getBoolean(com.quran.labs.androidquran.R.bool.show_surat_prefix)
-      quranDisplayData.getSuraName(appContext, sura, wantPrefix = wantPrefix)
+      quranDisplayData.getSuraName(appContext, sura, wantPrefix = showSuratPrefix)
     }.getOrDefault("")
     val firstAyah = quranInfo.getFirstAyahOnPage(page)
     val juz = quranInfo.getJuzForDisplayFromPage(page)
@@ -257,10 +263,12 @@ class HybridReaderController(
   }
 
   fun setChromeVisible(visible: Boolean) {
+    if (_uiState.value.isChromeVisible == visible) return
     _uiState.update { it.copy(isChromeVisible = visible) }
   }
 
   fun setCurrentPageBookmarked(bookmarked: Boolean) {
+    if (_uiState.value.isCurrentPageBookmarked == bookmarked) return
     _uiState.update { it.copy(isCurrentPageBookmarked = bookmarked) }
   }
 
@@ -271,8 +279,7 @@ class HybridReaderController(
   ) {
     val selectedSuraName = if (start != null) {
       runCatching {
-        val wantPrefix = appContext.resources.getBoolean(R.bool.show_surat_prefix)
-        quranDisplayData.getSuraName(appContext, start.sura, wantPrefix)
+        quranDisplayData.getSuraName(appContext, start.sura, showSuratPrefix)
       }.getOrDefault("")
     } else {
       ""

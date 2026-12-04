@@ -157,14 +157,14 @@ class HighlightingImageViewTest {
     parent.addView(imageView)
     activity.setContentView(parent)
 
-    imageView.setNightMode(true, 220, 0)
+    imageView.setNightModeWithBackgroundColor(true, 220, Color.BLACK)
     invalidateCount = 0
     // Identical night mode params must be a no-op.
-    imageView.setNightMode(true, 220, 0)
+    imageView.setNightModeWithBackgroundColor(true, 220, Color.BLACK)
     assertThat(invalidateCount).isEqualTo(0)
 
     // Changing brightness updates the filter and invalidates.
-    imageView.setNightMode(true, 200, 0)
+    imageView.setNightModeWithBackgroundColor(true, 200, Color.BLACK)
     assertThat(invalidateCount).isGreaterThan(0)
 
     fun layoutParent() {

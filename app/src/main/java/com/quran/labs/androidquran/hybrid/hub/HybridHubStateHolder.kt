@@ -89,8 +89,9 @@ class HybridHubStateHolder internal constructor(
     computeDispatcher = Dispatchers.Default
   )
 
-  private val wantSuraPrefix: Boolean
-    get() = context.resources.getBoolean(R.bool.show_surat_prefix)
+  private val wantSuraPrefix: Boolean by lazy(LazyThreadSafetyMode.NONE) {
+    context.resources.getBoolean(R.bool.show_surat_prefix)
+  }
 
   private val _uiState: MutableStateFlow<HybridHubUiState> = MutableStateFlow(createInitialState())
   val uiState: StateFlow<HybridHubUiState> = _uiState.asStateFlow()
@@ -356,88 +357,90 @@ class HybridHubStateHolder internal constructor(
           }
         }
 
-        val mappedReading = readingBookmarks.mapNotNull { rb ->
-          when (rb) {
-            is EmptyReadingBookmark -> null
-            is PageReadingBookmark -> {
-              val page = rb.page.coerceIn(1, quranInfo.numberOfPages)
-              HubReadingBookmarkItem(
-                slot = rb.slot,
-                page = page,
-                sura = null,
-                ayah = null,
-                suraName = suraNameForPage(page),
-                juz = quranInfo.getJuzForDisplayFromPage(page),
-                customName = rb.name
-              )
+        withContext(computeDispatcher) {
+          val mappedReading = readingBookmarks.mapNotNull { rb ->
+            when (rb) {
+              is EmptyReadingBookmark -> null
+              is PageReadingBookmark -> {
+                val page = rb.page.coerceIn(1, quranInfo.numberOfPages)
+                HubReadingBookmarkItem(
+                  slot = rb.slot,
+                  page = page,
+                  sura = null,
+                  ayah = null,
+                  suraName = suraNameForPage(page),
+                  juz = quranInfo.getJuzForDisplayFromPage(page),
+                  customName = rb.name
+                )
+              }
+              is AyahReadingBookmark -> {
+                val page = quranInfo.getPageFromSuraAyah(rb.sura, rb.ayah)
+                  .coerceIn(1, quranInfo.numberOfPages)
+                HubReadingBookmarkItem(
+                  slot = rb.slot,
+                  page = page,
+                  sura = rb.sura,
+                  ayah = rb.ayah,
+                  suraName = suraNameForSura(rb.sura),
+                  juz = quranInfo.getJuzForDisplayFromPage(page),
+                  customName = rb.name
+                )
+              }
             }
-            is AyahReadingBookmark -> {
-              val page = quranInfo.getPageFromSuraAyah(rb.sura, rb.ayah)
-                .coerceIn(1, quranInfo.numberOfPages)
-              HubReadingBookmarkItem(
-                slot = rb.slot,
+          }
+
+          val mappedRecents = recentPages.map { recent ->
+            val page = recent.page.coerceIn(1, quranInfo.numberOfPages)
+            HubRecentPageItem(
+              page = page,
+              suraName = suraNameForPage(page),
+              juz = quranInfo.getJuzForDisplayFromPage(page)
+            )
+          }
+
+          val mappedBookmarks = ayahBookmarks.mapNotNull { bookmark ->
+            val sura = bookmark.sura
+            val ayah = bookmark.ayah
+            if (sura == null || ayah == null) {
+              null
+            } else {
+              val page = bookmark.page.coerceIn(1, quranInfo.numberOfPages)
+              HubAyahBookmarkItem(
+                id = bookmark.id,
+                sura = sura,
+                ayah = ayah,
                 page = page,
-                sura = rb.sura,
-                ayah = rb.ayah,
-                suraName = suraNameForSura(rb.sura),
+                suraName = suraNameForSura(sura),
                 juz = quranInfo.getJuzForDisplayFromPage(page),
-                customName = rb.name
+                ayahText = bookmark.ayahText ?: ayahTexts[SuraAyah(sura, ayah)]
               )
             }
           }
-        }
 
-        val mappedRecents = recentPages.map { recent ->
-          val page = recent.page.coerceIn(1, quranInfo.numberOfPages)
-          HubRecentPageItem(
-            page = page,
-            suraName = suraNameForPage(page),
-            juz = quranInfo.getJuzForDisplayFromPage(page)
-          )
-        }
-
-        val mappedBookmarks = ayahBookmarks.mapNotNull { bookmark ->
-          val sura = bookmark.sura
-          val ayah = bookmark.ayah
-          if (sura == null || ayah == null) {
-            null
-          } else {
-            val page = bookmark.page.coerceIn(1, quranInfo.numberOfPages)
-            HubAyahBookmarkItem(
-              id = bookmark.id,
+          val mappedHighlights = highlights.map { highlight ->
+            val sura = highlight.suraAyah.sura
+            val ayah = highlight.suraAyah.ayah
+            val page = quranInfo.getPageFromSuraAyah(sura, ayah)
+              .coerceIn(1, quranInfo.numberOfPages)
+            HubHighlightItem(
               sura = sura,
               ayah = ayah,
               page = page,
               suraName = suraNameForSura(sura),
               juz = quranInfo.getJuzForDisplayFromPage(page),
-              ayahText = bookmark.ayahText ?: ayahTexts[SuraAyah(sura, ayah)]
+              ayahText = ayahTexts[highlight.suraAyah],
+              color = highlight.color
             )
           }
-        }
 
-        val mappedHighlights = highlights.map { highlight ->
-          val sura = highlight.suraAyah.sura
-          val ayah = highlight.suraAyah.ayah
-          val page = quranInfo.getPageFromSuraAyah(sura, ayah)
-            .coerceIn(1, quranInfo.numberOfPages)
-          HubHighlightItem(
-            sura = sura,
-            ayah = ayah,
-            page = page,
-            suraName = suraNameForSura(sura),
-            juz = quranInfo.getJuzForDisplayFromPage(page),
-            ayahText = ayahTexts[highlight.suraAyah],
-            color = highlight.color
+          HubBookmarksUiState(
+            readingBookmarks = mappedReading,
+            recentPages = mappedRecents,
+            ayahBookmarks = mappedBookmarks,
+            highlights = mappedHighlights,
+            isLoaded = true
           )
         }
-
-        HubBookmarksUiState(
-          readingBookmarks = mappedReading,
-          recentPages = mappedRecents,
-          ayahBookmarks = mappedBookmarks,
-          highlights = mappedHighlights,
-          isLoaded = true
-        )
       }.collect { bookmarksState ->
         _uiState.update { it.copy(bookmarks = bookmarksState) }
       }

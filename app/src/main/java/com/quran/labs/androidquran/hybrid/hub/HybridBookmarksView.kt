@@ -3,7 +3,10 @@ package com.quran.labs.androidquran.hybrid.hub
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
+import android.text.Layout
 import android.text.TextUtils
+import android.util.SparseIntArray
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -47,6 +50,7 @@ internal fun highlightListColorRes(color: HighlightColor): Int = when (color) {
 
 sealed interface HybridBookmarkRow {
   val stableKey: String
+  val stableId: Long
 
   data class SectionHeader(
     val key: String,
@@ -54,6 +58,7 @@ sealed interface HybridBookmarkRow {
     val showClearRecents: Boolean = false
   ) : HybridBookmarkRow {
     override val stableKey: String = "header_$key"
+    override val stableId: Long = (1L shl 56) or (key.hashCode().toLong() and 0xFFFFFFFFL)
   }
 
   data class SavedCard(
@@ -69,12 +74,19 @@ sealed interface HybridBookmarkRow {
     val highlightColor: HighlightColor? = null
   ) : HybridBookmarkRow {
     override val stableKey: String = key
+    override val stableId: Long = (2L shl 56) or
+      ((kind.ordinal.toLong() and 0xFL) shl 48) or
+      ((readingSlot?.ordinal?.toLong()?.plus(1L) ?: 0L) shl 40) or
+      ((sura.toLong() and 0xFFL) shl 32) or
+      ((ayah.toLong() and 0xFFFFL) shl 16) or
+      (page.toLong() and 0xFFFFL)
 
     enum class Kind { READING, RECENT, AYAH, HIGHLIGHT }
   }
 
   data object EmptyCard : HybridBookmarkRow {
     override val stableKey: String = "bookmarks_empty"
+    override val stableId: Long = 3L shl 56
   }
 }
 
@@ -104,11 +116,16 @@ class HybridBookmarksView(
     recyclerView = object : RecyclerView(context) {
       override fun hasOverlappingRendering(): Boolean = false
     }.apply {
-      layoutManager = LinearLayoutManager(context)
+      layoutManager = LinearLayoutManager(context).apply {
+        initialPrefetchItemCount = 6
+      }
       adapter = this@HybridBookmarksView.adapter
       clipChildren = false
       clipToPadding = false
       itemAnimator = null
+      setHasFixedSize(true)
+      setItemViewCacheSize(4)
+      recycledViewPool.setMaxRecycledViews(2, 12)
     }
     applyRecyclerPadding()
     addView(
@@ -320,8 +337,22 @@ class HybridBookmarksView(
 
     private var rows: List<HybridBookmarkRow> = emptyList()
     private var activePalette: HybridViewPalette? = palette
+    private val resolvedColorCache = SparseIntArray(16)
+
+    init {
+      setHasStableIds(true)
+    }
+
+    @ColorInt
+    private fun getCachedColor(ctx: Context, @ColorRes resId: Int): Int {
+      val idx = resolvedColorCache.indexOfKey(resId)
+      if (idx >= 0) return resolvedColorCache.valueAt(idx)
+      return ContextCompat.getColor(ctx, resId).also { resolvedColorCache.put(resId, it) }
+    }
 
     override fun getItemCount(): Int = rows.size
+
+    override fun getItemId(position: Int): Long = rows[position].stableId
 
     private fun getItem(position: Int): HybridBookmarkRow = rows[position]
 
@@ -432,6 +463,7 @@ class HybridBookmarksView(
 
       init {
         clearBtn.background = clearBtnBg
+        clearBtn.setOnClickListener { onClearAllRecents() }
         container.addView(
           titleView,
           LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -449,25 +481,40 @@ class HybridBookmarksView(
           clearBtn.setTextColor(p.accent)
           clearBtnBg.setPressColor(p.ripple)
         }
-        if (row.showClearRecents) {
-          clearBtn.visibility = View.VISIBLE
-          clearBtn.setOnClickListener { onClearAllRecents() }
-        } else {
-          clearBtn.visibility = View.GONE
+        val targetVis = if (row.showClearRecents) View.VISIBLE else View.GONE
+        if (clearBtn.visibility != targetVis) {
+          clearBtn.visibility = targetVis
         }
       }
     }
 
-    private inner class CardHolder(context: Context) : RecyclerView.ViewHolder(
-      object : LinearLayout(context) {
-        override fun hasOverlappingRendering(): Boolean = false
-      }.apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
+    /**
+     * Single-pass flat 5-child [ViewGroup] replacing nested weighted [LinearLayout]s for
+     * [CardHolder], keeping exact visual layout and child order (`iconBadgeView`, `titleView`,
+     * `metaView`, `pagePill`, `removeBtn`) with zero multi-pass weight remeasure.
+     */
+    private inner class BookmarkCardLayout(context: Context) : ViewGroup(context) {
+      private val padH = HybridViewTokens.dp(context, 14f)
+      private val padV = HybridViewTokens.dp(context, 12f)
+      private val badgeSize = HybridViewTokens.dp(context, 32f)
+      private val badgeGap = HybridViewTokens.dp(context, 10f)
+      private val textEndGap = HybridViewTokens.dp(context, 8f)
+      private val metaTopGap = HybridViewTokens.dp(context, 2f)
+      private val removeGap = HybridViewTokens.dp(context, 6f)
+      private val removeSize = HybridViewTokens.dp(context, 34f)
+      private val badgeSpec = MeasureSpec.makeMeasureSpec(badgeSize, MeasureSpec.EXACTLY)
+      private val removeSpec = MeasureSpec.makeMeasureSpec(removeSize, MeasureSpec.EXACTLY)
+      private val unspec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+
+      lateinit var iconBadgeView: ImageView
+      lateinit var titleView: TextView
+      lateinit var metaView: TextView
+      lateinit var pagePill: TextView
+      lateinit var removeBtn: ImageView
+
+      init {
         layoutDirection = View.LAYOUT_DIRECTION_RTL
-        val ph = HybridViewTokens.dp(context, 14f)
-        val pv = HybridViewTokens.dp(context, 12f)
-        setPadding(ph, pv, ph, pv)
+        setPadding(padH, padV, padH, padV)
         isClickable = true
         isFocusable = true
         layoutParams = RecyclerView.LayoutParams(
@@ -475,8 +522,125 @@ class HybridBookmarksView(
           ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = HybridViewTokens.dp(context, 8f) }
       }
+
+      override fun hasOverlappingRendering(): Boolean = false
+
+      fun attachChildren(
+        badge: ImageView,
+        title: TextView,
+        meta: TextView,
+        pill: TextView,
+        remove: ImageView
+      ) {
+        iconBadgeView = badge
+        titleView = title
+        metaView = meta
+        pagePill = pill
+        removeBtn = remove
+        addView(badge)
+        addView(title)
+        addView(meta)
+        addView(pill)
+        addView(remove)
+      }
+
+      override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val totalW = MeasureSpec.getSize(widthMeasureSpec)
+        val availW = (totalW - padH * 2).coerceAtLeast(0)
+
+        iconBadgeView.measure(badgeSpec, badgeSpec)
+        removeBtn.measure(removeSpec, removeSpec)
+
+        val pillMaxW = (availW - badgeSize - badgeGap - removeSize - removeGap).coerceAtLeast(0)
+        pagePill.measure(MeasureSpec.makeMeasureSpec(pillMaxW, MeasureSpec.AT_MOST), unspec)
+
+        val textMaxW = (availW - badgeSize - badgeGap - textEndGap - pagePill.measuredWidth - removeGap - removeSize)
+          .coerceAtLeast(0)
+        val textExactW = MeasureSpec.makeMeasureSpec(textMaxW, MeasureSpec.EXACTLY)
+        titleView.measure(textExactW, unspec)
+        val hasMeta = metaView.visibility != View.GONE
+        if (hasMeta) {
+          metaView.measure(textExactW, unspec)
+        }
+
+        val textColH = if (hasMeta) {
+          titleView.measuredHeight + metaTopGap + metaView.measuredHeight
+        } else {
+          titleView.measuredHeight
+        }
+        val contentH = maxOf(
+          maxOf(badgeSize, removeSize),
+          maxOf(textColH, pagePill.measuredHeight)
+        )
+        setMeasuredDimension(totalW, resolveSize(padV * 2 + contentH, heightMeasureSpec))
+      }
+
+      override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val totalW = r - l
+        val totalH = b - t
+        val contentH = (totalH - padV * 2).coerceAtLeast(0)
+        val isRtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+        val badgeTop = padV + (contentH - badgeSize) / 2
+        val removeTop = padV + (contentH - removeSize) / 2
+        val pillW = pagePill.measuredWidth
+        val pillH = pagePill.measuredHeight
+        val pillTop = padV + (contentH - pillH) / 2
+
+        val hasMeta = metaView.visibility != View.GONE
+        val titleW = titleView.measuredWidth
+        val titleH = titleView.measuredHeight
+        val metaH = if (hasMeta) metaView.measuredHeight else 0
+        val textColH = if (hasMeta) titleH + metaTopGap + metaH else titleH
+        val titleTop = padV + (contentH - textColH) / 2
+        val metaTop = titleTop + titleH + metaTopGap
+
+        if (isRtl) {
+          val badgeRight = totalW - padH
+          val badgeLeft = badgeRight - badgeSize
+          iconBadgeView.layout(badgeLeft, badgeTop, badgeRight, badgeTop + badgeSize)
+
+          val removeLeft = padH
+          val removeRight = removeLeft + removeSize
+          removeBtn.layout(removeLeft, removeTop, removeRight, removeTop + removeSize)
+
+          val pillLeft = removeRight + removeGap
+          val pillRight = pillLeft + pillW
+          pagePill.layout(pillLeft, pillTop, pillRight, pillTop + pillH)
+
+          val textRight = badgeLeft - badgeGap
+          val textLeft = (textRight - titleW).coerceAtLeast(pillRight + textEndGap)
+          titleView.layout(textLeft, titleTop, textRight, titleTop + titleH)
+          if (hasMeta) {
+            metaView.layout(textLeft, metaTop, textRight, metaTop + metaH)
+          }
+        } else {
+          val badgeLeft = padH
+          val badgeRight = badgeLeft + badgeSize
+          iconBadgeView.layout(badgeLeft, badgeTop, badgeRight, badgeTop + badgeSize)
+
+          val removeRight = totalW - padH
+          val removeLeft = removeRight - removeSize
+          removeBtn.layout(removeLeft, removeTop, removeRight, removeTop + removeSize)
+
+          val pillRight = removeLeft - removeGap
+          val pillLeft = pillRight - pillW
+          pagePill.layout(pillLeft, pillTop, pillRight, pillTop + pillH)
+
+          val textLeft = badgeRight + badgeGap
+          val textRight = (textLeft + titleW).coerceAtMost(pillLeft - textEndGap)
+          titleView.layout(textLeft, titleTop, textRight, titleTop + titleH)
+          if (hasMeta) {
+            metaView.layout(textLeft, metaTop, textRight, metaTop + metaH)
+          }
+        }
+      }
+    }
+
+    private inner class CardHolder(context: Context) : RecyclerView.ViewHolder(
+      BookmarkCardLayout(context)
     ) {
-      private val card = itemView as LinearLayout
+      private val card = itemView as BookmarkCardLayout
       private val bookmarkFilledDrawable = HybridArchitecturalIcons.drawable(
         HybridArchitecturalIcons.BOOKMARK_FILLED,
         Color.GRAY,
@@ -498,33 +662,23 @@ class HybridBookmarksView(
         setTypeface(Typeface.DEFAULT, Typeface.BOLD)
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
+        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+          breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+          hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+        }
       }
       private val metaView = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
         setTypeface(Typeface.DEFAULT, Typeface.BOLD)
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
+        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         visibility = View.GONE
-      }
-      private val textColumn = object : LinearLayout(context) {
-        override fun hasOverlappingRendering(): Boolean = false
-      }.apply {
-        orientation = LinearLayout.VERTICAL
-        layoutDirection = View.LAYOUT_DIRECTION_RTL
-        addView(
-          titleView,
-          LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-          )
-        )
-        addView(
-          metaView,
-          LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-          ).apply { topMargin = HybridViewTokens.dp(context, 2f) }
-        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+          breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+          hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+        }
       }
       private val pagePill = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
@@ -569,33 +723,38 @@ class HybridBookmarksView(
       private var lastBadgeBgColor: Int? = null
       private var lastFilledTintColor: Int? = null
       private var lastOutlineTintColor: Int? = null
+      private var lastBadgeVisuals: BoundBookmarkBadgeVisuals? = null
+      private var boundRow: HybridBookmarkRow.SavedCard? = null
 
       init {
         card.background = cardBg
         pagePill.background = pagePillBg
         removeBtn.background = removeBtnBg
+        card.setOnClickListener {
+          val row = boundRow ?: return@setOnClickListener
+          if (row.sura > 0 && row.ayah > 0) {
+            onOpenAyah(row.page, row.sura, row.ayah)
+          } else {
+            onOpenPage(row.page)
+          }
+        }
+        removeBtn.setOnClickListener {
+          val row = boundRow ?: return@setOnClickListener
+          when (row.kind) {
+            HybridBookmarkRow.SavedCard.Kind.READING -> row.readingSlot?.let(onClearReadingBookmark)
+            HybridBookmarkRow.SavedCard.Kind.RECENT -> onRemoveRecentPage(row.page)
+            HybridBookmarkRow.SavedCard.Kind.AYAH -> onRemoveAyahBookmark(row.sura, row.ayah)
+            HybridBookmarkRow.SavedCard.Kind.HIGHLIGHT -> onClearHighlight(row.sura, row.ayah)
+          }
+        }
         HybridViewTokens.attachApplePressFeedback(card, 0.985f)
         HybridViewTokens.attachApplePressFeedback(removeBtn, AdaptiveMotionTokens.ICON_PRESS_SCALE)
-        val badgeSize = HybridViewTokens.dp(context, 32f)
-        card.addView(
-          iconBadgeView,
-          LinearLayout.LayoutParams(badgeSize, badgeSize).apply {
-            marginEnd = HybridViewTokens.dp(context, 10f)
-          }
-        )
-        card.addView(
-          textColumn,
-          LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            marginEnd = HybridViewTokens.dp(context, 8f)
-          }
-        )
-        card.addView(pagePill)
-        val btnSize = HybridViewTokens.dp(context, 34f)
-        card.addView(
-          removeBtn,
-          LinearLayout.LayoutParams(btnSize, btnSize).apply {
-            marginStart = HybridViewTokens.dp(context, 6f)
-          }
+        card.attachChildren(
+          badge = iconBadgeView,
+          title = titleView,
+          meta = metaView,
+          pill = pagePill,
+          remove = removeBtn
         )
       }
 
@@ -605,6 +764,7 @@ class HybridBookmarksView(
       }
 
       fun bind(row: HybridBookmarkRow.SavedCard, p: HybridViewPalette) {
+        boundRow = row
         if (lastPalette != p) {
           lastPalette = p
           cardBg.setFillColor(p.cardSurface)
@@ -620,33 +780,38 @@ class HybridBookmarksView(
         // Resolve per-row badge/icon colors on EVERY bind so recycled ViewHolders
         // never leak colors across TEAL/ORANGE/RED/AYAH/RECENT/HIGHLIGHT rows.
         val useFilled = row.kind != HybridBookmarkRow.SavedCard.Kind.RECENT
-        val (iconTint, badgeBg) = when (row.kind) {
+        val iconTint: Int
+        val badgeBg: Int
+        when (row.kind) {
           HybridBookmarkRow.SavedCard.Kind.READING -> {
             val slot = row.readingSlot
             if (slot != null) {
-              val slotColor = ContextCompat.getColor(
-                card.context,
-                ReadingBookmarkSlots[slot].colorResourceId
-              )
-              slotColor to ColorUtils.setAlphaComponent(slotColor, if (p.isDark) 46 else 36)
+              val slotColor = getCachedColor(card.context, ReadingBookmarkSlots[slot].colorResourceId)
+              iconTint = slotColor
+              badgeBg = ColorUtils.setAlphaComponent(slotColor, if (p.isDark) 46 else 36)
             } else {
-              p.editorialAccent to p.editorialSoftBg
+              iconTint = p.editorialAccent
+              badgeBg = p.editorialSoftBg
             }
           }
           HybridBookmarkRow.SavedCard.Kind.HIGHLIGHT -> {
             val hlColorEnum = row.highlightColor
             if (hlColorEnum != null) {
-              val hlColor = ContextCompat.getColor(card.context, highlightListColorRes(hlColorEnum))
-              hlColor to ColorUtils.setAlphaComponent(hlColor, if (p.isDark) 46 else 36)
+              val hlColor = getCachedColor(card.context, highlightListColorRes(hlColorEnum))
+              iconTint = hlColor
+              badgeBg = ColorUtils.setAlphaComponent(hlColor, if (p.isDark) 46 else 36)
             } else {
-              p.editorialAccent to p.editorialSoftBg
+              iconTint = p.editorialAccent
+              badgeBg = p.editorialSoftBg
             }
           }
           HybridBookmarkRow.SavedCard.Kind.AYAH -> {
-            p.editorialAccent to p.editorialSoftBg
+            iconTint = p.editorialAccent
+            badgeBg = p.editorialSoftBg
           }
           HybridBookmarkRow.SavedCard.Kind.RECENT -> {
-            p.textSecondary to p.surfaceVariant
+            iconTint = p.textSecondary
+            badgeBg = p.surfaceVariant
           }
         }
 
@@ -671,11 +836,20 @@ class HybridBookmarksView(
             if (useFilled) bookmarkFilledDrawable else bookmarkOutlineDrawable
           )
         }
-        iconBadgeView.tag = BoundBookmarkBadgeVisuals(
-          iconTint = iconTint,
-          badgeBg = badgeBg,
-          isFilled = useFilled
-        )
+        val prevVisuals = lastBadgeVisuals
+        if (prevVisuals == null ||
+          prevVisuals.iconTint != iconTint ||
+          prevVisuals.badgeBg != badgeBg ||
+          prevVisuals.isFilled != useFilled
+        ) {
+          val nextVisuals = BoundBookmarkBadgeVisuals(
+            iconTint = iconTint,
+            badgeBg = badgeBg,
+            isFilled = useFilled
+          )
+          lastBadgeVisuals = nextVisuals
+          iconBadgeView.tag = nextVisuals
+        }
 
         if (titleView.text != row.title) {
           titleView.text = row.title
@@ -693,22 +867,6 @@ class HybridBookmarksView(
         }
         if (pagePill.text != row.subtitle) {
           pagePill.text = row.subtitle
-        }
-
-        card.setOnClickListener {
-          if (row.sura > 0 && row.ayah > 0) {
-            onOpenAyah(row.page, row.sura, row.ayah)
-          } else {
-            onOpenPage(row.page)
-          }
-        }
-        removeBtn.setOnClickListener {
-          when (row.kind) {
-            HybridBookmarkRow.SavedCard.Kind.READING -> row.readingSlot?.let(onClearReadingBookmark)
-            HybridBookmarkRow.SavedCard.Kind.RECENT -> onRemoveRecentPage(row.page)
-            HybridBookmarkRow.SavedCard.Kind.AYAH -> onRemoveAyahBookmark(row.sura, row.ayah)
-            HybridBookmarkRow.SavedCard.Kind.HIGHLIGHT -> onClearHighlight(row.sura, row.ayah)
-          }
         }
       }
     }

@@ -35,11 +35,22 @@ data class AyahSearchHit(
   override val stableKey: String = "ayah_${sura}_${ayah}_$id"
   override val contentType: String = "ayah"
 
-  internal val cardTag: String get() = SearchTestTags.ayahCard(sura, ayah)
-  internal val textTag: String get() = SearchTestTags.ayahText(sura, ayah)
-  internal val listenTag: String get() = SearchTestTags.listenButton(sura, ayah)
-  internal val bookmarkTag: String get() = SearchTestTags.bookmarkButton(sura, ayah)
-  internal val openPageTag: String get() = SearchTestTags.openPageButton(sura, ayah)
+  private var _cardTag: String? = null
+  private var _textTag: String? = null
+  private var _listenTag: String? = null
+  private var _bookmarkTag: String? = null
+  private var _openPageTag: String? = null
+
+  internal val cardTag: String
+    get() = _cardTag ?: SearchTestTags.ayahCard(sura, ayah).also { _cardTag = it }
+  internal val textTag: String
+    get() = _textTag ?: SearchTestTags.ayahText(sura, ayah).also { _textTag = it }
+  internal val listenTag: String
+    get() = _listenTag ?: SearchTestTags.listenButton(sura, ayah).also { _listenTag = it }
+  internal val bookmarkTag: String
+    get() = _bookmarkTag ?: SearchTestTags.bookmarkButton(sura, ayah).also { _bookmarkTag = it }
+  internal val openPageTag: String
+    get() = _openPageTag ?: SearchTestTags.openPageButton(sura, ayah).also { _openPageTag = it }
 }
 
 @Immutable
@@ -68,7 +79,12 @@ data class TafsirSearchHit(
   val highlightRanges: List<HighlightSpanRange>,
   val isArabic: Boolean,
   val translationId: Long = 0L,
-  val occurrenceIndex: Int = 0
+  val occurrenceIndex: Int = 0,
+  val ayahRefLabel: String = "",
+  val pageLabel: String = "",
+  val precomputedNativeText: CharSequence? = null,
+  val precomputedHighlightColorArgb: Int = 0,
+  val precomputedHighlightBgArgb: Int = 0
 ) : HybridSearchResultItem {
   override val stableKey: String = if (occurrenceIndex == 0) {
     "tafsir_${translationId}_${id}_${sura}_${ayah}"
@@ -76,6 +92,10 @@ data class TafsirSearchHit(
     "tafsir_${translationId}_${id}_${sura}_${ayah}_$occurrenceIndex"
   }
   override val contentType: String = "tafsir"
+
+  private var _cardTag: String? = null
+  internal val cardTag: String
+    get() = _cardTag ?: SearchTestTags.tafsirCard(sura, ayah).also { _cardTag = it }
 }
 
 @Immutable

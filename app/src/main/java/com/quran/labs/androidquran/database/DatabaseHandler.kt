@@ -92,9 +92,10 @@ class DatabaseHandler private constructor(
       return true
     }
 
-    private fun cleanTafsirHtml(raw: String): String {
+    private fun cleanTafsirHtml(raw: String, sb: StringBuilder): String {
       val len = raw.length
-      val sb = StringBuilder(len)
+      sb.setLength(0)
+      sb.ensureCapacity(len)
       var i = 0
       while (i < len) {
         val ch = raw[i]
@@ -131,6 +132,38 @@ class DatabaseHandler private constructor(
         i++
       }
       return sb.toString()
+    }
+
+    private class TierBuffer(initialCapacity: Int) {
+      var ids = LongArray(initialCapacity)
+      var suras = IntArray(initialCapacity)
+      var ayahs = IntArray(initialCapacity)
+      val snippets = ArrayList<String>(initialCapacity)
+      var size = 0
+
+      fun add(id: Long, sura: Int, ayah: Int, snippet: String) {
+        if (size == ids.size) {
+          val newCap = ids.size * 2
+          ids = ids.copyOf(newCap)
+          suras = suras.copyOf(newCap)
+          ayahs = ayahs.copyOf(newCap)
+        }
+        ids[size] = id
+        suras[size] = sura
+        ayahs[size] = ayah
+        snippets.add(snippet)
+        size++
+      }
+
+      fun appendTo(cursor: MatrixCursor) {
+        for (i in 0 until size) {
+          cursor.newRow()
+            .add(ids[i])
+            .add(suras[i])
+            .add(ayahs[i])
+            .add(snippets[i])
+        }
+      }
     }
 
     private fun appendCollapsed(
@@ -552,13 +585,13 @@ class DatabaseHandler private constructor(
     val matcher = ArabicMorphologicalQuery.compile(q)
       ?: return MatrixCursor(columns)
 
-    val resultCursor = MatrixCursor(columns)
     val matchStarts = ArrayList<Int>(8)
     val matchEnds = ArrayList<Int>(8)
+    val cleanBuilder = StringBuilder(512)
     val snippetBuilder = StringBuilder(320)
-    val tier1Rows = ArrayList<Array<Any>>(64)
-    val tier2Rows = ArrayList<Array<Any>>(32)
-    val tier3Rows = ArrayList<Array<Any>>(32)
+    val tier1Rows = TierBuffer(64)
+    val tier2Rows = TierBuffer(32)
+    val tier3Rows = TierBuffer(32)
     val isWordLevel = matcher.isWordLevel()
 
     val sql =
@@ -569,7 +602,7 @@ class DatabaseHandler private constructor(
           val rawText = cursor.getString(3) ?: continue
           if (rawText.isEmpty() || isPureNumericHyperlink(rawText)) continue
           val cleanText = if (rawText.indexOf('<') >= 0 || rawText.indexOf('&') >= 0) {
-            cleanTafsirHtml(rawText)
+            cleanTafsirHtml(rawText, cleanBuilder)
           } else {
             rawText
           }
@@ -592,72 +625,73 @@ class DatabaseHandler private constructor(
             matchEndTag = MATCH_END,
             buffer = snippetBuilder
           )
-          val row = arrayOf<Any>(
-            cursor.getLong(0),
-            cursor.getInt(1),
-            cursor.getInt(2),
-            snippet
-          )
+          val rowId = cursor.getLong(0)
+          val sura = cursor.getInt(1)
+          val ayah = cursor.getInt(2)
           when (tier) {
-            ArabicMorphologicalQuery.TIER_EXACT -> tier1Rows.add(row)
-            ArabicMorphologicalQuery.TIER_SINGULAR_MORPH -> tier2Rows.add(row)
-            else -> tier3Rows.add(row)
+            ArabicMorphologicalQuery.TIER_EXACT -> tier1Rows.add(rowId, sura, ayah, snippet)
+            ArabicMorphologicalQuery.TIER_SINGULAR_MORPH -> tier2Rows.add(rowId, sura, ayah, snippet)
+            else -> tier3Rows.add(rowId, sura, ayah, snippet)
           }
         }
       }
 
-      if (tier1Rows.isEmpty() && tier2Rows.isEmpty() && tier3Rows.isEmpty() && isWordLevel) {
+      val totalRows = tier1Rows.size + tier2Rows.size + tier3Rows.size
+      if (totalRows == 0 && isWordLevel) {
+        val fallbackCursor = MatrixCursor(columns)
         // Mid-typing prefix / partial-word fallback so live typing in Tafsir never drops to 0 hits
-        database?.rawQuery(sql, null)?.use { cursor ->
-          while (cursor.moveToNext()) {
-            val rawText = cursor.getString(3) ?: continue
-            if (rawText.isEmpty() || isPureNumericHyperlink(rawText)) continue
-            val cleanText = if (rawText.indexOf('<') >= 0 || rawText.indexOf('&') >= 0) {
-              cleanTafsirHtml(rawText)
-            } else {
-              rawText
-            }
-            if (cleanText.isEmpty()) continue
+        try {
+          database?.rawQuery(sql, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+              val rawText = cursor.getString(3) ?: continue
+              if (rawText.isEmpty() || isPureNumericHyperlink(rawText)) continue
+              val cleanText = if (rawText.indexOf('<') >= 0 || rawText.indexOf('&') >= 0) {
+                cleanTafsirHtml(rawText, cleanBuilder)
+              } else {
+                rawText
+              }
+              if (cleanText.isEmpty()) continue
 
-            val tier = matcher.matchAndCollectSpans(
-              text = cleanText,
-              startsOut = matchStarts,
-              endsOut = matchEnds,
-              allowNonContiguousMultiWord = false,
-              allowSubstringFallback = true
-            )
-            if (tier == ArabicMorphologicalQuery.NO_MATCH || matchStarts.isEmpty()) continue
-
-            val snippet = buildHighlightedSnippet(
-              text = cleanText,
-              matchStarts = matchStarts,
-              matchEnds = matchEnds,
-              matchStartTag = matchStart,
-              matchEndTag = MATCH_END,
-              buffer = snippetBuilder
-            )
-            resultCursor.addRow(
-              arrayOf<Any>(
-                cursor.getLong(0),
-                cursor.getInt(1),
-                cursor.getInt(2),
-                snippet
+              val tier = matcher.matchAndCollectSpans(
+                text = cleanText,
+                startsOut = matchStarts,
+                endsOut = matchEnds,
+                allowNonContiguousMultiWord = false,
+                allowSubstringFallback = true
               )
-            )
+              if (tier == ArabicMorphologicalQuery.NO_MATCH || matchStarts.isEmpty()) continue
+
+              val snippet = buildHighlightedSnippet(
+                text = cleanText,
+                matchStarts = matchStarts,
+                matchEnds = matchEnds,
+                matchStartTag = matchStart,
+                matchEndTag = MATCH_END,
+                buffer = snippetBuilder
+              )
+              fallbackCursor.newRow()
+                .add(cursor.getLong(0))
+                .add(cursor.getInt(1))
+                .add(cursor.getInt(2))
+                .add(snippet)
+            }
           }
+        } catch (e: Exception) {
+          fallbackCursor.close()
+          throw e
         }
-        return resultCursor
+        return fallbackCursor
       }
 
-      for (row in tier1Rows) resultCursor.addRow(row)
-      for (row in tier2Rows) resultCursor.addRow(row)
-      for (row in tier3Rows) resultCursor.addRow(row)
+      val resultCursor = MatrixCursor(columns, maxOf(16, totalRows))
+      tier1Rows.appendTo(resultCursor)
+      tier2Rows.appendTo(resultCursor)
+      tier3Rows.appendTo(resultCursor)
+      return resultCursor
     } catch (e: Exception) {
       Timber.e(e)
-      resultCursor.close()
       return null
     }
-    return resultCursor
   }
 
   private fun searchInternal(
@@ -684,7 +718,7 @@ class DatabaseHandler private constructor(
     }
 
     if (found % 2 != 0) {
-      searchText = searchText.replace("\"".toRegex(), "")
+      searchText = searchText.replace("\"", "")
     }
 
     val searcher: Searcher = if (isArabicDatabase) arabicSearcher else defaultSearcher

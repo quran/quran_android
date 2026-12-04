@@ -60,8 +60,14 @@ import androidx.window.layout.WindowInfoTracker
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.model.Page
+import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
+import com.quran.data.model.VerseRange
+import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
+import com.quran.data.model.bookmark.Tag
+import com.quran.data.model.collection.ReadingCollection
+import com.quran.data.model.collection.ReadingCollectionBookmarks
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.AyahSelection.AyahRange
 import com.quran.data.model.selection.SelectionIndicator
@@ -82,6 +88,7 @@ import com.quran.labs.androidquran.common.audio.model.playback.AudioStatus
 import com.quran.labs.androidquran.common.audio.model.playback.PlaybackStatus
 import com.quran.labs.androidquran.common.audio.repository.AudioStatusRepository
 import com.quran.labs.androidquran.common.audio.repository.CurrentQariManager
+import com.quran.labs.androidquran.dao.translation.TranslationItem
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.data.QuranDataProvider
 import com.quran.labs.androidquran.data.QuranDisplayData
@@ -133,6 +140,7 @@ import com.quran.labs.androidquran.ui.helpers.QuranPage
 import com.quran.labs.androidquran.ui.helpers.QuranPageAdapter
 import com.quran.labs.androidquran.ui.helpers.SlidingPagerAdapter
 import com.quran.labs.androidquran.ui.listener.AudioBarListener
+import com.quran.labs.androidquran.ui.listener.AudioBarRecitationListener
 import com.quran.labs.androidquran.ui.readingbookmark.createReadingBookmarkToastView
 import com.quran.labs.androidquran.ui.util.ToastCompat.makeText
 import com.quran.labs.androidquran.ui.util.TranslationsSpinnerAdapter
@@ -175,14 +183,13 @@ import com.quran.mobile.feature.share.R as ShareR
 import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.mobile.translation.verse.TranslationModel
+import android.util.SparseArray
 import com.quran.page.common.data.QuranNaming
 import com.quran.page.common.factory.PageViewFactoryProvider
 import com.quran.reading.common.ReadingEventPresenter
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Provider
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Completable
-import io.reactivex.rxjava3.disposables.CompositeDisposable
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -195,6 +202,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
@@ -203,7 +212,6 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.lang.ref.WeakReference
 import java.util.concurrent.CancellationException
-import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -265,10 +273,11 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
   private lateinit var pagerAdapter: QuranPageAdapter
   private lateinit var slidingPanel: SlidingUpPanelLayout
-  private lateinit var slidingPager: ViewPager
-  private lateinit var slidingPageIndicator: IconPageIndicator
-  private lateinit var slidingPagerAdapter: SlidingPagerAdapter
+  private var slidingPager: ViewPager? = null
+  private var slidingPageIndicator: IconPageIndicator? = null
+  private var slidingPagerAdapter: SlidingPagerAdapter? = null
   private var isSlidingPagerAttached = false
+  private var isSupportActionBarInstalled = false
   private lateinit var translationsSpinner: QuranSpinner
   private lateinit var overlay: FrameLayout
   private lateinit var toolBarArea: View
@@ -278,6 +287,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private var pageSettleDebounceJob: Job? = null
   private var qariListObserverJob: Job? = null
   private var lineByLineBoundsJob: Job? = null
+  private var audioReconnectJob: Job? = null
+  private var deferredTrackersBindRunnable: Runnable? = null
   private var pendingBoundsLayoutRetry: Boolean = false
   private var lineByLineAttachRetries: Int = 0
   private var pageChangeListener: OnPageChangeListener? = null
@@ -286,6 +297,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private var lastScrolledBoundsOffsetPx: Int = Int.MIN_VALUE
   private var statusBarTopInsetPx: Int = 0
   private var mushafClipRect: Rect? = null
+  private val tmpOverlayLoc = IntArray(2)
+  private val tmpImageViewLoc = IntArray(2)
+  private val ayahSelectionActivated = CompletableDeferred<Unit>()
 
   private var requestPermissionLauncher: ActivityResultLauncher<String>? = null
 
@@ -320,45 +334,74 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     return ::viewPager.isInitialized && page != currentPage
   }
 
-  @Inject lateinit var quranNavigator: QuranNavigator
+  @Inject lateinit var quranNavigatorProvider: Provider<QuranNavigator>
 
-  @Inject lateinit var bookmarksDao: BookmarksDao
-  @Inject lateinit var recentPagePresenter: RecentPagePresenter
-  @Inject lateinit var readingBookmarkPresenter: ReadingBookmarkPresenter
+  @Inject lateinit var bookmarksDaoProvider: Provider<BookmarksDao>
+  @Inject lateinit var recentPagePresenterProvider: Provider<RecentPagePresenter>
+  @Inject lateinit var readingBookmarkPresenterProvider: Provider<ReadingBookmarkPresenter>
   @Inject lateinit var quranSettings: QuranSettings
-  @Inject lateinit var quranNaming: QuranNaming
+  @Inject lateinit var quranNamingProvider: Provider<QuranNaming>
   @Inject lateinit var quranScreenInfo: QuranScreenInfo
-  @Inject lateinit var ayahSharer: AyahSharer
-  @Inject lateinit var audioUtils: AudioUtils
+  @Inject lateinit var ayahSharerProvider: Provider<AyahSharer>
+  @Inject lateinit var audioUtilsProvider: Provider<AudioUtils>
   @Inject lateinit var quranDisplayData: QuranDisplayData
   @Inject lateinit var quranInfo: QuranInfo
-  @Inject lateinit var quranFileUtils: QuranFileUtils
-  @Inject lateinit var audioPresenter: AudioPresenter
-  @Inject lateinit var quranEventLogger: QuranEventLogger
+  @Inject lateinit var quranFileUtilsProvider: Provider<QuranFileUtils>
+  @Inject lateinit var audioPresenterProvider: Provider<AudioPresenter>
+  @Inject lateinit var quranEventLoggerProvider: Provider<QuranEventLogger>
   @Inject lateinit var audioStatusRepository: AudioStatusRepository
   @Inject lateinit var readingEventPresenter: ReadingEventPresenter
   @Inject lateinit var pageProviderFactoryProvider: PageViewFactoryProvider
-  @Inject lateinit var additionalAyahPanels: Set<@JvmSuppressWildcards AyahActionFragmentProvider>
-  @Inject lateinit var pagerActivityRecitationPresenter: PagerActivityRecitationPresenter
-  @Inject lateinit var translationListPresenter: TranslationListPresenter
+  @Inject lateinit var additionalAyahPanelsProvider: Provider<Set<@JvmSuppressWildcards AyahActionFragmentProvider>>
+  @Inject lateinit var pagerActivityRecitationPresenterProvider: Provider<PagerActivityRecitationPresenter>
+  @Inject lateinit var translationListPresenterProvider: Provider<TranslationListPresenter>
   @Inject lateinit var audioBarEventRepository: AudioBarEventRepository
   @Inject lateinit var downloadInfoStreams: DownloadInfoStreams
   @Inject lateinit var qariManager: CurrentQariManager
-  @Inject lateinit var downloadBridge: DownloadBridge
+  @Inject lateinit var downloadBridgeProvider: Provider<DownloadBridge>
   @Inject lateinit var dailyWirdRepository: DailyWirdRepository
-  @Inject lateinit var translationsDBAdapter: TranslationsDBAdapter
+  @Inject lateinit var translationsDBAdapterProvider: Provider<TranslationsDBAdapter>
   @Inject lateinit var arabicDatabaseUtils: Provider<ArabicDatabaseUtils>
-  @Inject lateinit var translationModel: TranslationModel
+  @Inject lateinit var translationModelProvider: Provider<TranslationModel>
   @Inject lateinit var translationUtil: TranslationUtil
   @Inject lateinit var timingRepository: TimingRepository
+
+  private var initializedAudioPresenter: AudioPresenter? = null
+  private var initializedRecentPagePresenter: RecentPagePresenter? = null
+  private var initializedReadingBookmarkPresenter: ReadingBookmarkPresenter? = null
+  private var initializedRecitationPresenter: PagerActivityRecitationPresenter? = null
+  private var initializedDownloadBridge: DownloadBridge? = null
+
+  private fun getBoundAudioPresenter(): AudioPresenter {
+    return initializedAudioPresenter ?: audioPresenterProvider().also {
+      it.bind(this)
+      initializedAudioPresenter = it
+    }
+  }
+
+  private fun getRecentPagePresenter(): RecentPagePresenter {
+    return initializedRecentPagePresenter ?: recentPagePresenterProvider().also {
+      initializedRecentPagePresenter = it
+    }
+  }
+
+  private fun getReadingBookmarkPresenter(): ReadingBookmarkPresenter {
+    return initializedReadingBookmarkPresenter ?: readingBookmarkPresenterProvider().also {
+      initializedReadingBookmarkPresenter = it
+    }
+  }
+
+  private fun getRecitationPresenter(): PagerActivityRecitationPresenter {
+    return initializedRecitationPresenter ?: pagerActivityRecitationPresenterProvider().also {
+      initializedRecitationPresenter = it
+    }
+  }
 
   private lateinit var audioStatusRepositoryBridge: AudioStatusRepositoryBridge
   private lateinit var readingEventPresenterBridge: ReadingEventPresenterBridge
   private lateinit var windowInsetsController: WindowInsetsControllerCompat
 
   private var translationJob: Job? = null
-  private lateinit var compositeDisposable: CompositeDisposable
-  private val foregroundDisposable = CompositeDisposable()
   private val scope = MainScope()
 
   val pagerActivityComponent: PagerActivityComponent by lazy {
@@ -392,7 +435,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private var appliedThemeStyle: AppThemeStyle = AppThemeStyle.DEFAULT
 
   public override fun onCreate(savedInstanceState: Bundle?) {
-    appliedThemeStyle = ThemeUtil.applyActivityTheme(this)
+    appliedThemeStyle = ThemeUtil.applyActivityTheme(this, setWindowBackground = false)
     WindowCompat.setDecorFitsSystemWindows(window, false)
     super.onCreate(savedInstanceState)
 
@@ -409,26 +452,37 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     windowInsetsController = WindowInsetsControllerCompat(
       window, findViewById<ViewGroup>(R.id.sliding_panel)
     )
-    updateSystemBarAppearance()
     registerBackPressedCallbacks()
     initialize(savedInstanceState)
     requestPermissionLauncher =
       registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean? ->
-        audioPresenter.onPostNotificationsPermissionResponse(
+        getBoundAudioPresenter().onPostNotificationsPermissionResponse(
           isGranted!!
         )
       }
 
-    // Defer foldable WindowInfoTracker and non-translation translations DB load until after frame 1
-    // so Mushaf page startup never contends with WindowManager reflection or translation SQLite reads.
+    // Defer foldable WindowInfoTracker, download subscription, analytics, recitation binding,
+    // and non-translation translations DB load until after frame 1 so Mushaf page startup never
+    // contends with WindowManager reflection, SQLite opens, or unused presenter graphs.
     if (showingTranslation) {
       requestTranslationsList()
     }
     window.decorView.post {
       if (isFinishing || isDestroyed) return@post
-      if (!showingTranslation) {
-        requestTranslationsList()
+      initializedDownloadBridge = downloadBridgeProvider().also { bridge ->
+        bridge.subscribeToDownloads {
+          onDownloadSuccess()
+        }
       }
+      quranEventLoggerProvider().logAnalytics(isDualPages, showingTranslation, isSplitScreen)
+      getRecitationPresenter().bind(
+        this@PagerActivity, PagerActivityRecitationPresenter.Bridge(
+          { isDualPageVisible },
+          { currentPage },
+          { ayah: SuraAyah -> ensurePage(ayah.sura, ayah.ayah) },
+          { sliderPage: Int -> showSlider(getSlidingPagerPagePosition(sliderPage)) }
+        )
+      )
       lifecycleScope.launch {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
           WindowInfoTracker.getOrCreate(this@PagerActivity)
@@ -454,11 +508,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         }
       }
     }
-
-    downloadBridge.subscribeToDownloads {
-      onDownloadSuccess()
-    }
-
   }
 
   private fun updateDualPageMode() {
@@ -510,7 +559,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         onAudioPlaybackAyahChanged(suraAyah)
       },
       this,
-      pagerActivityRecitationPresenter
+      LazyRecitationListener { getRecitationPresenter() }
     )
     readingEventPresenterBridge = ReadingEventPresenterBridge(
       readingEventPresenter,
@@ -562,8 +611,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       showingTranslation = parsedLaunchExtras.jumpToTranslation || showingTranslation
     }
     onShowingTranslationBackCallback.isEnabled = showingTranslation
-
-    compositeDisposable = CompositeDisposable()
 
     audioStatusBar = findViewById(R.id.audio_area)
 
@@ -623,11 +670,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       windowInsets
     }
 
-    val toolbar = findViewById<Toolbar>(R.id.toolbar)
-    setSupportActionBar(toolbar)
-
-    supportActionBar?.setDisplayShowHomeEnabled(true)
-    supportActionBar?.setDisplayHomeAsUpEnabled(true)
+    if (showingTranslation) {
+      ensureSupportActionBar()
+    }
 
     initAyahActionPanel(savedInstanceState)
 
@@ -755,7 +800,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         if (suraAyah != null) {
           val startPage = quranInfo.getPageFromSuraAyah(suraAyah.sura, suraAyah.ayah)
           val ayahPos = quranInfo.getPositionFromPage(startPage, isDualPageVisible)
-          if (abs((ayahPos - position).toDouble()) > 1) {
+          if (abs(ayahPos - position) > 1) {
             endAyahMode()
           }
         }
@@ -767,7 +812,11 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     setUiVisibilityListener()
     toolBarArea.visibility = View.GONE
     audioStatusBar.visibility = View.GONE
-    toggleActionBarVisibility(true)
+    if (isActionBarHidden) {
+      toggleActionBarVisibility(true)
+    } else {
+      updateSystemBarAppearance()
+    }
 
     if (shouldAdjustPageNumber) {
       // when going from two page per screen to one or vice versa, we adjust the page number,
@@ -820,17 +869,15 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         return
       }
     }
+  }
 
-    quranEventLogger.logAnalytics(isDualPages, showingTranslation, isSplitScreen)
-
-    // Setup recitation (if enabled)
-    pagerActivityRecitationPresenter.bind(
-      this, PagerActivityRecitationPresenter.Bridge(
-        { isDualPageVisible },
-        { currentPage },
-        { ayah: SuraAyah -> ensurePage(ayah.sura, ayah.ayah) },
-        { sliderPage: Int -> showSlider(slidingPagerAdapter.getPagePosition(sliderPage)) }
-      ))
+  private fun ensureSupportActionBar() {
+    if (isSupportActionBarInstalled) return
+    isSupportActionBarInstalled = true
+    val toolbar = findViewById<Toolbar>(R.id.toolbar)
+    setSupportActionBar(toolbar)
+    supportActionBar?.setDisplayShowHomeEnabled(true)
+    supportActionBar?.setDisplayHomeAsUpEnabled(true)
   }
 
   private fun registerBackPressedCallbacks() {
@@ -882,7 +929,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   override fun onRequestPermissionsResult(
     requestCode: Int, permissions: Array<String>, grantResults: IntArray
   ) {
-    pagerActivityRecitationPresenter.onPermissionsResult(requestCode, grantResults)
+    initializedRecitationPresenter?.onPermissionsResult(requestCode, grantResults)
     super.onRequestPermissionsResult(requestCode, permissions, grantResults)
   }
 
@@ -895,7 +942,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     return isDualPages && isSplitScreen
   }
 
-  private val currentPageFlow: Flow<Int> =
+  private val currentPageFlow: Flow<Int> by lazy {
     callbackFlow {
       val pageChangedListener: OnPageChangeListener =
         object : SimpleOnPageChangeListener() {
@@ -910,36 +957,19 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       .onStart { emit(currentPage) }
       .buffer(onBufferOverflow = BufferOverflow.DROP_OLDEST)
       .shareIn(scope, SharingStarted.Eagerly, 1)
+  }
 
   private fun initAyahActionPanel(savedInstanceState: Bundle?) {
     slidingPanel = findViewById(R.id.sliding_panel)
     val slidingLayout =
       slidingPanel.findViewById<ViewGroup>(R.id.sliding_layout)
-    slidingPager = slidingPanel
-      .findViewById(R.id.sliding_layout_pager)
-    slidingPageIndicator =
-      slidingPanel
-        .findViewById(R.id.sliding_pager_indicator)
 
-    // Find close button and set listener
-    val closeButton = slidingPanel
-      .findViewById<View>(R.id.sliding_menu_close)
-    closeButton.setOnClickListener { v: View? -> endAyahMode() }
-
-    // Create the adapter object (lightweight), but defer attaching to ViewPager until
-    // the sliding panel is actually opened so hidden fragments/pickers aren't inflated
-    // on every reader cold launch.
-    slidingPagerAdapter = SlidingPagerAdapter(
-      this,
-      supportFragmentManager,
-      QuranUtils.isRtl(),
-      additionalAyahPanels
-    )
+    // Retire legacy SlidingUpPanelLayout UI in favor of Proposal 5 Unified Study Drawer;
+    // defer SlidingPagerAdapter & child subview lookups until showSlider() is actually invoked.
     if (savedInstanceState?.getBoolean(LAST_SLIDER_INITIALIZED, false) == true) {
       ensureSlidingPagerAttached()
     }
 
-    // Retire legacy SlidingUpPanelLayout UI in favor of Proposal 5 Unified Study Drawer
     val displayHeight = resources.displayMetrics.heightPixels
     slidingLayout.layoutParams.height = (displayHeight * PANEL_MAX_HEIGHT).toInt()
     slidingPanel.setSlidingEnabled(false)
@@ -949,11 +979,31 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     slidingPanel.hidePane()
   }
 
+  private fun getOrCreateSlidingPagerAdapter(): SlidingPagerAdapter {
+    return slidingPagerAdapter ?: SlidingPagerAdapter(
+      this,
+      supportFragmentManager,
+      QuranUtils.isRtl(),
+      additionalAyahPanelsProvider()
+    ).also { slidingPagerAdapter = it }
+  }
+
+  private fun getSlidingPagerPagePosition(sliderPage: Int): Int {
+    return getOrCreateSlidingPagerAdapter().getPagePosition(sliderPage)
+  }
+
   private fun ensureSlidingPagerAttached() {
     if (!isSlidingPagerAttached) {
       isSlidingPagerAttached = true
-      slidingPager.setAdapter(slidingPagerAdapter)
-      slidingPageIndicator.setViewPager(slidingPager)
+      val pager = slidingPager ?: slidingPanel.findViewById<ViewPager>(R.id.sliding_layout_pager)
+        .also { slidingPager = it }
+      val indicator = slidingPageIndicator
+        ?: slidingPanel.findViewById<IconPageIndicator>(R.id.sliding_pager_indicator)
+          .also { slidingPageIndicator = it }
+      slidingPanel.findViewById<View>(R.id.sliding_menu_close)
+        .setOnClickListener { endAyahMode() }
+      pager.setAdapter(getOrCreateSlidingPagerAdapter())
+      indicator.setViewPager(pager)
     }
   }
 
@@ -1013,6 +1063,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     lineByLineAttachRetries = 0
 
     if (haveSelection) {
+      ayahSelectionActivated.complete(Unit)
       handler.removeMessages(MSG_HIDE_ACTIONBAR)
       val startPosition = ayahSelection.startSuraAyah()
       updateSelectedTranslationAyah(startPosition)
@@ -1124,6 +1175,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     if (!::windowInsetsController.isInitialized) {
       return
     }
+    val isNightMode = quranSettings.isNightMode
     val lightNavigationBar = resources.getBoolean(R.bool.light_navigation_bar)
     val isLightToolbar = ThemeUtil.resolveThemeBoolean(
       this,
@@ -1132,12 +1184,12 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     )
     windowInsetsController.isAppearanceLightStatusBars = shouldUseLightStatusBar(
       isActionBarHidden = isActionBarHidden,
-      isNightMode = quranSettings.isNightMode,
+      isNightMode = isNightMode,
       isLightToolbar = isLightToolbar
     )
     windowInsetsController.isAppearanceLightNavigationBars = shouldUseLightSystemBars(
       isActionBarHidden = isActionBarHidden,
-      isNightMode = quranSettings.isNightMode,
+      isNightMode = isNightMode,
       lightNavigationBar = lightNavigationBar
     )
   }
@@ -1194,35 +1246,48 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         hybridReaderController.refreshTafsirAfterResume()
       }
       applyHybridMushafBackdrop()
+      bindPageTrackers()
     } else {
       hasCompletedInitialResume = true
+      val runnable = Runnable {
+        deferredTrackersBindRunnable = null
+        if (!isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+          bindPageTrackers()
+        }
+      }
+      deferredTrackersBindRunnable = runnable
+      viewPager.post(runnable)
     }
 
-    audioPresenter.bind(this)
-    recentPagePresenter.bind(currentPageFlow)
-    readingBookmarkPresenter.bind(currentPageFlow, this)
+    initializedAudioPresenter?.bind(this)
 
     if (shouldReconnect) {
       shouldReconnect = false
-      foregroundDisposable.add(
-        Completable.timer(500, TimeUnit.MILLISECONDS)
-          .observeOn(AndroidSchedulers.mainThread())
-          .subscribe {
-            if (!AudioService.isRunning()) {
-              return@subscribe
-            }
-            try {
-              startService(
-                audioUtils.getAudioIntent(
-                  this@PagerActivity,
-                  AudioService.ACTION_CONNECT
-                )
+      if (AudioService.isRunning()) {
+        audioReconnectJob?.cancel()
+        audioReconnectJob = scope.launch {
+          delay(500L)
+          if (isFinishing || isDestroyed || !AudioService.isRunning()) {
+            return@launch
+          }
+          try {
+            startService(
+              audioUtilsProvider().getAudioIntent(
+                this@PagerActivity,
+                AudioService.ACTION_CONNECT
               )
-            } catch (ise: IllegalStateException) {
-              // we're likely in the background, so ignore.
-            }
-          })
+            )
+          } catch (_: IllegalStateException) {
+            // we're likely in the background, so ignore.
+          }
+        }
+      }
     }
+  }
+
+  private fun bindPageTrackers() {
+    getRecentPagePresenter().bind(currentPageFlow)
+    getReadingBookmarkPresenter().bind(currentPageFlow, this)
   }
 
   override fun inject(audioBarWrapper: AudioBarWrapper) {
@@ -1281,6 +1346,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private suspend fun downloadRequiredFiles() {
+    val quranFileUtils = quranFileUtilsProvider()
     val hasArabicDatabase = withContext(Dispatchers.IO) {
       quranFileUtils.hasArabicSearchDatabase()
     }
@@ -1357,7 +1423,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   public override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
 
-    recentPagePresenter.onJump()
+    initializedRecentPagePresenter?.onJump()
     val extras = intent.extras
     if (extras != null) {
       val parsed = HybridReaderIntentParser.parse(intent, quranInfo, Constants.PAGES_FIRST)
@@ -1373,6 +1439,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
       if (showingTranslation != currentValue) {
         if (showingTranslation) {
+          ensureSupportActionBar()
+          if (translationJob == null) {
+            requestTranslationsList()
+          }
           pagerAdapter.setTranslationMode()
           updateActionBarSpinner()
           onShowingTranslationBackCallback.isEnabled = true
@@ -1382,7 +1452,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
           onShowingTranslationBackCallback.isEnabled = false
         }
 
-        supportInvalidateOptionsMenu()
+        if (isSupportActionBarInstalled) {
+          supportInvalidateOptionsMenu()
+        }
       }
 
       if (highlightedAyah != null && highlightedSura != null) {
@@ -1418,16 +1490,23 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   override fun jumpTo(page: Int) {
-    quranNavigator.jumpTo(Page(page))
+    quranNavigatorProvider().jumpTo(Page(page))
   }
 
   override fun jumpToAndHighlight(page: Int, sura: Int, ayah: Int) {
-    quranNavigator.jumpTo(SuraAyah(sura, ayah))
+    quranNavigatorProvider().jumpTo(SuraAyah(sura, ayah))
   }
 
   public override fun onPause() {
     quranSettings.unregisterPreferencesListener(themePreferencesListener)
-    foregroundDisposable.clear()
+    audioReconnectJob?.cancel()
+    audioReconnectJob = null
+    deferredTrackersBindRunnable?.let { runnable ->
+      if (::viewPager.isInitialized) {
+        viewPager.removeCallbacks(runnable)
+      }
+      deferredTrackersBindRunnable = null
+    }
     pageSettleDebounceJob?.cancel()
     lineByLineBoundsJob?.cancel()
     lineByLineBoundsJob = null
@@ -1436,8 +1515,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
     promptDialog?.dismiss()
     promptDialog = null
-    recentPagePresenter.unbind()
-    readingBookmarkPresenter.unbind(this)
+    initializedRecentPagePresenter?.unbind()
+    initializedReadingBookmarkPresenter?.unbind(this)
     quranSettings.wasShowingTranslation = pagerAdapter.isShowingTranslation
 
     super.onPause()
@@ -1446,7 +1525,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   override fun onStop() {
     // the activity will be paused when requesting notification
     // permissions, which will otherwise break audio presenter.
-    audioPresenter.unbind(this)
+    initializedAudioPresenter?.unbind(this)
     if (!isChangingConfigurations) {
       if (::pagerAdapter.isInitialized) {
         if (isFinishing) {
@@ -1471,15 +1550,23 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     clearUiVisibilityListener()
 
     translationJob?.cancel(CancellationException())
+    audioReconnectJob?.cancel()
+    audioReconnectJob = null
+    deferredTrackersBindRunnable?.let { runnable ->
+      if (::viewPager.isInitialized) {
+        viewPager.removeCallbacks(runnable)
+      }
+      deferredTrackersBindRunnable = null
+    }
     pageSettleDebounceJob?.cancel()
     qariListObserverJob?.cancel()
     qariListObserverJob = null
     lineByLineBoundsJob?.cancel()
     lineByLineBoundsJob = null
-    compositeDisposable.dispose()
     audioStatusRepositoryBridge.dispose()
     readingEventPresenterBridge.dispose()
-    downloadBridge.unsubscribe()
+    initializedDownloadBridge?.unsubscribe()
+    initializedDownloadBridge = null
     handler.removeCallbacksAndMessages(null)
     imagePageLayoutPool.clear()
     scope.cancel()
@@ -1510,8 +1597,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       pagerAdapter.clearViewPool()
     }
     LineBitmapRecycler.recycleNow()
-    if (isSlidingPagerAttached && ::slidingPager.isInitialized) {
-      slidingPager.adapter = null
+    if (isSlidingPagerAttached) {
+      slidingPager?.adapter = null
     }
     if (::overlay.isInitialized) {
       overlay.removeAllViews()
@@ -1549,7 +1636,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   private fun onSessionEnd() {
     onEndSessionBackCallback.isEnabled = false
-    pagerActivityRecitationPresenter.onSessionEnd()
+    initializedRecitationPresenter?.onSessionEnd()
   }
 
   public override fun onSaveInstanceState(state: Bundle) {
@@ -1596,6 +1683,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     // due to inflation plus due to the search view specific setup work. we can
     // directly modify the bookmark item using a reference to this instead.
     bookmarksMenuItem = menu.findItem(R.id.favorite_item)
+    if (translationJob == null) {
+      requestTranslationsList()
+    }
     return true
   }
 
@@ -1630,7 +1720,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       return true
     } else if (itemId == R.id.goto_translation) {
       if (translations != null) {
-        quranEventLogger.switchToTranslationMode(translations!!.size)
+        quranEventLoggerProvider().switchToTranslationMode(translations!!.size)
         switchToTranslation()
       }
       return true
@@ -1693,9 +1783,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       endAyahMode()
     }
 
-    if (translations!!.isEmpty()) {
+    if (translations.isNullOrEmpty()) {
       startTranslationManager()
     } else {
+      ensureSupportActionBar()
       val page = currentPage
       pagerAdapter.setTranslationMode()
       showingTranslation = true
@@ -1710,7 +1801,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
     scope.launch {
       val hasArabicDatabase = withContext(Dispatchers.IO) {
-        quranFileUtils.hasArabicSearchDatabase()
+        quranFileUtilsProvider().hasArabicSearchDatabase()
       }
       if (!canShowUi()) {
         return@launch
@@ -1832,7 +1923,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   private fun onDownloadSuccess() {
     refreshQuranPages()
-    audioPresenter.onDownloadSuccess()
+    initializedAudioPresenter?.onDownloadSuccess()
   }
 
   fun toggleActionBarVisibility(visible: Boolean) {
@@ -1863,8 +1954,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private fun requestTranslationsList() {
+    if (translationJob != null) return
     translationJob =
-      translationListPresenter.registerForTranslations { titles: Array<String>, updatedTranslations: List<LocalTranslation> ->
+      translationListPresenterProvider().registerForTranslations { titles: Array<String>, updatedTranslations: List<LocalTranslation> ->
         var currentActiveTranslationsFilesNames = quranSettings.activeTranslations
         if (currentActiveTranslationsFilesNames.isEmpty() && updatedTranslations.isNotEmpty()) {
           currentActiveTranslationsFilesNames = HashSet()
@@ -1896,7 +1988,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     val menuItem = bookmarksMenuItem
     if (menuItem != null) {
       menuItem.setIcon(if (isBookmarked) R.drawable.ic_favorite else R.drawable.ic_not_favorite)
-    } else {
+    } else if (isSupportActionBarInstalled && ::toolBarArea.isInitialized && toolBarArea.visibility == View.VISIBLE) {
       supportInvalidateOptionsMenu()
     }
   }
@@ -1922,7 +2014,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       this,
       change,
       isEducation,
-      quranNaming,
+      quranNamingProvider(),
       onUndo = onUndo,
       onDismiss = onDismiss
     )
@@ -1989,7 +2081,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     val page = quranInfo.getPageFromPosition(position, isDualPageVisible)
 
     // log the event
-    quranEventLogger.logAudioPlayback(
+    quranEventLoggerProvider().logAudioPlayback(
       QuranEventLogger.AudioPlaybackSource.PAGE,
       currentQariItem(), isDualPages, showingTranslation, isSplitScreen
     )
@@ -2035,7 +2127,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     playbackSpeed: Float
   ) {
     val ending = end
-      ?: audioUtils.getLastAyahToPlay(
+      ?: audioUtilsProvider().getLastAyahToPlay(
         start, page,
         quranSettings.preferredDownloadAmount, isDualPageVisible
       )
@@ -2048,7 +2140,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       )
       val item = currentQariItem()
       val shouldStream = quranSettings.shouldStream()
-      audioPresenter.play(
+      getBoundAudioPresenter().play(
         start,
         ending,
         item,
@@ -2115,7 +2207,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   override fun onPausePressed() {
     startService(
-      audioUtils.getAudioIntent(
+      audioUtilsProvider().getAudioIntent(
         this, AudioService.ACTION_PAUSE
       )
     )
@@ -2135,7 +2227,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   override fun onNextPressed() {
     startService(
-      audioUtils.getAudioIntent(
+      audioUtilsProvider().getAudioIntent(
         this,
         AudioService.ACTION_SKIP
       )
@@ -2144,7 +2236,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   override fun onPreviousPressed() {
     startService(
-      audioUtils.getAudioIntent(
+      audioUtilsProvider().getAudioIntent(
         this,
         AudioService.ACTION_REWIND
       )
@@ -2152,7 +2244,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   override fun onAudioSettingsPressed() {
-    showSlider(slidingPagerAdapter.getPagePosition(SlidingPagerAdapter.AUDIO_PAGE))
+    showSlider(getSlidingPagerPagePosition(SlidingPagerAdapter.AUDIO_PAGE))
   }
 
   override fun onShowQariList() {
@@ -2165,7 +2257,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
     val starting = start ?: SuraAyah(startSura, startAyah)
     val ending = end
-      ?: audioUtils.getLastAyahToPlay(
+      ?: audioUtilsProvider().getLastAyahToPlay(
         starting, page,
         quranSettings.preferredDownloadAmount, isDualPageVisible
       )!!
@@ -2338,7 +2430,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   override fun onStopPressed() {
-    startService(audioUtils.getAudioIntent(this, AudioService.ACTION_STOP))
+    startService(audioUtilsProvider().getAudioIntent(this, AudioService.ACTION_STOP))
   }
 
   override fun onCancelPressed(cancelDownload: Boolean) {
@@ -2349,13 +2441,13 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       i.setAction(QuranDownloadService.ACTION_CANCEL_DOWNLOADS)
       startService(i)
     } else {
-      startService(audioUtils.getAudioIntent(this, AudioService.ACTION_STOP))
+      startService(audioUtilsProvider().getAudioIntent(this, AudioService.ACTION_STOP))
     }
   }
 
   override fun onAcceptPressed() {
     needsPermissionToDownloadOver3g = false
-    audioPresenter.onDownloadPermissionGranted()
+    getBoundAudioPresenter().onDownloadPermissionGranted()
   }
 
   //endregion
@@ -2406,7 +2498,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     } else null
 
     scope.launch {
-      val result = ayahSharer.prepareText(this@PagerActivity, start, end, translation)
+      val result = ayahSharerProvider().prepareText(this@PagerActivity, start, end, translation)
       if (!canShowUi()) return@launch
       when (result) {
         AyahShareText.MissingDatabase -> showGetRequiredFilesDialog()
@@ -2422,13 +2514,13 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   fun shareAyahLink(start: SuraAyah, end: SuraAyah) {
-    if (canShowUi()) ayahSharer.shareLink(this, start, end)
+    if (canShowUi()) ayahSharerProvider().shareLink(this, start, end)
   }
 
   private fun showSlider(sliderPage: Int) {
     ensureSlidingPagerAttached()
     readingEventPresenterBridge.clearMenuForSelection()
-    slidingPager.currentItem = sliderPage
+    slidingPager?.currentItem = sliderPage
     slidingPanel.showPane()
     // TODO there's got to be a better way than this hack
     // The issue is that smoothScrollTo returns if mCanSlide is false
@@ -2496,8 +2588,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   private fun initHybridReaderController() {
     val tafsirHelper = TafsirLookupHelper(
-      translationsDBAdapter = translationsDBAdapter,
-      translationModel = translationModel,
+      translationsDBAdapter = LazyTranslationsDBAdapter(translationsDBAdapterProvider),
+      translationModel = LazyTranslationModel(translationModelProvider),
       translationUtil = translationUtil,
       arabicTextLoader = { suraAyah -> loadSingleAyahArabicText(suraAyah) },
       ioDispatcher = Dispatchers.IO
@@ -2512,7 +2604,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       currentQariManager = qariManager,
       downloadInfoStreams = downloadInfoStreams,
       timingRepository = timingRepository,
-      bookmarksDao = bookmarksDao,
+      bookmarksDao = LazyBookmarksDao(bookmarksDaoProvider, ayahSelectionActivated),
       tafsirLookupHelper = tafsirHelper,
       scope = scope,
       ioDispatcher = Dispatchers.IO,
@@ -2568,7 +2660,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         showReadingBookmarkSheet(ReadingBookmarkTarget.Page(currentPage))
       },
       onAyahListen = { ayah ->
-        quranEventLogger.logAudioPlayback(
+        quranEventLoggerProvider().logAudioPlayback(
           QuranEventLogger.AudioPlaybackSource.AYAH,
           currentQariItem(),
           isDualPages,
@@ -2603,7 +2695,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
               val resumeAyah = state.selectedStart
                 ?: state.playbackAyah
                 ?: SuraAyah(state.suraNumber, state.firstAyahOnPage.coerceAtLeast(1))
-              quranEventLogger.logAudioPlayback(
+              quranEventLoggerProvider().logAudioPlayback(
                 QuranEventLogger.AudioPlaybackSource.AYAH,
                 selectedQari,
                 isDualPages,
@@ -2619,7 +2711,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
           null -> {
             val sel = state.selectedStart
             if (sel != null) {
-              quranEventLogger.logAudioPlayback(
+              quranEventLoggerProvider().logAudioPlayback(
                 QuranEventLogger.AudioPlaybackSource.AYAH,
                 currentQariItem(),
                 isDualPages,
@@ -3014,12 +3106,12 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       if (trackerItem != null && iv != null && iv.isLaidOut && iv.width > 0 && iv.height > 0) {
         val derived = trackerItem.getToolBarPosition(ayahPage, start.sura, start.ayah)
         if (derived is SelectionIndicator.SelectedItemPosition) {
-          val overlayLoc = IntArray(2).also { hybridReaderOverlay.getLocationInWindow(it) }
-          val ivLoc = IntArray(2).also { iv.getLocationInWindow(it) }
+          hybridReaderOverlay.getLocationInWindow(tmpOverlayLoc)
+          iv.getLocationInWindow(tmpImageViewLoc)
           return computeSelectedItemOverlayBounds(
             indicator = derived,
-            overlayLocationInWindow = overlayLoc,
-            imageViewLocationInWindow = ivLoc,
+            overlayLocationInWindow = tmpOverlayLoc,
+            imageViewLocationInWindow = tmpImageViewLoc,
             imageViewWidth = iv.width,
             viewPagerTranslationY = viewPager.translationY
           ).takeIf { it.isValidForOverlay(minBottomPx = minBottomPx, maxTopPx = maxTopPx) }
@@ -3028,19 +3120,19 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
 
     if (indicator is SelectionIndicator.SelectedItemPosition && ayahPos == currentPos) {
-      val overlayLoc = IntArray(2)
-      hybridReaderOverlay.getLocationInWindow(overlayLoc)
+      hybridReaderOverlay.getLocationInWindow(tmpOverlayLoc)
       val tracker = resolveCurrentTracker() as? AyahTrackerPresenter
       val imageView = tracker?.getQuranPageImageView(ayahPage)
       if (imageView != null && (!imageView.isLaidOut || imageView.width <= 0 || imageView.height <= 0)) {
         return null
       }
       val ivLoc = imageView?.let { iv ->
-        IntArray(2).also { iv.getLocationInWindow(it) }
+        iv.getLocationInWindow(tmpImageViewLoc)
+        tmpImageViewLoc
       }
       return computeSelectedItemOverlayBounds(
         indicator = indicator,
-        overlayLocationInWindow = overlayLoc,
+        overlayLocationInWindow = tmpOverlayLoc,
         imageViewLocationInWindow = ivLoc,
         imageViewWidth = imageView?.width ?: 0,
         viewPagerTranslationY = viewPager.translationY
@@ -3052,7 +3144,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   private suspend fun loadSingleAyahArabicText(suraAyah: SuraAyah): String? {
     return withContext(Dispatchers.IO) {
-      if (!quranFileUtils.hasArabicSearchDatabase()) {
+      if (!quranFileUtilsProvider().hasArabicSearchDatabase()) {
         return@withContext null
       }
       runCatching {
@@ -3154,4 +3246,124 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       }
     }
   }
+}
+
+private class LazyTranslationsDBAdapter(
+  private val provider: Provider<TranslationsDBAdapter>
+) : TranslationsDBAdapter {
+  private val delegate: TranslationsDBAdapter by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    provider()
+  }
+
+  override fun getTranslations(): Flow<List<LocalTranslation>> = flow {
+    emitAll(delegate.getTranslations())
+  }
+
+  override suspend fun translationsHash(): SparseArray<LocalTranslation> =
+    delegate.translationsHash()
+
+  override suspend fun deleteTranslationByFileName(filename: String) =
+    delegate.deleteTranslationByFileName(filename)
+
+  override suspend fun writeTranslationUpdates(updates: List<TranslationItem>): Boolean =
+    delegate.writeTranslationUpdates(updates)
+}
+
+private class LazyTranslationModel(
+  private val provider: Provider<TranslationModel>
+) : TranslationModel {
+  private val delegate: TranslationModel by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    provider()
+  }
+
+  override suspend fun getArabicFromDatabase(verses: VerseRange): List<QuranText> =
+    delegate.getArabicFromDatabase(verses)
+
+  override suspend fun getTranslationFromDatabase(verses: VerseRange, db: String): List<QuranText> =
+    delegate.getTranslationFromDatabase(verses, db)
+}
+
+private class LazyBookmarksDao(
+  private val provider: Provider<BookmarksDao>,
+  private val activationSignal: CompletableDeferred<Unit>
+) : BookmarksDao {
+  private val delegate: BookmarksDao by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    provider()
+  }
+
+  override val changes: Flow<Unit> = flow {
+    activationSignal.await()
+    val dao = withContext(Dispatchers.IO) { delegate }
+    emitAll(dao.changes)
+  }
+
+  override suspend fun bookmarks(sortOrder: Int): List<Bookmark> =
+    delegate.bookmarks(sortOrder)
+
+  override fun bookmarksFlow(sortOrder: Int): Flow<List<Bookmark>> = flow {
+    emitAll(delegate.bookmarksFlow(sortOrder))
+  }
+
+  override fun bookmarksForPage(page: Int): Flow<List<Bookmark>> = flow {
+    emitAll(delegate.bookmarksForPage(page))
+  }
+
+  override fun collectionsWithBookmarksFlow(): Flow<List<ReadingCollectionBookmarks>> = flow {
+    emitAll(delegate.collectionsWithBookmarksFlow())
+  }
+
+  override suspend fun addCollection(name: String): ReadingCollection =
+    delegate.addCollection(name)
+
+  override suspend fun tags(): List<Tag> = delegate.tags()
+
+  override fun tagsFlow(): Flow<List<Tag>> = flow {
+    emitAll(delegate.tagsFlow())
+  }
+
+  override suspend fun addTag(name: String): String = delegate.addTag(name)
+
+  override suspend fun updateTag(tag: Tag): Boolean = delegate.updateTag(tag)
+
+  override suspend fun removeTags(tags: List<Tag>) = delegate.removeTags(tags)
+
+  override suspend fun getBookmarkTagIds(bookmarkId: String): List<String> =
+    delegate.getBookmarkTagIds(bookmarkId)
+
+  override suspend fun updateBookmarkTags(
+    bookmarkIds: Array<String>,
+    tagIds: Set<String>,
+    deleteNonTagged: Boolean
+  ): Boolean = delegate.updateBookmarkTags(bookmarkIds, tagIds, deleteNonTagged)
+
+  override suspend fun removeBookmarkFromTag(bookmark: Bookmark, tagId: String): Boolean =
+    delegate.removeBookmarkFromTag(bookmark, tagId)
+
+  override suspend fun removeBookmarks(bookmarks: List<Bookmark>) =
+    delegate.removeBookmarks(bookmarks)
+
+  override suspend fun deleteAyahBookmark(suraAyah: SuraAyah): Boolean =
+    delegate.deleteAyahBookmark(suraAyah)
+
+  override suspend fun isSuraAyahBookmarked(suraAyah: SuraAyah): Boolean {
+    activationSignal.complete(Unit)
+    return delegate.isSuraAyahBookmarked(suraAyah)
+  }
+
+  override suspend fun replaceAyahBookmarkCollections(
+    suraAyah: SuraAyah,
+    collectionIds: Set<String>
+  ): Boolean = delegate.replaceAyahBookmarkCollections(suraAyah, collectionIds)
+}
+
+private class LazyRecitationListener(
+  private val provider: () -> AudioBarRecitationListener
+) : AudioBarRecitationListener {
+  override fun onRecitationPressed() = provider().onRecitationPressed()
+  override fun onRecitationLongPressed() = provider().onRecitationLongPressed()
+  override fun onRecitationTranscriptPressed() = provider().onRecitationTranscriptPressed()
+  override fun onHideVersesPressed() = provider().onHideVersesPressed()
+  override fun onEndRecitationSessionPressed() = provider().onEndRecitationSessionPressed()
+  override fun onPlayRecitationPressed() = provider().onPlayRecitationPressed()
+  override fun onPauseRecitationPressed() = provider().onPauseRecitationPressed()
 }

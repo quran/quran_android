@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.VisibleForTesting
+import com.quran.labs.androidquran.common.ui.core.BitmapPoolTrimRegistry
 import java.util.IdentityHashMap
 import java.util.LinkedHashMap
 import java.util.concurrent.Executors
@@ -36,6 +37,12 @@ object PageBitmapRecycler {
   private val recycleScheduler: ScheduledExecutorService by lazy {
     Executors.newSingleThreadScheduledExecutor { runnable ->
       Thread(runnable, "quran-bitmap-recycler").apply { isDaemon = true }
+    }
+  }
+
+  init {
+    BitmapPoolTrimRegistry.register {
+      PageBitmapCache.clear()
     }
   }
 

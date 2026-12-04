@@ -102,10 +102,20 @@ class HybridReaderOverlayView @JvmOverloads constructor(
   private var lastAyahBarDirection: AyahBarPlacementDirection? = null
   private var lastMeasuredTopPillsBottom = -1
   private var lastMeasuredAudioCapsuleTop = -1
-  private var lastFitCacheKey: String? = null
+  private var lastFitVw: Int = -1
+  private var lastFitDensity: Float = -1f
+  private var lastFitFontScale: Float = -1f
+  private var lastFitLocaleTag: String? = null
   private var lastFitMode: Int = -1
   private var appliedFitMode: Int = -1
   private var lastAppliedMaxBarW: Int = -1
+  private var cachedActionPillMeasuredH: Int = -1
+  private var lastPosBounds: AyahOverlayBounds? = null
+  private var lastPosVw: Int = -1
+  private var lastPosVh: Int = -1
+  private var lastPosTopObs: Float = Float.NaN
+  private var lastPosBottomObs: Float = Float.NaN
+  private var lastPosTagText: String? = null
   private lateinit var ayahBarWrapper: LinearLayout
   private lateinit var ayahSelectionTagPill: TextView
   private lateinit var ayahActionPill: LinearLayout
@@ -306,15 +316,35 @@ class HybridReaderOverlayView @JvmOverloads constructor(
   private var controller: HybridReaderController? = null
   private var collectionJob: Job? = null
   private var state = HybridReaderUiState()
-  private var palette = HybridViewPalette.from(AppThemeStyle.BEIGE, false)
+  private var palette = run {
+    val systemDark =
+      (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+    HybridViewPalette.from(AppThemeStyle.current, systemDark, AppThemeStyle.isOledDarkMode)
+  }
   private var lastResolvedStyle: AppThemeStyle? = null
   private var lastResolvedDarkUi: Boolean? = null
   private var lastResolvedOledUi: Boolean? = null
+  private var lastTopChromeVisible: Boolean? = null
+  private var lastCapsuleVisible: Boolean? = null
+  private var lastAyahBarVisible: Boolean? = null
+  private var lastRenderedPageNumber: Int = -1
   private var lastSuraTitleText: String? = null
   private var lastPageNumberText: String? = null
   private var lastAyahTagText: String? = null
   private var lastQariTitleText: String? = null
   private var lastCapsuleMetaText: String? = null
+  private var lastMetaPlayingAyah: SuraAyah? = null
+  private var lastMetaTargetSura: Int = -1
+  private var lastMetaTargetAyah: Int = -1
+  private var lastMetaSuraName: String? = null
+  private var lastCapsuleDownloadMode: Int = 0
+  private var lastRecDownloadMode: Int = 0
+  private var lastRecSubSura: Int = -1
+  private var lastRecSubAyah: Int = -1
+  private var lastRecSpeed: Float = Float.NaN
+  private var lastRecRepeat: Int = Int.MIN_VALUE
+  private var hasAppliedWindowInsets = false
   private var idlePrebuildScheduled = false
   private val idlePrebuildHandler = MessageQueue.IdleHandler {
     if (!isAttachedToWindow) return@IdleHandler false
@@ -760,20 +790,22 @@ class HybridReaderOverlayView @JvmOverloads constructor(
 
     val caretW = dp(14f)
     val caretH = dp(7f)
+    // Build in the common BELOW_AYAH child order so first long-press avoids removeAllViews/addView.
+    lastAyahBarDirection = AyahBarPlacementDirection.BELOW_AYAH
     ayahBarWrapper.addView(ayahCaretTop, LinearLayout.LayoutParams(caretW, caretH))
-    ayahBarWrapper.addView(
-      ayahSelectionTagPill,
-      LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-      ).apply { bottomMargin = dp(6f) }
-    )
     ayahBarWrapper.addView(
       ayahActionPill,
       LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.WRAP_CONTENT,
         LinearLayout.LayoutParams.WRAP_CONTENT
       )
+    )
+    ayahBarWrapper.addView(
+      ayahSelectionTagPill,
+      LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+      ).apply { topMargin = dp(6f) }
     )
     ayahBarWrapper.addView(ayahCaretBottom, LinearLayout.LayoutParams(caretW, caretH))
 
@@ -2275,8 +2307,13 @@ class HybridReaderOverlayView @JvmOverloads constructor(
   }
 
   fun applyWindowInsets(statusTop: Int, navBottom: Int) {
+    if (hasAppliedWindowInsets && statusTop == statusTopPx && navBottom == navBottomPx) {
+      return
+    }
+    hasAppliedWindowInsets = true
     statusTopPx = statusTop
     navBottomPx = navBottom
+    lastPosBounds = null
     topPillsRow.setPadding(dp(12f), statusTop + dp(8f), dp(12f), dp(4f))
     audioCapsuleOuter.setPadding(dp(12f), dp(8f), dp(12f), navBottom + dp(12f))
     val desiredBottom = navBottom + dp(STUDY_SHEET_BOTTOM_INSET_DP)
@@ -2341,18 +2378,24 @@ class HybridReaderOverlayView @JvmOverloads constructor(
 
     // Top Pills
     val showTopChrome = uiState.isChromeVisible
-    HybridViewTokens.animateVisibilityTransition(topPillsRow, showTopChrome, translateYDp = -8f)
+    if (lastTopChromeVisible != showTopChrome) {
+      lastTopChromeVisible = showTopChrome
+      HybridViewTokens.animateVisibilityTransition(topPillsRow, showTopChrome, translateYDp = -8f)
+    }
     if (lastSuraTitleText != uiState.suraName) {
       lastSuraTitleText = uiState.suraName
       suraTitleText.text = uiState.suraName
     }
-    val nextPageText = context.getString(
-      R.string.hybrid_search_page_pill,
-      QuranUtils.getLocalizedNumber(uiState.currentPage)
-    )
-    if (lastPageNumberText != nextPageText) {
-      lastPageNumberText = nextPageText
-      pageNumberText.text = nextPageText
+    if (lastRenderedPageNumber != uiState.currentPage) {
+      lastRenderedPageNumber = uiState.currentPage
+      val nextPageText = context.getString(
+        R.string.hybrid_search_page_pill,
+        QuranUtils.getLocalizedNumber(uiState.currentPage)
+      )
+      if (lastPageNumberText != nextPageText) {
+        lastPageNumberText = nextPageText
+        pageNumberText.text = nextPageText
+      }
     }
     if (lastRenderedPageBookmarked != uiState.isCurrentPageBookmarked) {
       lastRenderedPageBookmarked = uiState.isCurrentPageBookmarked
@@ -2403,29 +2446,38 @@ class HybridReaderOverlayView @JvmOverloads constructor(
       }
       // Anchor margins, gravity (TOP|LEFT), and caret BEFORE revealing ayahBarWrapper so it never flashes top-right.
       updateFloatingAyahBarPosition(validBounds)
-      HybridViewTokens.animateVisibilityTransition(
-        ayahBarWrapper,
-        true,
-        translateYDp = 6f,
-        hiddenVisibility = View.INVISIBLE
-      )
+      if (lastAyahBarVisible != true || ayahBarWrapper.visibility != View.VISIBLE) {
+        lastAyahBarVisible = true
+        HybridViewTokens.animateVisibilityTransition(
+          ayahBarWrapper,
+          true,
+          translateYDp = 6f,
+          hiddenVisibility = View.INVISIBLE
+        )
+      }
     } else if (isAyahBarBuilt) {
-      HybridViewTokens.animateVisibilityTransition(
-        ayahBarWrapper,
-        false,
-        translateYDp = 6f,
-        hiddenVisibility = View.INVISIBLE
-      )
+      if (lastAyahBarVisible != false || ayahBarWrapper.visibility == View.VISIBLE) {
+        lastAyahBarVisible = false
+        HybridViewTokens.animateVisibilityTransition(
+          ayahBarWrapper,
+          false,
+          translateYDp = 6f,
+          hiddenVisibility = View.INVISIBLE
+        )
+      }
     }
 
     // Audio Capsule
     val showCapsule = uiState.isChromeVisible && !uiState.isAnySheetOpen
-    HybridViewTokens.animateVisibilityTransition(
-      audioCapsuleOuter,
-      showCapsule,
-      translateYDp = 12f,
-      hiddenVisibility = View.INVISIBLE
-    )
+    if (lastCapsuleVisible != showCapsule) {
+      lastCapsuleVisible = showCapsule
+      HybridViewTokens.animateVisibilityTransition(
+        audioCapsuleOuter,
+        showCapsule,
+        translateYDp = 12f,
+        hiddenVisibility = View.INVISIBLE
+      )
+    }
     val nextQariTitle = uiState.qariShortName.ifBlank { context.getString(R.string.app_name) }
     if (lastQariTitleText != nextQariTitle) {
       lastQariTitleText = nextQariTitle
@@ -2436,23 +2488,36 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     val idleFallbackAyah = uiState.tafsirState.ayah
       .takeIf { it > 0 && uiState.tafsirState.sura == uiState.suraNumber }
       ?: uiState.firstAyahOnPage.coerceAtLeast(1)
-    val nextCapsuleMeta = if (playingAyah != null) {
-      context.getString(
-        R.string.hybrid_reader_capsule_meta_format,
-        uiState.suraName,
-        QuranUtils.getLocalizedNumber(playingAyah.sura),
-        QuranUtils.getLocalizedNumber(playingAyah.ayah)
-      )
-    } else {
-      context.getString(
-        R.string.hybrid_reader_qari_subtitle_format,
-        QuranUtils.getLocalizedNumber(idleAyah?.sura ?: uiState.suraNumber.coerceAtLeast(1)),
-        QuranUtils.getLocalizedNumber(idleAyah?.ayah ?: idleFallbackAyah)
-      )
-    }
-    if (lastCapsuleMetaText != nextCapsuleMeta) {
-      lastCapsuleMetaText = nextCapsuleMeta
-      capsuleMetaText.text = nextCapsuleMeta
+    val metaTargetSura = playingAyah?.sura ?: idleAyah?.sura ?: uiState.suraNumber.coerceAtLeast(1)
+    val metaTargetAyah = playingAyah?.ayah ?: idleAyah?.ayah ?: idleFallbackAyah
+    val metaSuraKey = if (playingAyah != null) uiState.suraName else null
+    if (lastMetaPlayingAyah != playingAyah ||
+      lastMetaTargetSura != metaTargetSura ||
+      lastMetaTargetAyah != metaTargetAyah ||
+      lastMetaSuraName != metaSuraKey
+    ) {
+      lastMetaPlayingAyah = playingAyah
+      lastMetaTargetSura = metaTargetSura
+      lastMetaTargetAyah = metaTargetAyah
+      lastMetaSuraName = metaSuraKey
+      val nextCapsuleMeta = if (playingAyah != null) {
+        context.getString(
+          R.string.hybrid_reader_capsule_meta_format,
+          uiState.suraName,
+          QuranUtils.getLocalizedNumber(metaTargetSura),
+          QuranUtils.getLocalizedNumber(metaTargetAyah)
+        )
+      } else {
+        context.getString(
+          R.string.hybrid_reader_qari_subtitle_format,
+          QuranUtils.getLocalizedNumber(metaTargetSura),
+          QuranUtils.getLocalizedNumber(metaTargetAyah)
+        )
+      }
+      if (lastCapsuleMetaText != nextCapsuleMeta) {
+        lastCapsuleMetaText = nextCapsuleMeta
+        capsuleMetaText.text = nextCapsuleMeta
+      }
     }
     val isPlaying = uiState.playbackStatus == PlaybackStatus.PLAYING
     if (lastRenderedCapsulePlaying != isPlaying) {
@@ -2464,21 +2529,31 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     }
 
     // Download / Network Prompt banner
-    when {
-      uiState.showNetworkPrompt -> {
-        capsuleDownloadRow.visibility = View.VISIBLE
-        capsuleDownloadText.text = context.getString(R.string.hybrid_reader_download_mobile_prompt)
-        capsuleDownloadAction.text = context.getString(R.string.hybrid_reader_download_allow)
-        capsuleDownloadAction.setOnClickListener { onAllowMobileDownload?.invoke() }
-      }
-      uiState.downloadProgress != null -> {
-        capsuleDownloadRow.visibility = View.VISIBLE
-        capsuleDownloadText.text = context.getString(R.string.hybrid_reader_downloading)
-        capsuleDownloadAction.text = context.getString(R.string.hybrid_reader_download_cancel)
-        capsuleDownloadAction.setOnClickListener { onCancelDownload?.invoke() }
-      }
-      else -> {
-        capsuleDownloadRow.visibility = View.GONE
+    val nextCapsuleDownloadMode = when {
+      uiState.showNetworkPrompt -> 1
+      uiState.downloadProgress != null -> 2
+      else -> 0
+    }
+    if (lastCapsuleDownloadMode != nextCapsuleDownloadMode) {
+      lastCapsuleDownloadMode = nextCapsuleDownloadMode
+      when (nextCapsuleDownloadMode) {
+        1 -> {
+          capsuleDownloadRow.visibility = View.VISIBLE
+          capsuleDownloadText.text = context.getString(R.string.hybrid_reader_download_mobile_prompt)
+          capsuleDownloadAction.text = context.getString(R.string.hybrid_reader_download_allow)
+          capsuleDownloadAction.setOnClickListener { onAllowMobileDownload?.invoke() }
+        }
+        2 -> {
+          capsuleDownloadRow.visibility = View.VISIBLE
+          capsuleDownloadText.text = context.getString(R.string.hybrid_reader_downloading)
+          capsuleDownloadAction.text = context.getString(R.string.hybrid_reader_download_cancel)
+          capsuleDownloadAction.setOnClickListener { onCancelDownload?.invoke() }
+        }
+        else -> {
+          if (capsuleDownloadRow.visibility != View.GONE) {
+            capsuleDownloadRow.visibility = View.GONE
+          }
+        }
       }
     }
 
@@ -2500,11 +2575,15 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     if (uiState.isStudyDrawerOpen) {
       val wasOpen = isStudyDrawerRenderVisible
       ensureStudyDrawerBuilt()
-      studyDrawerScrim.visibility = View.VISIBLE
-      studyDrawerScrim.isClickable = true
+      if (studyDrawerScrim.visibility != View.VISIBLE) {
+        studyDrawerScrim.visibility = View.VISIBLE
+      }
+      if (!studyDrawerScrim.isClickable) {
+        studyDrawerScrim.isClickable = true
+      }
       renderDrawerTabs(uiState, animateHeight = wasOpen)
       animateStudyDrawerVisibility(shouldBeOpen = true)
-    } else if (isStudyDrawerBuilt) {
+    } else if (isStudyDrawerBuilt && (isStudyDrawerRenderVisible || studyDrawerTargetOpen == true || studyDrawerScrim.visibility == View.VISIBLE)) {
       cancelPostOpenTabPrebuilds()
       if (isTafsirPickerVisible) {
         dismissTafsirPicker()
@@ -2512,8 +2591,12 @@ class HybridReaderOverlayView @JvmOverloads constructor(
       if (isTafsirExpanded) {
         resetTafsirExpandedImmediate()
       }
-      studyDrawerScrim.isClickable = false
-      studyDrawerScrim.visibility = View.INVISIBLE
+      if (studyDrawerScrim.isClickable) {
+        studyDrawerScrim.isClickable = false
+      }
+      if (studyDrawerScrim.visibility != View.INVISIBLE) {
+        studyDrawerScrim.visibility = View.INVISIBLE
+      }
       animateStudyDrawerVisibility(shouldBeOpen = false)
     }
 
@@ -2523,13 +2606,21 @@ class HybridReaderOverlayView @JvmOverloads constructor(
         dismissTafsirPicker()
       }
       ensureAppearanceSheetBuilt()
-      appearanceSheetScrim.visibility = View.VISIBLE
-      appearanceSheetScrim.isClickable = true
+      if (appearanceSheetScrim.visibility != View.VISIBLE) {
+        appearanceSheetScrim.visibility = View.VISIBLE
+      }
+      if (!appearanceSheetScrim.isClickable) {
+        appearanceSheetScrim.isClickable = true
+      }
       renderAppearanceSheet(uiState)
       animateAppearanceSheetVisibility(shouldBeOpen = true)
-    } else if (isAppearanceSheetBuilt) {
-      appearanceSheetScrim.isClickable = false
-      appearanceSheetScrim.visibility = View.INVISIBLE
+    } else if (isAppearanceSheetBuilt && (isAppearanceSheetRenderVisible || appearanceSheetTargetOpen == true || appearanceSheetScrim.visibility == View.VISIBLE)) {
+      if (appearanceSheetScrim.isClickable) {
+        appearanceSheetScrim.isClickable = false
+      }
+      if (appearanceSheetScrim.visibility != View.INVISIBLE) {
+        appearanceSheetScrim.visibility = View.INVISIBLE
+      }
       animateAppearanceSheetVisibility(shouldBeOpen = false)
     }
 
@@ -2557,6 +2648,14 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.PLAY, palette.onCta, dp(20f))
     VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.PAUSE, palette.onCta, dp(20f))
     VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.CHECK, palette.onAccent, dp(13f))
+    // Prewarm Floating Ayah Action Bar icons so first long-press avoids 6 synchronous SVG rasterizations.
+    val actionIconSize = dp(15f)
+    VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.PLAY, palette.accent, actionIconSize)
+    VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.TAFSIR, palette.textPrimary, actionIconSize)
+    VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.BOOKMARK, palette.editorialAccent, actionIconSize)
+    VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.BOOKMARK_FILLED, palette.editorialAccent, actionIconSize)
+    VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.COPY, palette.textPrimary, actionIconSize)
+    VectorPathDrawable.prewarmBitmap(HybridArchitecturalIcons.SHARE, palette.textPrimary, actionIconSize)
   }
 
   fun cancelPendingWarmupsOnStop() {
@@ -3447,29 +3546,45 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     }
     val targetAyah = uiState.playbackAyah ?: uiState.selectedStart
     val fallbackAyah = uiState.firstAyahOnPage.coerceAtLeast(1)
-    val qariSub = context.getString(
-      R.string.hybrid_reader_qari_subtitle_format,
-      QuranUtils.getLocalizedNumber(targetAyah?.sura ?: uiState.suraNumber.coerceAtLeast(1)),
-      QuranUtils.getLocalizedNumber(targetAyah?.ayah ?: fallbackAyah)
-    )
-    if (recQariSubtitleText.text != qariSub) {
-      recQariSubtitleText.text = qariSub
+    val subSura = targetAyah?.sura ?: uiState.suraNumber.coerceAtLeast(1)
+    val subAyah = targetAyah?.ayah ?: fallbackAyah
+    if (lastRecSubSura != subSura || lastRecSubAyah != subAyah) {
+      lastRecSubSura = subSura
+      lastRecSubAyah = subAyah
+      val qariSub = context.getString(
+        R.string.hybrid_reader_qari_subtitle_format,
+        QuranUtils.getLocalizedNumber(subSura),
+        QuranUtils.getLocalizedNumber(subAyah)
+      )
+      if (recQariSubtitleText.text != qariSub) {
+        recQariSubtitleText.text = qariSub
+      }
     }
-    when {
-      uiState.showNetworkPrompt -> {
-        recDownloadRow.visibility = View.VISIBLE
-        recDownloadText.text = context.getString(R.string.hybrid_reader_download_mobile_prompt)
-        recDownloadAction.text = context.getString(R.string.hybrid_reader_download_allow)
-        recDownloadAction.setOnClickListener { onAllowMobileDownload?.invoke() }
-      }
-      uiState.downloadProgress != null -> {
-        recDownloadRow.visibility = View.VISIBLE
-        recDownloadText.text = context.getString(R.string.hybrid_reader_downloading)
-        recDownloadAction.text = context.getString(R.string.hybrid_reader_download_cancel)
-        recDownloadAction.setOnClickListener { onCancelDownload?.invoke() }
-      }
-      else -> {
-        recDownloadRow.visibility = View.GONE
+    val nextRecDownloadMode = when {
+      uiState.showNetworkPrompt -> 1
+      uiState.downloadProgress != null -> 2
+      else -> 0
+    }
+    if (lastRecDownloadMode != nextRecDownloadMode) {
+      lastRecDownloadMode = nextRecDownloadMode
+      when (nextRecDownloadMode) {
+        1 -> {
+          recDownloadRow.visibility = View.VISIBLE
+          recDownloadText.text = context.getString(R.string.hybrid_reader_download_mobile_prompt)
+          recDownloadAction.text = context.getString(R.string.hybrid_reader_download_allow)
+          recDownloadAction.setOnClickListener { onAllowMobileDownload?.invoke() }
+        }
+        2 -> {
+          recDownloadRow.visibility = View.VISIBLE
+          recDownloadText.text = context.getString(R.string.hybrid_reader_downloading)
+          recDownloadAction.text = context.getString(R.string.hybrid_reader_download_cancel)
+          recDownloadAction.setOnClickListener { onCancelDownload?.invoke() }
+        }
+        else -> {
+          if (recDownloadRow.visibility != View.GONE) {
+            recDownloadRow.visibility = View.GONE
+          }
+        }
       }
     }
     val isPlaying = uiState.playbackStatus == PlaybackStatus.PLAYING
@@ -3488,27 +3603,33 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     if (recStopBtn.isEnabled != audioActive) {
       recStopBtn.isEnabled = audioActive
     }
-    val speedLabel = context.getString(
-      R.string.hybrid_reader_speed_format,
-      if (uiState.playbackSpeed % 1f == 0f) {
-        uiState.playbackSpeed.toInt().toString()
-      } else {
-        uiState.playbackSpeed.toString()
-      }
-    )
-    if (recSpeedBtn.text != speedLabel) {
-      recSpeedBtn.text = speedLabel
-    }
-    val repeatLabel = when (uiState.repeatCount) {
-      0 -> context.getString(R.string.hybrid_reader_repeat)
-      -1 -> context.getString(R.string.hybrid_reader_repeat_infinite)
-      else -> context.getString(
-        R.string.hybrid_reader_repeat_count_format,
-        QuranUtils.getLocalizedNumber(uiState.repeatCount)
+    if (lastRecSpeed != uiState.playbackSpeed) {
+      lastRecSpeed = uiState.playbackSpeed
+      val speedLabel = context.getString(
+        R.string.hybrid_reader_speed_format,
+        if (uiState.playbackSpeed % 1f == 0f) {
+          uiState.playbackSpeed.toInt().toString()
+        } else {
+          uiState.playbackSpeed.toString()
+        }
       )
+      if (recSpeedBtn.text != speedLabel) {
+        recSpeedBtn.text = speedLabel
+      }
     }
-    if (recRepeatBtn.text != repeatLabel) {
-      recRepeatBtn.text = repeatLabel
+    if (lastRecRepeat != uiState.repeatCount) {
+      lastRecRepeat = uiState.repeatCount
+      val repeatLabel = when (uiState.repeatCount) {
+        0 -> context.getString(R.string.hybrid_reader_repeat)
+        -1 -> context.getString(R.string.hybrid_reader_repeat_infinite)
+        else -> context.getString(
+          R.string.hybrid_reader_repeat_count_format,
+          QuranUtils.getLocalizedNumber(uiState.repeatCount)
+        )
+      }
+      if (recRepeatBtn.text != repeatLabel) {
+        recRepeatBtn.text = repeatLabel
+      }
     }
   }
 
@@ -3590,15 +3711,15 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     }
 
     if (t.loadState == TafsirLoadState.EMPTY) {
-      tafsirBodyCard.visibility = View.GONE
-      tafsirEmptyCard.visibility = View.VISIBLE
+      if (tafsirBodyCard.visibility != View.GONE) tafsirBodyCard.visibility = View.GONE
+      if (tafsirEmptyCard.visibility != View.VISIBLE) tafsirEmptyCard.visibility = View.VISIBLE
       if (isTafsirExpanded) {
         resetTafsirExpandedImmediate()
       }
       updateTafsirOverflowControls(false)
     } else {
-      tafsirEmptyCard.visibility = View.GONE
-      tafsirBodyCard.visibility = View.VISIBLE
+      if (tafsirEmptyCard.visibility != View.GONE) tafsirEmptyCard.visibility = View.GONE
+      if (tafsirBodyCard.visibility != View.VISIBLE) tafsirBodyCard.visibility = View.VISIBLE
       val bodyText = when (t.loadState) {
         TafsirLoadState.LOADING -> context.getString(R.string.hybrid_reader_tafsir_loading)
         else -> t.fullText.ifBlank { context.getString(R.string.hybrid_reader_tafsir_unavailable_ayah) }
@@ -3831,39 +3952,68 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     }
   }
 
-  private fun prewarmFloatingAyahBarMeasure() {
-    if (!isAyahBarBuilt) return
-    val vw = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-    val vh = height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
-    val maxBarW = (vw - dp(24f)).coerceAtLeast(dp(200f))
+  private fun currentConfigLocaleTag(): String {
     val cfg = resources.configuration
-    val dm = resources.displayMetrics
-    val locales = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
       cfg.locales.toLanguageTags()
     } else {
       @Suppress("DEPRECATION")
       cfg.locale?.toLanguageTag().orEmpty()
     }
-    val fitCacheKey = "$vw|${dm.density}|${cfg.fontScale}|$locales"
-    if (lastFitCacheKey != fitCacheKey || lastFitMode < 0) {
-      val unspecW = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-      val atMostH = MeasureSpec.makeMeasureSpec(vh, MeasureSpec.AT_MOST)
-      applyAyahPillFitMode(0, maxBarW)
-      ayahActionPill.measure(unspecW, atMostH)
-      var resolvedMode = 0
-      if (ayahActionPill.measuredWidth > maxBarW) {
-        applyAyahPillFitMode(1, maxBarW)
-        ayahActionPill.measure(unspecW, atMostH)
-        resolvedMode = 1
-        if (ayahActionPill.measuredWidth > maxBarW) {
-          applyAyahPillFitMode(2, maxBarW)
-          ayahActionPill.measure(MeasureSpec.makeMeasureSpec(maxBarW, MeasureSpec.EXACTLY), atMostH)
-          resolvedMode = 2
-        }
-      }
-      lastFitCacheKey = fitCacheKey
-      lastFitMode = resolvedMode
+  }
+
+  private fun ensureAyahPillFitMeasured(vw: Int, vh: Int, maxBarW: Int) {
+    val cfg = resources.configuration
+    val dm = resources.displayMetrics
+    val localeTag = currentConfigLocaleTag()
+    val fitMatches = lastFitMode >= 0 &&
+      lastFitVw == vw &&
+      lastFitDensity == dm.density &&
+      lastFitFontScale == cfg.fontScale &&
+      lastFitLocaleTag == localeTag
+    if (fitMatches && cachedActionPillMeasuredH > 0) {
+      applyAyahPillFitMode(lastFitMode, maxBarW)
+      return
     }
+    val unspecW = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+    val atMostH = MeasureSpec.makeMeasureSpec(vh, MeasureSpec.AT_MOST)
+    if (fitMatches) {
+      applyAyahPillFitMode(lastFitMode, maxBarW)
+      if (lastFitMode == 2) {
+        ayahActionPill.measure(MeasureSpec.makeMeasureSpec(maxBarW, MeasureSpec.EXACTLY), atMostH)
+      } else {
+        ayahActionPill.measure(unspecW, atMostH)
+      }
+      cachedActionPillMeasuredH = ayahActionPill.measuredHeight
+      return
+    }
+    applyAyahPillFitMode(0, maxBarW)
+    ayahActionPill.measure(unspecW, atMostH)
+    var resolvedMode = 0
+    if (ayahActionPill.measuredWidth > maxBarW) {
+      applyAyahPillFitMode(1, maxBarW)
+      ayahActionPill.measure(unspecW, atMostH)
+      resolvedMode = 1
+      if (ayahActionPill.measuredWidth > maxBarW) {
+        applyAyahPillFitMode(2, maxBarW)
+        ayahActionPill.measure(MeasureSpec.makeMeasureSpec(maxBarW, MeasureSpec.EXACTLY), atMostH)
+        resolvedMode = 2
+      }
+    }
+    lastFitVw = vw
+    lastFitDensity = dm.density
+    lastFitFontScale = cfg.fontScale
+    lastFitLocaleTag = localeTag
+    lastFitMode = resolvedMode
+    cachedActionPillMeasuredH = ayahActionPill.measuredHeight
+  }
+
+  private fun prewarmFloatingAyahBarMeasure() {
+    if (!isAyahBarBuilt) return
+    val vw = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+    val vh = height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+    val maxBarW = (vw - dp(24f)).coerceAtLeast(dp(200f))
+    ensureAyahPillFitMeasured(vw, vh, maxBarW)
     ayahSelectionTagPill.measure(
       MeasureSpec.makeMeasureSpec(maxBarW, MeasureSpec.AT_MOST),
       MeasureSpec.makeMeasureSpec(vh, MeasureSpec.AT_MOST)
@@ -3878,53 +4028,6 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     } ?: return
     val vw = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
     val vh = height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
-    val maxBarW = (vw - dp(24f)).coerceAtLeast(dp(200f))
-
-    val cfg = resources.configuration
-    val dm = resources.displayMetrics
-    val locales = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-      cfg.locales.toLanguageTags()
-    } else {
-      @Suppress("DEPRECATION")
-      cfg.locale?.toLanguageTag().orEmpty()
-    }
-    val fitCacheKey = "$vw|${dm.density}|${cfg.fontScale}|$locales"
-    val unspecW = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-    val atMostH = MeasureSpec.makeMeasureSpec(vh, MeasureSpec.AT_MOST)
-
-    val cachedMode = if (lastFitCacheKey == fitCacheKey) lastFitMode else -1
-    if (cachedMode >= 0) {
-      applyAyahPillFitMode(cachedMode, maxBarW)
-      if (cachedMode == 2) {
-        ayahActionPill.measure(MeasureSpec.makeMeasureSpec(maxBarW, MeasureSpec.EXACTLY), atMostH)
-      } else {
-        ayahActionPill.measure(unspecW, atMostH)
-      }
-    } else {
-      applyAyahPillFitMode(0, maxBarW)
-      ayahActionPill.measure(unspecW, atMostH)
-      var resolvedMode = 0
-      if (ayahActionPill.measuredWidth > maxBarW) {
-        applyAyahPillFitMode(1, maxBarW)
-        ayahActionPill.measure(unspecW, atMostH)
-        resolvedMode = 1
-        if (ayahActionPill.measuredWidth > maxBarW) {
-          applyAyahPillFitMode(2, maxBarW)
-          ayahActionPill.measure(MeasureSpec.makeMeasureSpec(maxBarW, MeasureSpec.EXACTLY), atMostH)
-          resolvedMode = 2
-        }
-      }
-      lastFitCacheKey = fitCacheKey
-      lastFitMode = resolvedMode
-    }
-
-    val wrapperWSpec = MeasureSpec.makeMeasureSpec(maxBarW, MeasureSpec.AT_MOST)
-    val wrapperHSpec = MeasureSpec.makeMeasureSpec(vh, MeasureSpec.AT_MOST)
-    ayahSelectionTagPill.visibility = View.VISIBLE
-    ayahSelectionTagPill.measure(wrapperWSpec, wrapperHSpec)
-
-    val pillH = ayahActionPill.measuredHeight.takeIf { it > 0 }?.toFloat() ?: dpF(52f)
-    val tagH = (ayahSelectionTagPill.measuredHeight + dp(6f)).toFloat()
 
     val topObstacleBottomPx = if (topPillsRow.visibility == View.VISIBLE && topPillsRow.bottom > 0) {
       topPillsRow.bottom + dpF(4f)
@@ -3936,6 +4039,31 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     } else {
       (vh - navBottomPx - dpF(80f))
     }
+
+    if (lastPosBounds == bounds &&
+      lastPosVw == vw &&
+      lastPosVh == vh &&
+      lastPosTopObs == topObstacleBottomPx &&
+      lastPosBottomObs == bottomObstacleTopPx &&
+      lastPosTagText == lastAyahTagText
+    ) {
+      return
+    }
+
+    val maxBarW = (vw - dp(24f)).coerceAtLeast(dp(200f))
+    ensureAyahPillFitMeasured(vw, vh, maxBarW)
+
+    val wrapperWSpec = MeasureSpec.makeMeasureSpec(maxBarW, MeasureSpec.AT_MOST)
+    val wrapperHSpec = MeasureSpec.makeMeasureSpec(vh, MeasureSpec.AT_MOST)
+    if (ayahSelectionTagPill.visibility != View.VISIBLE) {
+      ayahSelectionTagPill.visibility = View.VISIBLE
+    }
+    ayahSelectionTagPill.measure(wrapperWSpec, wrapperHSpec)
+
+    val pillH = cachedActionPillMeasuredH.takeIf { it > 0 }?.toFloat()
+      ?: ayahActionPill.measuredHeight.takeIf { it > 0 }?.toFloat()
+      ?: dpF(52f)
+    val tagH = (ayahSelectionTagPill.measuredHeight + dp(6f)).toFloat()
 
     val placement = computeFloatingAyahBarPlacement(
       bounds = bounds,
@@ -3952,9 +4080,18 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     )
 
     val isBelow = placement.direction == AyahBarPlacementDirection.BELOW_AYAH
-    ayahSelectionTagPill.visibility = if (placement.showSelectionTag) View.VISIBLE else View.GONE
-    ayahCaretTop.visibility = if (isBelow) View.VISIBLE else View.GONE
-    ayahCaretBottom.visibility = if (isBelow) View.GONE else View.VISIBLE
+    val targetTagVis = if (placement.showSelectionTag) View.VISIBLE else View.GONE
+    if (ayahSelectionTagPill.visibility != targetTagVis) {
+      ayahSelectionTagPill.visibility = targetTagVis
+    }
+    val targetTopCaretVis = if (isBelow) View.VISIBLE else View.GONE
+    if (ayahCaretTop.visibility != targetTopCaretVis) {
+      ayahCaretTop.visibility = targetTopCaretVis
+    }
+    val targetBotCaretVis = if (isBelow) View.GONE else View.VISIBLE
+    if (ayahCaretBottom.visibility != targetBotCaretVis) {
+      ayahCaretBottom.visibility = targetBotCaretVis
+    }
     reorderAyahBarChildren(placement.direction)
     ayahBarWrapper.measure(wrapperWSpec, wrapperHSpec)
 
@@ -3981,6 +4118,12 @@ class HybridReaderOverlayView @JvmOverloads constructor(
 
     lastMeasuredTopPillsBottom = topPillsRow.bottom
     lastMeasuredAudioCapsuleTop = audioCapsuleOuter.top
+    lastPosBounds = bounds
+    lastPosVw = vw
+    lastPosVh = vh
+    lastPosTopObs = topObstacleBottomPx
+    lastPosBottomObs = bottomObstacleTopPx
+    lastPosTagText = lastAyahTagText
 
     val lp = ayahBarWrapper.layoutParams as LayoutParams
     if (lp.gravity != (Gravity.TOP or Gravity.LEFT) ||
@@ -4534,6 +4677,10 @@ class HybridReaderOverlayView @JvmOverloads constructor(
     cancelPostOpenTabPrebuilds()
     progressTickActive = false
     progressHandler.removeCallbacks(progressRunnable)
+    lastTopChromeVisible = null
+    lastCapsuleVisible = null
+    lastAyahBarVisible = null
+    lastPosBounds = null
     HybridViewTokens.snapPendingVisibility(topPillsRow)
     HybridViewTokens.snapPendingVisibility(audioCapsuleOuter, hiddenVisibility = View.INVISIBLE)
     HybridViewTokens.resetApplePressFeedback(backButton)

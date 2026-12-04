@@ -6,6 +6,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.ClipDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
+import android.os.Build
+import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
@@ -18,6 +20,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -30,9 +33,12 @@ import com.quran.labs.androidquran.hybrid.ui.HybridViewTokens
 import com.quran.labs.androidquran.hybrid.ui.RubElHizbView
 import com.quran.labs.androidquran.hybrid.ui.VectorPathDrawable
 import com.quran.labs.androidquran.util.QuranUtils
+import java.util.Locale
+import kotlin.math.max
 
 sealed interface HybridIndexRow {
   val stableKey: String
+  val stableId: Long
 
   data class Hero(
     val dailyWird: DailyWirdState,
@@ -40,30 +46,35 @@ sealed interface HybridIndexRow {
     val lastJuz: Int
   ) : HybridIndexRow {
     override val stableKey: String = "hero_wird"
+    override val stableId: Long = 1L shl 56
   }
 
   data class SegmentBar(
     val selectedSegment: HubIndexSegment
   ) : HybridIndexRow {
     override val stableKey: String = "segment_bar"
+    override val stableId: Long = 2L shl 56
   }
 
   data class SurahRow(
     val item: SuraIndexItem
   ) : HybridIndexRow {
     override val stableKey: String = "sura_${item.sura}"
+    override val stableId: Long = (3L shl 56) or item.sura.toLong()
   }
 
   data class JuzRow(
     val item: JuzIndexItem
   ) : HybridIndexRow {
     override val stableKey: String = "juz_${item.juz}"
+    override val stableId: Long = (4L shl 56) or item.juz.toLong()
   }
 
   data class HizbRow(
     val item: HizbIndexItem
   ) : HybridIndexRow {
     override val stableKey: String = "hizb_${item.hizb}"
+    override val stableId: Long = (5L shl 56) or item.hizb.toLong()
   }
 }
 
@@ -74,46 +85,105 @@ class HybridIndexAdapter(
   private val onOpenPage: (Int) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+  private class SingleArgTemplate(
+    private val prefix: String,
+    private val suffix: String
+  ) {
+    fun format(arg: String): String = when {
+      suffix.isEmpty() -> prefix + arg
+      prefix.isEmpty() -> arg + suffix
+      else -> prefix + arg + suffix
+    }
+
+    companion object {
+      private const val SENTINEL = "\u0000"
+      fun from(context: Context, @StringRes resId: Int): SingleArgTemplate {
+        val rendered = context.getString(resId, SENTINEL)
+        val idx = rendered.indexOf(SENTINEL)
+        return if (idx >= 0) {
+          SingleArgTemplate(rendered.substring(0, idx), rendered.substring(idx + 1))
+        } else {
+          SingleArgTemplate(rendered, "")
+        }
+      }
+    }
+  }
+
   private var palette: HybridViewPalette? = null
   private var rows: List<HybridIndexRow> = emptyList()
   private var currentSegment: HubIndexSegment? = null
-  private var cachedLabelLocaleTag: String? = null
+  private var cachedLabelLocale: Locale? = null
+  private var cachedResourcesId: Int = 0
+  private var pagePillTemplate: SingleArgTemplate? = null
+  private var juzTitleTemplate: SingleArgTemplate? = null
+  private var hizbTitleTemplate: SingleArgTemplate? = null
   private val pagePillLabelCache = SparseArray<String>(128)
   private val juzTitleLabelCache = SparseArray<String>(32)
   private val hizbTitleLabelCache = SparseArray<String>(64)
+  private val hizbSubtitleCache = SparseArray<String>(64)
+
+  init {
+    setHasStableIds(true)
+  }
+
+  override fun getItemId(position: Int): Long = rows[position].stableId
 
   private fun ensureLabelCacheLocale(context: Context) {
-    val localeTag = context.resources.configuration.locales[0]?.toLanguageTag() ?: ""
-    if (localeTag != cachedLabelLocaleTag) {
-      cachedLabelLocaleTag = localeTag
+    val resources = context.resources
+    val resId = System.identityHashCode(resources)
+    val locale = resources.configuration.locales[0]
+    if (resId != cachedResourcesId || locale != cachedLabelLocale) {
+      cachedResourcesId = resId
+      cachedLabelLocale = locale
+      pagePillTemplate = null
+      juzTitleTemplate = null
+      hizbTitleTemplate = null
       pagePillLabelCache.clear()
       juzTitleLabelCache.clear()
       hizbTitleLabelCache.clear()
+      hizbSubtitleCache.clear()
     }
   }
 
   private fun getCachedPagePillLabel(context: Context, page: Int): String {
     ensureLabelCacheLocale(context)
-    return pagePillLabelCache.get(page) ?: context.getString(
-      R.string.hybrid_hub_page_pill_format,
-      QuranUtils.getLocalizedNumber(page)
-    ).also { pagePillLabelCache.put(page, it) }
+    return pagePillLabelCache.get(page) ?: run {
+      val tmpl = pagePillTemplate ?: SingleArgTemplate.from(
+        context,
+        R.string.hybrid_hub_page_pill_format
+      ).also { pagePillTemplate = it }
+      tmpl.format(QuranUtils.getLocalizedNumber(page)).also { pagePillLabelCache.put(page, it) }
+    }
   }
 
   private fun getCachedJuzLabel(context: Context, juz: Int): String {
     ensureLabelCacheLocale(context)
-    return juzTitleLabelCache.get(juz) ?: context.getString(
-      R.string.hybrid_hub_juz_format,
-      QuranUtils.getLocalizedNumber(juz)
-    ).also { juzTitleLabelCache.put(juz, it) }
+    return juzTitleLabelCache.get(juz) ?: run {
+      val tmpl = juzTitleTemplate ?: SingleArgTemplate.from(
+        context,
+        R.string.hybrid_hub_juz_format
+      ).also { juzTitleTemplate = it }
+      tmpl.format(QuranUtils.getLocalizedNumber(juz)).also { juzTitleLabelCache.put(juz, it) }
+    }
   }
 
   private fun getCachedHizbLabel(context: Context, hizb: Int): String {
     ensureLabelCacheLocale(context)
-    return hizbTitleLabelCache.get(hizb) ?: context.getString(
-      R.string.hybrid_hub_hizb_format,
-      QuranUtils.getLocalizedNumber(hizb)
-    ).also { hizbTitleLabelCache.put(hizb, it) }
+    return hizbTitleLabelCache.get(hizb) ?: run {
+      val tmpl = hizbTitleTemplate ?: SingleArgTemplate.from(
+        context,
+        R.string.hybrid_hub_hizb_format
+      ).also { hizbTitleTemplate = it }
+      tmpl.format(QuranUtils.getLocalizedNumber(hizb)).also { hizbTitleLabelCache.put(hizb, it) }
+    }
+  }
+
+  private fun getCachedHizbSubtitle(context: Context, item: HizbIndexItem): String {
+    ensureLabelCacheLocale(context)
+    return hizbSubtitleCache.get(item.hizb) ?: run {
+      val juzLabel = getCachedJuzLabel(context, item.juz)
+      "$juzLabel — ${item.startSuraName}".also { hizbSubtitleCache.put(item.hizb, it) }
+    }
   }
 
   fun submitRows(newRows: List<HybridIndexRow>, segment: HubIndexSegment) {
@@ -305,6 +375,7 @@ class HybridIndexAdapter(
     }
 
     private var lastPalette: HybridViewPalette? = null
+    private var lastBoundRow: HybridIndexRow.Hero? = null
     private val ctaBgDrawable = HybridViewTokens.lightweightPressRoundedDrawable(
       fillColor = initialPalette.ctaBackground,
       radiusPx = pillRadiusPx,
@@ -391,8 +462,11 @@ class HybridIndexAdapter(
     }
 
     fun bind(row: HybridIndexRow.Hero, palette: HybridViewPalette) {
+      val paletteChanged = lastPalette != palette
+      if (!paletteChanged && lastBoundRow == row) return
+      lastBoundRow = row
       val ctx = card.context
-      if (lastPalette != palette) {
+      if (paletteChanged) {
         lastPalette = palette
         card.background = HybridViewTokens.floatingSurfaceDrawable(
           fillColor = palette.cardSurface,
@@ -504,6 +578,7 @@ class HybridIndexAdapter(
     private val strokePx = HybridViewTokens.dp(context, 1f)
     private var lastPalette: HybridViewPalette? = null
     private var lastSegment: HubIndexSegment? = null
+    private var selectedTabBg: LayerDrawable? = null
 
     init {
       val items = listOf(
@@ -559,7 +634,16 @@ class HybridIndexAdapter(
           borderColor = palette.cardHairlineBorder,
           radiusPx = railRadius
         )
+        selectedTabBg = HybridViewTokens.floatingSurfaceDrawable(
+          fillColor = palette.surfaceElevated,
+          borderColor = palette.cardHairlineBorder,
+          specularTopColor = palette.glassRimHighlight,
+          strokeWidthPx = strokePx,
+          radiusPx = railRadius
+        )
       }
+      // Detach selectedTabBg from any previously selected tab BEFORE attaching to the newly
+      // selected tab so View.setBackgroundDrawable doesn't clear selectedTabBg's callback.
       tabs.forEach { (segment, tv) ->
         val selected = segment == row.selectedSegment
         tv.isSelected = selected
@@ -569,22 +653,7 @@ class HybridIndexAdapter(
         if (paletteChanged) {
           inactiveBg.setPressColor(palette.ripple)
         }
-        if (selected) {
-          tv.background = HybridViewTokens.floatingSurfaceDrawable(
-            fillColor = palette.surfaceElevated,
-            borderColor = palette.cardHairlineBorder,
-            specularTopColor = palette.glassRimHighlight,
-            strokeWidthPx = strokePx,
-            radiusPx = railRadius
-          )
-          HybridViewTokens.applyZLayerFloatation(
-            view = tv,
-            zLevel = 2,
-            isDark = palette.isDark,
-            shadowTintColor = palette.shadowTint,
-            radiusPx = railRadius
-          )
-        } else {
+        if (!selected) {
           tv.background = inactiveBg
           HybridViewTokens.applyZLayerFloatation(
             view = tv,
@@ -595,38 +664,162 @@ class HybridIndexAdapter(
           )
         }
       }
+      tabs[row.selectedSegment]?.let { selectedTv ->
+        selectedTv.background = selectedTabBg
+        HybridViewTokens.applyZLayerFloatation(
+          view = selectedTv,
+          zLevel = 2,
+          isDark = palette.isDark,
+          shadowTintColor = palette.shadowTint,
+          radiusPx = railRadius
+        )
+      }
+    }
+  }
+
+  /**
+   * Flat 4-child single-pass [ViewGroup] replacing nested weighted [LinearLayout]s for
+   * Surah/Juz/Hizb index cards, eliminating 1 ViewGroup + 1 RenderNode per visible card
+   * and double-pass weighted measurement while keeping exact visual & child-index parity
+   * (`[medallion, titleView, subtitleView, pagePill]`).
+   */
+  private class MedallionCardLayout(context: Context) : ViewGroup(context) {
+    private val padH = HybridViewTokens.dp(context, 14f)
+    private val padV = HybridViewTokens.dp(context, 12f)
+    private val textMarginStart = HybridViewTokens.dp(context, 12f)
+    private val textMarginEnd = HybridViewTokens.dp(context, 8f)
+    private val subtitleTopGap = HybridViewTokens.dp(context, 2f)
+
+    lateinit var medallion: RubElHizbView
+    lateinit var titleView: TextView
+    lateinit var subtitleView: TextView
+    lateinit var pagePill: TextView
+
+    private var cachedMedallionSize = -1
+
+    init {
+      layoutDirection = View.LAYOUT_DIRECTION_RTL
+      setPadding(padH, padV, padH, padV)
+      isClickable = true
+      isFocusable = true
+    }
+
+    override fun hasOverlappingRendering(): Boolean = false
+
+    fun attachChildren(
+      medallion: RubElHizbView,
+      titleView: TextView,
+      subtitleView: TextView,
+      pagePill: TextView
+    ) {
+      this.medallion = medallion
+      this.titleView = titleView
+      this.subtitleView = subtitleView
+      this.pagePill = pagePill
+      addView(medallion)
+      addView(titleView)
+      addView(subtitleView)
+      addView(pagePill)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+      val totalW = MeasureSpec.getSize(widthMeasureSpec)
+      val availW = (totalW - padH * 2).coerceAtLeast(0)
+      val unspec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+      val atMostW = MeasureSpec.makeMeasureSpec(availW, MeasureSpec.AT_MOST)
+
+      if (cachedMedallionSize <= 0 || medallion.measuredWidth <= 0 || medallion.isLayoutRequested) {
+        medallion.measure(atMostW, unspec)
+        cachedMedallionSize = medallion.measuredWidth
+      }
+      val medW = cachedMedallionSize
+      val medH = medallion.measuredHeight
+
+      pagePill.measure(atMostW, unspec)
+      val pillW = pagePill.measuredWidth
+      val pillH = pagePill.measuredHeight
+
+      val textW = (availW - medW - textMarginStart - textMarginEnd - pillW).coerceAtLeast(0)
+      val exactTextW = MeasureSpec.makeMeasureSpec(textW, MeasureSpec.EXACTLY)
+      titleView.measure(exactTextW, unspec)
+      subtitleView.measure(exactTextW, unspec)
+
+      val textStackH = titleView.measuredHeight + subtitleTopGap + subtitleView.measuredHeight
+      val contentH = max(medH, max(textStackH, pillH))
+      val totalH = padV * 2 + contentH
+      setMeasuredDimension(totalW, resolveSize(totalH, heightMeasureSpec))
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+      val totalW = r - l
+      val totalH = b - t
+      val contentLeft = padH
+      val contentRight = totalW - padH
+      val contentH = (totalH - padV * 2).coerceAtLeast(0)
+      val isRtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+      val medW = medallion.measuredWidth
+      val medH = medallion.measuredHeight
+      val medTop = padV + (contentH - medH) / 2
+
+      val pillW = pagePill.measuredWidth
+      val pillH = pagePill.measuredHeight
+      val pillTop = padV + (contentH - pillH) / 2
+
+      val titleH = titleView.measuredHeight
+      val subH = subtitleView.measuredHeight
+      val textStackH = titleH + subtitleTopGap + subH
+      val textTop = padV + (contentH - textStackH) / 2
+
+      val textLeft: Int
+      val textRight: Int
+      if (isRtl) {
+        medallion.layout(contentRight - medW, medTop, contentRight, medTop + medH)
+        pagePill.layout(contentLeft, pillTop, contentLeft + pillW, pillTop + pillH)
+        textLeft = contentLeft + pillW + textMarginEnd
+        textRight = (contentRight - medW - textMarginStart).coerceAtLeast(textLeft)
+      } else {
+        medallion.layout(contentLeft, medTop, contentLeft + medW, medTop + medH)
+        pagePill.layout(contentRight - pillW, pillTop, contentRight, pillTop + pillH)
+        textLeft = contentLeft + medW + textMarginStart
+        textRight = (contentRight - pillW - textMarginEnd).coerceAtLeast(textLeft)
+      }
+
+      titleView.layout(textLeft, textTop, textRight, textTop + titleH)
+      val subTop = textTop + titleH + subtitleTopGap
+      subtitleView.layout(textLeft, subTop, textRight, subTop + subH)
     }
   }
 
   private open inner class MedallionCardViewHolder(
     context: Context
   ) : RecyclerView.ViewHolder(
-    object : LinearLayout(context) {
-      override fun hasOverlappingRendering(): Boolean = false
-    }.apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER_VERTICAL
-      layoutDirection = View.LAYOUT_DIRECTION_RTL
-      val ph = HybridViewTokens.dp(context, 14f)
-      val pv = HybridViewTokens.dp(context, 12f)
-      setPadding(ph, pv, ph, pv)
-      isClickable = true
-      isFocusable = true
+    MedallionCardLayout(context).apply {
       layoutParams = rowLayoutParams(context, bottomDp = 8f)
     }
   ) {
-    protected val card = itemView as LinearLayout
+    protected val card = itemView as MedallionCardLayout
     protected val medallion = RubElHizbView(context).apply { setSizeDp(38f) }
     protected val titleView = TextView(context).apply {
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
       setTypeface(Typeface.DEFAULT, Typeface.BOLD)
       maxLines = 1
       ellipsize = TextUtils.TruncateAt.END
+      textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+      }
     }
     protected val subtitleView = TextView(context).apply {
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
       maxLines = 1
       ellipsize = TextUtils.TruncateAt.END
+      textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+      }
     }
     protected val pagePill = TextView(context).apply {
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
@@ -635,6 +828,10 @@ class HybridIndexAdapter(
       val ph = HybridViewTokens.dp(context, 10f)
       val pv = HybridViewTokens.dp(context, 4f)
       setPadding(ph, pv, ph, pv)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+      }
     }
 
     private val strokePx = HybridViewTokens.dp(context, 1f)
@@ -658,26 +855,12 @@ class HybridIndexAdapter(
       card.setOnClickListener { onOpenPage(boundPage) }
       HybridViewTokens.attachApplePressFeedback(card, 0.985f)
       pagePill.background = pagePillBg
-      card.addView(medallion)
-      val textCol = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(titleView)
-        addView(
-          subtitleView,
-          LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-          ).apply { topMargin = HybridViewTokens.dp(context, 2f) }
-        )
-      }
-      card.addView(
-        textCol,
-        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-          marginStart = HybridViewTokens.dp(context, 12f)
-          marginEnd = HybridViewTokens.dp(context, 8f)
-        }
+      card.attachChildren(
+        medallion = medallion,
+        titleView = titleView,
+        subtitleView = subtitleView,
+        pagePill = pagePill
       )
-      card.addView(pagePill)
     }
 
     protected fun bindCommon(
@@ -709,9 +892,16 @@ class HybridIndexAdapter(
       }
 
       medallion.setNumber(number)
-      titleView.text = title
-      subtitleView.text = subtitle
-      pagePill.text = getCachedPagePillLabel(ctx, page)
+      if (titleView.text != title) {
+        titleView.text = title
+      }
+      if (subtitleView.text != subtitle) {
+        subtitleView.text = subtitle
+      }
+      val pageLabel = getCachedPagePillLabel(ctx, page)
+      if (pagePill.text != pageLabel) {
+        pagePill.text = pageLabel
+      }
     }
   }
 
@@ -736,17 +926,17 @@ class HybridIndexAdapter(
       val item = row.item
       val ctx = card.context
       val title = getCachedHizbLabel(ctx, item.hizb)
-      val juzLabel = getCachedJuzLabel(ctx, item.juz)
-      bindCommon(item.hizb, title, "$juzLabel — ${item.startSuraName}", item.startPage, palette)
+      val subtitle = getCachedHizbSubtitle(ctx, item)
+      bindCommon(item.hizb, title, subtitle, item.startPage, palette)
     }
   }
 
   companion object {
     private const val TYPE_HERO = 1
     private const val TYPE_SEGMENT_BAR = 2
-    private const val TYPE_SURA = 3
-    private const val TYPE_JUZ = 4
-    private const val TYPE_HIZB = 5
+    internal const val TYPE_SURA = 3
+    internal const val TYPE_JUZ = 4
+    internal const val TYPE_HIZB = 5
 
     private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<HybridIndexRow>() {
       override fun areItemsTheSame(oldItem: HybridIndexRow, newItem: HybridIndexRow): Boolean {

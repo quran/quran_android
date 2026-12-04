@@ -14,6 +14,7 @@ import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.LruCache
+import android.util.SparseArray
 import android.util.TypedValue
 import androidx.annotation.ColorInt
 import androidx.compose.ui.graphics.Color
@@ -54,6 +55,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.ceil
@@ -160,6 +162,7 @@ class HybridSearchEngine internal constructor(
   private val staticLayoutCache = LruCache<Int, StaticLayout>(STATIC_LAYOUT_CACHE_SIZE)
   private val refLayoutCache = LruCache<Int, StaticLayout>(REF_LAYOUT_CACHE_SIZE)
   private val pagePillLayoutCache = LruCache<Long, StaticLayout>(PAGE_PILL_LAYOUT_CACHE_SIZE)
+  private val tafsirLayoutCache = LruCache<String, StaticLayout>(TAFSIR_LAYOUT_CACHE_SIZE)
 
   @Volatile
   private var staticLayoutConfigSig: String = ""
@@ -168,7 +171,112 @@ class HybridSearchEngine internal constructor(
   private var staticLayoutCacheGen: Long = -1L
 
   @Volatile
+  private var tafsirLayoutCacheGen: Long = -1L
+
+  @Volatile
   private var measuredAvailWidthPx: Int = 0
+
+  private class SingleArgTemplate(val prefix: String, val suffix: String) {
+    fun format(arg: String): String =
+      StringBuilder(prefix.length + arg.length + suffix.length)
+        .append(prefix)
+        .append(arg)
+        .append(suffix)
+        .toString()
+  }
+
+  private class TwoArgTemplate(
+    val prefix: String,
+    val middle: String,
+    val suffix: String,
+    val firstIsArg1: Boolean
+  ) {
+    fun format(arg1: String, arg2: String): String {
+      val a = if (firstIsArg1) arg1 else arg2
+      val b = if (firstIsArg1) arg2 else arg1
+      return StringBuilder(prefix.length + a.length + middle.length + b.length + suffix.length)
+        .append(prefix)
+        .append(a)
+        .append(middle)
+        .append(b)
+        .append(suffix)
+        .toString()
+    }
+  }
+
+  private val labelCacheLock = Any()
+  private var labelCacheLocaleSig: String = ""
+  private var pagePillTemplate: SingleArgTemplate? = null
+  private var suraAyahHeaderTemplate: TwoArgTemplate? = null
+  private val pageLabelCache = SparseArray<String>(64)
+
+  private fun ensureLabelTemplatesLocked() {
+    val sig = "${context.resources.configuration.locales.toLanguageTags()}|" +
+      "${Locale.getDefault().toLanguageTag()}|${QuranUtils.getLocalizedNumber(1)}"
+    if (labelCacheLocaleSig == sig) return
+    labelCacheLocaleSig = sig
+    pageLabelCache.clear()
+
+    val pageSample = context.getString(R.string.hybrid_search_page_pill, TEMPLATE_SENTINEL_1)
+    val pageIdx = pageSample.indexOf(TEMPLATE_SENTINEL_1)
+    pagePillTemplate = if (pageIdx >= 0) {
+      SingleArgTemplate(
+        prefix = pageSample.substring(0, pageIdx),
+        suffix = pageSample.substring(pageIdx + TEMPLATE_SENTINEL_1.length)
+      )
+    } else {
+      null
+    }
+
+    val headerSample = context.getString(
+      R.string.hybrid_search_sura_ayah_header,
+      TEMPLATE_SENTINEL_1,
+      TEMPLATE_SENTINEL_2
+    )
+    val idx1 = headerSample.indexOf(TEMPLATE_SENTINEL_1)
+    val idx2 = headerSample.indexOf(TEMPLATE_SENTINEL_2)
+    suraAyahHeaderTemplate = if (idx1 >= 0 && idx2 >= 0) {
+      if (idx1 < idx2) {
+        TwoArgTemplate(
+          prefix = headerSample.substring(0, idx1),
+          middle = headerSample.substring(idx1 + TEMPLATE_SENTINEL_1.length, idx2),
+          suffix = headerSample.substring(idx2 + TEMPLATE_SENTINEL_2.length),
+          firstIsArg1 = true
+        )
+      } else {
+        TwoArgTemplate(
+          prefix = headerSample.substring(0, idx2),
+          middle = headerSample.substring(idx2 + TEMPLATE_SENTINEL_2.length, idx1),
+          suffix = headerSample.substring(idx1 + TEMPLATE_SENTINEL_1.length),
+          firstIsArg1 = false
+        )
+      }
+    } else {
+      null
+    }
+  }
+
+  private fun formatPagePillLabel(page: Int): String {
+    synchronized(labelCacheLock) {
+      ensureLabelTemplatesLocked()
+      pageLabelCache.get(page)?.let { return it }
+      val num = QuranUtils.getLocalizedNumber(page)
+      val formatted = pagePillTemplate?.format(num)
+        ?: context.getString(R.string.hybrid_search_page_pill, num)
+      pageLabelCache.put(page, formatted)
+      return formatted
+    }
+  }
+
+  private fun formatSuraAyahHeaderLabel(suraName: String, ayah: Int): String {
+    val num = QuranUtils.getLocalizedNumber(ayah)
+    val template = synchronized(labelCacheLock) {
+      ensureLabelTemplatesLocked()
+      suraAyahHeaderTemplate
+    }
+    return template?.format(suraName, num)
+      ?: context.getString(R.string.hybrid_search_sura_ayah_header, suraName, num)
+  }
 
   private data class ResolvedPaletteColors(
     val highlightColor: Color,
@@ -255,6 +363,12 @@ class HybridSearchEngine internal constructor(
     }
   }
 
+  fun getCachedTafsirStaticLayout(stableKey: String): StaticLayout? {
+    return synchronized(tafsirLayoutCache) {
+      tafsirLayoutCache.get(stableKey)
+    }
+  }
+
   fun clearStaticLayoutCache() {
     synchronized(staticLayoutCache) {
       staticLayoutCache.evictAll()
@@ -266,6 +380,10 @@ class HybridSearchEngine internal constructor(
     synchronized(pagePillLayoutCache) {
       pagePillLayoutCache.evictAll()
     }
+    synchronized(tafsirLayoutCache) {
+      tafsirLayoutCache.evictAll()
+      tafsirLayoutCacheGen = -1L
+    }
   }
 
   private fun resetVerseStaticLayoutCacheForGeneration(gen: Long) {
@@ -273,6 +391,15 @@ class HybridSearchEngine internal constructor(
       if (staticLayoutCacheGen != gen) {
         staticLayoutCache.evictAll()
         staticLayoutCacheGen = gen
+      }
+    }
+  }
+
+  private fun resetTafsirStaticLayoutCacheForGeneration(gen: Long) {
+    synchronized(tafsirLayoutCache) {
+      if (tafsirLayoutCacheGen != gen) {
+        tafsirLayoutCache.evictAll()
+        tafsirLayoutCacheGen = gen
       }
     }
   }
@@ -287,6 +414,9 @@ class HybridSearchEngine internal constructor(
       }
       synchronized(refLayoutCache) {
         refLayoutCache.evictAll()
+      }
+      synchronized(tafsirLayoutCache) {
+        tafsirLayoutCache.evictAll()
       }
     }
   }
@@ -306,6 +436,12 @@ class HybridSearchEngine internal constructor(
   internal fun pagePillLayoutCacheCountForTest(): Int {
     return synchronized(pagePillLayoutCache) {
       pagePillLayoutCache.size()
+    }
+  }
+
+  internal fun tafsirLayoutCacheCountForTest(): Int {
+    return synchronized(tafsirLayoutCache) {
+      tafsirLayoutCache.size()
     }
   }
 
@@ -348,6 +484,7 @@ class HybridSearchEngine internal constructor(
         staticLayoutCache.evictAll()
         synchronized(refLayoutCache) { refLayoutCache.evictAll() }
         synchronized(pagePillLayoutCache) { pagePillLayoutCache.evictAll() }
+        synchronized(tafsirLayoutCache) { tafsirLayoutCache.evictAll() }
         staticLayoutConfigSig = configSig
       }
       if (staticLayoutCacheGen != gen) {
@@ -417,10 +554,7 @@ class HybridSearchEngine internal constructor(
         val pillKey = pagePillLayoutKey(page, paletteColors.pillSecondaryArgb)
         pillLayout = synchronized(pagePillLayoutCache) { pagePillLayoutCache.get(pillKey) }
         if (pillLayout == null || pillLayout.width > maxPillTextW) {
-          val pageLabel = context.getString(
-            R.string.hybrid_search_page_pill,
-            QuranUtils.getLocalizedNumber(page)
-          )
+          val pageLabel = formatPagePillLabel(page)
           val desiredPillW = ceil(Layout.getDesiredWidth(pageLabel, pagePillPaint).toDouble())
             .toInt()
             .coerceIn(0, maxPillTextW)
@@ -447,11 +581,7 @@ class HybridSearchEngine internal constructor(
       val existingRef = synchronized(refLayoutCache) { refLayoutCache.get(key) }
       if ((existingRef == null || existingRef.width > refMaxW) && refMaxW > 0) {
         val suraName = quranDisplayData.getSuraName(context, sura, wantPrefix = false)
-        val ayahRefLabel = context.getString(
-          R.string.hybrid_search_sura_ayah_header,
-          suraName,
-          QuranUtils.getLocalizedNumber(ayah)
-        )
+        val ayahRefLabel = formatSuraAyahHeaderLabel(suraName, ayah)
         val desiredRefW = ceil(Layout.getDesiredWidth(ayahRefLabel, refPaint).toDouble())
           .toInt()
           .coerceIn(0, refMaxW)
@@ -540,6 +670,7 @@ class HybridSearchEngine internal constructor(
         staticLayoutCache.evictAll()
         synchronized(refLayoutCache) { refLayoutCache.evictAll() }
         synchronized(pagePillLayoutCache) { pagePillLayoutCache.evictAll() }
+        synchronized(tafsirLayoutCache) { tafsirLayoutCache.evictAll() }
         staticLayoutConfigSig = configSig
       }
       if (staticLayoutCacheGen != gen) {
@@ -679,6 +810,105 @@ class HybridSearchEngine internal constructor(
     }.getOrNull()
   }
 
+  private fun prebuildTafsirStaticLayouts(
+    hits: List<TafsirSearchHit>,
+    highlightColorArgb: Int,
+    highlightBgArgb: Int,
+    gen: Long,
+    startIndex: Int = 0,
+    endIndex: Int = hits.size
+  ) {
+    if (hits.isEmpty()) return
+    val clampedStart = startIndex.coerceIn(0, hits.size)
+    val clampedEnd = endIndex.coerceIn(clampedStart, hits.size)
+    if (clampedEnd <= clampedStart) return
+    val availW = expectedAvailWidthPx()
+    if (availW <= 0) return
+
+    val dm = context.resources.displayMetrics
+    val fontScale = context.resources.configuration.fontScale
+    val uthmaniTf = NativeUthmaniTypefaceCache.get(context)
+    val paletteColors = resolvePaletteColors()
+    val configSig = "$availW|${dm.density}|$fontScale|$highlightColorArgb|$highlightBgArgb|" +
+      "${paletteColors.versePrimaryArgb}|${paletteColors.refAccentArgb}|${paletteColors.pillSecondaryArgb}|${uthmaniTf != null}"
+    synchronized(staticLayoutCache) {
+      if (queryGeneration.get() != gen) return
+      if (staticLayoutConfigSig != configSig) {
+        staticLayoutCache.evictAll()
+        synchronized(refLayoutCache) { refLayoutCache.evictAll() }
+        synchronized(pagePillLayoutCache) { pagePillLayoutCache.evictAll() }
+        synchronized(tafsirLayoutCache) { tafsirLayoutCache.evictAll() }
+        staticLayoutConfigSig = configSig
+      }
+    }
+    synchronized(tafsirLayoutCache) {
+      if (queryGeneration.get() != gen) return
+      if (tafsirLayoutCacheGen != gen) {
+        tafsirLayoutCache.evictAll()
+        tafsirLayoutCacheGen = gen
+      }
+    }
+    val snippetPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+      density = dm.density
+      textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14.5f, dm)
+      typeface = Typeface.DEFAULT
+      color = paletteColors.versePrimaryArgb
+    }
+
+    val effectiveStart = maxOf(clampedStart, clampedEnd - TAFSIR_LAYOUT_CACHE_SIZE)
+    for (i in effectiveStart until clampedEnd) {
+      if (queryGeneration.get() != gen) return
+      val hit = hits[i]
+      val key = hit.stableKey
+      val existing = synchronized(tafsirLayoutCache) { tafsirLayoutCache.get(key) }
+      if (existing != null && existing.width == availW) continue
+      val source = hit.precomputedNativeText ?: hit.text
+      val built = buildTafsirStaticLayout(source, snippetPaint, availW, hit.isArabic) ?: continue
+      synchronized(tafsirLayoutCache) {
+        if (staticLayoutConfigSig == configSig &&
+          queryGeneration.get() == gen &&
+          tafsirLayoutCacheGen == gen
+        ) {
+          tafsirLayoutCache.put(key, built)
+        }
+      }
+    }
+  }
+
+  private fun buildTafsirStaticLayout(
+    source: CharSequence,
+    textPaint: TextPaint,
+    widthPx: Int,
+    isArabic: Boolean
+  ): StaticLayout? {
+    return runCatching {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        StaticLayout.Builder.obtain(source, 0, source.length, textPaint, widthPx)
+          .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+          .setLineSpacing(0f, 1.35f)
+          .setIncludePad(true)
+          .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+          .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+          .setTextDirection(
+            if (isArabic) TextDirectionHeuristics.RTL else TextDirectionHeuristics.FIRSTSTRONG_RTL
+          )
+          .setMaxLines(Int.MAX_VALUE)
+          .build()
+      } else {
+        @Suppress("DEPRECATION")
+        StaticLayout(
+          source,
+          textPaint,
+          widthPx,
+          Layout.Alignment.ALIGN_NORMAL,
+          1.35f,
+          0f,
+          true
+        )
+      }
+    }.getOrNull()
+  }
+
   private fun buildStaticLayout(
     source: CharSequence,
     textPaint: TextPaint,
@@ -771,6 +1001,8 @@ class HybridSearchEngine internal constructor(
 
     if (targetScope == HybridSearchScope.AYAHS) {
       resetVerseStaticLayoutCacheForGeneration(gen)
+    } else if (targetScope == HybridSearchScope.TAFSIR) {
+      resetTafsirStaticLayoutCacheForGeneration(gen)
     }
 
     val searchDispatcher = if (targetScope == HybridSearchScope.AYAHS) rustSearchDispatcher else ioDispatcher
@@ -943,11 +1175,24 @@ class HybridSearchEngine internal constructor(
     val gen = queryGeneration.get()
     val endIndex = min(currentSize + LOAD_MORE_BATCH_SIZE, source.totalCount)
     loadMoreJob = scope.launch(computeDispatcher) {
+      val (highlightColor, highlightBg) = resolveHighlightPalette()
+      val hColorArgb = highlightColor.toArgb()
+      val hBgArgb = highlightBg.toArgb()
       val nextBatch = materializeTafsirWindow(
         source = source,
         startIndex = currentSize,
-        endIndex = endIndex
+        endIndex = endIndex,
+        highlightColorArgb = hColorArgb,
+        highlightBgArgb = hBgArgb
       )
+      if (nextBatch.isNotEmpty()) {
+        prebuildTafsirStaticLayouts(
+          hits = nextBatch,
+          highlightColorArgb = hColorArgb,
+          highlightBgArgb = hBgArgb,
+          gen = gen
+        )
+      }
       if (queryGeneration.get() != gen) return@launch
       _uiState.update { state ->
         if (state.tafsirHits.size != currentSize) {
@@ -1208,7 +1453,15 @@ class HybridSearchEngine internal constructor(
           highlightColor = highlightColor,
           highlightBg = highlightBg
         )
-        prebuildStaticLayouts(built, resolvedHighlightColorArgb, resolvedHighlightBgArgb, gen = gen)
+        val syncEnd = min(INITIAL_SYNC_PREBUILD_COUNT, built.size)
+        prebuildStaticLayouts(
+          hits = built,
+          highlightColorArgb = resolvedHighlightColorArgb,
+          highlightBgArgb = resolvedHighlightBgArgb,
+          gen = gen,
+          startIndex = 0,
+          endIndex = syncEnd
+        )
         built
       }
     } else {
@@ -1240,11 +1493,14 @@ class HybridSearchEngine internal constructor(
     }
 
     val preloadEnd = min(PROGRESSIVE_PREBUILD_LIMIT, totalCount)
-    if (source != null && preloadEnd > initialEnd && expectedAvailWidthPx() > 0) {
+    val syncPrebuilt = min(INITIAL_SYNC_PREBUILD_COUNT, initialHits.size)
+    if (source != null && preloadEnd > syncPrebuilt && expectedAvailWidthPx() > 0) {
       enqueueProgressiveStaticLayoutPrebuild(
         gen = gen,
         source = source,
-        startIndex = initialEnd,
+        initialHits = initialHits,
+        initialStartIndex = syncPrebuilt,
+        sourceStartIndex = initialEnd,
         endIndex = preloadEnd,
         highlightColorArgb = resolvedHighlightColorArgb,
         highlightBgArgb = resolvedHighlightBgArgb
@@ -1255,14 +1511,33 @@ class HybridSearchEngine internal constructor(
   private fun enqueueProgressiveStaticLayoutPrebuild(
     gen: Long,
     source: PendingAyahSource,
-    startIndex: Int,
+    initialHits: List<AyahSearchHit>,
+    initialStartIndex: Int,
+    sourceStartIndex: Int,
     endIndex: Int,
     highlightColorArgb: Int,
     highlightBgArgb: Int
   ) {
     progressivePrebuildJob?.cancel()
     progressivePrebuildJob = scope.launch(computeDispatcher) {
-      var cursor = startIndex
+      var hitCursor = initialStartIndex
+      val initialLimit = min(initialHits.size, endIndex)
+      while (hitCursor < initialLimit && queryGeneration.get() == gen) {
+        val chunkEnd = min(hitCursor + PROGRESSIVE_PREBUILD_CHUNK_SIZE, initialLimit)
+        prebuildStaticLayouts(
+          hits = initialHits,
+          highlightColorArgb = highlightColorArgb,
+          highlightBgArgb = highlightBgArgb,
+          gen = gen,
+          startIndex = hitCursor,
+          endIndex = chunkEnd
+        )
+        hitCursor = chunkEnd
+        if ((hitCursor < initialLimit || sourceStartIndex < endIndex) && queryGeneration.get() == gen) {
+          yield()
+        }
+      }
+      var cursor = sourceStartIndex
       while (cursor < endIndex && queryGeneration.get() == gen) {
         val chunkEnd = min(cursor + PROGRESSIVE_PREBUILD_CHUNK_SIZE, endIndex)
         prebuildStaticLayoutsFromSource(
@@ -1397,15 +1672,8 @@ class HybridSearchEngine internal constructor(
       isArabicText = containsArabic || QuranUtils.doesStringContainArabic(plainText)
     }
 
-    val ayahRefLabel = context.getString(
-      R.string.hybrid_search_sura_ayah_header,
-      suraName,
-      QuranUtils.getLocalizedNumber(ayah)
-    )
-    val pageLabel = context.getString(
-      R.string.hybrid_search_page_pill,
-      QuranUtils.getLocalizedNumber(page)
-    )
+    val ayahRefLabel = formatSuraAyahHeaderLabel(suraName, ayah)
+    val pageLabel = formatPagePillLabel(page)
     val nativeSpanned = HybridSearchHighlighter.buildForegroundHighlightedSpan(
       text = plainText,
       ranges = ranges,
@@ -1431,6 +1699,7 @@ class HybridSearchEngine internal constructor(
   }
 
   private suspend fun executeTafsirSearch(gen: Long, query: String) {
+    resetTafsirStaticLayoutCacheForGeneration(gen)
     val installed = translationsDBAdapter.getTranslations().first()
     if (queryGeneration.get() != gen) return
 
@@ -1528,13 +1797,30 @@ class HybridSearchEngine internal constructor(
 
     val totalCount = source?.totalCount ?: 0
     val initialEnd = min(INITIAL_WINDOW_SIZE, totalCount)
+    var resolvedHighlightColorArgb = 0
+    var resolvedHighlightBgArgb = 0
     val initialHits: List<TafsirSearchHit> = if (source != null && initialEnd > 0) {
+      val (highlightColor, highlightBg) = resolveHighlightPalette()
+      resolvedHighlightColorArgb = highlightColor.toArgb()
+      resolvedHighlightBgArgb = highlightBg.toArgb()
       withContext(computeDispatcher) {
-        materializeTafsirWindow(
+        val built = materializeTafsirWindow(
           source = source,
           startIndex = 0,
-          endIndex = initialEnd
+          endIndex = initialEnd,
+          highlightColorArgb = resolvedHighlightColorArgb,
+          highlightBgArgb = resolvedHighlightBgArgb
         )
+        val syncEnd = min(INITIAL_SYNC_PREBUILD_COUNT, built.size)
+        prebuildTafsirStaticLayouts(
+          hits = built,
+          highlightColorArgb = resolvedHighlightColorArgb,
+          highlightBgArgb = resolvedHighlightBgArgb,
+          gen = gen,
+          startIndex = 0,
+          endIndex = syncEnd
+        )
+        built
       }
     } else {
       emptyList()
@@ -1554,12 +1840,37 @@ class HybridSearchEngine internal constructor(
         noTafsirInstalled = false
       )
     }
+
+    val syncPrebuilt = min(INITIAL_SYNC_PREBUILD_COUNT, initialHits.size)
+    if (initialHits.size > syncPrebuilt && expectedAvailWidthPx() > 0) {
+      progressivePrebuildJob?.cancel()
+      progressivePrebuildJob = scope.launch(computeDispatcher) {
+        var cursor = syncPrebuilt
+        while (cursor < initialHits.size && queryGeneration.get() == gen) {
+          val chunkEnd = min(cursor + PROGRESSIVE_PREBUILD_CHUNK_SIZE, initialHits.size)
+          prebuildTafsirStaticLayouts(
+            hits = initialHits,
+            highlightColorArgb = resolvedHighlightColorArgb,
+            highlightBgArgb = resolvedHighlightBgArgb,
+            gen = gen,
+            startIndex = cursor,
+            endIndex = chunkEnd
+          )
+          cursor = chunkEnd
+          if (cursor < initialHits.size && queryGeneration.get() == gen) {
+            yield()
+          }
+        }
+      }
+    }
   }
 
   private fun materializeTafsirWindow(
     source: PendingTafsirSource,
     startIndex: Int,
-    endIndex: Int
+    endIndex: Int,
+    highlightColorArgb: Int,
+    highlightBgArgb: Int
   ): List<TafsirSearchHit> {
     if (endIndex <= startIndex) return emptyList()
     val list = ArrayList<TafsirSearchHit>(endIndex - startIndex)
@@ -1574,6 +1885,13 @@ class HybridSearchEngine internal constructor(
       )
       val langCode = source.languageCodes[idx]
       val isArabic = langCode == "ar" || QuranUtils.doesStringContainArabic(plainText)
+      val ayahRefLabel = formatSuraAyahHeaderLabel(suraName, ayah)
+      val pageLabel = formatPagePillLabel(page)
+      val nativeSpanned = HybridSearchHighlighter.buildForegroundHighlightedSpan(
+        text = plainText,
+        ranges = ranges,
+        highlightColor = highlightColorArgb
+      )
       list.add(
         TafsirSearchHit(
           id = source.ids[idx],
@@ -1586,7 +1904,12 @@ class HybridSearchEngine internal constructor(
           highlightRanges = ranges,
           isArabic = isArabic,
           translationId = source.translationIds[idx],
-          occurrenceIndex = source.occurrenceIndices[idx]
+          occurrenceIndex = source.occurrenceIndices[idx],
+          ayahRefLabel = ayahRefLabel,
+          pageLabel = pageLabel,
+          precomputedNativeText = nativeSpanned,
+          precomputedHighlightColorArgb = highlightColorArgb,
+          precomputedHighlightBgArgb = highlightBgArgb
         )
       )
     }
@@ -1603,13 +1926,17 @@ class HybridSearchEngine internal constructor(
 
   companion object {
     private const val TYPING_DEBOUNCE_MS = 160L
+    private const val TEMPLATE_SENTINEL_1 = "\uFFF0"
+    private const val TEMPLATE_SENTINEL_2 = "\uFFF1"
     internal const val INITIAL_WINDOW_SIZE = 40
+    internal const val INITIAL_SYNC_PREBUILD_COUNT = 10
     internal const val TRANSIENT_TRIM_WINDOW_SIZE = 16
     internal const val LOAD_MORE_BATCH_SIZE = 60
     internal const val LOAD_MORE_PREFETCH_THRESHOLD = 24
     internal const val STATIC_LAYOUT_CACHE_SIZE = 120
     internal const val REF_LAYOUT_CACHE_SIZE = 120
     internal const val PAGE_PILL_LAYOUT_CACHE_SIZE = 80
+    internal const val TAFSIR_LAYOUT_CACHE_SIZE = 60
     internal const val PROGRESSIVE_PREBUILD_LIMIT = 120
     private const val PROGRESSIVE_PREBUILD_CHUNK_SIZE = 25
 

@@ -10,6 +10,7 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.source.DisplaySize
 import com.quran.data.source.PageProvider
 import com.quran.labs.androidquran.base.TestApplication
+import com.quran.labs.androidquran.common.ui.core.BitmapPoolTrimRegistry
 import com.quran.labs.androidquran.fakes.FakePageProvider
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
@@ -157,7 +158,7 @@ class QuranPageLoaderTest {
     assertThat(taken!!.bitmap).isSameInstanceAs(bitmaps[3])
     assertThat(PageBitmapCache.sizeForTest()).isEqualTo(2)
 
-    PageBitmapCache.clear()
+    BitmapPoolTrimRegistry.clearAll()
     assertThat(PageBitmapCache.sizeForTest()).isEqualTo(0)
     assertThat(taken.bitmap.isRecycled).isFalse()
     taken.bitmap.recycle()

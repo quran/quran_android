@@ -25,7 +25,7 @@ import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.os.SystemClock
-import android.text.SpannableStringBuilder
+import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
@@ -89,7 +89,7 @@ fun buildHybridHighlightedSpan(
   @ColorInt highlightBackgroundColor: Int
 ): CharSequence {
   if (ranges.isEmpty() || text.isEmpty()) return text
-  val sb = SpannableStringBuilder(text)
+  val sb = SpannableString(text)
   val len = text.length
   for (range in ranges) {
     val start = range.start.coerceIn(0, len)
@@ -366,7 +366,13 @@ object HybridViewTokens {
     @ColorInt private var pressColor: Int = Color.TRANSPARENT
   ) : StateListDrawable() {
 
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.FILL
+    }
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.STROKE
+      strokeWidth = strokeWidthPx.toFloat()
+    }
     private val rectF = RectF()
     private val strokeRectF = RectF()
     private var isPressedState: Boolean = false
@@ -399,7 +405,10 @@ object HybridViewTokens {
 
     fun setStroke(widthPx: Int, @ColorInt color: Int) {
       if (strokeWidthPx != widthPx || strokeColor != color) {
-        strokeWidthPx = widthPx
+        if (strokeWidthPx != widthPx) {
+          strokeWidthPx = widthPx
+          strokePaint.strokeWidth = widthPx.toFloat()
+        }
         strokeColor = color
         invalidateSelf()
       }
@@ -422,15 +431,13 @@ object HybridViewTokens {
       val radius = if (!isOval && cornerRadiusPx > 0f) minOf(cornerRadiusPx, minHalf) else 0f
 
       if (Color.alpha(fillColor) > 0) {
-        paint.style = Paint.Style.FILL
-        paint.color = applyAlpha(fillColor)
-        drawShape(canvas, rectF, radius)
+        fillPaint.color = applyAlpha(fillColor)
+        drawShape(canvas, rectF, radius, fillPaint)
       }
 
       if (isPressedState && Color.alpha(pressColor) > 0) {
-        paint.style = Paint.Style.FILL
-        paint.color = applyAlpha(pressColor)
-        drawShape(canvas, rectF, radius)
+        fillPaint.color = applyAlpha(pressColor)
+        drawShape(canvas, rectF, radius, fillPaint)
       }
 
       if (strokeWidthPx > 0 && Color.alpha(strokeColor) > 0) {
@@ -442,16 +449,14 @@ object HybridViewTokens {
           rectF.bottom - halfStroke
         )
         if (strokeRectF.width() > 0f && strokeRectF.height() > 0f) {
-          paint.style = Paint.Style.STROKE
-          paint.strokeWidth = strokeWidthPx.toFloat()
-          paint.color = applyAlpha(strokeColor)
+          strokePaint.color = applyAlpha(strokeColor)
           val strokeRadius = if (!isOval && radius > 0f) (radius - halfStroke).coerceAtLeast(0f) else 0f
-          drawShape(canvas, strokeRectF, strokeRadius)
+          drawShape(canvas, strokeRectF, strokeRadius, strokePaint)
         }
       }
     }
 
-    private fun drawShape(canvas: Canvas, target: RectF, radius: Float) {
+    private fun drawShape(canvas: Canvas, target: RectF, radius: Float, paint: Paint) {
       if (isOval) {
         canvas.drawOval(target, paint)
       } else if (radius > 0f) {
@@ -478,14 +483,21 @@ object HybridViewTokens {
     override fun getAlpha(): Int = alphaByte
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
-      if (paint.colorFilter != colorFilter) {
-        paint.colorFilter = colorFilter
+      if (fillPaint.colorFilter != colorFilter) {
+        fillPaint.colorFilter = colorFilter
+        strokePaint.colorFilter = colorFilter
         invalidateSelf()
       }
     }
 
     @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+    override fun getOpacity(): Int {
+      return if (!isOval && cornerRadiusPx <= 0f && Color.alpha(fillColor) == 255 && alphaByte == 255) {
+        PixelFormat.OPAQUE
+      } else {
+        PixelFormat.TRANSLUCENT
+      }
+    }
 
     override fun getOutline(outline: Outline) {
       val b = bounds
@@ -594,6 +606,7 @@ object HybridViewTokens {
     private val strokeRect = RectF()
     private var alphaByte = 255
     private var lastHeight = -1
+    private var cachedFadeBottomOffset = 0f
 
     override fun onBoundsChange(bounds: Rect) {
       super.onBoundsChange(bounds)
@@ -612,6 +625,7 @@ object HybridViewTokens {
         maxOf(clampedR * 0.55f, strokeWidthPx * 3f),
         b.height() * 0.42f
       ).coerceAtLeast(1f)
+      cachedFadeBottomOffset = inset + fadeDistance + strokeWidthPx
       val fadeEnd = ColorUtils.setAlphaComponent(rimColor, 0)
       paint.shader = LinearGradient(
         0f,
@@ -640,7 +654,11 @@ object HybridViewTokens {
       if (strokeRect.width() <= 0f || strokeRect.height() <= 0f) return
       val r = (minOf(radiusPx, minOf(b.width(), b.height()) * 0.5f) - inset).coerceAtLeast(0f)
       if (r > 0f) {
+        val clipBottom = (b.top + cachedFadeBottomOffset).coerceAtMost(b.bottom.toFloat())
+        val saveCount = canvas.save()
+        canvas.clipRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), clipBottom)
         canvas.drawRoundRect(strokeRect, r, r, paint)
+        canvas.restoreToCount(saveCount)
       } else {
         canvas.drawLine(strokeRect.left, strokeRect.top, strokeRect.right, strokeRect.top, paint)
       }
@@ -667,6 +685,145 @@ object HybridViewTokens {
   }
 
   /**
+   * [GradientDrawable] subclass for Z0 canvas ambient top glow that avoids full-screen multi-stop
+   * fragment shaders on solid-surface regions (Pure Black OLED draws a single solid rect; standard
+   * palettes shade only the top 2/3 and fill the bottom 1/3 with a flat opaque solid rect).
+   */
+  private class AmbientGlowDrawable(
+    @ColorInt private val surface: Int,
+    @ColorInt private val surfaceTopGlow: Int,
+    @ColorInt private val midGlow: Int
+  ) : GradientDrawable(
+    Orientation.TOP_BOTTOM,
+    intArrayOf(surfaceTopGlow, midGlow, surface, surface)
+  ) {
+    private val isUniform = (surface == surfaceTopGlow && surface == midGlow)
+    private val solidPaint = Paint().apply {
+      style = Paint.Style.FILL
+      color = surface
+    }
+    private val gradPaint = Paint().apply {
+      style = Paint.Style.FILL
+    }
+    private var lastTop = Int.MIN_VALUE
+    private var lastSplitY = Int.MIN_VALUE
+
+    init {
+      shape = RECTANGLE
+    }
+
+    override fun draw(canvas: Canvas) {
+      val b = bounds
+      if (b.isEmpty) return
+      if (isUniform) {
+        canvas.drawRect(b, solidPaint)
+        return
+      }
+      val splitY = b.top + ((b.height() * 2 + 2) / 3)
+      if (b.top != lastTop || splitY != lastSplitY || gradPaint.shader == null) {
+        lastTop = b.top
+        lastSplitY = splitY
+        gradPaint.shader = LinearGradient(
+          0f,
+          b.top.toFloat(),
+          0f,
+          splitY.toFloat().coerceAtLeast(b.top + 1f),
+          intArrayOf(surfaceTopGlow, midGlow, surface),
+          null,
+          Shader.TileMode.CLAMP
+        )
+      }
+      val l = b.left.toFloat()
+      val r = b.right.toFloat()
+      if (splitY > b.top) {
+        canvas.drawRect(l, b.top.toFloat(), r, splitY.toFloat(), gradPaint)
+      }
+      if (splitY < b.bottom) {
+        canvas.drawRect(l, splitY.toFloat(), r, b.bottom.toFloat(), solidPaint)
+      }
+    }
+
+    override fun setAlpha(alpha: Int) {
+      super.setAlpha(alpha)
+      solidPaint.alpha = alpha
+      gradPaint.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+      super.setColorFilter(colorFilter)
+      solidPaint.colorFilter = colorFilter
+      gradPaint.colorFilter = colorFilter
+    }
+  }
+
+  /**
+   * [GradientDrawable] subclass for the scroll-under fade veil behind the floating bottom dock:
+   * fills the fully opaque lower 1/3 with a flat opaque rect (zero alpha blending, zero shader)
+   * and restricts gradient alpha blending strictly to the upper 2/3.
+   */
+  private class ScrollUnderVeilDrawable(
+    @ColorInt private val solid: Int,
+    @ColorInt private val upperFade: Int,
+    @ColorInt private val clear: Int
+  ) : GradientDrawable(
+    Orientation.BOTTOM_TOP,
+    intArrayOf(solid, solid, upperFade, clear)
+  ) {
+    private val solidPaint = Paint().apply {
+      style = Paint.Style.FILL
+      color = solid
+    }
+    private val gradPaint = Paint().apply {
+      style = Paint.Style.FILL
+    }
+    private var lastTop = Int.MIN_VALUE
+    private var lastSplitY = Int.MIN_VALUE
+
+    init {
+      shape = RECTANGLE
+    }
+
+    override fun draw(canvas: Canvas) {
+      val b = bounds
+      if (b.isEmpty) return
+      val splitY = b.bottom - ((b.height() + 1) / 3)
+      if (b.top != lastTop || splitY != lastSplitY || gradPaint.shader == null) {
+        lastTop = b.top
+        lastSplitY = splitY
+        gradPaint.shader = LinearGradient(
+          0f,
+          splitY.toFloat().coerceAtLeast(b.top + 1f),
+          0f,
+          b.top.toFloat(),
+          intArrayOf(solid, upperFade, clear),
+          null,
+          Shader.TileMode.CLAMP
+        )
+      }
+      val l = b.left.toFloat()
+      val r = b.right.toFloat()
+      if (splitY > b.top) {
+        canvas.drawRect(l, b.top.toFloat(), r, splitY.toFloat(), gradPaint)
+      }
+      if (splitY < b.bottom) {
+        canvas.drawRect(l, splitY.toFloat(), r, b.bottom.toFloat(), solidPaint)
+      }
+    }
+
+    override fun setAlpha(alpha: Int) {
+      super.setAlpha(alpha)
+      solidPaint.alpha = alpha
+      gradPaint.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+      super.setColorFilter(colorFilter)
+      solidPaint.colorFilter = colorFilter
+      gradPaint.colorFilter = colorFilter
+    }
+  }
+
+  /**
    * Static vertical [GradientDrawable] for Z0 canvas ambient top glow (0 FBO, 0 idle frames).
    */
   fun canvasAmbientGlowDrawable(
@@ -674,12 +831,11 @@ object HybridViewTokens {
     @ColorInt surfaceTopGlow: Int
   ): GradientDrawable {
     val midGlow = ColorUtils.blendARGB(surfaceTopGlow, surface, 0.62f)
-    return GradientDrawable(
-      GradientDrawable.Orientation.TOP_BOTTOM,
-      intArrayOf(surfaceTopGlow, midGlow, surface, surface)
-    ).apply {
-      shape = GradientDrawable.RECTANGLE
-    }
+    return AmbientGlowDrawable(
+      surface = surface,
+      surfaceTopGlow = surfaceTopGlow,
+      midGlow = midGlow
+    )
   }
 
   /**
@@ -691,12 +847,11 @@ object HybridViewTokens {
     val solid = ColorUtils.setAlphaComponent(surface, 255)
     val upperFade = ColorUtils.setAlphaComponent(surface, 0xCC)
     val clear = ColorUtils.setAlphaComponent(surface, 0)
-    return GradientDrawable(
-      GradientDrawable.Orientation.BOTTOM_TOP,
-      intArrayOf(solid, solid, upperFade, clear)
-    ).apply {
-      shape = GradientDrawable.RECTANGLE
-    }
+    return ScrollUnderVeilDrawable(
+      solid = solid,
+      upperFade = upperFade,
+      clear = clear
+    )
   }
 
   /**
@@ -811,6 +966,29 @@ object HybridViewTokens {
     return (alpha shl 24) or (shadowTintColor and 0x00FFFFFF)
   }
 
+  private class RoundedRectOutlineProvider(val radiusPx: Float) : ViewOutlineProvider() {
+    override fun getOutline(target: View, outline: Outline) {
+      val w = target.width
+      val h = target.height
+      if (w <= 0 || h <= 0) return
+      val clamped = minOf(radiusPx, minOf(w, h) * 0.5f)
+      outline.setRoundRect(0, 0, w, h, clamped)
+      outline.alpha = 1f
+    }
+  }
+
+  private val roundedOutlineProviderCache = ConcurrentHashMap<Int, RoundedRectOutlineProvider>()
+
+  private fun getRoundedOutlineProvider(radiusPx: Float): RoundedRectOutlineProvider {
+    val key = radiusPx.toBits()
+    roundedOutlineProviderCache[key]?.let { return it }
+    val created = RoundedRectOutlineProvider(radiusPx)
+    if (roundedOutlineProviderCache.size < 32) {
+      return roundedOutlineProviderCache.putIfAbsent(key, created) ?: created
+    }
+    return created
+  }
+
   /**
    * Applies calibrated Balanced (70%) Z1-Z4 hardware elevation, API 28+ hue-tinted ambient/spot
    * shadows, and an opaque rounded-rect [ViewOutlineProvider] when [radiusPx] >= 0f so translucent
@@ -823,21 +1001,24 @@ object HybridViewTokens {
     @ColorInt shadowTintColor: Int,
     radiusPx: Float = -1f
   ) {
-    view.elevation = dpF(view.context, zLevelElevationDp(zLevel, isDark))
+    val targetElevation = dpF(view.context, zLevelElevationDp(zLevel, isDark))
+    if (view.elevation != targetElevation) {
+      view.elevation = targetElevation
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-      view.outlineAmbientShadowColor = zLevelAmbientShadowColor(zLevel, isDark, shadowTintColor)
-      view.outlineSpotShadowColor = zLevelSpotShadowColor(zLevel, isDark, shadowTintColor)
+      val targetAmbient = zLevelAmbientShadowColor(zLevel, isDark, shadowTintColor)
+      if (view.outlineAmbientShadowColor != targetAmbient) {
+        view.outlineAmbientShadowColor = targetAmbient
+      }
+      val targetSpot = zLevelSpotShadowColor(zLevel, isDark, shadowTintColor)
+      if (view.outlineSpotShadowColor != targetSpot) {
+        view.outlineSpotShadowColor = targetSpot
+      }
     }
     if (radiusPx >= 0f) {
-      view.outlineProvider = object : ViewOutlineProvider() {
-        override fun getOutline(target: View, outline: Outline) {
-          val w = target.width
-          val h = target.height
-          if (w <= 0 || h <= 0) return
-          val clamped = minOf(radiusPx, minOf(w, h) * 0.5f)
-          outline.setRoundRect(0, 0, w, h, clamped)
-          outline.alpha = 1f
-        }
+      val provider = getRoundedOutlineProvider(radiusPx)
+      if (view.outlineProvider !== provider) {
+        view.outlineProvider = provider
       }
     }
   }

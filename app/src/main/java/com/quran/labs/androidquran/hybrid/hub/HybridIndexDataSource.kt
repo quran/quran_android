@@ -30,24 +30,67 @@ class HybridIndexDataSource @Inject constructor(
     val wantTranslation: Boolean
   )
 
+  private data class QuarterListCacheKey(
+    val locales: String,
+    val wantPrefix: Boolean,
+    val quartersSize: Int,
+    val firstQuarter: String,
+    val lastQuarter: String
+  )
+
   @Volatile
   private var cachedSurasKey: SurasCacheKey? = null
 
   @Volatile
   private var cachedSuras: List<SuraIndexItem>? = null
 
-  private fun currentCacheKey(context: Context): SurasCacheKey {
+  @Volatile
+  private var cachedPartialSurasKey: SurasCacheKey? = null
+
+  @Volatile
+  private var cachedPartialSuras: List<SuraIndexItem>? = null
+
+  @Volatile
+  private var cachedJuzsKey: QuarterListCacheKey? = null
+
+  @Volatile
+  private var cachedJuzs: List<JuzIndexItem>? = null
+
+  @Volatile
+  private var cachedHizbsKey: QuarterListCacheKey? = null
+
+  @Volatile
+  private var cachedHizbs: List<HizbIndexItem>? = null
+
+  private fun localeTags(context: Context): String {
     val config = context.resources.configuration
-    val locales = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
       config.locales.toLanguageTags()
     } else {
       @Suppress("DEPRECATION")
       config.locale?.toLanguageTag().orEmpty()
     }
+  }
+
+  private fun currentCacheKey(context: Context): SurasCacheKey {
     return SurasCacheKey(
-      locales = locales,
+      locales = localeTags(context),
       wantPrefix = context.resources.getBoolean(R.bool.show_surat_prefix),
       wantTranslation = settings.isShowSuraTranslatedName
+    )
+  }
+
+  private fun quarterCacheKey(
+    context: Context,
+    wantPrefix: Boolean,
+    quarters: Array<String>
+  ): QuarterListCacheKey {
+    return QuarterListCacheKey(
+      locales = localeTags(context),
+      wantPrefix = wantPrefix,
+      quartersSize = quarters.size,
+      firstQuarter = quarters.firstOrNull().orEmpty(),
+      lastQuarter = quarters.lastOrNull().orEmpty()
     )
   }
 
@@ -65,7 +108,34 @@ class HybridIndexDataSource @Inject constructor(
     if (cachedSurasKey == key) {
       cachedSuras?.let { return it }
     }
-    val built = buildSurasRange(context, QuranConstants.FIRST_SURA, QuranConstants.LAST_SURA)
+    val partial = if (cachedPartialSurasKey == key) cachedPartialSuras else null
+    val built = if (partial != null && partial.isNotEmpty() && partial[0].sura == QuranConstants.FIRST_SURA) {
+      val list = ArrayList<SuraIndexItem>(QuranConstants.LAST_SURA)
+      list.addAll(partial)
+      val nextStart = partial.size + 1
+      if (nextStart <= QuranConstants.LAST_SURA) {
+        appendSurasRange(
+          out = list,
+          context = context,
+          startSura = nextStart,
+          endSura = QuranConstants.LAST_SURA,
+          wantPrefix = key.wantPrefix,
+          wantTranslation = key.wantTranslation
+        )
+      }
+      list
+    } else {
+      val list = ArrayList<SuraIndexItem>(QuranConstants.LAST_SURA)
+      appendSurasRange(
+        out = list,
+        context = context,
+        startSura = QuranConstants.FIRST_SURA,
+        endSura = QuranConstants.LAST_SURA,
+        wantPrefix = key.wantPrefix,
+        wantTranslation = key.wantTranslation
+      )
+      list
+    }
     cachedSurasKey = key
     cachedSuras = built
     return built
@@ -75,73 +145,124 @@ class HybridIndexDataSource @Inject constructor(
     val safeStart = startSura.coerceAtLeast(QuranConstants.FIRST_SURA)
     val safeEnd = endSura.coerceAtMost(QuranConstants.LAST_SURA)
     if (safeEnd < safeStart) return emptyList()
-    val wantPrefix = context.resources.getBoolean(R.bool.show_surat_prefix)
-    val wantTranslation = settings.isShowSuraTranslatedName
-    return (safeStart..safeEnd).map { sura ->
+    val key = currentCacheKey(context)
+    if (cachedSurasKey == key) {
+      val full = cachedSuras
+      if (full != null && full.size >= safeEnd) {
+        return full.subList(safeStart - 1, safeEnd)
+      }
+    }
+    val list = ArrayList<SuraIndexItem>(safeEnd - safeStart + 1)
+    appendSurasRange(
+      out = list,
+      context = context,
+      startSura = safeStart,
+      endSura = safeEnd,
+      wantPrefix = key.wantPrefix,
+      wantTranslation = key.wantTranslation
+    )
+    if (safeStart == QuranConstants.FIRST_SURA && safeEnd < QuranConstants.LAST_SURA) {
+      cachedPartialSurasKey = key
+      cachedPartialSuras = list
+    }
+    return list
+  }
+
+  private fun appendSurasRange(
+    out: ArrayList<SuraIndexItem>,
+    context: Context,
+    startSura: Int,
+    endSura: Int,
+    wantPrefix: Boolean,
+    wantTranslation: Boolean
+  ) {
+    for (sura in startSura..endSura) {
       val startPage = quranInfo.getPageNumberForSura(sura)
       val juz = quranInfo.getJuzFromPage(startPage)
       val isMakki = quranInfo.isMakki(sura)
       val ayahCount = quranInfo.getNumberOfAyahs(sura)
-      SuraIndexItem(
-        sura = sura,
-        name = quranDisplayData.getSuraName(
-          context = context,
+      out.add(
+        SuraIndexItem(
           sura = sura,
-          wantPrefix = wantPrefix,
-          wantTranslation = wantTranslation
-        ),
-        metaText = HybridNumberFormatter.formatSurahMeta(context, isMakki, ayahCount),
-        startPage = startPage,
-        juz = juz,
-        isMakki = isMakki,
-        ayahCount = ayahCount
+          name = quranDisplayData.getSuraName(
+            context = context,
+            sura = sura,
+            wantPrefix = wantPrefix,
+            wantTranslation = wantTranslation
+          ),
+          metaText = HybridNumberFormatter.formatSurahMeta(context, isMakki, ayahCount),
+          startPage = startPage,
+          juz = juz,
+          isMakki = isMakki,
+          ayahCount = ayahCount
+        )
       )
     }
   }
 
   fun buildJuzs(context: Context, quarters: Array<String>): List<JuzIndexItem> {
     val wantPrefix = context.resources.getBoolean(R.bool.show_surat_prefix)
-    return (1..QuranConstants.JUZ2_COUNT).map { juz ->
+    val key = quarterCacheKey(context, wantPrefix, quarters)
+    if (cachedJuzsKey == key) {
+      cachedJuzs?.let { return it }
+    }
+    val list = ArrayList<JuzIndexItem>(QuranConstants.JUZ2_COUNT)
+    for (juz in 1..QuranConstants.JUZ2_COUNT) {
       val quarterIndex = (juz - 1) * QUARTERS_PER_JUZ
       val startAyah = quranInfo.getQuarterByIndex(quarterIndex)
       val startPage = quranInfo.getStartingPageForJuz(juz)
-      JuzIndexItem(
-        juz = juz,
-        title = quranDisplayData.getJuzDisplayString(context, juz),
-        startSuraName = quranDisplayData.getSuraName(
-          context = context,
-          sura = startAyah.sura,
-          wantPrefix = wantPrefix,
-          wantTranslation = false
-        ),
-        startAyah = startAyah.ayah,
-        startPage = startPage,
-        previewText = quarters.getOrNull(quarterIndex)?.trim().orEmpty()
+      list.add(
+        JuzIndexItem(
+          juz = juz,
+          title = quranDisplayData.getJuzDisplayString(context, juz),
+          startSuraName = quranDisplayData.getSuraName(
+            context = context,
+            sura = startAyah.sura,
+            wantPrefix = wantPrefix,
+            wantTranslation = false
+          ),
+          startAyah = startAyah.ayah,
+          startPage = startPage,
+          previewText = quarters.getOrNull(quarterIndex)?.trim().orEmpty()
+        )
       )
     }
+    cachedJuzsKey = key
+    cachedJuzs = list
+    return list
   }
 
   fun buildHizbs(context: Context, quarters: Array<String>): List<HizbIndexItem> {
     val wantPrefix = context.resources.getBoolean(R.bool.show_surat_prefix)
-    return (1..HIZB_COUNT).map { hizb ->
+    val key = quarterCacheKey(context, wantPrefix, quarters)
+    if (cachedHizbsKey == key) {
+      cachedHizbs?.let { return it }
+    }
+    val list = ArrayList<HizbIndexItem>(HIZB_COUNT)
+    for (hizb in 1..HIZB_COUNT) {
       val quarterIndex = (hizb - 1) * QUARTERS_PER_HIZB
       val startAyah = quranInfo.getQuarterByIndex(quarterIndex)
       val startPage = quranInfo.getPageFromSuraAyah(startAyah.sura, startAyah.ayah)
       val juz = ((hizb - 1) / HIZBS_PER_JUZ) + 1
-      HizbIndexItem(
-        hizb = hizb,
-        juz = juz,
-        startSuraName = quranDisplayData.getSuraName(
-          context = context,
-          sura = startAyah.sura,
-          wantPrefix = wantPrefix,
-          wantTranslation = false
-        ),
-        startAyah = startAyah.ayah,
-        startPage = startPage,
-        previewText = quarters.getOrNull(quarterIndex)?.trim().orEmpty()
+      list.add(
+        HizbIndexItem(
+          hizb = hizb,
+          juz = juz,
+          startSuraName = quranDisplayData.getSuraName(
+            context = context,
+            sura = startAyah.sura,
+            wantPrefix = wantPrefix,
+            wantTranslation = false
+          ),
+          startAyah = startAyah.ayah,
+          startPage = startPage,
+          previewText = quarters.getOrNull(quarterIndex)?.trim().orEmpty()
+        )
       )
     }
+    cachedHizbsKey = key
+    cachedHizbs = list
+    return list
   }
 
   fun loadResourceQuartersOrEmpty(context: Context): Array<String> {

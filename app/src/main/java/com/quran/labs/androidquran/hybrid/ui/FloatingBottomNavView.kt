@@ -200,6 +200,7 @@ class FloatingBottomNavView @JvmOverloads constructor(
   }
 
   fun applyPalette(palette: HybridViewPalette) {
+    if (currentPalette == palette) return
     currentPalette = palette
     val strokePx = HybridViewTokens.dp(context, 1f)
     pillContainer.background = HybridViewTokens.floatingSurfaceDrawable(

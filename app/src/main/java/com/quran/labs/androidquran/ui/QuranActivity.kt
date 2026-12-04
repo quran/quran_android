@@ -34,6 +34,7 @@ import com.quran.labs.androidquran.hybrid.contract.HybridReaderContract
 import com.quran.labs.androidquran.hybrid.contract.HybridSearchActionHandler
 import com.quran.labs.androidquran.hybrid.hub.DailyWirdGoalDialogNative
 import com.quran.labs.androidquran.hybrid.hub.HybridHubStateHolder
+import com.quran.labs.androidquran.hybrid.hub.HybridHubUiState
 import com.quran.labs.androidquran.hybrid.hub.HybridHubView
 import com.quran.labs.androidquran.hybrid.search.HybridSearchEngine
 import com.quran.labs.androidquran.hybrid.ui.HybridViewPalette
@@ -51,20 +52,20 @@ import com.quran.labs.androidquran.util.AudioUtils
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.util.ThemeUtil
-import com.quran.mobile.di.ExtraScreenProvider
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Provider
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Completable
-import io.reactivex.rxjava3.disposables.CompositeDisposable
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit.MILLISECONDS
 
 /**
  * The Proposal 5 Main Card Hub activity hosting:
@@ -81,8 +82,12 @@ class QuranActivity : AppCompatActivity(),
   private var showedTranslationUpgradeDialog = false
   private var isRtl = false
   private var isPaused = false
+  private var hasCompletedInitialResume = false
   private var supportActionMode: ActionMode? = null
-  private val compositeDisposable = CompositeDisposable()
+  private var audioStopJob: Job? = null
+  private val frameOneRendered = CompletableDeferred<Unit>()
+  private var lastRenderedUiState: HybridHubUiState? = null
+  private var lastRenderedShowPalette: Boolean = false
   private val latestPageFlow: Flow<Int> by lazy {
     combine(
       recentPagesDao().recentPagesFlow()
@@ -95,6 +100,21 @@ class QuranActivity : AppCompatActivity(),
         ?: persistedPage
     }
       .distinctUntilChanged()
+  }
+
+  private fun createHubLatestPageFlow(): Flow<Int> = flow {
+    frameOneRendered.await()
+    val hasPersistedLocation = hubStateHolder.uiState.value.dailyWird.lastSuraName.isNotBlank()
+    if (hasPersistedLocation) {
+      latestPageTracker().latestPage
+        .map { latest ->
+          latest?.takeIf { it.pageType == settings.pageType }?.page ?: Constants.NO_PAGE
+        }
+        .distinctUntilChanged()
+        .collect { emit(it) }
+    } else {
+      emitAll(latestPageFlow)
+    }
   }
 
   suspend fun latestPage(): Int {
@@ -132,7 +152,6 @@ class QuranActivity : AppCompatActivity(),
   @Inject lateinit var latestPageTracker: Provider<LatestPageTracker>
   @Inject lateinit var translationManagerPresenter: Provider<TranslationManagerPresenter>
   @Inject lateinit var quranIndexEventLogger: Provider<QuranIndexEventLogger>
-  @Inject lateinit var extraScreens: Set<@JvmSuppressWildcards ExtraScreenProvider>
   @Inject lateinit var hybridSearchEngine: Provider<HybridSearchEngine>
   @Inject lateinit var hubStateHolder: HybridHubStateHolder
 
@@ -168,8 +187,14 @@ class QuranActivity : AppCompatActivity(),
   }
 
   public override fun onCreate(savedInstanceState: Bundle?) {
-    appliedThemeStyle = ThemeUtil.applyActivityTheme(this)
-    ThemeUtil.enableThemedEdgeToEdge(this)
+    appliedThemeStyle = ThemeUtil.applyActivityTheme(this, setWindowBackground = false)
+    val initialSettings = QuranSettings.getInstance(this)
+    val isSystemDark =
+      (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
+    appliedDarkMode = ThemeUtil.isDarkAppearance(initialSettings.currentTheme(), isSystemDark)
+    appliedOledDarkMode = initialSettings.isOledDarkMode
+    ThemeUtil.enableThemedEdgeToEdge(this, appliedDarkMode, appliedOledDarkMode)
     super.onCreate(savedInstanceState)
     val quranApp = application as QuranApplication
     quranApp.applicationComponent
@@ -181,13 +206,8 @@ class QuranActivity : AppCompatActivity(),
 
     isRtl = isRtl()
     registerBackPressedCallbacks()
-    hubStateHolder.startObserving(lifecycleScope, latestPageFlow)
+    hubStateHolder.startObserving(lifecycleScope, createHubLatestPageFlow())
 
-    val isSystemDark =
-      (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-        Configuration.UI_MODE_NIGHT_YES
-    appliedDarkMode = ThemeUtil.isDarkAppearance(settings.currentTheme(), isSystemDark)
-    appliedOledDarkMode = settings.isOledDarkMode
     val initialPalette = HybridViewPalette.from(appliedThemeStyle, appliedDarkMode, appliedOledDarkMode)
 
     hubView = HybridHubView(
@@ -226,12 +246,12 @@ class QuranActivity : AppCompatActivity(),
       onOpenPaletteSheet = {
         showPaletteSheet = true
         syncHubBackCallback()
-        hubView.render(hubStateHolder.uiState.value, showPaletteSheet)
+        renderHub(hubStateHolder.uiState.value, showPaletteSheet)
       },
       onDismissPaletteSheet = {
         showPaletteSheet = false
         syncHubBackCallback()
-        hubView.render(hubStateHolder.uiState.value, showPaletteSheet)
+        renderHub(hubStateHolder.uiState.value, showPaletteSheet)
       },
       onSelectThemeMode = { mode ->
         hubStateHolder.updateThemeMode(mode)
@@ -239,26 +259,30 @@ class QuranActivity : AppCompatActivity(),
           (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         val darkNow = ThemeUtil.isDarkAppearance(mode, systemDarkNow)
+        var paletteChanged = false
         if (darkNow != appliedDarkMode) {
           appliedDarkMode = darkNow
+          paletteChanged = true
           hubView.applyPalette(
             HybridViewPalette.from(appliedThemeStyle, darkNow, appliedOledDarkMode)
           )
-          ThemeUtil.enableThemedEdgeToEdge(this@QuranActivity)
+          ThemeUtil.enableThemedEdgeToEdge(this@QuranActivity, darkNow, appliedOledDarkMode)
         }
         syncHubBackCallback()
-        hubView.render(hubStateHolder.uiState.value, showPaletteSheet)
+        renderHub(hubStateHolder.uiState.value, showPaletteSheet, force = paletteChanged)
       },
       onSelectThemeStyle = { style ->
         hubStateHolder.updateThemeStyle(style)
+        var paletteChanged = false
         if (style != appliedThemeStyle) {
           appliedThemeStyle = style
+          paletteChanged = true
           theme.applyStyle(ThemeUtil.themeOverlayRes(style), true)
           hubView.applyPalette(HybridViewPalette.from(style, appliedDarkMode, appliedOledDarkMode))
-          ThemeUtil.enableThemedEdgeToEdge(this@QuranActivity)
+          ThemeUtil.enableThemedEdgeToEdge(this@QuranActivity, appliedDarkMode, appliedOledDarkMode)
         }
         syncHubBackCallback()
-        hubView.render(hubStateHolder.uiState.value, showPaletteSheet)
+        renderHub(hubStateHolder.uiState.value, showPaletteSheet, force = paletteChanged)
       },
       onOpenWirdGoalDialog = {
         openDailyWirdGoalDialog()
@@ -287,15 +311,17 @@ class QuranActivity : AppCompatActivity(),
       initialPalette = initialPalette,
       onToggleOledDarkMode = { enabled ->
         hubStateHolder.updateOledDarkMode(enabled)
+        var paletteChanged = false
         if (enabled != appliedOledDarkMode) {
           appliedOledDarkMode = enabled
+          paletteChanged = true
           hubView.applyPalette(
             HybridViewPalette.from(appliedThemeStyle, appliedDarkMode, appliedOledDarkMode)
           )
-          ThemeUtil.enableThemedEdgeToEdge(this@QuranActivity)
+          ThemeUtil.enableThemedEdgeToEdge(this@QuranActivity, appliedDarkMode, enabled)
         }
         syncHubBackCallback()
-        hubView.render(hubStateHolder.uiState.value, showPaletteSheet)
+        renderHub(hubStateHolder.uiState.value, showPaletteSheet, force = paletteChanged)
       }
     )
 
@@ -335,7 +361,7 @@ class QuranActivity : AppCompatActivity(),
       }
     }
     applyInitialNavTab(intent)
-    hubView.render(hubStateHolder.uiState.value, showPaletteSheet)
+    renderHub(hubStateHolder.uiState.value, showPaletteSheet, force = true)
 
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -345,24 +371,43 @@ class QuranActivity : AppCompatActivity(),
               Configuration.UI_MODE_NIGHT_YES
           val darkNow = ThemeUtil.isDarkAppearance(uiState.appTheme, systemDarkNow)
           val oledNow = uiState.isOledDarkMode
+          var paletteChanged = false
           if (darkNow != appliedDarkMode || oledNow != appliedOledDarkMode) {
             appliedDarkMode = darkNow
             appliedOledDarkMode = oledNow
+            paletteChanged = true
             hubView.applyPalette(HybridViewPalette.from(appliedThemeStyle, darkNow, oledNow))
-            ThemeUtil.enableThemedEdgeToEdge(this@QuranActivity)
+            ThemeUtil.enableThemedEdgeToEdge(this@QuranActivity, darkNow, oledNow)
           }
           syncHubBackCallback()
-          hubView.render(uiState, showPaletteSheet)
+          renderHub(uiState, showPaletteSheet, force = paletteChanged)
         }
       }
     }
 
     window.decorView.post {
+      frameOneRendered.complete(Unit)
+    }
+    lifecycleScope.launch {
+      delay(POST_START_HOUSEKEEPING_DELAY_MS)
       if (!isFinishing && !isDestroyed) {
         updateTranslationsListAsNeeded()
         quranIndexEventLogger().logAnalytics()
       }
     }
+  }
+
+  private fun renderHub(
+    uiState: HybridHubUiState,
+    showPalette: Boolean,
+    force: Boolean = false
+  ) {
+    if (!force && uiState === lastRenderedUiState && showPalette == lastRenderedShowPalette) {
+      return
+    }
+    lastRenderedUiState = uiState
+    lastRenderedShowPalette = showPalette
+    hubView.render(uiState, showPalette)
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -387,16 +432,19 @@ class QuranActivity : AppCompatActivity(),
 
   public override fun onResume() {
     super.onResume()
-    if (AppThemeStyle.fromPreference(settings.appThemeStyle) != appliedThemeStyle) {
-      recreate()
-      return
-    }
-    val isRtl = isRtl()
-    if (isRtl != this.isRtl) {
-      val i = intent
-      finish()
-      startActivity(i)
-    } else {
+    if (hasCompletedInitialResume) {
+      if (AppThemeStyle.fromPreference(settings.appThemeStyle) != appliedThemeStyle) {
+        recreate()
+        return
+      }
+      val isRtl = isRtl()
+      if (isRtl != this.isRtl) {
+        val i = intent
+        finish()
+        startActivity(i)
+        isPaused = false
+        return
+      }
       if (::hubView.isInitialized) {
         hubView.onActivityResume()
         val systemDarkNow =
@@ -409,35 +457,39 @@ class QuranActivity : AppCompatActivity(),
           appliedDarkMode = darkNow
           appliedOledDarkMode = oledNow
           hubView.applyPalette(HybridViewPalette.from(appliedThemeStyle, darkNow, oledNow))
-          ThemeUtil.enableThemedEdgeToEdge(this)
+          ThemeUtil.enableThemedEdgeToEdge(this, darkNow, oledNow)
+          lastRenderedUiState = null
         }
       }
       hubStateHolder.syncThemeFromSettings()
       hubStateHolder.refreshDailyWirdForNewDay()
+    } else {
+      hasCompletedInitialResume = true
+    }
 
-      compositeDisposable.add(
-          Completable.timer(500, MILLISECONDS)
-              .observeOn(AndroidSchedulers.mainThread())
-              .subscribe {
-                if (!AudioService.isRunning()) {
-                  return@subscribe
-                }
-                try {
-                  startService(
-                    audioUtils().getAudioIntent(this@QuranActivity, AudioService.ACTION_STOP)
-                  )
-                } catch (_: IllegalStateException) {
-                  // do nothing, we might be in the background
-                  // onPause should have stopped us from needing this, but it sometimes happens
-                }
-              }
-      )
+    if (AudioService.isRunning()) {
+      audioStopJob?.cancel()
+      audioStopJob = lifecycleScope.launch {
+        delay(500L)
+        if (!AudioService.isRunning()) {
+          return@launch
+        }
+        try {
+          startService(
+            audioUtils().getAudioIntent(this@QuranActivity, AudioService.ACTION_STOP)
+          )
+        } catch (_: IllegalStateException) {
+          // do nothing, we might be in the background
+          // onPause should have stopped us from needing this, but it sometimes happens
+        }
+      }
     }
     isPaused = false
   }
 
   override fun onPause() {
-    compositeDisposable.clear()
+    audioStopJob?.cancel()
+    audioStopJob = null
     isPaused = true
     super.onPause()
   }
@@ -502,7 +554,7 @@ class QuranActivity : AppCompatActivity(),
           }
           showPaletteSheet -> {
             showPaletteSheet = false
-            hubView.render(hubStateHolder.uiState.value, showPaletteSheet)
+            renderHub(hubStateHolder.uiState.value, showPaletteSheet)
           }
           hubStateHolder.uiState.value.selectedTab != HybridNavTab.INDEX -> {
             hubStateHolder.selectNavTab(HybridNavTab.INDEX)
@@ -695,6 +747,7 @@ class QuranActivity : AppCompatActivity(),
     const val EXTRA_INITIAL_NAV_TAB = "hybrid_initial_nav_tab"
     private const val SI_SHOWED_UPGRADE_DIALOG = "si_showed_dialog"
     private const val SI_SHOW_PALETTE_SHEET = "si_show_palette_sheet"
+    private const val POST_START_HOUSEKEEPING_DELAY_MS = 2000L
     private var updatedTranslations = false
   }
 }

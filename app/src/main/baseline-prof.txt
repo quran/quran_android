@@ -3,19 +3,36 @@
 
 # Cold-Start Critical Path Methods (QuranApplication -> QuranDataActivity -> QuranActivity)
 HSPLcom/quran/labs/androidquran/QuranApplication;->onCreate()V
+HSPLcom/quran/labs/androidquran/QuranApplication;->scheduleColdStartPrewarm()V
 HSPLcom/quran/labs/androidquran/QuranDataActivity;->onCreate(Landroid/os/Bundle;)V
 HSPLcom/quran/labs/androidquran/QuranDataActivity;->onResume()V
-HSPLcom/quran/labs/androidquran/QuranDataActivity;->onFirstFrameDrawn()V
 HSPLcom/quran/labs/androidquran/QuranDataActivity;->runListView()V
 HSPLcom/quran/labs/androidquran/QuranDataActivity;->launchListViewNow()V
 HSPLcom/quran/labs/androidquran/presenter/data/QuranDataPresenter;->checkPages()V
+HSPLcom/quran/labs/androidquran/presenter/data/QuranDataPresenter;->prefetchPagesIfReady()V
+HSPLcom/quran/labs/androidquran/presenter/data/QuranDataPresenter;->computePageCheckStatus(ILjava/lang/String;Lcom/quran/labs/androidquran/util/QuranFileUtils;)Lcom/quran/data/model/QuranDataStatus;
+HSPLcom/quran/labs/androidquran/di/module/application/PageProviderCache;->getProvider(Ljava/lang/String;)Lcom/quran/data/source/PageProvider;
+HSPLcom/quran/labs/androidquran/di/module/application/PageProviderCache;->getDataSource(Ljava/lang/String;)Lcom/quran/data/source/QuranDataSource;
+HSPLcom/quran/labs/androidquran/di/module/application/DisplaySizeCache;->get()Lcom/quran/data/source/DisplaySize;
 HSPLcom/quran/labs/androidquran/ui/QuranActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/quran/labs/androidquran/ui/QuranActivity;->onStart()V
 HSPLcom/quran/labs/androidquran/ui/QuranActivity;->onResume()V
+HSPLcom/quran/labs/androidquran/ui/QuranActivity;->renderHub(Lcom/quran/labs/androidquran/hybrid/hub/HybridHubUiState;ZZ)V
 HSPLcom/quran/labs/androidquran/ui/QuranActivity;->registerBackPressedCallbacks()V
 HSPLcom/quran/labs/androidquran/util/ThemeUtil;->applyActivityTheme(Landroid/app/Activity;)Lcom/quran/labs/androidquran/common/ui/core/AppThemeStyle;
+HSPLcom/quran/labs/androidquran/util/ThemeUtil;->applyActivityTheme(Landroid/app/Activity;Z)Lcom/quran/labs/androidquran/common/ui/core/AppThemeStyle;
 HSPLcom/quran/labs/androidquran/util/ThemeUtil;->enableThemedEdgeToEdge(Landroidx/activity/ComponentActivity;)V
+HSPLcom/quran/labs/androidquran/util/ThemeUtil;->enableThemedEdgeToEdge(Landroidx/activity/ComponentActivity;ZZ)V
+HSPLcom/quran/labs/androidquran/util/ThemeUtil;->isDarkAppearance(Ljava/lang/String;Z)Z
 HSPLcom/quran/labs/androidquran/util/ThemeUtil;->resolveThemeColor(Landroid/content/Context;II)I
 HSPLcom/quran/labs/androidquran/util/ThemeUtil;->resolveThemeBoolean(Landroid/content/Context;IZ)Z
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->getPageType()Ljava/lang/String;
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->currentTheme()Ljava/lang/String;
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->getAppThemeStyle()Ljava/lang/String;
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->isOledDarkMode()Z
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->isNightMode()Z
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->getPageAppearance()Ljava/lang/String;
+HSPLcom/quran/labs/androidquran/util/QuranSettings;->getPageTheme()Ljava/lang/String;
 HSPLcom/quran/labs/androidquran/hybrid/contract/DailyWirdRepository;->loadState()Lcom/quran/labs/androidquran/hybrid/contract/DailyWirdState;
 HSPLcom/quran/labs/androidquran/hybrid/contract/DailyWirdRepository;->readPagesForToday(J)Ljava/util/Set;
 HSPLcom/quran/labs/androidquran/hybrid/contract/DailyWirdRepository;->buildState(JLjava/util/Set;)Lcom/quran/labs/androidquran/hybrid/contract/DailyWirdState;
@@ -62,11 +79,16 @@ HSPLcom/quran/labs/androidquran/hybrid/ui/FloatingBottomNavView;->setSelectedTab
 HSPLcom/quran/labs/androidquran/hybrid/ui/RubElHizbView;->setNumber(I)V
 HSPLcom/quran/labs/androidquran/hybrid/ui/RubElHizbView;->applyPalette(Lcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;)V
 HSPLcom/quran/labs/androidquran/hybrid/ui/RubElHizbView;->onDraw(Landroid/graphics/Canvas;)V
+HSPLcom/quran/labs/androidquran/hybrid/ui/RubElHizbView$Companion;->getOrRenderFrameBitmap(IIIF)Landroid/graphics/Bitmap;
 
 # Reader Open, Mushaf Page Flip & Calm Reader Overlay
 HSPLcom/quran/labs/androidquran/ui/PagerActivity;->onCreate(Landroid/os/Bundle;)V
 HSPLcom/quran/labs/androidquran/ui/PagerActivity;->initialize(Landroid/os/Bundle;)V
+HSPLcom/quran/labs/androidquran/ui/PagerActivity;->initHybridReaderController()V
+HSPLcom/quran/labs/androidquran/ui/PagerActivity;->bindHybridReaderOverlay()V
+HSPLcom/quran/labs/androidquran/ui/PagerActivity;->updateSystemBarAppearance()V
 HSPLcom/quran/labs/androidquran/ui/PagerActivity;->onResume()V
+HSPLcom/quran/labs/androidquran/ui/PagerActivity;->bindPageTrackers()V
 HSPLcom/quran/labs/androidquran/ui/PagerActivity;->toggleActionBar()V
 HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->onAttach(Landroid/content/Context;)V
 HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;

@@ -21,10 +21,16 @@ class TafsirLookupHelper(
   private val arabicTextLoader: suspend (SuraAyah) -> String? = { null },
   private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
-  private val entryCache = LruCache<CacheKey, CachedTafsirEntry>(24)
-  private val arabicCache = LruCache<SuraAyah, String>(24)
+  private val entryCache = LruCache<CacheKey, CachedTafsirEntry>(64)
+  private val arabicCache = LruCache<SuraAyah, String>(64)
+  @Volatile
+  private var cachedInstalled: List<LocalTranslation>? = null
+  @Volatile
+  private var cachedSources: List<TafsirSourceItem>? = null
 
   fun invalidateCache() {
+    cachedInstalled = null
+    cachedSources = null
     entryCache.evictAll()
   }
 
@@ -35,9 +41,15 @@ class TafsirLookupHelper(
     preferredFilename: String? = null,
     activeFilenames: Set<String> = emptySet()
   ): TafsirDisplayState = withContext(ioDispatcher) {
-    val installed = runCatching { translationsDBAdapter.getTranslations().first() }
+    val installed = cachedInstalled ?: runCatching { translationsDBAdapter.getTranslations().first() }
       .onFailure { Timber.w(it, "Failed to query installed tafsir/translation sources") }
       .getOrDefault(emptyList())
+      .also { list ->
+        if (list.isNotEmpty()) {
+          cachedInstalled = list
+          cachedSources = list.map { it.toTafsirSourceItem() }
+        }
+      }
 
     val cachedArabic = arabicCache[SuraAyah(sura, ayah)] ?: run {
       val loaded = runCatching { arabicTextLoader(SuraAyah(sura, ayah)) }.getOrNull()
@@ -63,7 +75,9 @@ class TafsirLookupHelper(
       )
     }
 
-    val sources = installed.map { it.toTafsirSourceItem() }
+    val sources = cachedSources ?: installed.map { it.toTafsirSourceItem() }.also {
+      cachedSources = it
+    }
     val selected = selectPreferredSource(installed, activeFilenames, preferredFilename)
       ?: installed.first()
 

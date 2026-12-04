@@ -86,6 +86,9 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
   private var isCoordinatesRequested = false
   private var isFragmentStarted = false
   private var deferredBindRunnable: Runnable? = null
+  private val tempMatrix = Matrix()
+  private val tempIvLocation = IntArray(2)
+  private val tempRelLocation = IntArray(2)
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -305,17 +308,15 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
       return null
     }
 
-    val matrix = Matrix(iv.imageMatrix)
-    val ivLocation = IntArray(2)
-    val relLocation = IntArray(2)
-    iv.getLocationInWindow(ivLocation)
-    relativeTo.getLocationInWindow(relLocation)
-    val offsetX = iv.paddingLeft.toFloat() + (ivLocation[0] - relLocation[0]).toFloat()
-    val offsetY = iv.paddingTop.toFloat() + (ivLocation[1] - relLocation[1]).toFloat()
+    tempMatrix.set(iv.imageMatrix)
+    iv.getLocationInWindow(tempIvLocation)
+    relativeTo.getLocationInWindow(tempRelLocation)
+    val offsetX = iv.paddingLeft.toFloat() + (tempIvLocation[0] - tempRelLocation[0]).toFloat()
+    val offsetY = iv.paddingTop.toFloat() + (tempIvLocation[1] - tempRelLocation[1]).toFloat()
 
     return bounds.map { ayahBound ->
       RectF().apply {
-        matrix.mapRect(this, ayahBound.bounds)
+        tempMatrix.mapRect(this, ayahBound.bounds)
         offset(offsetX, offsetY)
       }
     }

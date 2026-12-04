@@ -87,7 +87,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileInputStream
 import java.text.NumberFormat
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
@@ -148,6 +147,7 @@ class QuranLineByLinePresenter @Inject constructor(
   )
 
   private val trackedSidelineBitmaps = mutableListOf<Bitmap>()
+  private val pageCalculator = QuranPageCalculator()
   @Volatile
   private var cachedSidelines: ImmutableList<SidelineModel>? = null
   private val cachedWordMappings = AtomicReference<List<WordAlignment>?>(null)
@@ -600,7 +600,7 @@ class QuranLineByLinePresenter @Inject constructor(
     val targetWidth = min(1440, rawMinDim)
     val topClearance = (72f * dm.density).roundToInt()
     val availHeight = (rawMaxDim - topClearance).coerceAtLeast((rawMaxDim * 0.65f).roundToInt())
-    val measurements = QuranPageCalculator().calculate(targetWidth, availHeight)
+    val measurements = pageCalculator.calculate(targetWidth, availHeight)
     return CompositedPageKey(
       isNightMode = isNightMode,
       textBrightness = textBrightness,
@@ -704,12 +704,25 @@ class QuranLineByLinePresenter @Inject constructor(
         null
       }
 
+      val tempStorage = DECODE_TEMP_STORAGE.get()
+      val boundsOpts = BitmapFactory.Options().apply {
+        inJustDecodeBounds = true
+        inPreferredConfig = Bitmap.Config.ALPHA_8
+        inTempStorage = tempStorage
+      }
+      val decodeOpts = BitmapFactory.Options().apply {
+        inMutable = false
+        inSampleSize = sampleSize
+        inBitmap = null
+        inTempStorage = tempStorage
+      }
+
       for (index in 0 until lineCount) {
         coroutineContext.ensureActive()
         val lineNumber = index + 1
         val lineTopY = floor((totalHeightInt - layoutLineHeight) / layoutLastLineIndex * index).roundToInt()
         val file = File(pageDirectory, "$lineNumber.png")
-        val lineBmp = decodeLineBitmapUnpooled(file, sampleSize)
+        val lineBmp = decodeLineBitmapUnpooled(file, sampleSize, boundsOpts, decodeOpts)
           ?: run {
             val status = if (file.exists()) {
               "exists: ${file.name} with length ${file.length()}"
@@ -777,6 +790,14 @@ class QuranLineByLinePresenter @Inject constructor(
         val yStep = (totalHeight - markerLineHeight) / 14f
         val smallTextSize = totalWidth * 0.0370f
         val largeTextSize = totalWidth * 0.03f
+        val fm = Paint.FontMetrics()
+        markerTextPaint.textSize = smallTextSize
+        markerTextPaint.getFontMetrics(fm)
+        val smallCenterOffset = -(fm.ascent + fm.descent) * 0.5f + 3f
+        markerTextPaint.textSize = largeTextSize
+        markerTextPaint.getFontMetrics(fm)
+        val largeCenterOffset = -(fm.ascent + fm.descent) * 0.5f + 3f
+        var lastTextSize = largeTextSize
         val formatter = AYAH_NUMBER_FORMATTER.get()!!
 
         for (i in 0 until markers.size) {
@@ -790,9 +811,13 @@ class QuranLineByLinePresenter @Inject constructor(
           canvas.drawCircle(cx, cy, radius, markerFillPaint)
           canvas.drawCircle(cx, cy, radius, markerStrokePaint)
 
-          markerTextPaint.textSize = if (marker.ayah > 100) largeTextSize else smallTextSize
-          val fm = markerTextPaint.fontMetrics
-          val textBaselineY = cy - (fm.ascent + fm.descent) * 0.5f + 3f
+          val isLarge = marker.ayah > 100
+          val desiredSize = if (isLarge) largeTextSize else smallTextSize
+          if (lastTextSize != desiredSize) {
+            markerTextPaint.textSize = desiredSize
+            lastTextSize = desiredSize
+          }
+          val textBaselineY = cy + if (isLarge) largeCenterOffset else smallCenterOffset
           canvas.drawText(formatter.format(marker.ayah), cx, textBaselineY, markerTextPaint)
         }
       }
@@ -819,20 +844,29 @@ class QuranLineByLinePresenter @Inject constructor(
     }
   }
 
-  private fun decodeLineBitmapUnpooled(file: File, sampleSize: Int): Bitmap? {
+  private fun decodeLineBitmapUnpooled(
+    file: File,
+    sampleSize: Int,
+    reusableBoundsOpts: BitmapFactory.Options? = null,
+    reusableDecodeOpts: BitmapFactory.Options? = null
+  ): Bitmap? {
     if (!file.exists() || file.length() == 0L) {
       return null
     }
     val tempStorage = DECODE_TEMP_STORAGE.get()
-    val boundsOpts = BitmapFactory.Options().apply {
+    val boundsOpts = (reusableBoundsOpts ?: BitmapFactory.Options()).apply {
       inJustDecodeBounds = true
       inPreferredConfig = Bitmap.Config.ALPHA_8
       inTempStorage = tempStorage
-    }
-    runCatching {
-      FileInputStream(file).buffered().use { stream ->
-        BitmapFactory.decodeStream(stream, null, boundsOpts)
+      outWidth = 0
+      outHeight = 0
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        outConfig = null
       }
+    }
+    val filePath = file.absolutePath
+    runCatching {
+      BitmapFactory.decodeFile(filePath, boundsOpts)
     }
     val isAlpha8Candidate = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       boundsOpts.outConfig == null || boundsOpts.outConfig == Bitmap.Config.ALPHA_8
@@ -840,7 +874,8 @@ class QuranLineByLinePresenter @Inject constructor(
       true
     }
     val preferredConfig = if (isAlpha8Candidate) Bitmap.Config.ALPHA_8 else Bitmap.Config.ARGB_8888
-    val primaryOpts = BitmapFactory.Options().apply {
+    val primaryOpts = (reusableDecodeOpts ?: BitmapFactory.Options()).apply {
+      inJustDecodeBounds = false
       inPreferredConfig = preferredConfig
       inMutable = false
       inSampleSize = sampleSize
@@ -848,26 +883,16 @@ class QuranLineByLinePresenter @Inject constructor(
       inTempStorage = tempStorage
     }
     val decoded = try {
-      FileInputStream(file).buffered().use { stream ->
-        BitmapFactory.decodeStream(stream, null, primaryOpts)
-      }
+      BitmapFactory.decodeFile(filePath, primaryOpts)
     } catch (_: Exception) {
       null
     }
     if (decoded != null) {
       return decoded
     }
-    val fallbackOpts = BitmapFactory.Options().apply {
-      inPreferredConfig = Bitmap.Config.ARGB_8888
-      inMutable = false
-      inSampleSize = sampleSize
-      inBitmap = null
-      inTempStorage = tempStorage
-    }
+    primaryOpts.inPreferredConfig = Bitmap.Config.ARGB_8888
     return try {
-      FileInputStream(file).buffered().use { stream ->
-        BitmapFactory.decodeStream(stream, null, fallbackOpts)
-      }
+      BitmapFactory.decodeFile(filePath, primaryOpts)
     } catch (_: Exception) {
       null
     }

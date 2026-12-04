@@ -1,6 +1,6 @@
 package com.quran.labs.androidquran.hybrid.search
 
-import android.text.SpannableStringBuilder
+import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import androidx.annotation.ColorInt
@@ -107,20 +107,23 @@ object HybridSearchHighlighter {
     @ColorInt highlightColor: Int
   ): CharSequence {
     if (ranges.isEmpty() || text.isEmpty()) return text
-    val sb = SpannableStringBuilder(text)
+    val ss = SpannableString(text)
     val len = text.length
-    for (range in ranges) {
+    var hasSpan = false
+    for (i in 0 until ranges.size) {
+      val range = ranges[i]
       val start = range.start.coerceIn(0, len)
       val end = range.end.coerceIn(start, len)
       if (start < end) {
-        sb.setSpan(
+        ss.setSpan(
           ForegroundColorSpan(highlightColor),
           start,
           end,
           Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
+        hasSpan = true
       }
     }
-    return sb
+    return if (hasSpan) ss else text
   }
 }

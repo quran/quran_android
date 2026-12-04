@@ -15,6 +15,7 @@ import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
+import android.util.SparseArray
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -109,13 +110,111 @@ class HybridSearchAdapter(
   private val onOpenTranslationManager: () -> Unit,
   private val staticLayoutProvider: ((sura: Int, ayah: Int) -> StaticLayout?)? = null,
   private val refLayoutProvider: ((sura: Int, ayah: Int) -> StaticLayout?)? = null,
-  private val pagePillLayoutProvider: ((page: Int, textColorArgb: Int) -> StaticLayout?)? = null
+  private val pagePillLayoutProvider: ((page: Int, textColorArgb: Int) -> StaticLayout?)? = null,
+  private val tafsirLayoutProvider: ((stableKey: String) -> StaticLayout?)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+  private class SingleArgTemplate(val prefix: String, val suffix: String) {
+    fun format(arg: String): String =
+      StringBuilder(prefix.length + arg.length + suffix.length)
+        .append(prefix)
+        .append(arg)
+        .append(suffix)
+        .toString()
+  }
 
   private var palette: HybridViewPalette? = null
   private var rows: List<HybridSearchRow> = emptyList()
   private var cachedBookmarkedLabel: String? = null
   private var cachedUnbookmarkedLabel: String? = null
+  private var labelCacheLocaleSig: String = ""
+  private var suraTitleTemplate: SingleArgTemplate? = null
+  private var juzLabelTemplate: SingleArgTemplate? = null
+  private var pagePillTemplate: SingleArgTemplate? = null
+  private val juzLabelCache = SparseArray<String>(30)
+  private val pagePillCache = SparseArray<String>(64)
+
+  private fun ensureLabelTemplates(ctx: Context) {
+    val sig = "${ctx.resources.configuration.locales.toLanguageTags()}|" +
+      "${Locale.getDefault().toLanguageTag()}|${QuranUtils.getLocalizedNumber(1)}"
+    if (labelCacheLocaleSig == sig) return
+    labelCacheLocaleSig = sig
+    juzLabelCache.clear()
+    pagePillCache.clear()
+    suraTitleTemplate = compileSingleArgTemplate(ctx, R.string.hybrid_search_sura_card_title)
+    juzLabelTemplate = compileSingleArgTemplate(ctx, R.string.hybrid_search_juz_label)
+    pagePillTemplate = compileSingleArgTemplate(ctx, R.string.hybrid_search_page_pill)
+  }
+
+  private fun compileSingleArgTemplate(ctx: Context, resId: Int): SingleArgTemplate? {
+    val sample = ctx.getString(resId, TEMPLATE_SENTINEL)
+    val idx = sample.indexOf(TEMPLATE_SENTINEL)
+    if (idx < 0) return null
+    return SingleArgTemplate(
+      prefix = sample.substring(0, idx),
+      suffix = sample.substring(idx + TEMPLATE_SENTINEL.length)
+    )
+  }
+
+  private fun formatSuraCardTitle(ctx: Context, displayName: String): String {
+    ensureLabelTemplates(ctx)
+    return suraTitleTemplate?.format(displayName)
+      ?: ctx.getString(R.string.hybrid_search_sura_card_title, displayName)
+  }
+
+  private fun formatJuzLabel(ctx: Context, juzNumber: Int): String {
+    ensureLabelTemplates(ctx)
+    juzLabelCache.get(juzNumber)?.let { return it }
+    val num = QuranUtils.getLocalizedNumber(juzNumber)
+    val formatted = juzLabelTemplate?.format(num)
+      ?: ctx.getString(R.string.hybrid_search_juz_label, num)
+    juzLabelCache.put(juzNumber, formatted)
+    return formatted
+  }
+
+  private fun formatPagePillLabel(ctx: Context, page: Int): String {
+    ensureLabelTemplates(ctx)
+    pagePillCache.get(page)?.let { return it }
+    val num = QuranUtils.getLocalizedNumber(page)
+    val formatted = pagePillTemplate?.format(num)
+      ?: ctx.getString(R.string.hybrid_search_page_pill, num)
+    pagePillCache.put(page, formatted)
+    return formatted
+  }
+
+  private fun layoutMatchesVerseContent(
+    layout: StaticLayout,
+    expectedText: String,
+    expectedRanges: List<HighlightSpanRange>,
+    expectedPrecomputed: CharSequence?
+  ): Boolean {
+    val layoutText = layout.text
+    if (expectedPrecomputed != null && layoutText === expectedPrecomputed) return true
+    val len = expectedText.length
+    if (layoutText.length != len || layoutText.toString() != expectedText) return false
+    val spanned = layoutText as? Spanned
+    if (spanned == null) {
+      return expectedRanges.none { r ->
+        val s = r.start.coerceIn(0, len)
+        val e = r.end.coerceIn(s, len)
+        s < e
+      }
+    }
+    val spans = spanned.getSpans(0, len, ForegroundColorSpan::class.java)
+    var spanIdx = 0
+    for (i in expectedRanges.indices) {
+      val r = expectedRanges[i]
+      val start = r.start.coerceIn(0, len)
+      val end = r.end.coerceIn(start, len)
+      if (start >= end) continue
+      if (spanIdx >= spans.size) return false
+      val span = spans[spanIdx++]
+      if (spanned.getSpanStart(span) != start || spanned.getSpanEnd(span) != end) {
+        return false
+      }
+    }
+    return spanIdx == spans.size
+  }
 
   private fun bookmarkLabel(context: Context, isBookmarked: Boolean): String {
     return if (isBookmarked) {
@@ -628,6 +727,12 @@ class HybridSearchAdapter(
     private val highlightBoundsRect = RectF()
     private val highlightDrawRect = RectF()
     private val highlightFontMetrics = Paint.FontMetrics()
+    private var cachedHighlightLayout: Layout? = null
+    private var cachedHighlightRanges: List<HighlightSpanRange>? = null
+    private var cachedHighlightWidth: Int = -1
+    private var cachedHighlightRects: FloatArray = EMPTY_FLOAT_ARRAY
+    private var cachedHighlightRectCount: Int = 0
+    private var highlightRectBuildCount: Int = 0
 
     override fun requestLayout() {
       if (!suppressRelayout) {
@@ -660,6 +765,13 @@ class HybridSearchAdapter(
       }
     }
 
+    private fun invalidateHighlightRectCache() {
+      cachedHighlightLayout = null
+      cachedHighlightRanges = null
+      cachedHighlightWidth = -1
+      cachedHighlightRectCount = 0
+    }
+
     fun setPrebuiltContent(
       newText: CharSequence,
       layout: StaticLayout?,
@@ -668,7 +780,11 @@ class HybridSearchAdapter(
     ) {
       val sameText = boundText === newText
       val prevLayout = prebuiltLayout
-      val highlightChanged = highlightBgColor != highlightBg || highlightRanges != ranges
+      val rangesChanged = highlightRanges !== ranges && highlightRanges != ranges
+      val highlightChanged = highlightBgColor != highlightBg || rangesChanged
+      if (!sameText || prevLayout !== layout || rangesChanged) {
+        invalidateHighlightRectCache()
+      }
       prebuiltLayout = layout
       boundText = newText
       highlightRanges = ranges
@@ -722,56 +838,106 @@ class HybridSearchAdapter(
 
     internal fun hasPrebuiltLayout(): Boolean = prebuiltLayout != null
 
-    private inline fun forEachHighlightRect(layout: Layout, action: (RectF) -> Unit) {
-      if (highlightRanges.isEmpty() || highlightBgColor == Color.TRANSPARENT) return
+    internal fun highlightRectBuildCountForTest(): Int = highlightRectBuildCount
+
+    private fun ensureHighlightRectsCached(layout: Layout): Int {
+      if (highlightRanges.isEmpty() || highlightBgColor == Color.TRANSPARENT) {
+        return 0
+      }
+      val layoutWidth = layout.width
+      if (cachedHighlightLayout === layout &&
+        cachedHighlightRanges === highlightRanges &&
+        cachedHighlightWidth == layoutWidth
+      ) {
+        return cachedHighlightRectCount
+      }
+
+      highlightRectBuildCount++
       val textLen = layout.text.length
       val lineCount = layout.lineCount
-      if (textLen <= 0 || lineCount <= 0) return
-      val lastVisibleEnd = layout.getLineEnd(lineCount - 1)
-      layout.paint.getFontMetrics(highlightFontMetrics)
-      val fmAscent = highlightFontMetrics.ascent
-      val fmDescent = highlightFontMetrics.descent
-      val layoutW = layout.width.toFloat()
+      var rectCount = 0
+      if (textLen > 0 && lineCount > 0) {
+        val lastVisibleEnd = layout.getLineEnd(lineCount - 1)
+        layout.paint.getFontMetrics(highlightFontMetrics)
+        val fmAscent = highlightFontMetrics.ascent
+        val fmDescent = highlightFontMetrics.descent
+        val layoutW = layoutWidth.toFloat()
 
-      for (i in 0 until highlightRanges.size) {
-        val range = highlightRanges[i]
-        val start = range.start.coerceIn(0, textLen)
-        val end = range.end.coerceIn(start, textLen)
-        if (start >= end || start >= lastVisibleEnd) continue
-        val clampedEnd = end.coerceAtMost(lastVisibleEnd)
-        val startLine = layout.getLineForOffset(start)
-        val endLine = layout.getLineForOffset((clampedEnd - 1).coerceAtLeast(start))
-        for (line in startLine..endLine) {
-          val lineStart = maxOf(start, layout.getLineStart(line))
-          val lineEnd = minOf(clampedEnd, layout.getLineVisibleEnd(line))
-          if (lineEnd <= lineStart) continue
-          highlightPath.rewind()
-          layout.getSelectionPath(lineStart, lineEnd, highlightPath)
-          highlightPath.computeBounds(highlightBoundsRect, true)
-          if (highlightBoundsRect.width() <= 0f) continue
+        for (i in 0 until highlightRanges.size) {
+          val range = highlightRanges[i]
+          val start = range.start.coerceIn(0, textLen)
+          val end = range.end.coerceIn(start, textLen)
+          if (start >= end || start >= lastVisibleEnd) continue
+          val clampedEnd = end.coerceAtMost(lastVisibleEnd)
+          val startLine = layout.getLineForOffset(start)
+          val endLine = layout.getLineForOffset((clampedEnd - 1).coerceAtLeast(start))
+          for (line in startLine..endLine) {
+            val lineStart = maxOf(start, layout.getLineStart(line))
+            val lineEnd = minOf(clampedEnd, layout.getLineVisibleEnd(line))
+            if (lineEnd <= lineStart) continue
+            highlightPath.rewind()
+            layout.getSelectionPath(lineStart, lineEnd, highlightPath)
+            highlightPath.computeBounds(highlightBoundsRect, true)
+            if (highlightBoundsRect.width() <= 0f) continue
 
-          val baseline = layout.getLineBaseline(line).toFloat()
-          val lineTop = layout.getLineTop(line).toFloat()
-          val lineBottom = layout.getLineBottom(line).toFloat()
-          // Clamp strictly to unmultiplied glyph ascent..descent so multi-line
-          // lineSpacingMultiplier gaps never stretch highlights vertically.
-          val glyphTop = (baseline + fmAscent - highlightPadVPx).coerceAtLeast(lineTop)
-          val glyphBottom = (baseline + fmDescent + highlightPadVPx).coerceAtMost(lineBottom)
-          if (glyphBottom <= glyphTop) continue
+            val baseline = layout.getLineBaseline(line).toFloat()
+            val lineTop = layout.getLineTop(line).toFloat()
+            val lineBottom = layout.getLineBottom(line).toFloat()
+            // Clamp strictly to unmultiplied glyph ascent..descent so multi-line
+            // lineSpacingMultiplier gaps never stretch highlights vertically.
+            val glyphTop = (baseline + fmAscent - highlightPadVPx).coerceAtLeast(lineTop)
+            val glyphBottom = (baseline + fmDescent + highlightPadVPx).coerceAtMost(lineBottom)
+            if (glyphBottom <= glyphTop) continue
 
-          val left = (highlightBoundsRect.left - highlightPadHPx).coerceAtLeast(0f)
-          val right = (highlightBoundsRect.right + highlightPadHPx).coerceAtMost(layoutW)
-          if (right <= left) continue
+            val left = (highlightBoundsRect.left - highlightPadHPx).coerceAtLeast(0f)
+            val right = (highlightBoundsRect.right + highlightPadHPx).coerceAtMost(layoutW)
+            if (right <= left) continue
 
-          highlightDrawRect.set(left, glyphTop, right, glyphBottom)
-          action(highlightDrawRect)
+            val base = rectCount * 4
+            if (base + 4 > cachedHighlightRects.size) {
+              val nextSize = maxOf(16, cachedHighlightRects.size * 2)
+              cachedHighlightRects = cachedHighlightRects.copyOf(nextSize)
+            }
+            cachedHighlightRects[base] = left
+            cachedHighlightRects[base + 1] = glyphTop
+            cachedHighlightRects[base + 2] = right
+            cachedHighlightRects[base + 3] = glyphBottom
+            rectCount++
+          }
         }
+      }
+
+      cachedHighlightLayout = layout
+      cachedHighlightRanges = highlightRanges
+      cachedHighlightWidth = layoutWidth
+      cachedHighlightRectCount = rectCount
+      return rectCount
+    }
+
+    private fun drawCachedHighlightRects(canvas: Canvas, layout: Layout) {
+      val count = ensureHighlightRectsCached(layout)
+      if (count <= 0) return
+      val rects = cachedHighlightRects
+      var off = 0
+      val end = count * 4
+      while (off < end) {
+        highlightDrawRect.set(rects[off], rects[off + 1], rects[off + 2], rects[off + 3])
+        canvas.drawRoundRect(highlightDrawRect, highlightRadiusPx, highlightRadiusPx, highlightPaint)
+        off += 4
       }
     }
 
     internal fun computeHighlightRectsForTest(layout: Layout): List<RectF> {
-      val out = ArrayList<RectF>()
-      forEachHighlightRect(layout) { rect -> out.add(RectF(rect)) }
+      val count = ensureHighlightRectsCached(layout)
+      if (count <= 0) return emptyList()
+      val out = ArrayList<RectF>(count)
+      val rects = cachedHighlightRects
+      var off = 0
+      val end = count * 4
+      while (off < end) {
+        out.add(RectF(rects[off], rects[off + 1], rects[off + 2], rects[off + 3]))
+        off += 4
+      }
       return out
     }
 
@@ -799,9 +965,7 @@ class HybridSearchAdapter(
         if (layout.paint.color != currentTextColor) {
           layout.paint.color = currentTextColor
         }
-        forEachHighlightRect(layout) { rect ->
-          canvas.drawRoundRect(rect, highlightRadiusPx, highlightRadiusPx, highlightPaint)
-        }
+        drawCachedHighlightRects(canvas, layout)
         layout.draw(canvas)
         canvas.restoreToCount(saveCount)
         return
@@ -811,9 +975,7 @@ class HybridSearchAdapter(
       if (tvLayout != null && highlightRanges.isNotEmpty() && highlightBgColor != Color.TRANSPARENT) {
         val saveCount = canvas.save()
         canvas.translate(totalPaddingLeft.toFloat(), extendedPaddingTop.toFloat())
-        forEachHighlightRect(tvLayout) { rect ->
-          canvas.drawRoundRect(rect, highlightRadiusPx, highlightRadiusPx, highlightPaint)
-        }
+        drawCachedHighlightRects(canvas, tvLayout)
         canvas.restoreToCount(saveCount)
       }
       super.onDraw(canvas)
@@ -1619,40 +1781,6 @@ class HybridSearchAdapter(
       )
     }
 
-    private fun layoutMatchesVerseContent(
-      layout: StaticLayout,
-      expectedText: String,
-      expectedRanges: List<HighlightSpanRange>,
-      expectedPrecomputed: CharSequence?
-    ): Boolean {
-      val layoutText = layout.text
-      if (expectedPrecomputed != null && layoutText === expectedPrecomputed) return true
-      val len = expectedText.length
-      if (layoutText.length != len || layoutText.toString() != expectedText) return false
-      val spanned = layoutText as? Spanned
-      if (spanned == null) {
-        return expectedRanges.none { r ->
-          val s = r.start.coerceIn(0, len)
-          val e = r.end.coerceIn(s, len)
-          s < e
-        }
-      }
-      val spans = spanned.getSpans(0, len, ForegroundColorSpan::class.java)
-      var spanIdx = 0
-      for (i in expectedRanges.indices) {
-        val r = expectedRanges[i]
-        val start = r.start.coerceIn(0, len)
-        val end = r.end.coerceIn(start, len)
-        if (start >= end) continue
-        if (spanIdx >= spans.size) return false
-        val span = spans[spanIdx++]
-        if (spanned.getSpanStart(span) != start || spanned.getSpanEnd(span) != end) {
-          return false
-        }
-      }
-      return spanIdx == spans.size
-    }
-
     fun resetTransientMotion() {
       HybridViewTokens.resetApplePressFeedback(container)
     }
@@ -1679,11 +1807,19 @@ class HybridSearchAdapter(
       setTypeface(Typeface.DEFAULT, Typeface.BOLD)
       maxLines = 1
       ellipsize = TextUtils.TruncateAt.END
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+      }
     }
     private val metaView = TextView(context).apply {
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
       maxLines = 1
       ellipsize = TextUtils.TruncateAt.END
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+      }
     }
     private val juzDivider = View(context)
     private val juzView = TextView(context).apply {
@@ -1825,16 +1961,21 @@ class HybridSearchAdapter(
       }
 
       medallion.setNumber(hit.sura)
-      titleView.text = ctx.getString(R.string.hybrid_search_sura_card_title, hit.displayName)
-      metaView.text = hit.metaString
-      juzView.text = ctx.getString(
-        R.string.hybrid_search_juz_label,
-        QuranUtils.getLocalizedNumber(hit.juzNumber)
-      )
-      pagePill.text = ctx.getString(
-        R.string.hybrid_search_page_pill,
-        QuranUtils.getLocalizedNumber(hit.startPage)
-      )
+      val nextTitle = formatSuraCardTitle(ctx, hit.displayName)
+      if (titleView.text != nextTitle) {
+        titleView.text = nextTitle
+      }
+      if (metaView.text != hit.metaString) {
+        metaView.text = hit.metaString
+      }
+      val nextJuz = formatJuzLabel(ctx, hit.juzNumber)
+      if (juzView.text != nextJuz) {
+        juzView.text = nextJuz
+      }
+      val nextPage = formatPagePillLabel(ctx, hit.startPage)
+      if (pagePill.text != nextPage) {
+        pagePill.text = nextPage
+      }
     }
   }
 
@@ -1880,6 +2021,10 @@ class HybridSearchAdapter(
       maxLines = Int.MAX_VALUE
       ellipsize = null
       textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+      }
     }
     private val divider = View(context)
     private val actionBar = ActionBarViews(context, palette)
@@ -1961,7 +2106,7 @@ class HybridSearchAdapter(
       boundPage = hit.page
       boundSura = hit.sura
       boundAyah = hit.ayah
-      container.tag = SearchTestTags.tafsirCard(hit.sura, hit.ayah)
+      container.tag = hit.cardTag
 
       if (lastPalette != palette) {
         lastPalette = palette
@@ -1984,21 +2129,32 @@ class HybridSearchAdapter(
         divider.setBackgroundColor(palette.divider)
       }
 
-      refView.text = ctx.getString(
-        R.string.hybrid_search_sura_ayah_header,
-        hit.suraName,
-        QuranUtils.getLocalizedNumber(hit.ayah)
-      )
+      val nextRef = hit.ayahRefLabel.ifEmpty {
+        ctx.getString(
+          R.string.hybrid_search_sura_ayah_header,
+          hit.suraName,
+          QuranUtils.getLocalizedNumber(hit.ayah)
+        )
+      }
+      if (refView.text != nextRef) {
+        refView.text = nextRef
+      }
 
-      pagePill.text = ctx.getString(
-        R.string.hybrid_search_page_pill,
-        QuranUtils.getLocalizedNumber(hit.page)
-      )
+      val nextPage = hit.pageLabel.ifEmpty {
+        formatPagePillLabel(ctx, hit.page)
+      }
+      if (pagePill.text != nextPage) {
+        pagePill.text = nextPage
+      }
 
       if (hit.translatorName.isNotBlank()) {
-        translatorPill.visibility = View.VISIBLE
-        translatorPill.text = hit.translatorName
-      } else {
+        if (translatorPill.visibility != View.VISIBLE) {
+          translatorPill.visibility = View.VISIBLE
+        }
+        if (translatorPill.text != hit.translatorName) {
+          translatorPill.text = hit.translatorName
+        }
+      } else if (translatorPill.visibility != View.GONE) {
         translatorPill.visibility = View.GONE
       }
 
@@ -2006,14 +2162,40 @@ class HybridSearchAdapter(
       if (snippetView.textDirection != desiredDir) {
         snippetView.textDirection = desiredDir
       }
-      val snippetContent = HybridSearchHighlighter.buildForegroundHighlightedSpan(
-        text = hit.text,
-        ranges = hit.highlightRanges,
-        highlightColor = palette.searchHighlight
-      )
+      val precomputed = hit.precomputedNativeText
+      val matchesPalette = precomputed != null &&
+        hit.precomputedHighlightColorArgb == palette.searchHighlight &&
+        hit.precomputedHighlightBgArgb == palette.searchHighlightBg
+      val snippetContent: CharSequence = if (matchesPalette && precomputed != null) {
+        precomputed
+      } else {
+        HybridSearchHighlighter.buildForegroundHighlightedSpan(
+          text = hit.text,
+          ranges = hit.highlightRanges,
+          highlightColor = palette.searchHighlight
+        )
+      }
+      val candidateLayout = if (matchesPalette) {
+        tafsirLayoutProvider?.invoke(hit.stableKey)
+      } else {
+        null
+      }
+      val prebuiltLayout = if (
+        candidateLayout != null &&
+        layoutMatchesVerseContent(
+          layout = candidateLayout,
+          expectedText = hit.text,
+          expectedRanges = hit.highlightRanges,
+          expectedPrecomputed = precomputed
+        )
+      ) {
+        candidateLayout
+      } else {
+        null
+      }
       snippetView.setPrebuiltContent(
         newText = snippetContent,
-        layout = null,
+        layout = prebuiltLayout,
         ranges = hit.highlightRanges,
         highlightBg = palette.searchHighlightBg
       )
@@ -2048,11 +2230,28 @@ class HybridSearchAdapter(
     }
   ) {
     private val container = itemView as LinearLayout
+    private val strokePx = HybridViewTokens.dp(context, 1f)
+    private val cardRadiusPx = HybridViewTokens.dpF(context, 18f)
+    private val cardBg = HybridViewTokens.roundedDrawable(
+      fillColor = palette.cardSurface,
+      strokeColor = palette.cardHairlineBorder,
+      strokeWidthPx = strokePx,
+      radiusPx = cardRadiusPx
+    )
+    private val ctaBg = HybridViewTokens.lightweightPressRoundedDrawable(
+      fillColor = palette.ctaBackground,
+      radiusPx = HybridViewTokens.dpF(context, 999f),
+      pressColor = palette.ripple
+    )
+    private var lastPalette: HybridViewPalette? = null
+    private var isTranslationCta = false
     private val msgView = TextView(context).apply {
+      tag = SearchTestTags.WARNING_TEXT
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
       setLineSpacing(0f, 1.3f)
     }
     private val ctaButton = Button(context).apply {
+      tag = SearchTestTags.ACTION_CTA_BUTTON
       isAllCaps = false
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
       setTypeface(Typeface.DEFAULT, Typeface.BOLD)
@@ -2061,9 +2260,14 @@ class HybridSearchAdapter(
       setPadding(ph, pv, ph, pv)
       minHeight = 0
       minimumHeight = 0
+      background = ctaBg
+      setOnClickListener {
+        if (isTranslationCta) onOpenTranslationManager() else onDownloadArabicDb()
+      }
     }
 
     init {
+      container.background = cardBg
       HybridViewTokens.attachApplePressFeedback(ctaButton, AdaptiveMotionTokens.PRESS_SCALE)
       container.addView(msgView)
       container.addView(
@@ -2080,35 +2284,28 @@ class HybridSearchAdapter(
     }
 
     fun bind(row: HybridSearchRow.ActionCard, palette: HybridViewPalette) {
-      val ctx = container.context
-      val radiusPx = HybridViewTokens.dpF(ctx, 18f)
-      container.background = HybridViewTokens.roundedDrawable(
-        fillColor = palette.cardSurface,
-        strokeColor = palette.cardHairlineBorder,
-        strokeWidthPx = HybridViewTokens.dp(ctx, 1f),
-        radiusPx = radiusPx
-      )
-      HybridViewTokens.applyZLayerFloatation(
-        view = container,
-        zLevel = 1,
-        isDark = palette.isDark,
-        shadowTintColor = palette.shadowTint,
-        radiusPx = radiusPx
-      )
-      msgView.tag = SearchTestTags.WARNING_TEXT
-      msgView.text = row.message
-      msgView.setTextColor(palette.textPrimary)
-
-      ctaButton.tag = SearchTestTags.ACTION_CTA_BUTTON
-      ctaButton.text = row.ctaLabel
-      ctaButton.setTextColor(palette.onCta)
-      ctaButton.background = HybridViewTokens.lightweightPressRoundedDrawable(
-        fillColor = palette.ctaBackground,
-        radiusPx = HybridViewTokens.dpF(ctx, 999f),
-        pressColor = palette.ripple
-      )
-      ctaButton.setOnClickListener {
-        if (row.isTranslationCta) onOpenTranslationManager() else onDownloadArabicDb()
+      isTranslationCta = row.isTranslationCta
+      if (lastPalette != palette) {
+        lastPalette = palette
+        cardBg.setColor(palette.cardSurface)
+        cardBg.setStroke(strokePx, palette.cardHairlineBorder)
+        HybridViewTokens.applyZLayerFloatation(
+          view = container,
+          zLevel = 1,
+          isDark = palette.isDark,
+          shadowTintColor = palette.shadowTint,
+          radiusPx = cardRadiusPx
+        )
+        msgView.setTextColor(palette.textPrimary)
+        ctaButton.setTextColor(palette.onCta)
+        ctaBg.setFillColor(palette.ctaBackground)
+        ctaBg.setPressColor(palette.ripple)
+      }
+      if (msgView.text != row.message) {
+        msgView.text = row.message
+      }
+      if (ctaButton.text != row.ctaLabel) {
+        ctaButton.text = row.ctaLabel
       }
     }
   }
@@ -2126,12 +2323,27 @@ class HybridSearchAdapter(
     }
   ) {
     private val container = itemView as LinearLayout
+    private val strokePx = HybridViewTokens.dp(context, 1f)
+    private val cardRadiusPx = HybridViewTokens.dpF(context, 18f)
+    private val cardBg = HybridViewTokens.roundedDrawable(
+      fillColor = palette.cardSurface,
+      strokeColor = palette.cardHairlineBorder,
+      strokeWidthPx = strokePx,
+      radiusPx = cardRadiusPx
+    )
+    private val ctaBg = HybridViewTokens.lightweightPressRoundedDrawable(
+      fillColor = palette.ctaBackground,
+      radiusPx = HybridViewTokens.dpF(context, 999f),
+      pressColor = palette.ripple
+    )
+    private var lastPalette: HybridViewPalette? = null
     private val bookIcon = HybridArchitecturalIcons.drawable(
       HybridArchitecturalIcons.BOOK,
       palette.editorialAccent,
       HybridViewTokens.dp(context, 20f)
     )
     private val titleView = TextView(context).apply {
+      tag = SearchTestTags.WARNING_TEXT
       text = context.getString(R.string.hybrid_search_tafsir_empty_title)
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
       setTypeface(Typeface.DEFAULT, Typeface.BOLD)
@@ -2142,6 +2354,7 @@ class HybridSearchAdapter(
       setLineSpacing(0f, 1.3f)
     }
     private val ctaButton = Button(context).apply {
+      tag = SearchTestTags.ACTION_CTA_BUTTON
       text = context.getString(R.string.hybrid_search_tafsir_download_cta)
       isAllCaps = false
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -2151,9 +2364,12 @@ class HybridSearchAdapter(
       setPadding(ph, pv, ph, pv)
       minHeight = 0
       minimumHeight = 0
+      background = ctaBg
+      setOnClickListener { onOpenTranslationManager() }
     }
 
     init {
+      container.background = cardBg
       HybridViewTokens.attachApplePressFeedback(ctaButton, AdaptiveMotionTokens.PRESS_SCALE)
       val header = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -2189,33 +2405,24 @@ class HybridSearchAdapter(
     }
 
     fun bind(palette: HybridViewPalette) {
-      val ctx = container.context
-      val radiusPx = HybridViewTokens.dpF(ctx, 18f)
-      container.background = HybridViewTokens.roundedDrawable(
-        fillColor = palette.cardSurface,
-        strokeColor = palette.cardHairlineBorder,
-        strokeWidthPx = HybridViewTokens.dp(ctx, 1f),
-        radiusPx = radiusPx
-      )
-      HybridViewTokens.applyZLayerFloatation(
-        view = container,
-        zLevel = 1,
-        isDark = palette.isDark,
-        shadowTintColor = palette.shadowTint,
-        radiusPx = radiusPx
-      )
-      bookIcon.setTintColor(palette.editorialAccent)
-      titleView.tag = SearchTestTags.WARNING_TEXT
-      titleView.setTextColor(palette.textPrimary)
-      bodyView.setTextColor(palette.textSecondary)
-      ctaButton.tag = SearchTestTags.ACTION_CTA_BUTTON
-      ctaButton.setTextColor(palette.onCta)
-      ctaButton.background = HybridViewTokens.lightweightPressRoundedDrawable(
-        fillColor = palette.ctaBackground,
-        radiusPx = HybridViewTokens.dpF(ctx, 999f),
-        pressColor = palette.ripple
-      )
-      ctaButton.setOnClickListener { onOpenTranslationManager() }
+      if (lastPalette != palette) {
+        lastPalette = palette
+        cardBg.setColor(palette.cardSurface)
+        cardBg.setStroke(strokePx, palette.cardHairlineBorder)
+        HybridViewTokens.applyZLayerFloatation(
+          view = container,
+          zLevel = 1,
+          isDark = palette.isDark,
+          shadowTintColor = palette.shadowTint,
+          radiusPx = cardRadiusPx
+        )
+        bookIcon.setTintColor(palette.editorialAccent)
+        titleView.setTextColor(palette.textPrimary)
+        bodyView.setTextColor(palette.textSecondary)
+        ctaButton.setTextColor(palette.onCta)
+        ctaBg.setFillColor(palette.ctaBackground)
+        ctaBg.setPressColor(palette.ripple)
+      }
     }
   }
 
@@ -2232,6 +2439,15 @@ class HybridSearchAdapter(
     }
   ) {
     private val container = itemView as LinearLayout
+    private val strokePx = HybridViewTokens.dp(context, 1f)
+    private val cardRadiusPx = HybridViewTokens.dpF(context, 18f)
+    private val cardBg = HybridViewTokens.roundedDrawable(
+      fillColor = palette.cardSurface,
+      strokeColor = palette.cardHairlineBorder,
+      strokeWidthPx = strokePx,
+      radiusPx = cardRadiusPx
+    )
+    private var lastPalette: HybridViewPalette? = null
     private val titleView = TextView(context).apply {
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f)
       setTypeface(Typeface.DEFAULT, Typeface.BOLD)
@@ -2242,6 +2458,7 @@ class HybridSearchAdapter(
     }
 
     init {
+      container.background = cardBg
       container.addView(titleView)
       container.addView(
         subtitleView,
@@ -2253,28 +2470,31 @@ class HybridSearchAdapter(
     }
 
     fun bind(row: HybridSearchRow.EmptyMessageCard, palette: HybridViewPalette) {
-      val ctx = container.context
-      val radiusPx = HybridViewTokens.dpF(ctx, 18f)
-      container.background = HybridViewTokens.roundedDrawable(
-        fillColor = palette.cardSurface,
-        strokeColor = palette.cardHairlineBorder,
-        strokeWidthPx = HybridViewTokens.dp(ctx, 1f),
-        radiusPx = radiusPx
-      )
-      HybridViewTokens.applyZLayerFloatation(
-        view = container,
-        zLevel = 1,
-        isDark = palette.isDark,
-        shadowTintColor = palette.shadowTint,
-        radiusPx = radiusPx
-      )
-      titleView.text = row.title
-      titleView.setTextColor(palette.textPrimary)
-      if (!row.subtitle.isNullOrBlank()) {
-        subtitleView.visibility = View.VISIBLE
-        subtitleView.text = row.subtitle
+      if (lastPalette != palette) {
+        lastPalette = palette
+        cardBg.setColor(palette.cardSurface)
+        cardBg.setStroke(strokePx, palette.cardHairlineBorder)
+        HybridViewTokens.applyZLayerFloatation(
+          view = container,
+          zLevel = 1,
+          isDark = palette.isDark,
+          shadowTintColor = palette.shadowTint,
+          radiusPx = cardRadiusPx
+        )
+        titleView.setTextColor(palette.textPrimary)
         subtitleView.setTextColor(palette.textSecondary)
-      } else {
+      }
+      if (titleView.text != row.title) {
+        titleView.text = row.title
+      }
+      if (!row.subtitle.isNullOrBlank()) {
+        if (subtitleView.visibility != View.VISIBLE) {
+          subtitleView.visibility = View.VISIBLE
+        }
+        if (subtitleView.text != row.subtitle) {
+          subtitleView.text = row.subtitle
+        }
+      } else if (subtitleView.visibility != View.GONE) {
         subtitleView.visibility = View.GONE
       }
     }
@@ -2282,18 +2502,24 @@ class HybridSearchAdapter(
 
   companion object {
     internal const val TYPE_AYAH = 1
-    private const val TYPE_SURA = 2
-    private const val TYPE_TAFSIR = 3
+    internal const val TYPE_SURA = 2
+    internal const val TYPE_TAFSIR = 3
     private const val TYPE_ACTION = 4
     private const val TYPE_TAFSIR_EMPTY = 5
     private const val TYPE_EMPTY_MESSAGE = 6
+    private const val TEMPLATE_SENTINEL = "\uFFF0"
+    private val EMPTY_FLOAT_ARRAY = FloatArray(0)
+    private val ARABIC_LOCALE = Locale("ar")
+    private val ARABIC_INT_FORMAT = object : ThreadLocal<NumberFormat>() {
+      override fun initialValue(): NumberFormat = NumberFormat.getIntegerInstance(ARABIC_LOCALE)
+    }
 
     fun formatCountLocalized(count: Int): String {
-      return NumberFormat.getIntegerInstance(Locale("ar")).format(count)
+      return ARABIC_INT_FORMAT.get()!!.format(count)
     }
 
     fun formatLatencyLocalized(latencyMs: Float): String {
-      val formatted = String.format(Locale("ar"), "%.1f", latencyMs)
+      val formatted = String.format(ARABIC_LOCALE, "%.1f", latencyMs)
       return formatted
     }
   }

@@ -8,6 +8,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.window.layout.WindowMetricsCalculator
 import com.quran.data.di.ActivityScope
 import com.quran.labs.androidquran.common.Response
+import com.quran.labs.androidquran.common.ui.core.BitmapPoolTrimRegistry
 import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
@@ -361,6 +362,13 @@ class QuranPageLoader @Inject internal constructor(
           isDaemon = true
           priority = (Thread.NORM_PRIORITY - 2).coerceAtLeast(Thread.MIN_PRIORITY)
         }
+      }
+    }
+
+    init {
+      BitmapPoolTrimRegistry.register {
+        prefetchGeneration.incrementAndGet()
+        inFlightPrefetches.clear()
       }
     }
 

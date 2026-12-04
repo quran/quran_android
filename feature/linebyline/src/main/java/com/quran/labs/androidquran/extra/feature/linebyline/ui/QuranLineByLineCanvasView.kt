@@ -104,6 +104,11 @@ internal class QuranLineByLineCanvasView(
   private val headerFooterPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
     typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
   }
+  private val headerFontMetrics = Paint.FontMetrics()
+  private var cachedHeaderFooterWidth = -1
+  private var cachedHeaderFooterHeight = -1
+  private var cachedHeaderFontScale = -1f
+  private var cachedHeaderBaselineOffset = 0f
 
   private val dstRect = Rect()
   private val dstRectF = RectF()
@@ -430,16 +435,28 @@ internal class QuranLineByLineCanvasView(
 
     // 1. Header & Footer
     if (displaySettings.showHeaderFooter && info.page > 0) {
-      val headerWidthDp = m.headerFooterWidth / density
-      val spValue = min(headerWidthDp, 480f) * 0.0345f
-      headerFooterPaint.textSize = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_SP,
-        spValue,
-        resources.displayMetrics
-      )
+      val fontScale = resources.configuration.fontScale
+      if (cachedHeaderFooterWidth != m.headerFooterWidth ||
+        cachedHeaderFooterHeight != m.headerFooterHeight ||
+        cachedHeaderFontScale != fontScale
+      ) {
+        val headerWidthDp = m.headerFooterWidth / density
+        val spValue = min(headerWidthDp, 480f) * 0.0345f
+        headerFooterPaint.textSize = TypedValue.applyDimension(
+          TypedValue.COMPLEX_UNIT_SP,
+          spValue,
+          resources.displayMetrics
+        )
+        headerFooterPaint.getFontMetrics(headerFontMetrics)
+        cachedHeaderBaselineOffset =
+          (m.headerFooterHeight - (headerFontMetrics.descent - headerFontMetrics.ascent)) * 0.5f -
+            headerFontMetrics.ascent
+        cachedHeaderFooterWidth = m.headerFooterWidth
+        cachedHeaderFooterHeight = m.headerFooterHeight
+        cachedHeaderFontScale = fontScale
+      }
       headerFooterPaint.color = overlayColor
-      val fm = headerFooterPaint.fontMetrics
-      val baselineOffset = (m.headerFooterHeight - (fm.descent - fm.ascent)) * 0.5f - fm.ascent
+      val baselineOffset = cachedHeaderBaselineOffset
 
       // Header: suraText on left, juzAreaText on right (pinned LTR positions like QuranHeaderFooter)
       val hBaseline = headerTop + baselineOffset
@@ -483,19 +500,6 @@ internal class QuranLineByLineCanvasView(
     val lastLineIndex = 14f
     val lineHeightWithoutOverlap = (totalHeight - lineHeight) / lastLineIndex
     val highlightYStart = (lineHeight - lineHeightWithoutOverlap) / 2f
-
-    val lineColor = if (isNightMode) {
-      Color.argb(displaySettings.textBrightness.coerceIn(0, 255), 255, 255, 255)
-    } else {
-      Color.BLACK
-    }
-    if (cachedLineColor != lineColor) {
-      cachedLineColor = lineColor
-      linePaint.color = lineColor
-      linePaint.colorFilter = null
-      argbLinePaint.color = lineColor
-      argbLinePaint.colorFilter = PorterDuffColorFilter(lineColor, PorterDuff.Mode.SRC_IN)
-    }
 
     val saveCount = canvas.save()
     canvas.translate(pageLeft.toFloat(), pageTop.toFloat())
@@ -548,8 +552,20 @@ internal class QuranLineByLineCanvasView(
 
     canvas.restoreToCount(saveCount)
 
-    // 6. Sidelines
+    // 6. Sidelines (only configure tint color/filter when sidelines are actually rendered)
     if (info.showSidelines && sortedSidelines.isNotEmpty() && m.sidelinesWidth > 0) {
+      val lineColor = if (isNightMode) {
+        Color.argb(displaySettings.textBrightness.coerceIn(0, 255), 255, 255, 255)
+      } else {
+        Color.BLACK
+      }
+      if (cachedLineColor != lineColor) {
+        cachedLineColor = lineColor
+        linePaint.color = lineColor
+        linePaint.colorFilter = null
+        argbLinePaint.color = lineColor
+        argbLinePaint.colorFilter = PorterDuffColorFilter(lineColor, PorterDuff.Mode.SRC_IN)
+      }
       val sideSave = canvas.save()
       canvas.translate(sidelinesLeft.toFloat(), pageTop.toFloat())
       drawSidelines(

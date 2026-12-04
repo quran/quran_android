@@ -4,12 +4,14 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.QuranText
 import com.quran.data.model.VerseRange
+import com.quran.labs.androidquran.database.TranslationsDBAdapter
 import com.quran.labs.androidquran.fakes.FakeTranslationModel
 import com.quran.labs.androidquran.fakes.FakeTranslationsDBAdapter
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.util.TranslationUtil
 import com.quran.mobile.translation.model.LocalTranslation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -208,5 +210,48 @@ class TafsirLookupHelperTest {
     }
     // Explicit English tafsir must retain its English title
     assertThat(byFilename.getValue("en.ibnkathir").displayName).isEqualTo("English Ibn Kathir Tafseer")
+  }
+
+  @Test
+  fun `installed sources are cached across ayah lookups until invalidateCache and empty list is not cached`() = runTest {
+    var dbQueryCount = 0
+    val countingAdapter = object : TranslationsDBAdapter by dbAdapter {
+      override fun getTranslations(): Flow<List<LocalTranslation>> {
+        dbQueryCount++
+        return dbAdapter.getTranslations()
+      }
+    }
+
+    val helper = TafsirLookupHelper(
+      translationsDBAdapter = countingAdapter,
+      translationModel = translationModel,
+      translationUtil = translationUtil,
+      ioDispatcher = UnconfinedTestDispatcher(testScheduler)
+    )
+
+    // Empty DB must not be cached so newly installed tafsirs appear immediately.
+    val emptyResult = helper.loadTafsirForAyah(1, 1, "سورة الفاتحة")
+    assertThat(emptyResult.loadState).isEqualTo(TafsirLoadState.EMPTY)
+    assertThat(dbQueryCount).isEqualTo(1)
+
+    val muyassar = LocalTranslation(id = 1L, filename = "ar.muyassar", name = "التفسير الميسر", languageCode = "ar")
+    dbAdapter.setTranslations(listOf(muyassar))
+    translationModel.setTranslationText(VerseRange(1, 1, 1, 1, 1), "ar.muyassar", listOf(QuranText(1, 1, "تفسير ١")))
+    translationModel.setTranslationText(VerseRange(1, 2, 1, 2, 1), "ar.muyassar", listOf(QuranText(1, 2, "تفسير ٢")))
+
+    val firstLoaded = helper.loadTafsirForAyah(1, 1, "سورة الفاتحة")
+    assertThat(firstLoaded.loadState).isEqualTo(TafsirLoadState.LOADED)
+    assertThat(dbQueryCount).isEqualTo(2)
+
+    // Stepping to another ayah reuses cached installed sources without re-querying DB.
+    val secondLoaded = helper.loadTafsirForAyah(1, 2, "سورة الفاتحة")
+    assertThat(secondLoaded.loadState).isEqualTo(TafsirLoadState.LOADED)
+    assertThat(secondLoaded.fullText).isEqualTo("تفسير ٢")
+    assertThat(dbQueryCount).isEqualTo(2)
+
+    // invalidateCache clears installed source cache and reloads from DB.
+    helper.invalidateCache()
+    helper.loadTafsirForAyah(1, 2, "سورة الفاتحة")
+    assertThat(dbQueryCount).isEqualTo(3)
   }
 }

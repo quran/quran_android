@@ -124,11 +124,14 @@ class HybridHubView(
   val bottomNavView = FloatingBottomNavView(context)
 
   private var palette = initialPalette
+  private var hasAppliedPalette = false
+  private var hasAppliedInsets = false
   private var latestUiState: HybridHubUiState = HybridHubUiState()
   private var lastRenderedTab: HybridNavTab? = null
   private var statusBarTopPx: Int = 0
   private var navBarBottomPx: Int = 0
   private var imeBottomPx: Int = 0
+  private var scrollOverlayLayerActive = false
 
   private var cachedSegmentBar: HybridIndexRow.SegmentBar? = null
   private var cachedSurasRef: List<SuraIndexItem>? = null
@@ -158,6 +161,7 @@ class HybridHubView(
     }
     if (latestUiState.selectedTab != HybridNavTab.BOOKMARKS) {
       val bv = ensureBookmarksViewShell()
+      bv.render(latestUiState)
       premeasureHiddenTab(bv)
     }
     false
@@ -269,13 +273,23 @@ class HybridHubView(
       override fun hasOverlappingRendering(): Boolean = false
     }.apply {
       id = R.id.hybrid_hub_list
-      layoutManager = LinearLayoutManager(context)
+      layoutManager = LinearLayoutManager(context).apply {
+        initialPrefetchItemCount = 6
+      }
       adapter = indexAdapter
       clipChildren = false
       clipToPadding = false
       itemAnimator = null
       setHasFixedSize(true)
-      setItemViewCacheSize(4)
+      setItemViewCacheSize(6)
+      recycledViewPool.setMaxRecycledViews(HybridIndexAdapter.TYPE_SURA, 16)
+      recycledViewPool.setMaxRecycledViews(HybridIndexAdapter.TYPE_JUZ, 12)
+      recycledViewPool.setMaxRecycledViews(HybridIndexAdapter.TYPE_HIZB, 12)
+      addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+          setScrollOverlayHardwareLayers(newState != RecyclerView.SCROLL_STATE_IDLE)
+        }
+      })
       val hPad = HybridViewTokens.dp(context, 16f)
       val tPad = HybridViewTokens.dp(context, 12f)
       setPadding(hPad, tPad, hPad, HybridViewTokens.dp(context, 96f))
@@ -335,7 +349,25 @@ class HybridHubView(
     applyPalette(palette)
   }
 
+  private fun setScrollOverlayHardwareLayers(active: Boolean) {
+    if (scrollOverlayLayerActive == active) return
+    scrollOverlayLayerActive = active
+    bottomNavView.setStaticPillLayerEnabled(active)
+    val targetLayer = if (active) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE
+    if (headerActionPill.layerType != targetLayer) {
+      headerActionPill.setLayerType(targetLayer, null)
+    }
+  }
+
   fun applyWindowInsets(statusTop: Int, navBottom: Int, imeBottom: Int) {
+    if (hasAppliedInsets &&
+      statusBarTopPx == statusTop &&
+      navBarBottomPx == navBottom &&
+      imeBottomPx == imeBottom
+    ) {
+      return
+    }
+    hasAppliedInsets = true
     statusBarTopPx = statusTop
     navBarBottomPx = navBottom
     imeBottomPx = imeBottom
@@ -343,25 +375,38 @@ class HybridHubView(
     val hPad = HybridViewTokens.dp(context, 16f)
     val tPad = HybridViewTokens.dp(context, 10f)
     val bPad = HybridViewTokens.dp(context, 10f)
-    headerContainer.setPadding(hPad, statusTop + tPad, hPad, bPad)
+    val headerTop = statusTop + tPad
+    if (headerContainer.paddingLeft != hPad ||
+      headerContainer.paddingTop != headerTop ||
+      headerContainer.paddingRight != hPad ||
+      headerContainer.paddingBottom != bPad
+    ) {
+      headerContainer.setPadding(hPad, headerTop, hPad, bPad)
+    }
     searchView?.setStatusBarTopInset(statusTop)
 
-    setPadding(0, 0, 0, imeBottom)
+    if (paddingBottom != imeBottom || paddingLeft != 0 || paddingTop != 0 || paddingRight != 0) {
+      setPadding(0, 0, 0, imeBottom)
+    }
 
     val imeVisible = imeBottom > 0
     if (imeVisible) {
-      bottomFadeView.visibility = View.GONE
-      bottomNavView.visibility = View.GONE
+      if (bottomFadeView.visibility != View.GONE) bottomFadeView.visibility = View.GONE
+      if (bottomNavView.visibility != View.GONE) bottomNavView.visibility = View.GONE
       searchView?.setBottomNavOverlapPadding(HybridViewTokens.dp(context, 12f))
     } else {
-      bottomFadeView.visibility = View.VISIBLE
-      bottomNavView.visibility = View.VISIBLE
-      bottomNavView.setPadding(
-        HybridViewTokens.dp(context, 14f),
-        HybridViewTokens.dp(context, 2f),
-        HybridViewTokens.dp(context, 14f),
-        navBottom + HybridViewTokens.dp(context, 12f)
-      )
+      if (bottomFadeView.visibility != View.VISIBLE) bottomFadeView.visibility = View.VISIBLE
+      if (bottomNavView.visibility != View.VISIBLE) bottomNavView.visibility = View.VISIBLE
+      val navPadH = HybridViewTokens.dp(context, 14f)
+      val navPadT = HybridViewTokens.dp(context, 2f)
+      val navPadB = navBottom + HybridViewTokens.dp(context, 12f)
+      if (bottomNavView.paddingLeft != navPadH ||
+        bottomNavView.paddingTop != navPadT ||
+        bottomNavView.paddingRight != navPadH ||
+        bottomNavView.paddingBottom != navPadB
+      ) {
+        bottomNavView.setPadding(navPadH, navPadT, navPadH, navPadB)
+      }
       val navOverlap = navBottom + HybridViewTokens.dp(context, 96f)
       (bottomFadeView.layoutParams as? LayoutParams)?.let { lp ->
         if (lp.height != navOverlap) {
@@ -405,6 +450,8 @@ class HybridHubView(
   }
 
   fun applyPalette(newPalette: HybridViewPalette) {
+    if (hasAppliedPalette && palette == newPalette) return
+    hasAppliedPalette = true
     palette = newPalette
     background = HybridViewTokens.canvasAmbientGlowDrawable(
       surface = newPalette.surface,
@@ -468,6 +515,9 @@ class HybridHubView(
 
   fun render(uiState: HybridHubUiState, showPaletteSheet: Boolean) {
     val tabChanged = lastRenderedTab != null && lastRenderedTab != uiState.selectedTab
+    if (tabChanged) {
+      setScrollOverlayHardwareLayers(false)
+    }
     lastRenderedTab = uiState.selectedTab
     latestUiState = uiState
     bottomNavView.setSelectedTab(uiState.selectedTab)
@@ -583,6 +633,7 @@ class HybridHubView(
   }
 
   override fun onDetachedFromWindow() {
+    setScrollOverlayHardwareLayers(false)
     removeCallbacks(idlePrebuildDelayRunnable)
     Looper.myQueue().removeIdleHandler(idlePrebuildHandler)
     idlePrebuildScheduled = false
@@ -609,6 +660,7 @@ class HybridHubView(
   }
 
   fun releaseTransientOnStop() {
+    setScrollOverlayHardwareLayers(false)
     removeCallbacks(idlePrebuildDelayRunnable)
     Looper.myQueue().removeIdleHandler(idlePrebuildHandler)
     idlePrebuildScheduled = false
@@ -637,6 +689,7 @@ class HybridHubView(
   }
 
   fun unbind() {
+    setScrollOverlayHardwareLayers(false)
     removeCallbacks(idlePrebuildDelayRunnable)
     Looper.myQueue().removeIdleHandler(idlePrebuildHandler)
     idlePrebuildScheduled = false
@@ -649,6 +702,7 @@ class HybridHubView(
     isSearchViewBound = false
     bookmarksView?.unbind()
     bookmarksView = null
+    indexRecyclerView.clearOnScrollListeners()
     indexRecyclerView.adapter = null
     indexRecyclerView.recycledViewPool.clear()
     removeAllViews()
@@ -699,8 +753,7 @@ class HybridHubView(
 
   private fun ensureSearchViewShell(): NativeHybridSearchView {
     searchView?.let { return it }
-    return NativeHybridSearchView(context).apply {
-      applyPalette(palette)
+    return NativeHybridSearchView(context, initialPalette = palette).apply {
       setStatusBarTopInset(statusBarTopPx)
       setBottomNavOverlapPadding(navBarBottomPx + HybridViewTokens.dp(context, 92f))
       visibility = View.INVISIBLE

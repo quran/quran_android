@@ -15,6 +15,7 @@ import com.quran.labs.androidquran.di.component.application.ApplicationComponent
 import com.quran.labs.androidquran.hybrid.contract.DailyWirdRepository
 import com.quran.labs.androidquran.hybrid.hub.HybridIndexDataSource
 import com.quran.labs.androidquran.hybrid.ui.VectorPathDrawable
+import com.quran.labs.androidquran.presenter.data.QuranDataPresenter
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.util.RecordingLogTree
@@ -46,6 +47,7 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
   @Inject lateinit var audioDecoderCapabilities: Provider<AudioDecoderCapabilities>
   @Inject lateinit var dailyWirdRepository: Provider<DailyWirdRepository>
   @Inject lateinit var hybridIndexDataSource: Provider<HybridIndexDataSource>
+  @Inject lateinit var quranDataPresenter: Provider<QuranDataPresenter>
 
   override fun provideQuranApplicationComponent(): QuranApplicationComponent {
     return applicationComponent
@@ -57,16 +59,17 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
     applicationComponent = initializeInjector()
     applicationComponent.inject(this)
 
+    // theme setup before launching background prewarm or first activity
+    val theme = quranSettings.currentTheme()
+    ThemeUtil.setTheme(theme)
+    ThemeUtil.applyThemeStyle(AppThemeStyle.fromPreference(quranSettings.appThemeStyle))
+    AppThemeStyle.setOledDarkMode(quranSettings.isOledDarkMode)
+
     // Register foreground sync observer off Application.onCreate(); heavy graph warm-up,
     // widget check, and sync observer setup run asynchronously without stalling cold start.
     initializeWorkManager()
     scheduleColdStartPrewarm()
     scheduleStartupSync()
-
-    // theme setup
-    val theme = quranSettings.currentTheme()
-    ThemeUtil.setTheme(theme)
-    ThemeUtil.applyThemeStyle(AppThemeStyle.fromPreference(quranSettings.appThemeStyle))
   }
 
   open fun setupTimber() {
@@ -92,11 +95,19 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
   }
 
   open fun scheduleColdStartPrewarm() {
+    // Run page readiness check immediately on Dispatchers.IO in parallel with Android creating
+    // QuranDataActivity so QuranDataActivity hits an instant in-memory cache without blocking.
     appCoroutineScope.launch(Dispatchers.IO) {
-      delay(COLD_START_PREWARM_DELAY_MS)
+      quranDataPresenter().prefetchPagesIfReady()
+    }
+    // Preload DailyWird SharedPreferences, Hub SVG vector paths, and 114 suras off the main thread
+    // immediately so QuranActivity.onCreate() avoids main-thread prefs wait and duplicate sura build.
+    appCoroutineScope.launch(Dispatchers.IO) {
       dailyWirdRepository().stateFlow
-      hybridIndexDataSource().prewarmSuras(this@QuranApplication)
       VectorPathDrawable.prewarmHubPaths()
+      if (!quranSettings.isFreshInstall && quranSettings.version == BuildConfig.VERSION_CODE) {
+        hybridIndexDataSource().prewarmSuras(this@QuranApplication)
+      }
     }
   }
 
@@ -157,7 +168,6 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
   }
 
   private companion object {
-    private const val COLD_START_PREWARM_DELAY_MS = 1200L
     private const val STARTUP_SYNC_DELAY_MS = 8500L
     private const val SURA_HEADER_DRAWER_CLASS =
       "com.quran.labs.androidquran.common.drawing.helper.SuraHeaderDrawer"

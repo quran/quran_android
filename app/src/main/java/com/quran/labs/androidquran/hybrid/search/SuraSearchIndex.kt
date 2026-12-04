@@ -167,8 +167,6 @@ class SuraSearchIndex(
   }
 
   internal companion object {
-    private val DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
-
     fun normalizeArabic(input: String): String {
       if (input.isEmpty()) return ""
       val sb = StringBuilder(input.length)
@@ -207,11 +205,22 @@ class SuraSearchIndex(
 
     fun normalizeLatin(input: String): String {
       if (input.isEmpty()) return ""
-      val decomposed = Normalizer.normalize(input, Normalizer.Form.NFD)
-      val withoutMarks = DIACRITICS_REGEX.replace(decomposed, "")
-      return buildString(withoutMarks.length) {
+      var hasNonAscii = false
+      for (i in 0 until input.length) {
+        if (input[i].code >= 0x80) {
+          hasNonAscii = true
+          break
+        }
+      }
+      val source = if (hasNonAscii) Normalizer.normalize(input, Normalizer.Form.NFD) else input
+      return buildString(source.length) {
         var prevSpace = true
-        for (ch in withoutMarks) {
+        for (i in 0 until source.length) {
+          val ch = source[i]
+          val code = ch.code
+          if (code in 0x0300..0x036F) {
+            continue
+          }
           when {
             ch == '\u02BF' || ch == '\u02BE' || ch == '\'' || ch == '\u2018' || ch == '\u2019' -> {
               // Strip transliteration ayn/hamza modifier letters and apostrophes

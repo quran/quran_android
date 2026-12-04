@@ -47,7 +47,8 @@ import kotlinx.coroutines.launch
 class NativeHybridSearchView @JvmOverloads constructor(
   context: Context,
   attrs: AttributeSet? = null,
-  defStyleAttr: Int = 0
+  defStyleAttr: Int = 0,
+  initialPalette: HybridViewPalette? = null
 ) : LinearLayout(context, attrs, defStyleAttr) {
 
   private val searchBarContainer = LinearLayout(context)
@@ -64,12 +65,15 @@ class NativeHybridSearchView @JvmOverloads constructor(
 
   private val scopeRow = LinearLayout(context)
   private val scopeButtons = LinkedHashMap<HybridSearchScope, TextView>()
+  private val scopeButtonBgs =
+    LinkedHashMap<HybridSearchScope, HybridViewTokens.LightweightPressColorDrawable>()
 
   val resultsRecyclerView: RecyclerView
   private val layoutManager = LinearLayoutManager(context)
   private val adapter: HybridSearchAdapter
 
-  private var palette = HybridViewPalette.from(AppThemeStyle.BEIGE, false)
+  private var palette = initialPalette ?: HybridViewPalette.from(AppThemeStyle.BEIGE, false)
+  private var hasAppliedPalette = false
   private var engine: HybridSearchEngine? = null
   private var actionHandler: HybridSearchActionHandler? = null
   private var stateCollectionJob: Job? = null
@@ -80,7 +84,12 @@ class NativeHybridSearchView @JvmOverloads constructor(
   private var lastAyahHitsRef: List<AyahSearchHit>? = null
   private var lastBookmarkedKeysRef: Set<Long>? = null
   private var cachedAyahRows: List<HybridSearchRow.AyahCard> = emptyList()
+  private var lastTafsirHitsRef: List<TafsirSearchHit>? = null
+  private var lastTafsirBookmarkedKeysRef: Set<Long>? = null
+  private var cachedTafsirRows: List<HybridSearchRow.TafsirCard> = emptyList()
   private var lastRenderedScope: HybridSearchScope? = null
+  private var lastRenderedRecents: List<String>? = null
+  private var lastRenderedRecentsPalette: HybridViewPalette? = null
   private var topExtraPaddingPx: Int = 0
   private var bottomInsetPaddingPx: Int = 0
 
@@ -143,6 +152,11 @@ class NativeHybridSearchView @JvmOverloads constructor(
       includeFontPadding = false
       addTextChangedListener(queryTextWatcher)
       setOnEditorActionListener(editorActionListener)
+      setOnFocusChangeListener { _, hasFocus ->
+        if (hasFocus) {
+          setStaticSearchBarLayerEnabled(false)
+        }
+      }
     }
 
     hitCountBadge.apply {
@@ -259,12 +273,19 @@ class NativeHybridSearchView @JvmOverloads constructor(
       val pv = HybridViewTokens.dp(context, 2f)
       setPadding(0, pv, 0, pv)
     }
+    val scopePillRadius = HybridViewTokens.dpF(context, 999f)
     val scopes = listOf(
       HybridSearchScope.AYAHS to R.string.hybrid_search_scope_ayahs,
       HybridSearchScope.SURAS to R.string.hybrid_search_scope_suras,
       HybridSearchScope.TAFSIR to R.string.hybrid_search_scope_tafsir
     )
     scopes.forEach { (scope, labelRes) ->
+      val chipBg = HybridViewTokens.lightweightPressRoundedDrawable(
+        fillColor = Color.TRANSPARENT,
+        radiusPx = scopePillRadius,
+        pressColor = palette.ripple
+      )
+      scopeButtonBgs[scope] = chipBg
       val chip = TextView(context).apply {
         tag = when (scope) {
           HybridSearchScope.AYAHS -> SearchTestTags.SCOPE_AYAHS
@@ -282,6 +303,7 @@ class NativeHybridSearchView @JvmOverloads constructor(
         val ph = HybridViewTokens.dp(context, 14f)
         val pv = HybridViewTokens.dp(context, 5f)
         setPadding(ph, pv, ph, pv)
+        background = chipBg
         setOnClickListener {
           engine?.onScopeSelected(scope)
         }
@@ -325,7 +347,8 @@ class NativeHybridSearchView @JvmOverloads constructor(
       refLayoutProvider = { sura, ayah -> engine?.getCachedRefStaticLayout(sura, ayah) },
       pagePillLayoutProvider = { page, textColorArgb ->
         engine?.getCachedPagePillStaticLayout(page, textColorArgb)
-      }
+      },
+      tafsirLayoutProvider = { stableKey -> engine?.getCachedTafsirStaticLayout(stableKey) }
     )
 
     layoutManager.initialPrefetchItemCount = 6
@@ -340,7 +363,15 @@ class NativeHybridSearchView @JvmOverloads constructor(
       itemAnimator = null
       setItemViewCacheSize(6)
       recycledViewPool.setMaxRecycledViews(HybridSearchAdapter.TYPE_AYAH, 12)
+      recycledViewPool.setMaxRecycledViews(HybridSearchAdapter.TYPE_SURA, 12)
+      recycledViewPool.setMaxRecycledViews(HybridSearchAdapter.TYPE_TAFSIR, 10)
       addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+          setStaticSearchBarLayerEnabled(
+            newState != RecyclerView.SCROLL_STATE_IDLE && !searchInput.hasFocus()
+          )
+        }
+
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
           if (dy <= 0) return
           val state = latestState
@@ -457,6 +488,8 @@ class NativeHybridSearchView @JvmOverloads constructor(
 
   fun clearRecentsViews() {
     recentsRow.removeAllViews()
+    lastRenderedRecents = null
+    lastRenderedRecentsPalette = null
   }
 
   fun setStaticSearchBarLayerEnabled(enabled: Boolean) {
@@ -481,10 +514,15 @@ class NativeHybridSearchView @JvmOverloads constructor(
     resultsRecyclerView.adapter = null
     resultsRecyclerView.recycledViewPool.clear()
     recentsRow.removeAllViews()
+    lastRenderedRecents = null
+    lastRenderedRecentsPalette = null
     hasSubmittedRows = false
     lastAyahHitsRef = null
     lastBookmarkedKeysRef = null
     cachedAyahRows = emptyList()
+    lastTafsirHitsRef = null
+    lastTafsirBookmarkedKeysRef = null
+    cachedTafsirRows = emptyList()
   }
 
   override fun hasOverlappingRendering(): Boolean = false
@@ -499,6 +537,8 @@ class NativeHybridSearchView @JvmOverloads constructor(
   }
 
   fun applyPalette(newPalette: HybridViewPalette) {
+    if (hasAppliedPalette && palette == newPalette) return
+    hasAppliedPalette = true
     palette = newPalette
     background = HybridViewTokens.canvasAmbientGlowDrawable(
       surface = newPalette.surface,
@@ -639,13 +679,20 @@ class NativeHybridSearchView @JvmOverloads constructor(
     scopeButtons.forEach { (scope, chip) ->
       val selected = scope == activeScope
       chip.isSelected = selected
+      val chipBg = scopeButtonBgs[scope]
       if (selected) {
         chip.setTextColor(palette.onCta)
-        chip.background = HybridViewTokens.lightweightPressRoundedDrawable(
-          fillColor = palette.ctaBackground,
-          radiusPx = pillRadius,
-          pressColor = palette.ripple
-        )
+        if (chipBg != null) {
+          chipBg.setFillColor(palette.ctaBackground)
+          chipBg.setStroke(0, Color.TRANSPARENT)
+          chipBg.setPressColor(palette.ripple)
+        } else {
+          chip.background = HybridViewTokens.lightweightPressRoundedDrawable(
+            fillColor = palette.ctaBackground,
+            radiusPx = pillRadius,
+            pressColor = palette.ripple
+          )
+        }
         HybridViewTokens.applyZLayerFloatation(
           view = chip,
           zLevel = 1,
@@ -655,13 +702,19 @@ class NativeHybridSearchView @JvmOverloads constructor(
         )
       } else {
         chip.setTextColor(palette.textSecondary)
-        chip.background = HybridViewTokens.lightweightPressRoundedDrawable(
-          fillColor = palette.cardSurface,
-          strokeColor = palette.cardHairlineBorder,
-          strokeWidthPx = strokePx,
-          radiusPx = pillRadius,
-          pressColor = palette.ripple
-        )
+        if (chipBg != null) {
+          chipBg.setFillColor(palette.cardSurface)
+          chipBg.setStroke(strokePx, palette.cardHairlineBorder)
+          chipBg.setPressColor(palette.ripple)
+        } else {
+          chip.background = HybridViewTokens.lightweightPressRoundedDrawable(
+            fillColor = palette.cardSurface,
+            strokeColor = palette.cardHairlineBorder,
+            strokeWidthPx = strokePx,
+            radiusPx = pillRadius,
+            pressColor = palette.ripple
+          )
+        }
         HybridViewTokens.applyZLayerFloatation(
           view = chip,
           zLevel = 0,
@@ -674,9 +727,20 @@ class NativeHybridSearchView @JvmOverloads constructor(
   }
 
   private fun updateRecentChips(state: HybridSearchUiState) {
+    if (lastRenderedRecents == state.recentQueries && lastRenderedRecentsPalette == palette) {
+      return
+    }
+    lastRenderedRecents = state.recentQueries
+    lastRenderedRecentsPalette = palette
+
     val showRecents = state.recentQueries.isNotEmpty()
-    recentsScroll.visibility = if (showRecents) View.VISIBLE else View.GONE
-    recentsRow.removeAllViews()
+    val targetVis = if (showRecents) View.VISIBLE else View.GONE
+    if (recentsScroll.visibility != targetVis) {
+      recentsScroll.visibility = targetVis
+    }
+    if (recentsRow.childCount > 0) {
+      recentsRow.removeAllViews()
+    }
     if (!showRecents) return
 
     val chipRadius = HybridViewTokens.dpF(context, 999f)
@@ -779,6 +843,7 @@ class NativeHybridSearchView @JvmOverloads constructor(
   }
 
   override fun onDetachedFromWindow() {
+    setStaticSearchBarLayerEnabled(false)
     HybridViewTokens.resetApplePressFeedback(clearButton)
     scopeButtons.values.forEach { HybridViewTokens.resetApplePressFeedback(it) }
     super.onDetachedFromWindow()
@@ -861,6 +926,9 @@ class NativeHybridSearchView @JvmOverloads constructor(
       }
       HybridSearchScope.TAFSIR -> {
         if (state.tafsirHits.isEmpty() && state.hasSearchedTafsir && !state.isLoading) {
+          lastTafsirHitsRef = null
+          lastTafsirBookmarkedKeysRef = null
+          cachedTafsirRows = emptyList()
           rows.add(
             HybridSearchRow.EmptyMessageCard(
               key = "no_tafsir",
@@ -869,10 +937,7 @@ class NativeHybridSearchView @JvmOverloads constructor(
             )
           )
         } else {
-          state.tafsirHits.forEach { hit ->
-            val bookmarked = state.bookmarkedKeys.contains(ayahBookmarkKey(hit.sura, hit.ayah))
-            rows.add(HybridSearchRow.TafsirCard(hit, bookmarked))
-          }
+          return resolveCachedTafsirRows(state.tafsirHits, state.bookmarkedKeys)
         }
       }
     }
@@ -921,6 +986,50 @@ class NativeHybridSearchView @JvmOverloads constructor(
     lastAyahHitsRef = hits
     lastBookmarkedKeysRef = bookmarkedKeys
     cachedAyahRows = fresh
+    return fresh
+  }
+
+  private fun resolveCachedTafsirRows(
+    hits: List<TafsirSearchHit>,
+    bookmarkedKeys: Set<Long>
+  ): List<HybridSearchRow.TafsirCard> {
+    if (hits.isEmpty()) {
+      lastTafsirHitsRef = hits
+      lastTafsirBookmarkedKeysRef = bookmarkedKeys
+      cachedTafsirRows = emptyList()
+      return emptyList()
+    }
+    val prevHits = lastTafsirHitsRef
+    val prevRows = cachedTafsirRows
+    if (prevHits === hits && lastTafsirBookmarkedKeysRef == bookmarkedKeys) {
+      return prevRows
+    }
+    if (prevHits != null &&
+      lastTafsirBookmarkedKeysRef == bookmarkedKeys &&
+      hits.size > prevHits.size &&
+      prevRows.size == prevHits.size &&
+      prevHits.indices.all { idx -> hits[idx] === prevHits[idx] }
+    ) {
+      val combined = ArrayList<HybridSearchRow.TafsirCard>(hits.size)
+      combined.addAll(prevRows)
+      for (idx in prevHits.size until hits.size) {
+        val hit = hits[idx]
+        val bookmarked = bookmarkedKeys.contains(ayahBookmarkKey(hit.sura, hit.ayah))
+        combined.add(HybridSearchRow.TafsirCard(hit, bookmarked))
+      }
+      lastTafsirHitsRef = hits
+      cachedTafsirRows = combined
+      return combined
+    }
+    val fresh = ArrayList<HybridSearchRow.TafsirCard>(hits.size)
+    for (idx in 0 until hits.size) {
+      val hit = hits[idx]
+      val bookmarked = bookmarkedKeys.contains(ayahBookmarkKey(hit.sura, hit.ayah))
+      fresh.add(HybridSearchRow.TafsirCard(hit, bookmarked))
+    }
+    lastTafsirHitsRef = hits
+    lastTafsirBookmarkedKeysRef = bookmarkedKeys
+    cachedTafsirRows = fresh
     return fresh
   }
 

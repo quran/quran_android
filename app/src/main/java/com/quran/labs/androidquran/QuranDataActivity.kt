@@ -6,8 +6,6 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.text.TextUtils
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
@@ -16,7 +14,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.OnRequestPermissionsResultCallback
 import androidx.core.content.ContextCompat
-import androidx.core.view.doOnPreDraw
 import androidx.work.WorkManager
 import com.quran.common.upgrade.PreferencesUpgrade
 import com.quran.data.core.QuranConstants
@@ -43,9 +40,7 @@ import com.quran.labs.androidquran.widget.ShowJumpFragmentActivity
 import com.quran.labs.androidquran.worker.WorkerConstants
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Provider
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Single
-import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -55,7 +50,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
-import java.util.concurrent.TimeUnit.MILLISECONDS
 
 /**
  * Launch [QuranActivity] after performing the following checks:
@@ -75,10 +69,10 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   private val quranNavigator by lazy { quranNavigatorFactory().create(this) }
 
   @Inject
-  lateinit var quranFileUtils: QuranFileUtils
+  lateinit var quranFileUtilsProvider: Provider<QuranFileUtils>
 
   @Inject
-  lateinit var quranScreenInfo: QuranScreenInfo
+  lateinit var quranScreenInfoProvider: Provider<QuranScreenInfo>
 
   @Inject
   lateinit var quranDataPresenter: QuranDataPresenter
@@ -98,24 +92,19 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   private var quranDataStatus: QuranDataStatus? = null
   private var updateDialog: AlertDialog? = null
   private var migrationDialogJob: Job? = null
-  private var disposable: Disposable? = null
+  private var reconnectJob: Job? = null
   private var lastForceValue: Boolean = false
   private var didCheckPermissions: Boolean = false
-  private var hasDrawnFirstFrame: Boolean = false
-  private var pendingLaunchAfterDraw: Boolean = false
-  private var isActivityResumed: Boolean = false
 
-  private val scope = MainScope()
+  private var activityScope: CoroutineScope? = null
+
+  private fun ensureScope(): CoroutineScope {
+    return activityScope ?: MainScope().also { activityScope = it }
+  }
 
   public override fun onCreate(savedInstanceState: Bundle?) {
     ThemeUtil.applyActivityTheme(this)
     super.onCreate(savedInstanceState)
-    val decor = window.decorView
-    decor.doOnPreDraw {
-      Handler(Looper.getMainLooper()).postAtFrontOfQueue {
-        onFirstFrameDrawn()
-      }
-    }
     val quranApp = application as QuranApplication
     quranApp.applicationComponent.inject(this)
     quranSettings = QuranSettings.getInstance(this)
@@ -134,9 +123,11 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
 
   override fun onResume() {
     super.onResume()
-    isActivityResumed = true
+    if (isFinishing || isDestroyed) {
+      return
+    }
     quranDataPresenter.bind(this)
-    if (hasDrawnFirstFrame && !isFinishing && !isDestroyed && QuranDownloadService.isRunning()) {
+    if (QuranDownloadService.isRunning()) {
       registerDownloadReceiverIfNeeded()
     }
 
@@ -157,41 +148,39 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     receiver.register(this)
     this.downloadReceiver = receiver
 
-    disposable?.dispose()
-    disposable = Single.timer(100, MILLISECONDS)
-      .observeOn(AndroidSchedulers.mainThread())
-      .subscribe { _: Long? ->
-        if (!QuranDownloadService.isRunning()) {
-          return@subscribe
-        }
-        // try to reconnect to the service - delayed since some devices consider
-        // onResume as part of the app being in the background for starting-service
-        // purposes.
-        val reconnectIntent = Intent(this@QuranDataActivity, QuranDownloadService::class.java)
-        reconnectIntent.action = QuranDownloadService.ACTION_RECONNECT
-        reconnectIntent.putExtra(
-          QuranDownloadService.EXTRA_DOWNLOAD_TYPE,
-          QuranDownloadService.DOWNLOAD_TYPE_PAGES
-        )
-        try {
-          // this should be perfectly valid - on some devices though, despite the 100ms
-          // delay (or a longer one), some devices still complain about not being in the
-          // foreground.
-          //
-          // since this isn't strictly necessary (since the download service should emit
-          // periodically on its own anyway, and should handle multiple download requests,
-          // etc), let's just drop it if it fails since this is expected to rarely occur.
-          startService(reconnectIntent)
-        } catch (ise: IllegalStateException) {
-          Timber.e(ise)
-        }
+    reconnectJob?.cancel()
+    reconnectJob = ensureScope().launch {
+      delay(100L)
+      if (isFinishing || isDestroyed || !QuranDownloadService.isRunning()) {
+        return@launch
       }
+      // try to reconnect to the service - delayed since some devices consider
+      // onResume as part of the app being in the background for starting-service
+      // purposes.
+      val reconnectIntent = Intent(this@QuranDataActivity, QuranDownloadService::class.java)
+      reconnectIntent.action = QuranDownloadService.ACTION_RECONNECT
+      reconnectIntent.putExtra(
+        QuranDownloadService.EXTRA_DOWNLOAD_TYPE,
+        QuranDownloadService.DOWNLOAD_TYPE_PAGES
+      )
+      try {
+        // this should be perfectly valid - on some devices though, despite the 100ms
+        // delay (or a longer one), some devices still complain about not being in the
+        // foreground.
+        //
+        // since this isn't strictly necessary (since the download service should emit
+        // periodically on its own anyway, and should handle multiple download requests,
+        // etc), let's just drop it if it fails since this is expected to rarely occur.
+        startService(reconnectIntent)
+      } catch (ise: IllegalStateException) {
+        Timber.e(ise)
+      }
+    }
   }
 
   override fun onPause() {
-    isActivityResumed = false
-    disposable?.dispose()
-    disposable = null
+    reconnectJob?.cancel()
+    reconnectJob = null
     quranDataPresenter.unbind(this)
     downloadReceiver?.let { receiver ->
       receiver.unregister()
@@ -209,7 +198,8 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   }
 
   override fun onDestroy() {
-    scope.cancel()
+    activityScope?.cancel()
+    activityScope = null
     window?.setBackgroundDrawable(null)
     super.onDestroy()
   }
@@ -245,7 +235,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     }
     if (delayMs > 0L) {
       migrationDialogJob?.cancel()
-      migrationDialogJob = scope.launch {
+      migrationDialogJob = ensureScope().launch {
         delay(delayMs)
         if (!isFinishing && !isDestroyed && updateDialog == null) {
           showMigrationDialogNow()
@@ -277,9 +267,9 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   private fun migrateFromTo(destination: String) {
     showMigrationDialog()
 
-    scope.launch {
+    ensureScope().launch {
       withContext(Dispatchers.IO) {
-        if (quranFileUtils.moveAppFiles(applicationContext, destination)) {
+        if (quranFileUtilsProvider().moveAppFiles(applicationContext, destination)) {
           // only if we succeed...
           quranSettings.appCustomLocation = destination
         }
@@ -289,8 +279,10 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   }
 
   private fun checkPages() {
-    showMigrationDialog(delayMs = MIGRATION_DIALOG_DELAY_MS)
     quranDataPresenter.checkPages()
+    if (!isFinishing && !isDestroyed && quranDataStatus == null) {
+      showMigrationDialog(delayMs = MIGRATION_DIALOG_DELAY_MS)
+    }
   }
 
   @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -458,6 +450,8 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
       return
     }
 
+    val quranFileUtils = quranFileUtilsProvider()
+    val quranScreenInfo = quranScreenInfoProvider()
     var url: String
     url = if (dataStatus.needPortrait() && !dataStatus.needLandscape()) {
       // phone (and tablet when upgrading on some devices, ex n10)
@@ -502,7 +496,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     val dataStatus = quranDataStatus ?: return
     val message = if (dataStatus.needPortrait()) {
       R.string.downloadPrompt
-    } else if (quranScreenInfo.isDualPageMode && dataStatus.needLandscape()) {
+    } else if (quranScreenInfoProvider().isDualPageMode && dataStatus.needLandscape()) {
       R.string.downloadTabletPrompt
     } else if (dataStatus.patchParam?.isNotEmpty() == true) {
       R.string.downloadImportantPrompt
@@ -548,34 +542,8 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     runListView()
   }
 
-  private fun onFirstFrameDrawn() {
-    if (!hasDrawnFirstFrame) {
-      hasDrawnFirstFrame = true
-      if (pendingLaunchAfterDraw && !isFinishing && !isDestroyed) {
-        pendingLaunchAfterDraw = false
-        launchListViewNow()
-        return
-      }
-      if (isActivityResumed && !isFinishing && !isDestroyed && QuranDownloadService.isRunning()) {
-        registerDownloadReceiverIfNeeded()
-      }
-    }
-  }
-
   private fun runListView() {
-    if (!isFinishing && !isDestroyed) {
-      if (hasDrawnFirstFrame || intent?.action == ACTION_OPEN_PAGE) {
-        launchListViewNow()
-      } else {
-        pendingLaunchAfterDraw = true
-        window.decorView.postDelayed({
-          if (pendingLaunchAfterDraw && !isFinishing && !isDestroyed) {
-            pendingLaunchAfterDraw = false
-            launchListViewNow()
-          }
-        }, 120L)
-      }
-    }
+    launchListViewNow()
   }
 
   private fun launchListViewNow() {
@@ -592,6 +560,8 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
         }
         startActivity(nextIntent)
       }
+      @Suppress("DEPRECATION")
+      overridePendingTransition(0, 0)
       finish()
     }
   }
