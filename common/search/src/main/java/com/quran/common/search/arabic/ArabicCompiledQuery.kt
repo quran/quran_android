@@ -13,16 +13,33 @@ class ArabicCompiledQuery private constructor(
   private val charGroups: Array<CharArray?>,
   private val anchorOffset: Int,
   private val anchorChar: Char,
-  private val morphological: ArabicMorphologicalQuery?
+  private val attachMorphological: Boolean
 ) {
   val length: Int = exactChars.size
+
+  @Volatile
+  private var cachedMorphological: ArabicMorphologicalQuery? = null
+
+  @Volatile
+  private var morphologicalInitialized: Boolean = false
+
+  private fun getOrCompileMorphological(): ArabicMorphologicalQuery? {
+    if (!attachMorphological) return null
+    if (!morphologicalInitialized) {
+      val compiled = ArabicMorphologicalQuery.compile(query)
+      cachedMorphological = compiled
+      morphologicalInitialized = true
+      return compiled
+    }
+    return cachedMorphological
+  }
 
   /**
    * Returns packed variable-length UTF-16 highlight spans `[start0, end0, ...]` using full
    * morphological/orthographic Arabic matching (100% parity with Rust `nativeFindMatchSpans`).
    */
   fun findAllMatchSpans(text: String): IntArray {
-    val morph = morphological
+    val morph = getOrCompileMorphological()
     if (morph != null) {
       return morph.findAllSpans(text, allowSubstringFallback = true)
     }
@@ -205,7 +222,7 @@ class ArabicCompiledQuery private constructor(
         charGroups = if (count == groupList.size) groupList else groupList.copyOf(count),
         anchorOffset = anchorOffset,
         anchorChar = anchorChar,
-        morphological = if (attachMorphological) ArabicMorphologicalQuery.compile(query) else null
+        attachMorphological = attachMorphological
       )
     }
   }

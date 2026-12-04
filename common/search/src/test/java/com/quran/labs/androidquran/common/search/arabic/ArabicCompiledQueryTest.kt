@@ -254,4 +254,69 @@ class ArabicCompiledQueryTest {
     assertThat(ArabicMorphologicalQuery.compile("الملائكة")!!.matchAndCollectSpans("إن الملوك إذا دخلوا قرية", starts, ends))
       .isEqualTo(ArabicMorphologicalQuery.NO_MATCH)
   }
+
+  @Test
+  fun `classifyChar LUT matches reference ignorable and folding logic across all 65536 UTF-16 code units`() {
+    for (code in 0..0xFFFF) {
+      val ch = code.toChar()
+      val expected = when {
+        ArabicMorphologicalQuery.isArabicIgnorable(ch) -> ArabicMorphologicalQuery.CHAR_IGNORABLE
+        else -> {
+          val folded = ArabicMorphologicalQuery.foldArabicLetter(ch)
+          if (ArabicMorphologicalQuery.isArabicLetter(folded)) folded else ArabicMorphologicalQuery.CHAR_SEP
+        }
+      }
+      val actual = ArabicMorphologicalQuery.classifyChar(ch)
+      assertThat(actual).isEqualTo(expected)
+    }
+  }
+
+  @Test
+  fun `zero-allocation MultiWord and SingleWord scanners preserve contiguous, topical, and overlong-token semantics`() {
+    val starts = ArrayList<Int>()
+    val ends = ArrayList<Int>()
+
+    val qPhrase = ArabicMorphologicalQuery.compile("الصلاة الزكاة")!!
+    // Contiguous exact phrase -> merged single span, TIER_EXACT
+    val exactText = "أقيموا الصلاة الزكاة في المسجد"
+    assertThat(qPhrase.matchAndCollectSpans(exactText, starts, ends))
+      .isEqualTo(ArabicMorphologicalQuery.TIER_EXACT)
+    assertThat(starts).hasSize(1)
+    assertThat(exactText.substring(starts[0], ends[0])).isEqualTo("الصلاة الزكاة")
+
+    // Contiguous morphological phrase -> TIER_SINGULAR_MORPH
+    val morphContigText = "وآتوا صلاة وزكاة مقبولة"
+    assertThat(qPhrase.matchAndCollectSpans(morphContigText, starts, ends))
+      .isEqualTo(ArabicMorphologicalQuery.TIER_SINGULAR_MORPH)
+    assertThat(starts).hasSize(1)
+    assertThat(morphContigText.substring(starts[0], ends[0])).isEqualTo("صلاة وزكاة")
+
+    // Non-contiguous all-words topical match -> TIER_DUAL_PLURAL_OR_TOPICAL with 2 spans
+    val topicalText = "وأقيموا الصلاة وآتوا الزكاة واركعوا"
+    assertThat(qPhrase.matchAndCollectSpans(topicalText, starts, ends))
+      .isEqualTo(ArabicMorphologicalQuery.TIER_DUAL_PLURAL_OR_TOPICAL)
+    assertThat(starts).hasSize(2)
+    assertThat(topicalText.substring(starts[0], ends[0])).isEqualTo("الصلاة")
+    assertThat(topicalText.substring(starts[1], ends[1])).isEqualTo("الزكاة")
+
+    // Missing second word -> NO_MATCH
+    assertThat(
+      qPhrase.matchAndCollectSpans("وأقيموا الصلاة فقط", starts, ends, allowSubstringFallback = false)
+    ).isEqualTo(ArabicMorphologicalQuery.NO_MATCH)
+    assertThat(starts).isEmpty()
+
+    // Overlong Arabic token (> 64 chars) ending with "الله" must NOT split and false-match "الله"
+    val overlong = "ب".repeat(70) + "الله"
+    val qAllah = ArabicMorphologicalQuery.compile("الله")!!
+    assertThat(
+      qAllah.matchAndCollectSpans(overlong, starts, ends, allowSubstringFallback = false)
+    ).isEqualTo(ArabicMorphologicalQuery.NO_MATCH)
+    // Followed by real "الله" token after space must still match accurately
+    val overlongThenValid = "$overlong بسم الله"
+    assertThat(
+      qAllah.matchAndCollectSpans(overlongThenValid, starts, ends, allowSubstringFallback = false)
+    ).isEqualTo(ArabicMorphologicalQuery.TIER_EXACT)
+    assertThat(starts).hasSize(1)
+    assertThat(overlongThenValid.substring(starts[0], ends[0])).isEqualTo("الله")
+  }
 }

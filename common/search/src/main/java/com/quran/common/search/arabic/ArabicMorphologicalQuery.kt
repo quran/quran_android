@@ -30,7 +30,25 @@ class ArabicMorphologicalQuery private constructor(
     class MultiWord(
       val words: Array<WordMatcher>,
       val normPhrase: String
-    ) : Mode
+    ) : Mode {
+      val minWordLen: Int
+      val maxWordLen: Int
+      val anyWordLenMask: Long
+
+      init {
+        var minL = Int.MAX_VALUE
+        var maxL = 0
+        var mask = 0L
+        for (w in words) {
+          if (w.minLen < minL) minL = w.minLen
+          if (w.maxLen > maxL) maxL = w.maxLen
+          mask = mask or w.lenMask
+        }
+        minWordLen = minL
+        maxWordLen = maxL
+        anyWordLenMask = mask
+      }
+    }
 
     class ShortArabic(val needle: String) : Mode
 
@@ -39,19 +57,220 @@ class ArabicMorphologicalQuery private constructor(
     data object Empty : Mode
   }
 
-  private class WordMatcher(
-    val tier1: HashSet<String>,
-    val tier2: HashSet<String>,
-    val tier3: HashSet<String>
-  ) {
-    fun matchesAny(token: String): Boolean =
-      tier1.contains(token) || tier2.contains(token) || tier3.contains(token)
+  private class ScanScratch {
+    var tokenBuf = CharArray(64)
+    var hitSeq = IntArray(32)
+    var hitStart = IntArray(32)
+    var hitEnd = IntArray(32)
+    var hitTiers = ByteArray(64)
 
-    fun matchTier(token: String): Int = when {
-      tier1.contains(token) -> TIER_EXACT
-      tier2.contains(token) -> TIER_SINGULAR_MORPH
-      tier3.contains(token) -> TIER_DUAL_PLURAL_OR_TOPICAL
-      else -> NO_MATCH
+    fun ensureTokenCapacity(minCap: Int): CharArray {
+      if (tokenBuf.size < minCap) {
+        tokenBuf = CharArray(maxOf(minCap, tokenBuf.size * 2))
+      }
+      return tokenBuf
+    }
+
+    fun ensureHitCapacity(minHits: Int, wordCount: Int) {
+      if (hitSeq.size < minHits) {
+        val newCap = maxOf(minHits, hitSeq.size * 2)
+        hitSeq = hitSeq.copyOf(newCap)
+        hitStart = hitStart.copyOf(newCap)
+        hitEnd = hitEnd.copyOf(newCap)
+      }
+      val minTierBytes = minHits * wordCount
+      if (hitTiers.size < minTierBytes) {
+        hitTiers = hitTiers.copyOf(maxOf(minTierBytes, hitTiers.size * 2))
+      }
+    }
+  }
+
+  /**
+   * Zero-allocation flat word matcher with O(1) length/prefix/suffix prefilters and an
+   * open-addressed char-pool hash table covering Tiers 1..3 in a single probe.
+   */
+  private class WordMatcher(
+    tier1: HashSet<String>,
+    tier2: HashSet<String>,
+    tier3: HashSet<String>
+  ) {
+    val minLen: Int
+    val maxLen: Int
+    val lenMask: Long
+    private val useCharFilters: Boolean
+    private val lastCharMask: Long
+    private val firstTwo: BooleanArray?
+    private val charPool: CharArray
+    private val wordOffsets: IntArray
+    private val wordLens: IntArray
+    private val wordHashes: IntArray
+    private val wordTiers: ByteArray
+    private val buckets: IntArray
+    private val tableMask: Int
+
+    init {
+      val totalWords = tier1.size + tier2.size + tier3.size
+      var minL = Int.MAX_VALUE
+      var maxL = 0
+      var lMask = 0L
+      var totalChars = 0
+      var allArabicAlpha = true
+      var lastMask = 0L
+      var hasLenAtLeast2 = false
+
+      fun inspectSet(set: HashSet<String>) {
+        for (w in set) {
+          val wl = w.length
+          totalChars += wl
+          if (wl < minL) minL = wl
+          if (wl > maxL) maxL = wl
+          if (wl < 64) {
+            lMask = lMask or (1L shl wl)
+          }
+          if (wl >= 1) {
+            val lastIdx = w[wl - 1].code - ARABIC_ALPHA_BASE
+            if (lastIdx in 0 until ARABIC_ALPHA_SIZE) {
+              lastMask = lastMask or (1L shl lastIdx)
+            } else {
+              allArabicAlpha = false
+            }
+          } else {
+            allArabicAlpha = false
+          }
+          if (wl >= 2) {
+            hasLenAtLeast2 = true
+            val c0 = w[0].code - ARABIC_ALPHA_BASE
+            val c1 = w[1].code - ARABIC_ALPHA_BASE
+            if (c0 !in 0 until ARABIC_ALPHA_SIZE || c1 !in 0 until ARABIC_ALPHA_SIZE) {
+              allArabicAlpha = false
+            }
+          }
+        }
+      }
+
+      inspectSet(tier1)
+      inspectSet(tier2)
+      inspectSet(tier3)
+
+      minLen = if (totalWords == 0) Int.MAX_VALUE else minL
+      maxLen = maxL
+      lenMask = lMask
+      useCharFilters = allArabicAlpha && totalWords > 0
+      lastCharMask = lastMask
+      val ft = if (useCharFilters && hasLenAtLeast2) {
+        BooleanArray(ARABIC_ALPHA_SIZE * ARABIC_ALPHA_SIZE)
+      } else {
+        null
+      }
+      firstTwo = ft
+
+      val pool = CharArray(totalChars)
+      val offsets = IntArray(totalWords)
+      val lens = IntArray(totalWords)
+      val hashes = IntArray(totalWords)
+      val tiers = ByteArray(totalWords)
+
+      var cap = 16
+      val minCap = maxOf(16, totalWords * 2)
+      while (cap < minCap) {
+        cap = cap shl 1
+      }
+      val table = IntArray(cap) { -1 }
+      val mask = cap - 1
+
+      var wordIdx = 0
+      var poolPos = 0
+
+      fun insertSet(set: HashSet<String>, tier: Int) {
+        val tierByte = tier.toByte()
+        for (w in set) {
+          val wl = w.length
+          offsets[wordIdx] = poolPos
+          lens[wordIdx] = wl
+          var h = 0
+          for (i in 0 until wl) {
+            val c = w[i]
+            pool[poolPos + i] = c
+            h = h * 31 + c.code
+          }
+          hashes[wordIdx] = h
+          tiers[wordIdx] = tierByte
+          poolPos += wl
+
+          if (ft != null && wl >= 2) {
+            val c0 = w[0].code - ARABIC_ALPHA_BASE
+            val c1 = w[1].code - ARABIC_ALPHA_BASE
+            ft[c0 * ARABIC_ALPHA_SIZE + c1] = true
+          }
+
+          var slot = (h xor (h ushr 16)) and mask
+          while (table[slot] >= 0) {
+            slot = (slot + 1) and mask
+          }
+          table[slot] = wordIdx
+          wordIdx++
+        }
+      }
+
+      insertSet(tier1, TIER_EXACT)
+      insertSet(tier2, TIER_SINGULAR_MORPH)
+      insertSet(tier3, TIER_DUAL_PLURAL_OR_TOPICAL)
+
+      charPool = pool
+      wordOffsets = offsets
+      wordLens = lens
+      wordHashes = hashes
+      wordTiers = tiers
+      buckets = table
+      tableMask = mask
+    }
+
+    fun matchTier(buf: CharArray, len: Int, hash: Int): Int {
+      if (len < minLen || len > maxLen) return NO_MATCH
+      if (len < 64 && (lenMask and (1L shl len)) == 0L) return NO_MATCH
+      if (useCharFilters) {
+        val lastIdx = buf[len - 1].code - ARABIC_ALPHA_BASE
+        if (lastIdx !in 0 until ARABIC_ALPHA_SIZE ||
+          (lastCharMask and (1L shl lastIdx)) == 0L
+        ) {
+          return NO_MATCH
+        }
+        val ft = firstTwo
+        if (ft != null && len >= 2) {
+          val c0 = buf[0].code - ARABIC_ALPHA_BASE
+          val c1 = buf[1].code - ARABIC_ALPHA_BASE
+          if (c0 !in 0 until ARABIC_ALPHA_SIZE ||
+            c1 !in 0 until ARABIC_ALPHA_SIZE ||
+            !ft[c0 * ARABIC_ALPHA_SIZE + c1]
+          ) {
+            return NO_MATCH
+          }
+        }
+      }
+      var slot = (hash xor (hash ushr 16)) and tableMask
+      val table = buckets
+      val hashes = wordHashes
+      val lens = wordLens
+      val offsets = wordOffsets
+      val pool = charPool
+      while (true) {
+        val idx = table[slot]
+        if (idx < 0) return NO_MATCH
+        if (hashes[idx] == hash && lens[idx] == len) {
+          val off = offsets[idx]
+          var eq = true
+          var j = 0
+          while (j < len) {
+            if (pool[off + j] != buf[j]) {
+              eq = false
+              break
+            }
+            j++
+          }
+          if (eq) return wordTiers[idx].toInt()
+        }
+        slot = (slot + 1) and tableMask
+      }
     }
   }
 
@@ -113,16 +332,53 @@ class ArabicMorphologicalQuery private constructor(
       }
 
       is Mode.SingleWord -> {
+        val matcher = m.matcher
+        val scratch = SCAN_SCRATCH.get()!!
+        val maxMatcherLen = matcher.maxLen
+        val tokenBuf = scratch.ensureTokenCapacity(maxOf(64, maxMatcherLen))
+        val bufCap = tokenBuf.size
         var bestTier = NO_MATCH
-        val tokenBuilder = StringBuilder(24)
+        var tokLen = 0
+        var tokHash = 0
         var tokStart = 0
         var tokEnd = 0
         val len = text.length
 
-        fun flushToken() {
-          if (tokenBuilder.isEmpty()) return
-          val tok = tokenBuilder.toString()
-          val tier = m.matcher.matchTier(tok)
+        for (i in 0 until len) {
+          val classified = classifyChar(text[i])
+          if (classified == CHAR_IGNORABLE) {
+            if (tokLen > 0) {
+              tokEnd = i + 1
+            }
+            continue
+          }
+          if (classified != CHAR_SEP) {
+            if (tokLen == 0) {
+              tokStart = i
+            }
+            if (tokLen < bufCap) {
+              tokenBuf[tokLen] = classified
+              tokHash = tokHash * 31 + classified.code
+            }
+            tokLen++
+            tokEnd = i + 1
+          } else if (tokLen > 0) {
+            if (tokLen <= maxMatcherLen) {
+              val tier = matcher.matchTier(tokenBuf, tokLen, tokHash)
+              if (tier != NO_MATCH) {
+                startsOut.add(tokStart)
+                endsOut.add(tokEnd)
+                if (bestTier == NO_MATCH || tier < bestTier) {
+                  bestTier = tier
+                }
+              }
+            }
+            tokLen = 0
+            tokHash = 0
+          }
+        }
+        if (tokLen > 0 && tokLen <= maxMatcherLen) {
+          val tier = matcher.matchTier(tokenBuf, tokLen, tokHash)
           if (tier != NO_MATCH) {
             startsOut.add(tokStart)
             endsOut.add(tokEnd)
@@ -130,29 +386,7 @@ class ArabicMorphologicalQuery private constructor(
               bestTier = tier
             }
           }
-          tokenBuilder.setLength(0)
         }
-
-        for (i in 0 until len) {
-          val ch = text[i]
-          if (isArabicIgnorable(ch)) {
-            if (tokenBuilder.isNotEmpty()) {
-              tokEnd = i + 1
-            }
-            continue
-          }
-          val folded = foldArabicLetter(ch)
-          if (isArabicLetter(folded)) {
-            if (tokenBuilder.isEmpty()) {
-              tokStart = i
-            }
-            tokenBuilder.append(folded)
-            tokEnd = i + 1
-          } else {
-            flushToken()
-          }
-        }
-        flushToken()
 
         if (bestTier != NO_MATCH) {
           return bestTier
@@ -165,70 +399,125 @@ class ArabicMorphologicalQuery private constructor(
       }
 
       is Mode.MultiWord -> {
-        val k = m.words.size
-        val tokNorms = ArrayList<String>(16)
-        val tokStarts = ArrayList<Int>(16)
-        val tokEnds = ArrayList<Int>(16)
-        val tokenBuilder = StringBuilder(24)
+        val words = m.words
+        val k = words.size
+        val scratch = SCAN_SCRATCH.get()!!
+        val maxWordLen = m.maxWordLen
+        val minWordLen = m.minWordLen
+        val anyWordLenMask = m.anyWordLenMask
+        val tokenBuf = scratch.ensureTokenCapacity(maxOf(64, maxWordLen))
+        val bufCap = tokenBuf.size
+
+        var hitCount = 0
+        var tokenSeq = 0
+        var tokLen = 0
+        var tokHash = 0
         var curStart = 0
         var curEnd = 0
+        var foundMask = 0L
+        val foundArr = if (k > 64) BooleanArray(k) else null
         val len = text.length
 
-        fun flushToken() {
-          if (tokenBuilder.isEmpty()) return
-          tokNorms.add(tokenBuilder.toString())
-          tokStarts.add(curStart)
-          tokEnds.add(curEnd)
-          tokenBuilder.setLength(0)
+        fun flushMultiToken() {
+          if (tokLen == 0) return
+          if (tokLen in minWordLen..maxWordLen &&
+            (tokLen >= 64 || (anyWordLenMask and (1L shl tokLen)) != 0L)
+          ) {
+            var matchedAny = false
+            var baseTierOffset = -1
+            for (wi in 0 until k) {
+              val mt = words[wi].matchTier(tokenBuf, tokLen, tokHash)
+              if (mt != NO_MATCH) {
+                if (!matchedAny) {
+                  matchedAny = true
+                  scratch.ensureHitCapacity(hitCount + 1, k)
+                  scratch.hitSeq[hitCount] = tokenSeq
+                  scratch.hitStart[hitCount] = curStart
+                  scratch.hitEnd[hitCount] = curEnd
+                  baseTierOffset = hitCount * k
+                  val tiers = scratch.hitTiers
+                  for (z in 0 until wi) {
+                    tiers[baseTierOffset + z] = 0
+                  }
+                }
+                scratch.hitTiers[baseTierOffset + wi] = mt.toByte()
+                if (foundArr != null) {
+                  foundArr[wi] = true
+                } else {
+                  foundMask = foundMask or (1L shl wi)
+                }
+              } else if (matchedAny) {
+                scratch.hitTiers[baseTierOffset + wi] = 0
+              }
+            }
+            if (matchedAny) {
+              hitCount++
+            }
+          }
+          tokenSeq++
+          tokLen = 0
+          tokHash = 0
         }
 
         for (i in 0 until len) {
-          val ch = text[i]
-          if (isArabicIgnorable(ch)) {
-            if (tokenBuilder.isNotEmpty()) {
+          val classified = classifyChar(text[i])
+          if (classified == CHAR_IGNORABLE) {
+            if (tokLen > 0) {
               curEnd = i + 1
             }
             continue
           }
-          val folded = foldArabicLetter(ch)
-          if (isArabicLetter(folded)) {
-            if (tokenBuilder.isEmpty()) {
+          if (classified != CHAR_SEP) {
+            if (tokLen == 0) {
               curStart = i
             }
-            tokenBuilder.append(folded)
+            if (tokLen < bufCap) {
+              tokenBuf[tokLen] = classified
+              tokHash = tokHash * 31 + classified.code
+            }
+            tokLen++
             curEnd = i + 1
-          } else {
-            flushToken()
+          } else if (tokLen > 0) {
+            flushMultiToken()
           }
         }
-        flushToken()
+        if (tokLen > 0) {
+          flushMultiToken()
+        }
+
+        val hitSeq = scratch.hitSeq
+        val hitStart = scratch.hitStart
+        val hitEnd = scratch.hitEnd
+        val hitTiers = scratch.hitTiers
 
         // 1. Check contiguous phrase matches (merged span from first token start to last token end)
         var bestContiguous = NO_MATCH
-        if (tokNorms.size >= k) {
-          var i = 0
-          while (i + k <= tokNorms.size) {
-            var worst = TIER_EXACT
-            var ok = true
-            for (j in 0 until k) {
-              val mt = m.words[j].matchTier(tokNorms[i + j])
-              if (mt == NO_MATCH) {
-                ok = false
-                break
+        if (hitCount >= k) {
+          var hi = 0
+          while (hi + k <= hitCount) {
+            if (hitSeq[hi + k - 1] - hitSeq[hi] == k - 1) {
+              var worst = TIER_EXACT
+              var ok = true
+              for (j in 0 until k) {
+                val mt = hitTiers[(hi + j) * k + j].toInt()
+                if (mt == NO_MATCH) {
+                  ok = false
+                  break
+                }
+                if (mt > worst) worst = mt
               }
-              if (mt > worst) worst = mt
-            }
-            if (ok) {
-              val phraseTier = if (worst == TIER_EXACT) TIER_EXACT else TIER_SINGULAR_MORPH
-              if (bestContiguous == NO_MATCH || phraseTier < bestContiguous) {
-                bestContiguous = phraseTier
+              if (ok) {
+                val phraseTier = if (worst == TIER_EXACT) TIER_EXACT else TIER_SINGULAR_MORPH
+                if (bestContiguous == NO_MATCH || phraseTier < bestContiguous) {
+                  bestContiguous = phraseTier
+                }
+                startsOut.add(hitStart[hi])
+                endsOut.add(hitEnd[hi + k - 1])
+                hi += k
+                continue
               }
-              startsOut.add(tokStarts[i])
-              endsOut.add(tokEnds[i + k - 1])
-              i += k
-            } else {
-              i++
             }
+            hi++
           }
         }
         if (bestContiguous != NO_MATCH) {
@@ -236,34 +525,27 @@ class ArabicMorphologicalQuery private constructor(
         }
 
         // 2. Non-contiguous all-words topical match
-        if (allowNonContiguousMultiWord && tokNorms.isNotEmpty()) {
-          val foundWord = BooleanArray(k)
-          for (ti in tokNorms.indices) {
-            val tok = tokNorms[ti]
-            var matchedAny = false
+        if (allowNonContiguousMultiWord && hitCount > 0) {
+          val allFound = if (foundArr != null) {
+            var ok = true
             for (wi in 0 until k) {
-              if (m.words[wi].matchesAny(tok)) {
-                foundWord[wi] = true
-                matchedAny = true
+              if (!foundArr[wi]) {
+                ok = false
+                break
               }
             }
-            if (matchedAny) {
-              startsOut.add(tokStarts[ti])
-              endsOut.add(tokEnds[ti])
-            }
+            ok
+          } else {
+            val expectedMask = if (k == 64) -1L else (1L shl k) - 1L
+            foundMask == expectedMask
           }
-          var allFound = true
-          for (wi in 0 until k) {
-            if (!foundWord[wi]) {
-              allFound = false
-              break
+          if (allFound) {
+            for (hi in 0 until hitCount) {
+              startsOut.add(hitStart[hi])
+              endsOut.add(hitEnd[hi])
             }
-          }
-          if (allFound && startsOut.isNotEmpty()) {
             return TIER_DUAL_PLURAL_OR_TOPICAL
           }
-          startsOut.clear()
-          endsOut.clear()
         }
 
         // 3. Substring fallback (mid-typing last word)
@@ -328,6 +610,43 @@ class ArabicMorphologicalQuery private constructor(
     const val TIER_SINGULAR_MORPH = 2
     const val TIER_DUAL_PLURAL_OR_TOPICAL = 3
     const val TIER_FALLBACK_SUBSTR = 4
+
+    private const val ARABIC_ALPHA_BASE = 0x0621
+    private const val ARABIC_ALPHA_SIZE = 42 // 0x0621..0x064A inclusive
+    internal const val CHAR_SEP = '\u0000'
+    internal const val CHAR_IGNORABLE = '\u0001'
+
+    private val SCAN_SCRATCH = object : ThreadLocal<ScanScratch>() {
+      override fun initialValue(): ScanScratch = ScanScratch()
+    }
+
+    private val ARABIC_BLOCK_LUT: CharArray = CharArray(256) { offset ->
+      val ch = (0x0600 + offset).toChar()
+      if (isArabicIgnorable(ch)) {
+        CHAR_IGNORABLE
+      } else {
+        val folded = foldArabicLetter(ch)
+        if (isArabicLetter(folded)) folded else CHAR_SEP
+      }
+    }
+
+    internal fun classifyChar(ch: Char): Char {
+      val code = ch.code
+      if (code in 0x0600..0x06FF) {
+        return ARABIC_BLOCK_LUT[code - 0x0600]
+      }
+      if (code < 0x0600) {
+        return CHAR_SEP
+      }
+      if ((code in 0x200B..0x200F) || code == 0xFEFF) {
+        return CHAR_IGNORABLE
+      }
+      if (code in 0xFE80..0xFEFC) {
+        val folded = foldArabicLetter(ch)
+        return if (isArabicLetter(folded)) folded else CHAR_SEP
+      }
+      return CHAR_SEP
+    }
 
     private const val CH_HAMZA = '\u0621'
     private const val CH_ALEF_MADDA = '\u0622'
@@ -1702,16 +2021,15 @@ class ArabicMorphologicalQuery private constructor(
       var prevSpace = true
 
       for (i in 0 until tLen) {
-        val ch = rawText[i]
-        if (isArabicIgnorable(ch)) {
+        val classified = classifyChar(rawText[i])
+        if (classified == CHAR_IGNORABLE) {
           if (normLen > 0 && !prevSpace) {
             origEnd[normLen - 1] = i + 1
           }
           continue
         }
-        val folded = foldArabicLetter(ch)
-        if (isArabicLetter(folded)) {
-          norm[normLen] = folded
+        if (classified != CHAR_SEP) {
+          norm[normLen] = classified
           origStart[normLen] = i
           origEnd[normLen] = i + 1
           normLen++
