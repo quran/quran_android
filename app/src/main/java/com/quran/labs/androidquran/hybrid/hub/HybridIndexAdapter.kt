@@ -10,6 +10,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
+import android.util.SparseArray
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -76,6 +77,44 @@ class HybridIndexAdapter(
   private var palette: HybridViewPalette? = null
   private var rows: List<HybridIndexRow> = emptyList()
   private var currentSegment: HubIndexSegment? = null
+  private var cachedLabelLocaleTag: String? = null
+  private val pagePillLabelCache = SparseArray<String>(128)
+  private val juzTitleLabelCache = SparseArray<String>(32)
+  private val hizbTitleLabelCache = SparseArray<String>(64)
+
+  private fun ensureLabelCacheLocale(context: Context) {
+    val localeTag = context.resources.configuration.locales[0]?.toLanguageTag() ?: ""
+    if (localeTag != cachedLabelLocaleTag) {
+      cachedLabelLocaleTag = localeTag
+      pagePillLabelCache.clear()
+      juzTitleLabelCache.clear()
+      hizbTitleLabelCache.clear()
+    }
+  }
+
+  private fun getCachedPagePillLabel(context: Context, page: Int): String {
+    ensureLabelCacheLocale(context)
+    return pagePillLabelCache.get(page) ?: context.getString(
+      R.string.hybrid_hub_page_pill_format,
+      QuranUtils.getLocalizedNumber(page)
+    ).also { pagePillLabelCache.put(page, it) }
+  }
+
+  private fun getCachedJuzLabel(context: Context, juz: Int): String {
+    ensureLabelCacheLocale(context)
+    return juzTitleLabelCache.get(juz) ?: context.getString(
+      R.string.hybrid_hub_juz_format,
+      QuranUtils.getLocalizedNumber(juz)
+    ).also { juzTitleLabelCache.put(juz, it) }
+  }
+
+  private fun getCachedHizbLabel(context: Context, hizb: Int): String {
+    ensureLabelCacheLocale(context)
+    return hizbTitleLabelCache.get(hizb) ?: context.getString(
+      R.string.hybrid_hub_hizb_format,
+      QuranUtils.getLocalizedNumber(hizb)
+    ).also { hizbTitleLabelCache.put(hizb, it) }
+  }
 
   fun submitRows(newRows: List<HybridIndexRow>, segment: HubIndexSegment) {
     val oldRows = rows
@@ -562,7 +601,9 @@ class HybridIndexAdapter(
   private open inner class MedallionCardViewHolder(
     context: Context
   ) : RecyclerView.ViewHolder(
-    LinearLayout(context).apply {
+    object : LinearLayout(context) {
+      override fun hasOverlappingRendering(): Boolean = false
+    }.apply {
       orientation = LinearLayout.HORIZONTAL
       gravity = Gravity.CENTER_VERTICAL
       layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -670,10 +711,7 @@ class HybridIndexAdapter(
       medallion.setNumber(number)
       titleView.text = title
       subtitleView.text = subtitle
-      pagePill.text = ctx.getString(
-        R.string.hybrid_hub_page_pill_format,
-        QuranUtils.getLocalizedNumber(page)
-      )
+      pagePill.text = getCachedPagePillLabel(ctx, page)
     }
   }
 
@@ -688,10 +726,7 @@ class HybridIndexAdapter(
     fun bind(row: HybridIndexRow.JuzRow, palette: HybridViewPalette) {
       val item = row.item
       val ctx = card.context
-      val title = ctx.getString(
-        R.string.hybrid_hub_juz_format,
-        QuranUtils.getLocalizedNumber(item.juz)
-      )
+      val title = getCachedJuzLabel(ctx, item.juz)
       bindCommon(item.juz, title, item.startSuraName, item.startPage, palette)
     }
   }
@@ -700,14 +735,8 @@ class HybridIndexAdapter(
     fun bind(row: HybridIndexRow.HizbRow, palette: HybridViewPalette) {
       val item = row.item
       val ctx = card.context
-      val title = ctx.getString(
-        R.string.hybrid_hub_hizb_format,
-        QuranUtils.getLocalizedNumber(item.hizb)
-      )
-      val juzLabel = ctx.getString(
-        R.string.hybrid_hub_juz_format,
-        QuranUtils.getLocalizedNumber(item.juz)
-      )
+      val title = getCachedHizbLabel(ctx, item.hizb)
+      val juzLabel = getCachedJuzLabel(ctx, item.juz)
       bindCommon(item.hizb, title, "$juzLabel — ${item.startSuraName}", item.startPage, palette)
     }
   }

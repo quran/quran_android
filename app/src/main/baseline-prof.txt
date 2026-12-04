@@ -23,7 +23,7 @@ HSPLcom/quran/labs/androidquran/hybrid/hub/HybridHubStateHolder;->startObserving
 HSPLcom/quran/labs/androidquran/hybrid/hub/HybridHubStateHolder;->createInitialState()Lcom/quran/labs/androidquran/hybrid/hub/HybridHubUiState;
 HSPLcom/quran/labs/androidquran/hybrid/hub/HybridIndexDataSource;->buildSurasRange(Landroid/content/Context;II)Ljava/util/List;
 HSPLcom/quran/labs/androidquran/hybrid/hub/HybridIndexDataSource;->buildSuras(Landroid/content/Context;)Ljava/util/List;
-HSPLcom/quran/labs/androidquran/hybrid/hub/HybridHubView;-><init>(Landroid/content/Context;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function0;Lcom/quran/labs/androidquran/hybrid/contract/HybridSearchActionHandler;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;Landroidx/lifecycle/LifecycleOwner;)V
+HSPLcom/quran/labs/androidquran/hybrid/hub/HybridHubView;-><init>(Landroid/content/Context;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function0;Lcom/quran/labs/androidquran/hybrid/contract/HybridSearchActionHandler;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;Landroidx/lifecycle/LifecycleOwner;Lkotlin/jvm/functions/Function1;)V
 HSPLcom/quran/labs/androidquran/hybrid/hub/HybridIndexAdapter;-><init>(Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 HSPLcom/quran/labs/androidquran/hybrid/ui/FloatingBottomNavView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V
 HSPLcom/quran/labs/androidquran/hybrid/ui/FloatingBottomNavView;-><init>(Landroid/content/Context;)V
@@ -63,7 +63,37 @@ HSPLcom/quran/labs/androidquran/hybrid/ui/RubElHizbView;->setNumber(I)V
 HSPLcom/quran/labs/androidquran/hybrid/ui/RubElHizbView;->applyPalette(Lcom/quran/labs/androidquran/hybrid/ui/HybridViewPalette;)V
 HSPLcom/quran/labs/androidquran/hybrid/ui/RubElHizbView;->onDraw(Landroid/graphics/Canvas;)V
 
-# Line-by-Line Mushaf Canvas & Calm Reader Overlay
+# Reader Open, Mushaf Page Flip & Calm Reader Overlay
+HSPLcom/quran/labs/androidquran/ui/PagerActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/quran/labs/androidquran/ui/PagerActivity;->initialize(Landroid/os/Bundle;)V
+HSPLcom/quran/labs/androidquran/ui/PagerActivity;->onResume()V
+HSPLcom/quran/labs/androidquran/ui/PagerActivity;->toggleActionBar()V
+HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->onAttach(Landroid/content/Context;)V
+HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;
+HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->onStart()V
+HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->onResume()V
+HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->updateView()V
+HSPLcom/quran/labs/androidquran/ui/fragment/QuranPageFragment;->setPageBitmap(ILandroid/graphics/Bitmap;II)V
+HSPLcom/quran/labs/androidquran/ui/helpers/QuranPageAdapter;->instantiateItem(Landroid/view/ViewGroup;I)Ljava/lang/Object;
+HSPLcom/quran/labs/androidquran/ui/helpers/QuranPageAdapter;->destroyItem(Landroid/view/ViewGroup;ILjava/lang/Object;)V
+HSPLcom/quran/labs/androidquran/ui/helpers/QuranPageLoader;->loadPages([Ljava/lang/Integer;)Lio/reactivex/rxjava3/core/Observable;
+HSPLcom/quran/labs/androidquran/ui/helpers/QuranDisplayHelper;->getQuranPage(Lokhttp3/OkHttpClient;Landroid/content/Context;Ljava/lang/String;ILcom/quran/labs/androidquran/util/QuranFileUtils;I)Lcom/quran/labs/androidquran/common/Response;
+HSPLcom/quran/labs/androidquran/util/QuranFileUtils;->getImageFromSD(Ljava/lang/String;Ljava/lang/String;I)Lcom/quran/labs/androidquran/common/Response;
+HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->initialize()V
+HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->onMeasure(II)V
+HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->onLayout(ZIIII)V
+HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->onDraw(Landroid/graphics/Canvas;)V
+HSPLcom/quran/labs/androidquran/view/QuranPageLayout;->updateView(Lcom/quran/labs/androidquran/util/QuranSettings;)V
+HSPLcom/quran/labs/androidquran/view/QuranImagePageLayout;->updateView(Lcom/quran/labs/androidquran/util/QuranSettings;)V
+HSPLcom/quran/labs/androidquran/view/HighlightingImageView;->onDraw(Landroid/graphics/Canvas;)V
+HSPLcom/quran/labs/androidquran/presenter/quran/QuranPagePresenter;->bind(Lcom/quran/labs/androidquran/presenter/quran/QuranPageScreen;)V
+HSPLcom/quran/labs/androidquran/presenter/quran/QuranPagePresenter;->bindImagesOnly(Lcom/quran/labs/androidquran/presenter/quran/QuranPageScreen;)V
+HSPLcom/quran/labs/androidquran/presenter/quran/QuranPagePresenter;->loadCoordinates()V
+HSPLcom/quran/labs/androidquran/view/QuranImagePageLayout;->resetForReuse()V
+HSPLcom/quran/labs/androidquran/view/HighlightingImageView;->resetForReuse()V
+HSPLcom/quran/labs/androidquran/presenter/quran/ayahtracker/AyahTrackerPresenter;->bind(Lcom/quran/labs/androidquran/presenter/quran/ayahtracker/AyahTrackerPresenter$AyahInteractionHandler;)V
+HSPLcom/quran/labs/androidquran/hybrid/reader/HybridReaderController;->updateCurrentPage(I)V
+HSPLcom/quran/labs/androidquran/hybrid/reader/HybridReaderOverlayView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V
 HSPLcom/quran/labs/androidquran/extra/feature/linebyline/ui/QuranLineByLineCanvasView;->onMeasure(II)V
 HSPLcom/quran/labs/androidquran/extra/feature/linebyline/ui/QuranLineByLineCanvasView;->onLayout(ZIIII)V
 HSPLcom/quran/labs/androidquran/extra/feature/linebyline/ui/QuranLineByLineCanvasView;->onDraw(Landroid/graphics/Canvas;)V
@@ -71,6 +101,11 @@ HSPLcom/quran/labs/androidquran/extra/feature/linebyline/ui/QuranLineByLineCanva
 HSPLcom/quran/labs/androidquran/extra/feature/linebyline/ui/QuranLineByLineCanvasView;->onTouchEvent(Landroid/view/MotionEvent;)Z
 HSPLcom/quran/labs/androidquran/hybrid/reader/HybridReaderOverlayView;->render(Lcom/quran/labs/androidquran/hybrid/reader/HybridReaderUiState;)V
 HSPLcom/quran/labs/androidquran/hybrid/reader/HybridReaderOverlayView;->updateFloatingAyahBarPosition()V
+
+# Rust Arabic Search & Universal Morphology Hot Path
+HSPLcom/quran/common/search/RustArabicSearchEngine;->search(Ljava/lang/String;I)Ljava/util/List;
+HSPLcom/quran/common/search/arabic/ArabicMorphologicalQuery;->expandForms(Ljava/lang/String;)Ljava/util/List;
+HSPLcom/quran/labs/androidquran/hybrid/search/HybridSearchEngine;->searchAyahs(Ljava/lang/String;)Ljava/util/List;
 
 # Hot RecyclerView & ViewPager Fling Paths
 HSPLandroidx/recyclerview/widget/RecyclerView;->onTouchEvent(Landroid/view/MotionEvent;)Z

@@ -544,21 +544,32 @@ class PagerActivityHybridReaderTest {
   }
 
   @Test
-  fun `detaching upstream ayahMenuWrapper removes it from quran_page_activity parent while keeping XML intact`() {
+  fun `quran_page_activity avoids eager Compose AudioBarWrapper and AyahMenuWrapper inflation`() {
     context.setTheme(R.style.QuranToolBar_Overlay)
     val root = LayoutInflater.from(context)
       .inflate(R.layout.quran_page_activity, null) as ViewGroup
 
-    val ayahMenuWrapper = root.findViewById<AyahMenuWrapper>(R.id.ayah_menu)
-    assertThat(ayahMenuWrapper).isNotNull()
+    val audioArea = root.findViewById<View>(R.id.audio_area)
+    val ayahMenu = root.findViewById<View>(R.id.ayah_menu)
+    assertThat(audioArea).isNotNull()
+    assertThat(ayahMenu).isNotNull()
     assertThat(root.findViewById<View>(R.id.toolbar)).isNotNull()
 
-    ayahMenuWrapper.visibility = View.GONE
-    (ayahMenuWrapper.parent as? ViewGroup)?.removeView(ayahMenuWrapper)
+    // Proposal 5 native HybridReaderOverlayView replaces both Compose wrappers;
+    // keeping ViewStub placeholders avoids booting Compose/Material3/Molecule on Reader launch.
+    assertThat(audioArea).isInstanceOf(android.view.ViewStub::class.java)
+    assertThat(ayahMenu).isInstanceOf(android.view.ViewStub::class.java)
+    assertThat(ayahMenu).isNotInstanceOf(AyahMenuWrapper::class.java)
 
-    assertThat(ayahMenuWrapper.parent).isNull()
-    assertThat(ayahMenuWrapper.visibility).isEqualTo(View.GONE)
-    assertThat(root.findViewById<View>(R.id.ayah_menu)).isNull()
+    fun assertNoComposeViews(view: View) {
+      assertThat(view).isNotInstanceOf(androidx.compose.ui.platform.AbstractComposeView::class.java)
+      if (view is ViewGroup) {
+        for (i in 0 until view.childCount) {
+          assertNoComposeViews(view.getChildAt(i))
+        }
+      }
+    }
+    assertNoComposeViews(root)
   }
 
   @Test

@@ -77,6 +77,8 @@ class RubElHizbView @JvmOverloads constructor(
     invalidate()
   }
 
+  override fun hasOverlappingRendering(): Boolean = false
+
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
     val w = resolveSize(preferredSizePx, widthMeasureSpec)
     val h = resolveSize(preferredSizePx, heightMeasureSpec)

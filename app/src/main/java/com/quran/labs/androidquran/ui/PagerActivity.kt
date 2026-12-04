@@ -166,7 +166,6 @@ import com.quran.mobile.feature.ayahbookmark.AyahBookmarkWrapper
 import com.quran.mobile.feature.ayahbookmark.di.AyahBookmarkWrapperInjector
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.ReadingBookmarkSheetWrapper
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.di.ReadingBookmarkSheetWrapperInjector
-import com.quran.mobile.feature.ayahmenu.AyahMenuWrapper
 import com.quran.mobile.feature.pagetheme.PageThemeSheetWrapper
 import com.quran.mobile.feature.qarilist.QariListWrapper
 import com.quran.mobile.feature.qarilist.di.QariListWrapperInjector
@@ -241,7 +240,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private var activeTranslationsFilesNames: Set<String?>? = null
   private var translationsSpinnerAdapter: TranslationsSpinnerAdapter? = null
 
-  private lateinit var audioStatusBar: AudioBarWrapper
+  private lateinit var audioStatusBar: View
+  private var hasCompletedInitialResume = false
   private lateinit var viewPager: ViewPager
   private val themePreferencesListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
     if (key in PAGE_COLOR_PREFERENCES) {
@@ -404,31 +404,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       savedInstanceState?.getBoolean(LAST_FOLDING_STATE, isFoldableDeviceOpenAndVertical)
         ?: isFoldableDeviceOpenAndVertical
 
-    lifecycleScope.launch {
-      lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-        WindowInfoTracker.getOrCreate(this@PagerActivity)
-          .windowLayoutInfo(this@PagerActivity)
-          .map { it.displayFeatures }
-          .collectLatest {
-            val foldingFeatures = it.filterIsInstance<FoldingFeature>().firstOrNull()
-            if (foldingFeatures != null) {
-              val localState =
-                foldingFeatures.orientation == FoldingFeature.Orientation.VERTICAL &&
-                    (foldingFeatures.state == FoldingFeature.State.FLAT || foldingFeatures.state == FoldingFeature.State.HALF_OPENED)
-              if (isFoldableDeviceOpenAndVertical != localState) {
-                isFoldableDeviceOpenAndVertical = localState
-                updateDualPageMode()
-              }
-            } else if (isFoldableDeviceOpenAndVertical) {
-              // this else case suggests that the device is not open and vertical, otherwise
-              // we'd have some information given via the folding features.
-              isFoldableDeviceOpenAndVertical = false
-              updateDualPageMode()
-            }
-          }
-      }
-    }
-
     setContentView(R.layout.quran_page_activity_slider)
 
     windowInsetsController = WindowInsetsControllerCompat(
@@ -444,8 +419,41 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         )
       }
 
-    // read the list of translations
-    requestTranslationsList()
+    // Defer foldable WindowInfoTracker and non-translation translations DB load until after frame 1
+    // so Mushaf page startup never contends with WindowManager reflection or translation SQLite reads.
+    if (showingTranslation) {
+      requestTranslationsList()
+    }
+    window.decorView.post {
+      if (isFinishing || isDestroyed) return@post
+      if (!showingTranslation) {
+        requestTranslationsList()
+      }
+      lifecycleScope.launch {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+          WindowInfoTracker.getOrCreate(this@PagerActivity)
+            .windowLayoutInfo(this@PagerActivity)
+            .map { it.displayFeatures }
+            .collectLatest {
+              val foldingFeatures = it.filterIsInstance<FoldingFeature>().firstOrNull()
+              if (foldingFeatures != null) {
+                val localState =
+                  foldingFeatures.orientation == FoldingFeature.Orientation.VERTICAL &&
+                      (foldingFeatures.state == FoldingFeature.State.FLAT || foldingFeatures.state == FoldingFeature.State.HALF_OPENED)
+                if (isFoldableDeviceOpenAndVertical != localState) {
+                  isFoldableDeviceOpenAndVertical = localState
+                  updateDualPageMode()
+                }
+              } else if (isFoldableDeviceOpenAndVertical) {
+                // this else case suggests that the device is not open and vertical, otherwise
+                // we'd have some information given via the folding features.
+                isFoldableDeviceOpenAndVertical = false
+                updateDualPageMode()
+              }
+            }
+        }
+      }
+    }
 
     downloadBridge.subscribeToDownloads {
       onDownloadSuccess()
@@ -638,13 +646,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       isSplitScreen,
       pageProviderFactoryProvider.providePageViewFactory(quranSettings.pageType)
     )
-    findViewById<AyahMenuWrapper>(R.id.ayah_menu)?.let { ayahMenu ->
-      // Proposal 5 FloatingAyahActionBar replaces upstream AyahMenuWrapper;
-      // skip bind() and detach so Molecule/Compose never renders a competing ayah menu.
-      ayahMenu.visibility = View.GONE
-      (ayahMenu.parent as? ViewGroup)?.removeView(ayahMenu)
-    }
-
     val nonRestoringViewPager = findViewById<NonRestoringViewPager>(R.id.quran_pager)
     mushafClipContainer = findViewById(R.id.mushaf_clip_container)
     nonRestoringViewPager.setIsDualPagesInLandscape(
@@ -701,6 +702,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         positionOffsetPixels: Int
       ) {
         val currentSelection = readingEventPresenter.currentAyahSelection()
+        if (currentSelection === AyahSelection.None) return
         val selectionIndicator =
           currentSelection.selectionIndicator()
         val suraAyah = currentSelection.startSuraAyah()
@@ -1184,13 +1186,17 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
     AppThemeStyle.setOledDarkMode(quranSettings.isOledDarkMode)
     quranSettings.registerPreferencesListener(themePreferencesListener)
-    refreshQuranPages()
-    updateSystemBarAppearance()
-    if (::hybridReaderController.isInitialized) {
-      hybridReaderController.syncAppearanceState()
-      hybridReaderController.refreshTafsirAfterResume()
+    if (hasCompletedInitialResume) {
+      refreshQuranPages()
+      updateSystemBarAppearance()
+      if (::hybridReaderController.isInitialized) {
+        hybridReaderController.syncAppearanceState()
+        hybridReaderController.refreshTafsirAfterResume()
+      }
+      applyHybridMushafBackdrop()
+    } else {
+      hasCompletedInitialResume = true
     }
-    applyHybridMushafBackdrop()
 
     audioPresenter.bind(this)
     recentPagePresenter.bind(currentPageFlow)

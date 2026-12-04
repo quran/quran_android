@@ -274,6 +274,7 @@ class HybridHubView(
       clipChildren = false
       clipToPadding = false
       itemAnimator = null
+      setHasFixedSize(true)
       setItemViewCacheSize(4)
       val hPad = HybridViewTokens.dp(context, 16f)
       val tPad = HybridViewTokens.dp(context, 12f)

@@ -48,18 +48,17 @@
     </androidx.appcompat.widget.Toolbar>
   </FrameLayout>
 
-  <com.quran.mobile.feature.audiobar.AudioBarWrapper
+  <ViewStub
       android:id="@+id/audio_area"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_gravity="bottom"
+      android:layout_width="0dp"
+      android:layout_height="0dp"
       android:visibility="gone"
       />
 
-  <com.quran.mobile.feature.ayahmenu.AyahMenuWrapper
+  <ViewStub
       android:id="@+id/ayah_menu"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:visibility="invisible"
+      android:layout_width="0dp"
+      android:layout_height="0dp"
+      android:visibility="gone"
       />
 </FrameLayout>
