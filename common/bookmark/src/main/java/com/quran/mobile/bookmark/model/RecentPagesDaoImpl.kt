@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
@@ -32,19 +33,24 @@ import kotlin.time.Instant
 @Inject
 class RecentPagesDaoImpl(
   private val quranInfoProvider: () -> QuranInfo,
-  settings: Settings,
+  private val settings: Settings,
   private val readingSessionsRepository: ReadingSessionsRepository,
   private val timestampProvider: MobileSyncTimestampProvider,
-  appCoroutineScope: AppCoroutineScope
+  private val appCoroutineScope: AppCoroutineScope
 ) : RecentPagesDao {
-  private val readingSessionsState: StateFlow<List<ReadingSession>?> =
+  private val readingSessionsState: StateFlow<List<ReadingSession>?> by lazy(
+    LazyThreadSafetyMode.SYNCHRONIZED
+  ) {
     readingSessionsRepository.getReadingSessionsFlow()
       .distinctUntilChanged()
-      .stateIn(appCoroutineScope, SharingStarted.Eagerly, null)
+      .flowOn(Dispatchers.IO)
+      .stateIn(appCoroutineScope, SharingStarted.WhileSubscribed(5000), null)
+  }
 
-  private val pageTypeState: StateFlow<String?> =
+  private val pageTypeState: StateFlow<String?> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
     settings.pageTypeFlow()
-      .stateIn(appCoroutineScope, SharingStarted.Eagerly, null)
+      .stateIn(appCoroutineScope, SharingStarted.WhileSubscribed(5000), null)
+  }
 
   override fun recentPagesFlow(): Flow<List<RecentPage>> {
     return combine(
@@ -56,25 +62,32 @@ class RecentPagesDaoImpl(
   }
 
   override suspend fun recentPages(): List<RecentPage> {
-    return recentPagesForSessions(readingSessionsRepository.getReadingSessions())
+    return withContext(Dispatchers.IO) {
+      recentPagesForSessions(readingSessionsRepository.getReadingSessions())
+    }
   }
 
   override suspend fun addRecentPage(page: Int) {
     val timestamp = timestampProvider.now()
     withContext(Dispatchers.IO) {
-      val quranInfo = quranInfoProvider()
-      addRecentPageInternal(page, quranInfo, timestamp)
-      pruneRecentSessions(quranInfo)
+      updateRecentPagesWithPage(
+        page = page,
+        deleteRange = null,
+        quranInfo = quranInfoProvider(),
+        timestamp = timestamp
+      )
     }
   }
 
   override suspend fun replaceRecentRangeWithPage(deleteRangeStart: Int, deleteRangeEnd: Int, page: Int) {
     val timestamp = timestampProvider.now()
     withContext(Dispatchers.IO) {
-      val quranInfo = quranInfoProvider()
-      deleteSessionsForPageRange(deleteRangeStart..deleteRangeEnd, quranInfo)
-      addRecentPageInternal(page, quranInfo, timestamp)
-      pruneRecentSessions(quranInfo)
+      updateRecentPagesWithPage(
+        page = page,
+        deleteRange = deleteRangeStart..deleteRangeEnd,
+        quranInfo = quranInfoProvider(),
+        timestamp = timestamp
+      )
     }
   }
 
@@ -88,17 +101,15 @@ class RecentPagesDaoImpl(
     withContext(Dispatchers.IO) {
       val quranInfo = quranInfoProvider()
       removeRecentPagesInternal()
-      pages
+      val seenPages = mutableSetOf<Int>()
+      val pagesToInsert = pages
         .take(MAX_RECENT_PAGES)
-        .asReversed()
-        .forEach { recentPage ->
-          addRecentPageInternal(
-            page = recentPage.page,
-            quranInfo = quranInfo,
-            timestamp = recentPage.timestamp
-          )
-        }
-      pruneRecentSessions(quranInfo)
+        .filter { quranInfo.isValidPage(it.page) && seenPages.add(it.page) }
+      for (i in pagesToInsert.lastIndex downTo 0) {
+        val recentPage = pagesToInsert[i]
+        val bounds = quranInfo.getPageBounds(recentPage.page)
+        readingSessionsRepository.addReadingSession(bounds[0], bounds[1], recentPage.timestamp)
+      }
     }
   }
 
@@ -108,20 +119,50 @@ class RecentPagesDaoImpl(
     }
   }
 
-  private suspend fun addRecentPageInternal(
+  private suspend fun updateRecentPagesWithPage(
     page: Int,
+    deleteRange: IntRange?,
     quranInfo: QuranInfo,
     timestamp: PlatformDateTime
-  ): Boolean {
-    if (quranInfo.isValidPage(page)) {
-      deleteSessionsForPageRange(page..page, quranInfo)
-      val bounds = quranInfo.getPageBounds(page)
-      val sura = bounds[0]
-      val ayah = bounds[1]
-      readingSessionsRepository.addReadingSession(sura, ayah, timestamp)
-      return true
+  ) {
+    val sessions = sortedSessions()
+    val validTargetPage = quranInfo.isValidPage(page)
+    val seenPages = mutableSetOf<Int>()
+    val surviving = ArrayList<ReadingSession>(sessions.size)
+
+    for (session in sessions) {
+      val sessionPage = pageForSession(session, quranInfo)
+      val matchesDeleteRange = sessionPage != null && deleteRange != null && sessionPage in deleteRange
+      val matchesTargetPage = validTargetPage && sessionPage == page
+      if (sessionPage == null || matchesDeleteRange || matchesTargetPage || !seenPages.add(sessionPage)) {
+        readingSessionsRepository.deleteReadingSession(session.sura, session.ayah)
+      } else {
+        surviving.add(session)
+      }
     }
-    return false
+
+    if (validTargetPage) {
+      val timestampMs = timestamp.toEpochMilliseconds()
+      val newerExistingCount = surviving.count { it.lastUpdated.toEpochMilliseconds() > timestampMs }
+      val maxSurviving = if (newerExistingCount >= MAX_RECENT_PAGES) {
+        MAX_RECENT_PAGES
+      } else {
+        MAX_RECENT_PAGES - 1
+      }
+      for (i in maxSurviving until surviving.size) {
+        val excess = surviving[i]
+        readingSessionsRepository.deleteReadingSession(excess.sura, excess.ayah)
+      }
+      if (newerExistingCount < MAX_RECENT_PAGES) {
+        val bounds = quranInfo.getPageBounds(page)
+        readingSessionsRepository.addReadingSession(bounds[0], bounds[1], timestamp)
+      }
+    } else {
+      for (i in MAX_RECENT_PAGES until surviving.size) {
+        val excess = surviving[i]
+        readingSessionsRepository.deleteReadingSession(excess.sura, excess.ayah)
+      }
+    }
   }
 
   private suspend fun deleteSessionsForPageRange(pageRange: IntRange, quranInfo: QuranInfo): Boolean {
@@ -129,21 +170,6 @@ class RecentPagesDaoImpl(
       .filter { session -> pageForSession(session, quranInfo)?.let { it in pageRange } == true }
     sessionsToDelete.forEach { readingSessionsRepository.deleteReadingSession(it.sura, it.ayah) }
     return sessionsToDelete.isNotEmpty()
-  }
-
-  private suspend fun pruneRecentSessions(quranInfo: QuranInfo): Boolean {
-    val seenPages = mutableSetOf<Int>()
-    var didWrite = false
-    sortedSessions().forEach { session ->
-      val page = pageForSession(session, quranInfo)
-      if (page == null || page in seenPages || seenPages.size >= MAX_RECENT_PAGES) {
-        readingSessionsRepository.deleteReadingSession(session.sura, session.ayah)
-        didWrite = true
-      } else {
-        seenPages.add(page)
-      }
-    }
-    return didWrite
   }
 
   private suspend fun removeRecentPagesInternal(): Boolean {
@@ -154,29 +180,23 @@ class RecentPagesDaoImpl(
 
   private suspend fun sortedSessions(): List<ReadingSession> {
     return readingSessionsRepository.getReadingSessions()
-      .sortedWith(
-        compareByDescending<ReadingSession> { it.lastUpdated.toEpochMilliseconds() }
-          .thenByDescending { it.id.toLongOrNull() ?: Long.MIN_VALUE }
-      )
+      .sortedWith(SESSION_COMPARATOR)
   }
 
   private fun recentPagesForSessions(sessions: List<ReadingSession>): List<RecentPage> {
+    if (sessions.isEmpty()) return emptyList()
     val quranInfo = quranInfoProvider()
     val seenPages = mutableSetOf<Int>()
-    return sessions
-      .sortedWith(
-        compareByDescending<ReadingSession> { it.lastUpdated.toEpochMilliseconds() }
-          .thenByDescending { it.id.toLongOrNull() ?: Long.MIN_VALUE }
-      )
-      .mapNotNull { session ->
-        val page = pageForSession(session, quranInfo)
-        if (page != null && seenPages.add(page)) {
-          RecentPage(page, session.lastUpdated)
-        } else {
-          null
-        }
+    val sorted = if (sessions.size <= 1) sessions else sessions.sortedWith(SESSION_COMPARATOR)
+    val result = ArrayList<RecentPage>(minOf(MAX_RECENT_PAGES, sorted.size))
+    for (session in sorted) {
+      val page = pageForSession(session, quranInfo)
+      if (page != null && seenPages.add(page)) {
+        result.add(RecentPage(page, session.lastUpdated))
+        if (result.size >= MAX_RECENT_PAGES) break
       }
-      .take(MAX_RECENT_PAGES)
+    }
+    return result
   }
 
   private fun pageForSession(session: ReadingSession, quranInfo: QuranInfo): Int? {
@@ -190,5 +210,8 @@ class RecentPagesDaoImpl(
 
   companion object {
     private const val MAX_RECENT_PAGES = 3
+    private val SESSION_COMPARATOR: Comparator<ReadingSession> =
+      compareByDescending<ReadingSession> { it.lastUpdated.toEpochMilliseconds() }
+        .thenByDescending { it.id.toLongOrNull() ?: Long.MIN_VALUE }
   }
 }

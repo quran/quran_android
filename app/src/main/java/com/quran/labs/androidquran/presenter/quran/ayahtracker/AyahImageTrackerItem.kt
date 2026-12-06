@@ -54,7 +54,9 @@ open class AyahImageTrackerItem @JvmOverloads constructor(
       this.pageGlyphsCoords = ayahCoordinates.glyphCoordinates
       if (coordinates.isNotEmpty()) {
         ayahView.setAyahData(ayahCoordinates)
-        ayahView.invalidate()
+        if (ayahView.hasHighlights()) {
+          ayahView.invalidate()
+        }
       }
     }
   }
