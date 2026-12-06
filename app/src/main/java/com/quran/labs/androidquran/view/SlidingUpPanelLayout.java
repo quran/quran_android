@@ -591,7 +591,7 @@ public class SlidingUpPanelLayout extends ViewGroup {
 
     if (childCount > 2) {
       // Timber.e("onMeasure: More than two child views are not supported.");
-    } else if (getChildAt(1).getVisibility() == GONE) {
+    } else if (childCount == 2 && getChildAt(1).getVisibility() == GONE) {
       panelHeight = 0;
     }
 
@@ -727,10 +727,19 @@ public class SlidingUpPanelLayout extends ViewGroup {
 
   @Override
   public boolean onInterceptTouchEvent(MotionEvent ev) {
+    if (!mCanSlide || !mIsSlidingEnabled) {
+      if (mDragHelper != null && mDragHelper.getViewDragState() != ViewDragHelper.STATE_IDLE) {
+        mDragHelper.cancel();
+      }
+      return false;
+    }
+
     final int action = ev.getAction();
 
-    if (!mCanSlide || !mIsSlidingEnabled || (mIsUnableToDrag && action != MotionEvent.ACTION_DOWN)) {
-      mDragHelper.cancel();
+    if (mIsUnableToDrag && action != MotionEvent.ACTION_DOWN) {
+      if (mDragHelper.getViewDragState() != ViewDragHelper.STATE_IDLE) {
+        mDragHelper.cancel();
+      }
       return super.onInterceptTouchEvent(ev);
     }
 
@@ -958,12 +967,16 @@ public class SlidingUpPanelLayout extends ViewGroup {
 
   private void onPanelDragged(int newTop) {
     final int topBound = getSlidingTop();
-    mSlideOffset = mIsSlidingUp
-        ? (float) (newTop - topBound) / mSlideRange
-        : (float) (topBound - newTop) / mSlideRange;
+    if (mSlideRange > 0) {
+      mSlideOffset = mIsSlidingUp
+          ? (float) (newTop - topBound) / mSlideRange
+          : (float) (topBound - newTop) / mSlideRange;
+    } else {
+      mSlideOffset = 1.f;
+    }
     dispatchOnPanelSlide(mSlideableView);
 
-    if (mParallaxOffset > 0) {
+    if (mParallaxOffset > 0 && mMainView != null) {
         int mainViewOffset = getCurrentParallaxOffset();
         moveMainView(mainViewOffset);
     }
@@ -977,26 +990,28 @@ public class SlidingUpPanelLayout extends ViewGroup {
   @Override
   protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
     final LayoutParams lp = (LayoutParams) child.getLayoutParams();
+    if (!mCanSlide || lp.slideable || mSlideableView == null) {
+      return super.drawChild(canvas, child, drawingTime);
+    }
+
     boolean result;
     final int save = canvas.save();
 
     boolean drawScrim = false;
 
-    if (mCanSlide && !lp.slideable && mSlideableView != null) {
-      // Clip against the slider; no sense drawing what will immediately be covered,
-      // Unless the panel is set to overlay content
-      if (!mOverlayContent) {
-        canvas.getClipBounds(mTmpRect);
-        if (mIsSlidingUp) {
-          mTmpRect.bottom = Math.min(mTmpRect.bottom, mSlideableView.getTop());
-        } else {
-          mTmpRect.top = Math.max(mTmpRect.top, mSlideableView.getBottom());
-        }
-        canvas.clipRect(mTmpRect);
+    // Clip against the slider; no sense drawing what will immediately be covered,
+    // Unless the panel is set to overlay content
+    if (!mOverlayContent) {
+      canvas.getClipBounds(mTmpRect);
+      if (mIsSlidingUp) {
+        mTmpRect.bottom = Math.min(mTmpRect.bottom, mSlideableView.getTop());
+      } else {
+        mTmpRect.top = Math.max(mTmpRect.top, mSlideableView.getBottom());
       }
-      if (mSlideOffset < 1) {
-        drawScrim = true;
-      }
+      canvas.clipRect(mTmpRect);
+    }
+    if (mSlideOffset < 1) {
+      drawScrim = true;
     }
 
     result = super.drawChild(canvas, child, drawingTime);
@@ -1040,7 +1055,13 @@ public class SlidingUpPanelLayout extends ViewGroup {
 
   @Override
   public void computeScroll() {
-    if (mDragHelper != null && mDragHelper.continueSettling(true)) {
+    if (mDragHelper == null) {
+      return;
+    }
+    if (!mCanSlide && !mIsSlidingEnabled && mDragHelper.getViewDragState() == ViewDragHelper.STATE_IDLE) {
+      return;
+    }
+    if (mDragHelper.continueSettling(true)) {
       if (!mCanSlide) {
         mDragHelper.abort();
         return;
