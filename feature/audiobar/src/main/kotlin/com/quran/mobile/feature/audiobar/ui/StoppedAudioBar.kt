@@ -31,7 +31,7 @@ internal fun StoppedAudioBar(
     modifier = modifier.height(IntrinsicSize.Min)
   ) {
     IconButton(onClick = { eventSink(AudioBarUiEvent.StoppedPlaybackEvent.Play) }) {
-      Icon(QuranIcons.PlayArrow, contentDescription = "")
+      Icon(QuranIcons.PlayArrow, contentDescription = stringResource(R.string.audio_play))
     }
 
     TextButton(
@@ -43,13 +43,13 @@ internal fun StoppedAudioBar(
         color = LocalQuranColors.current.defaultTextColor
       )
       Spacer(modifier = Modifier.weight(1f))
-      Icon(QuranIcons.ExpandMore, contentDescription = "", tint =
+      Icon(QuranIcons.ExpandMore, contentDescription = null, tint =
         LocalQuranColors.current.defaultTextColor)
     }
 
     if (state.enableRecording) {
       IconButton(onClick = { eventSink(AudioBarUiEvent.StoppedPlaybackEvent.Record) }) {
-        Icon(QuranIcons.Mic, contentDescription = "")
+        Icon(QuranIcons.Mic, contentDescription = stringResource(R.string.audio_recite))
       }
     }
 
