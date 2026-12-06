@@ -7,17 +7,26 @@
     android:keepScreenOn="true"
     >
 
-  <androidx.viewpager.widget.NonRestoringViewPager
+  <FrameLayout
+      android:id="@+id/mushaf_clip_container"
       android:layout_width="match_parent"
       android:layout_height="match_parent"
-      android:id="@+id/quran_pager"
-      />
+      android:clipChildren="true"
+      android:clipToPadding="true"
+      >
+    <androidx.viewpager.widget.NonRestoringViewPager
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:id="@+id/quran_pager"
+        />
+  </FrameLayout>
 
   <FrameLayout
       android:id="@+id/toolbar_area"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:background="@color/toolbar"
+      android:background="?attr/quranToolbarBackground"
+      android:visibility="gone"
       >
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
@@ -25,7 +34,7 @@
         android:layout_height="wrap_content"
         android:minHeight="?attr/actionBarSize"
         android:theme="@style/ToolbarStyle"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight"
+        app:popupTheme="?attr/quranPopupTheme"
         app:titleTextAppearance="@style/ToolbarTitleText"
         app:subtitleTextAppearance="@style/ToolbarSubtitleText"
         android:elevation="4dp"
@@ -39,18 +48,17 @@
     </androidx.appcompat.widget.Toolbar>
   </FrameLayout>
 
-  <com.quran.mobile.feature.audiobar.AudioBarWrapper
+  <ViewStub
       android:id="@+id/audio_area"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_gravity="bottom"
+      android:layout_width="0dp"
+      android:layout_height="0dp"
       android:visibility="gone"
       />
 
-  <com.quran.mobile.feature.ayahmenu.AyahMenuWrapper
+  <ViewStub
       android:id="@+id/ayah_menu"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:visibility="invisible"
+      android:layout_width="0dp"
+      android:layout_height="0dp"
+      android:visibility="gone"
       />
 </FrameLayout>
