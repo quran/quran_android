@@ -7,7 +7,9 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.DisplayCutoutCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -27,8 +29,6 @@ import com.quran.mobile.translation.verse.QuranAyahInfo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import dev.chrisbanes.insetter.Insetter;
 
 public class TranslationView extends FrameLayout implements View.OnClickListener,
     TranslationAdapter.OnVerseSelectedListener, TranslationAdapter.OnJumpToAyahListener {
@@ -75,28 +75,32 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
       }
     });
 
-    Insetter.builder()
-        .setOnApplyInsetsListener((view, insets, initialState) -> {
-          final DisplayCutoutCompat cutout = insets.getDisplayCutout();
-          if (cutout != null) {
-            final int topSafeOffset = cutout.getSafeInsetTop();
-            final int bottomSafeOffset = cutout.getSafeInsetBottom();
-            final int horizontalSafeOffset =
-                Math.max(cutout.getSafeInsetLeft(), cutout.getSafeInsetRight());
+    final int initialPaddingLeft = getPaddingLeft();
+    final int initialPaddingTop = getPaddingTop();
+    final int initialPaddingRight = getPaddingRight();
+    final int initialPaddingBottom = getPaddingBottom();
+    ViewCompat.setOnApplyWindowInsetsListener(this, (view, windowInsets) -> {
+      final Insets insets = windowInsets.getInsets(
+          WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+      );
+      final int topSafeOffset = insets.top;
+      final int bottomSafeOffset = insets.bottom;
 
-            if (spacerDecoration == null) {
-              spacerDecoration = new SpacerDecoration(topSafeOffset, bottomSafeOffset);
-              translationRecycler.addItemDecoration(spacerDecoration);
-            } else {
-              if (spacerDecoration.setOffsets(topSafeOffset, bottomSafeOffset)) {
-                translationRecycler.invalidateItemDecorations();
-              }
-            }
+      if (spacerDecoration == null) {
+        spacerDecoration = new SpacerDecoration(topSafeOffset, bottomSafeOffset);
+        translationRecycler.addItemDecoration(spacerDecoration);
+      } else if (spacerDecoration.setOffsets(topSafeOffset, bottomSafeOffset)) {
+        translationRecycler.invalidateItemDecorations();
+      }
 
-            setPadding(horizontalSafeOffset, 0, horizontalSafeOffset, 0);
-          }
-        })
-        .applyToView(this);
+      view.setPadding(
+          initialPaddingLeft + insets.left,
+          initialPaddingTop,
+          initialPaddingRight + insets.right,
+          initialPaddingBottom
+      );
+      return windowInsets;
+    });
   }
 
   public void setPageController(PageController controller) {

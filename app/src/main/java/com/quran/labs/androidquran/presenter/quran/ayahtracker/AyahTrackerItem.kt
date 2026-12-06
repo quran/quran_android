@@ -53,6 +53,9 @@ open class AyahTrackerItem internal constructor(val page: Int) {
   }
   open fun onUnHighlightAyah(page: Int, sura: Int, ayah: Int, word: Int, type: HighlightType) {}
   open fun onUnHighlightAyahType(type: HighlightType) {}
+  open val observesAyahIndicators: Boolean
+    get() = false
+
   open fun onAyahIndicators(indicators: Map<SuraAyah, AyahIndicators>) {}
 
   open fun getToolBarPosition(page: Int, sura: Int, ayah: Int): SelectionIndicator = SelectionIndicator.None

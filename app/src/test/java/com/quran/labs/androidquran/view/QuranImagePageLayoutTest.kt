@@ -77,6 +77,39 @@ class QuranImagePageLayoutTest {
     assertThat(controller.events).isEmpty()
   }
 
+  @Test
+  fun `QuranPageLayout prewarmBordersSync caches day and night borders off draw path`() {
+    QuranPageLayout.clearBorderCacheForTest()
+    assertThat(QuranPageLayout.areBordersPrewarmedForTest(false)).isFalse()
+    assertThat(QuranPageLayout.areBordersPrewarmedForTest(true)).isFalse()
+
+    QuranPageLayout.prewarmBordersSync(page.context, false)
+    assertThat(QuranPageLayout.areBordersPrewarmedForTest(false)).isTrue()
+    assertThat(QuranPageLayout.areBordersPrewarmedForTest(true)).isFalse()
+
+    QuranPageLayout.prewarmBordersSync(page.context, true)
+    assertThat(QuranPageLayout.areBordersPrewarmedForTest(true)).isTrue()
+  }
+
+  @Test
+  fun `SlidingUpPanelLayout fast-path skips intercept cleanly when sliding is disabled`() {
+    val panel = SlidingUpPanelLayout(page.context)
+    panel.setSlidingEnabled(false)
+    val now = SystemClock.uptimeMillis()
+    val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 100f, 100f, 0)
+    val move = MotionEvent.obtain(now, now + 16, MotionEvent.ACTION_MOVE, 160f, 100f, 0)
+    val up = MotionEvent.obtain(now, now + 32, MotionEvent.ACTION_UP, 160f, 100f, 0)
+    try {
+      assertThat(panel.onInterceptTouchEvent(down)).isFalse()
+      assertThat(panel.onInterceptTouchEvent(move)).isFalse()
+      assertThat(panel.onInterceptTouchEvent(up)).isFalse()
+    } finally {
+      down.recycle()
+      move.recycle()
+      up.recycle()
+    }
+  }
+
   private fun touch(action: Int, y: Float) {
     val now = SystemClock.uptimeMillis()
     val event = MotionEvent.obtain(now, now, action, 100f, y, 0)

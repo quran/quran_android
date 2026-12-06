@@ -58,6 +58,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -90,6 +91,10 @@ class AyahTrackerPresenter @Inject constructor(
   private var longPressAnchor: SuraAyah? = null
   private var longPressAyah: SuraAyah? = null
   private var lastHighlightedAudioAyah: SuraAyah? = null
+  private var hasAppliedAudioHighlight = false
+  private var hasAppliedBookmarks = false
+  private var hasAppliedColorHighlights = false
+  private var hasAppliedReadingBookmarks = false
 
   private val isRecitationEnabled = recitationPresenter.isRecitationEnabled()
 
@@ -116,15 +121,18 @@ class AyahTrackerPresenter @Inject constructor(
       .onEach { readingBookmarks -> onReadingBookmarksChanged(readingBookmarks) }
       .launchIn(scope)
 
-    combine(
-      bookmarksDao.bookmarksFlow(),
-      bookmarksDao.tagsFlow(),
-      highlightsDao.highlightsFlow(),
-      readingBookmarksDao.readingBookmarksFlow(),
-      ::ayahIndicators
-    )
-      .onEach { indicators -> items.forEach { it.onAyahIndicators(indicators) } }
-      .launchIn(scope)
+    if (items.any { it.observesAyahIndicators }) {
+      combine(
+        bookmarksDao.bookmarksFlow(),
+        bookmarksDao.tagsFlow(),
+        highlightsDao.highlightsFlow(),
+        readingBookmarksDao.readingBookmarksFlow(),
+        ::ayahIndicators
+      )
+        .flowOn(Dispatchers.Default)
+        .onEach { indicators -> items.forEach { it.onAyahIndicators(indicators) } }
+        .launchIn(scope)
+    }
   }
 
   fun setPageBounds(pageCoordinates: PageCoordinates) {
@@ -187,12 +195,14 @@ class AyahTrackerPresenter @Inject constructor(
     val currentLastHighlightAudioAyah = lastHighlightedAudioAyah
 
     // if there is no currently highlighted audio ayah, go ahead and clear all
-    if (currentLastHighlightAudioAyah == null) {
+    if (currentLastHighlightAudioAyah == null && hasAppliedAudioHighlight) {
       unHighlightAyahs(HighlightTypes.AUDIO)
+      hasAppliedAudioHighlight = false
     }
 
     // either way, whether we unhighlighted all or not, highlight the new ayah
     if (suraAyah != null) {
+      hasAppliedAudioHighlight = true
       highlightAyah(suraAyah.sura, suraAyah.ayah, -1, HighlightTypes.AUDIO, true)
     }
 
@@ -207,6 +217,9 @@ class AyahTrackerPresenter @Inject constructor(
         .onEach {
           it.onUnHighlightAyah(page, sura, ayah, -1, HighlightTypes.AUDIO)
         }
+      if (suraAyah == null) {
+        hasAppliedAudioHighlight = false
+      }
     }
 
     // and keep track of the last highlighted audio ayah
@@ -214,7 +227,11 @@ class AyahTrackerPresenter @Inject constructor(
   }
 
   private fun onBookmarksChanged(bookmarks: List<Bookmark>) {
-    unHighlightAyahs(HighlightTypes.BOOKMARK)
+    if (hasAppliedBookmarks) {
+      unHighlightAyahs(HighlightTypes.BOOKMARK)
+      hasAppliedBookmarks = false
+    }
+    if (bookmarks.isEmpty()) return
     if (quranSettings.shouldHighlightBookmarks()) {
       items.forEach { tracker ->
         val elements = bookmarks
@@ -222,6 +239,7 @@ class AyahTrackerPresenter @Inject constructor(
           .map { "${it.sura}:${it.ayah}" }
           .toSet()
         if (elements.isNotEmpty()) {
+          hasAppliedBookmarks = true
           tracker.onHighlightAyat(tracker.page, elements, HighlightTypes.BOOKMARK)
         }
       }
@@ -229,7 +247,11 @@ class AyahTrackerPresenter @Inject constructor(
   }
 
   private fun onHighlightsChanged(highlights: List<Highlight>) {
-    HighlightTypes.highlights.forEach { unHighlightAyahs(it) }
+    if (hasAppliedColorHighlights) {
+      HighlightTypes.highlights.forEach { unHighlightAyahs(it) }
+      hasAppliedColorHighlights = false
+    }
+    if (highlights.isEmpty()) return
 
     val highlightsByColor = highlights.groupBy { it.color }
     items.forEach { tracker ->
@@ -240,6 +262,7 @@ class AyahTrackerPresenter @Inject constructor(
           .map { "${it.sura}:${it.ayah}" }
           .toSet()
         if (elements.isNotEmpty()) {
+          hasAppliedColorHighlights = true
           tracker.onHighlightAyat(tracker.page, elements, HighlightTypes[color])
         }
       }
@@ -247,13 +270,19 @@ class AyahTrackerPresenter @Inject constructor(
   }
 
   private fun onReadingBookmarksChanged(readingBookmarks: List<ReadingBookmark>) {
-    HighlightTypes.readingBookmarks.forEach { unHighlightAyahs(it) }
+    if (hasAppliedReadingBookmarks) {
+      HighlightTypes.readingBookmarks.forEach { unHighlightAyahs(it) }
+      hasAppliedReadingBookmarks = false
+    }
+    if (readingBookmarks.isEmpty()) return
 
     val ayahReadingBookmarks = readingBookmarks.filterIsInstance<AyahReadingBookmark>()
+    if (ayahReadingBookmarks.isEmpty()) return
     items.forEach { tracker ->
       ayahReadingBookmarks
         .filter { quranInfo.getPageFromSuraAyah(it.sura, it.ayah) == tracker.page }
         .forEach {
+          hasAppliedReadingBookmarks = true
           tracker.onHighlightAyat(tracker.page, setOf("${it.sura}:${it.ayah}"), HighlightTypes[it.slot])
         }
     }
@@ -456,6 +485,22 @@ class AyahTrackerPresenter @Inject constructor(
     }
     items = emptyArray()
     scope.cancel()
+  }
+
+  /**
+   * Resets per-page cached highlight and selection tracking state before rebinding this presenter
+   * to a different page in a pooled page view.
+   */
+  fun resetForRebind() {
+    pendingHighlightInfo = null
+    lastHighlightedSelection = null
+    longPressAnchor = null
+    longPressAyah = null
+    lastHighlightedAudioAyah = null
+    hasAppliedAudioHighlight = false
+    hasAppliedBookmarks = false
+    hasAppliedColorHighlights = false
+    hasAppliedReadingBookmarks = false
   }
 
   interface AyahInteractionHandler {
