@@ -8,6 +8,7 @@ import com.quran.data.di.AppCoroutineScope
 import com.quran.labs.androidquran.common.audio.util.AudioDecoderCapabilities
 import com.quran.labs.androidquran.core.worker.QuranWorkerFactory
 import com.quran.labs.androidquran.di.component.application.ApplicationComponent
+import com.quran.labs.androidquran.util.FocusModeManager
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.RecordingLogTree
 import com.quran.labs.androidquran.util.ThemeUtil
@@ -31,6 +32,7 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
   @Inject lateinit var quranSyncManager: QuranSyncManager
   @Inject lateinit var appCoroutineScope: AppCoroutineScope
   @Inject lateinit var audioDecoderCapabilities: AudioDecoderCapabilities
+  @Inject lateinit var focusModeManager: FocusModeManager
 
   override fun provideQuranApplicationComponent(): QuranApplicationComponent {
     return applicationComponent
@@ -52,6 +54,9 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
     // theme setup
     val theme = quranSettings.currentTheme()
     ThemeUtil.setTheme(theme)
+
+    // the process can die mid session, which would leave dnd on with nobody to clear it
+    focusModeManager.stopReadingSession()
   }
 
   open fun setupTimber() {
