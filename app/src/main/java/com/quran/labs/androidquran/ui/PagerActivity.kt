@@ -419,6 +419,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     if (savedInstanceState != null) {
       Timber.d("non-null saved instance state!")
       page = savedInstanceState.getInt(LAST_READ_PAGE, -1)
+      recentPagePresenter.restoreSessionId(savedInstanceState.getString(LAST_READING_SESSION_ID))
       showingTranslation = savedInstanceState
         .getBoolean(LAST_READING_MODE_IS_TRANSLATION, false)
       if (savedInstanceState.containsKey(LAST_ACTIONBAR_STATE)) {
@@ -1006,7 +1007,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   public override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
 
-    recentPagePresenter.onJump()
     val extras = intent.extras
     if (extras != null) {
       val page = extras.getInt("page", Constants.PAGES_FIRST)
@@ -1034,10 +1034,16 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       }
 
       if (highlightedAyah > 0 && highlightedSura > 0) {
+        val highlightedPage = quranInfo.getPageFromSuraAyah(highlightedSura, highlightedAyah)
+        if (quranInfo.isValidPage(highlightedPage)) {
+          val pagePosition = quranInfo.getPositionFromPage(highlightedPage, isDualPageVisible)
+          recentPagePresenter.onJump(quranInfo.getPageFromPosition(pagePosition, isDualPageVisible))
+        }
         // this will jump to the right page automagically
         ensurePage(highlightedSura, highlightedAyah)
       } else {
         val pagePosition = quranInfo.getPositionFromPage(page, isDualPageVisible)
+        recentPagePresenter.onJump(quranInfo.getPageFromPosition(pagePosition, isDualPageVisible))
         viewPager.currentItem = pagePosition
       }
 
@@ -1094,6 +1100,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   public override fun onSaveInstanceState(state: Bundle) {
     val lastPage = quranInfo.getPageFromPosition(viewPager.currentItem, isDualPageVisible)
     state.putInt(LAST_READ_PAGE, lastPage)
+    state.putString(LAST_READING_SESSION_ID, recentPagePresenter.sessionId)
     state.putBoolean(LAST_READING_MODE_IS_TRANSLATION, showingTranslation)
     state.putBoolean(LAST_ACTIONBAR_STATE, isActionBarHidden)
     state.putBoolean(LAST_WAS_DUAL_PAGES, isDualPages)
@@ -1952,6 +1959,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     )
     private const val AUDIO_DOWNLOAD_KEY = "AUDIO_DOWNLOAD_KEY"
     private const val LAST_READ_PAGE = "LAST_READ_PAGE"
+    private const val LAST_READING_SESSION_ID = "LAST_READING_SESSION_ID"
     private const val LAST_READING_MODE_IS_TRANSLATION = "LAST_READING_MODE_IS_TRANSLATION"
     private const val LAST_ACTIONBAR_STATE = "LAST_ACTIONBAR_STATE"
     private const val LAST_FOLDING_STATE = "LAST_FOLDING_STATE"

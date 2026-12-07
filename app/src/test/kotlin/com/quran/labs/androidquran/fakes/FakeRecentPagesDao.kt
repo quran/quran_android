@@ -4,52 +4,63 @@ import com.quran.data.dao.RecentPagesDao
 import com.quran.data.model.bookmark.RecentPage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlin.time.Clock
 
 class FakeRecentPagesDao : RecentPagesDao {
-  private val recentPages = MutableStateFlow<List<RecentPage>>(emptyList())
+  data class Session(val id: String, val recentPage: RecentPage)
+
+  private val storedSessions = MutableStateFlow<List<Session>>(emptyList())
+  private var nextSessionId = 1
+  val sessions: List<Session> get() = storedSessions.value
 
   fun setRecentPages(pages: List<RecentPage>) {
-    recentPages.value = pages
+    storedSessions.value = pages.map { Session(newSessionId(), it) }
   }
 
   override fun recentPagesFlow(): Flow<List<RecentPage>> {
-    return recentPages
+    return storedSessions.map { displayPages(it) }.distinctUntilChanged()
   }
 
   override suspend fun recentPages(): List<RecentPage> {
-    return recentPages.value
+    return displayPages(sessions)
   }
 
-  override suspend fun addRecentPage(page: Int) {
-    recentPages.update { pages ->
-      listOf(RecentPage(page, Clock.System.now())) +
-        pages.filterNot { it.page == page }
+  override suspend fun saveRecentPage(sessionId: String?, startPage: Int, page: Int): String {
+    val current = sessions
+    val destination = current.firstOrNull { it.recentPage.page == page }
+    val source = if (sessionId != null) {
+      current.firstOrNull { it.id == sessionId }
+    } else if (destination == null) {
+      current.firstOrNull { it.recentPage.page == startPage }
+    } else {
+      null
     }
-    trimRecents()
-  }
-
-  override suspend fun replaceRecentRangeWithPage(deleteRangeStart: Int, deleteRangeEnd: Int, page: Int) {
-    recentPages.update { pages -> pages.filterNot { it.page in deleteRangeStart..deleteRangeEnd } }
-    addRecentPage(page)
+    val id = destination?.id ?: source?.id ?: newSessionId()
+    storedSessions.value = listOf(Session(id, RecentPage(page, Clock.System.now()))) +
+      current.filterNot { it.id == source?.id || it.id == id }
+    return id
   }
 
   override suspend fun removeRecentPages() {
-    recentPages.value = emptyList()
+    storedSessions.value = emptyList()
   }
 
   override suspend fun replaceRecentPages(pages: List<RecentPage>) {
-    recentPages.value = pages.take(MAX_RECENT_PAGES)
+    setRecentPages(pages)
   }
 
   override suspend fun removeRecentsForPage(page: Int) {
-    recentPages.update { pages -> pages.filterNot { it.page == page } }
+    storedSessions.update { sessions -> sessions.filterNot { it.recentPage.page == page } }
   }
 
-  private fun trimRecents() {
-    recentPages.update { pages -> pages.take(MAX_RECENT_PAGES) }
+  private fun displayPages(sessions: List<Session>): List<RecentPage> {
+    return sessions.map { it.recentPage }.distinctBy { it.page }.take(MAX_RECENT_PAGES)
   }
+
+  private fun newSessionId(): String = (nextSessionId++).toString()
 
   companion object {
     private const val MAX_RECENT_PAGES = 3
