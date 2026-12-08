@@ -9,13 +9,12 @@ pluginManagement {
 
 dependencyResolutionManagement {
   repositories {
-    google()
-    mavenCentral()
-    maven("https://androidx.dev/storage/compose-compiler/repository/")
-    // mobile-sync releases; older versions also live on Maven Central.
     maven("https://quran.github.io/mobile-sync/maven") {
       content { includeGroup("com.quran") }
     }
+    google()
+    mavenCentral()
+    maven("https://androidx.dev/storage/compose-compiler/repository/")
   }
 }
 
