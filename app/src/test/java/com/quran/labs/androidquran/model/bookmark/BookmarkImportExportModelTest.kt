@@ -442,6 +442,7 @@ class BookmarkImportExportModelTest {
     assertThat(importedData.collectionBookmarks.map { link -> link.collectionName })
       .containsExactly(originalTagName, oldPageBookmarksTagName)
     assertThat(mobileSyncImporter.deleteExisting).isFalse()
+    assertThat(mobileSyncImporter.trackHistory).isFalse()
   }
 
   @Test
@@ -542,13 +543,17 @@ class BookmarkImportExportModelTest {
       private set
     var deleteExisting: Boolean? = null
       private set
+    var trackHistory: Boolean? = null
+      private set
 
     override suspend fun importData(
       data: MobileSyncImportData,
-      deleteExisting: Boolean
+      deleteExisting: Boolean,
+      trackHistory: Boolean
     ): MobileSyncImportResult {
       importedData = data
       this.deleteExisting = deleteExisting
+      this.trackHistory = trackHistory
       return MobileSyncImportResult(
         bookmarksImported = data.bookmarks.size,
         collectionsImported = data.collections.size,

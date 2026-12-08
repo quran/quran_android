@@ -26,10 +26,13 @@ class QuranSyncImporter(
 
   override suspend fun importData(
     data: MobileSyncImportData,
-    deleteExisting: Boolean
+    deleteExisting: Boolean,
+    trackHistory: Boolean
   ): MobileSyncImportResult {
-    return syncManager.quranDataService
-      .importData(data.toPersistenceImportData(appContext), deleteExisting = deleteExisting)
-      .toMobileSyncImportResult()
+    return syncManager.quranDataService.importData(
+      data.toPersistenceImportData(appContext),
+      deleteExisting = deleteExisting,
+      trackHistory = trackHistory
+    ).toMobileSyncImportResult()
   }
 }

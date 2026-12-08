@@ -12,9 +12,7 @@ import com.quran.mobile.bookmark.importdata.MobileSyncImportData
 import com.quran.mobile.bookmark.importdata.MobileSyncImportReadingSession
 import com.quran.mobile.bookmark.legacy.LegacyBookmarkIds
 import com.quran.mobile.bookmark.time.legacyTimestampMillis
-import dev.zacsweers.metro.Inject
 
-@Inject
 class LegacyBookmarkMigrationNormalizer(
   private val quranInfo: QuranInfo
 ) {
