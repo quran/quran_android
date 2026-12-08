@@ -1,11 +1,16 @@
 package com.quran.labs.androidquran.model.bookmark
 
+import com.quran.data.constant.DependencyInjectionConstants
+import com.quran.data.core.QuranInfo
 import com.quran.data.di.AppScope
+import com.quran.data.source.PageProvider
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.bookmark.importdata.MobileSyncImporter
 import com.quran.mobile.bookmark.migration.LegacyBookmarkMigrationNormalizer
+import com.quran.mobile.bookmark.migration.LegacyBookmarkMigrationState
 import com.quran.mobile.bookmark.migration.LegacyBookmarksDataSource
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -18,35 +23,31 @@ import timber.log.Timber
 class LegacyBookmarksMigrator @Inject constructor(
   private val quranSettings: QuranSettings,
   private val legacyBookmarksDataSource: LegacyBookmarksDataSource,
-  private val normalizer: LegacyBookmarkMigrationNormalizer,
+  private val migrationState: LegacyBookmarkMigrationState,
+  @param:Named(DependencyInjectionConstants.CURRENT_PAGE_TYPE) private val currentPageType: String,
+  private val pageProviders: Map<@JvmSuppressWildcards String, @JvmSuppressWildcards PageProvider>,
   private val mobileSyncImporter: MobileSyncImporter
 ) {
   private val migrationMutex = Mutex()
+  private var completed = false
 
   suspend fun migrateIfNeeded(): Boolean {
-    if (quranSettings.haveMigratedLegacyBookmarksToMobileSync()) return true
-
     return migrationMutex.withLock {
-      if (quranSettings.haveMigratedLegacyBookmarksToMobileSync()) {
-        true
-      } else {
-        migrate()
-      }
+      if (!completed) completed = migrate()
+      completed
     }
   }
 
   private suspend fun migrate(): Boolean {
     return withContext(Dispatchers.IO) {
       try {
-        val snapshot = legacyBookmarksDataSource.snapshot()
-        if (!snapshot.isEmpty()) {
-          val migrationData = normalizer.normalize(snapshot)
-          if (!migrationData.isEmpty()) {
-            mobileSyncImporter.importData(migrationData, deleteExisting = false)
-          }
+        val previouslyCompleted = quranSettings.haveMigratedLegacyBookmarksToMobileSync()
+        val pageType = migrationState.pendingPageType(currentPageType, previouslyCompleted)
+        if (pageType != null) {
+          importLegacyBookmarks(pageType)
+          migrationState.markComplete()
         }
-
-        quranSettings.setMigratedLegacyBookmarksToMobileSync()
+        if (!previouslyCompleted) quranSettings.setMigratedLegacyBookmarksToMobileSync()
         true
       } catch (exception: CancellationException) {
         throw exception
@@ -54,6 +55,17 @@ class LegacyBookmarksMigrator @Inject constructor(
         Timber.e(exception, "Unable to migrate legacy bookmarks to mobile-sync.")
         false
       }
+    }
+  }
+
+  private suspend fun importLegacyBookmarks(pageType: String) {
+    val snapshot = legacyBookmarksDataSource.snapshot()
+    if (snapshot.isEmpty()) return
+
+    val quranInfo = QuranInfo(pageProviders.getValue(pageType).getDataSource())
+    val data = LegacyBookmarkMigrationNormalizer(quranInfo).normalize(snapshot)
+    if (!data.isEmpty()) {
+      mobileSyncImporter.importData(data, deleteExisting = false, trackHistory = true)
     }
   }
 }

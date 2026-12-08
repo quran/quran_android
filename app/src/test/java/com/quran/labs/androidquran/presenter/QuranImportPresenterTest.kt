@@ -139,7 +139,8 @@ class QuranImportPresenterTest {
   private class FakeMobileSyncImporter : MobileSyncImporter {
     override suspend fun importData(
       data: MobileSyncImportData,
-      deleteExisting: Boolean
+      deleteExisting: Boolean,
+      trackHistory: Boolean
     ): MobileSyncImportResult {
       return MobileSyncImportResult(
         bookmarksImported = data.bookmarks.size,

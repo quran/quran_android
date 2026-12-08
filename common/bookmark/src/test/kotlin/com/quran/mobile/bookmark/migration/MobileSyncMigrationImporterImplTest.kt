@@ -128,6 +128,24 @@ class MobileSyncImporterImplTest {
   }
 
   @Test
+  fun `migration replay preserves collection deletion and manual import can restore it`() = runTest {
+    val data = MobileSyncImportData(
+      collections = listOf(MobileSyncImportCollection("Reading", 1_200_000L))
+    )
+    val collections = CollectionsRepositoryImpl(mobileSyncDatabase.database.synced)
+
+    importer.importData(data, trackHistory = true)
+    val imported = collections.getAllCollections().single { it.name == "Reading" }
+    assertThat(collections.deleteCollection(imported.id)).isTrue()
+
+    importer.importData(data, trackHistory = true)
+    assertThat(collections.getAllCollections().map { it.name }).doesNotContain("Reading")
+
+    importer.importData(data)
+    assertThat(collections.getAllCollections().map { it.name }).contains("Reading")
+  }
+
+  @Test
   fun `reading bookmark import replaces supplied slots and preserves omitted slots`() = runTest {
     val repository = ReadingBookmarksRepositoryImpl(mobileSyncDatabase.database.synced)
     val existing = repository.setPageReadingBookmark(ReadingBookmarkSlot.TEAL, 12, Mushaf.MADANI_1405)
