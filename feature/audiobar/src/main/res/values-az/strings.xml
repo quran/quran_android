@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Səs seçimləri</string>
+  <string name="audio_play">Oxut</string>
+  <string name="audio_pause">Fasilə</string>
+  <string name="audio_stop">Dayandır</string>
+  <string name="audio_previous_ayah">Əvvəlki ayə</string>
+  <string name="audio_next_ayah">Növbəti ayə</string>
+  <string name="audio_repeat">Təkrarla</string>
+  <string name="audio_playback_speed">Oxutma sürəti</string>
+  <string name="audio_recite">Qiraət et</string>
+  <string name="audio_stop_reciting">Qiraəti dayandır</string>
+  <string name="audio_toggle_verses">Ayələri göstər və ya gizlət</string>
+  <string name="audio_end_recitation">Qiraət seansını bitir</string>
+  <string name="audio_recitation_transcript">Mətn</string>
+</resources>

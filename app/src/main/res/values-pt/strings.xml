@@ -143,7 +143,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="quran_ayah">Ayah %1$d</string>
   <string name="quran_sura_title">Sura %1$s</string>
   <string name="sura_ayah_notification_str">Sura %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Sura %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Página %1$s, Juz\' %2$s</string>
@@ -185,9 +184,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
     <item quantity="one">%1$s versículo</item>
     <item quantity="other">versículos</item>
   </plurals>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Copiada</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tagear Marcador</string>
@@ -294,4 +290,5 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="prefs_split_page_and_translation_summary">No modo página dupla com traduções, a página do Alcorão e a tradução é mostrada</string>
   <string name="notification_channel_download">Downloads do Alcorão</string>
   <string name="notification_channel_audio">Recitação do Alcorão</string>
+  <string name="search_key">Clique o botão de pesquisa para procurar um versículo</string>
 </resources>

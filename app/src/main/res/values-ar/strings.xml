@@ -144,7 +144,6 @@
   <string name="quran_sura_title">سُورَةُ %1$s</string>
 
   <string name="sura_ayah_notification_str">سُورَةُ %1$s، آية %2$d</string>
-  <string name="sura_ayah_sharing_str">سُورَةُ %1$s: %2$d</string>
 
   <string name="juz2_description">الجزء %1$s</string>
   <string name="manzil_description">منزل %1$s</string>
@@ -210,9 +209,6 @@
 
   <string name="playback_prompt_title">بدء التشغيل من:</string>
   <string name="starting_page_label">أول الصفحة</string>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">تم نسخ الآية</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">تصنيف المرجعية</string>
@@ -323,4 +319,5 @@
     القادمة، هل ترغب في نقل البيانات على أية حال؟
   </string>
   <string name="comma">"،"</string>
+  <string name="search_key">للبحث عن آية</string>
 </resources>

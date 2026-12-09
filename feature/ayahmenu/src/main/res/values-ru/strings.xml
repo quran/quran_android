@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Воспроизвести</string>
+  <string name="ayahmenu_translation">Перевод</string>
+  <string name="ayahmenu_copy">Скопировать</string>
+  <string name="ayahmenu_share">Поделиться</string>
+  <string name="ayahmenu_share_link">Поделиться ссылкой</string>
+  <string name="ayahmenu_share_text">Поделиться текстом аята</string>
+  <string name="ayahmenu_recite">Читать отсюда</string>
+  <string name="ayahmenu_back">Назад</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s здесь</string>
+  <string name="ayahmenu_reading_bookmark_move">Переместить сюда</string>
+  <string name="ayahmenu_reading_bookmark_set">Поставить здесь</string>
+  <string name="ayahmenu_reading_bookmark_clear">Убрать</string>
+  <string name="ayahmenu_other_reading_bookmarks">Другие закладки чтения</string>
+  <string name="ayahmenu_collections">Коллекции</string>
+</resources>

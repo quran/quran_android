@@ -178,14 +178,13 @@
   <string name="quran_ayah_details">%1$s %2$s.âyet, %3$s.cüz</string>
   <string name="quran_sura_title">%1$s suresi</string>
   <string name="sura_ayah_notification_str">Sure %1$s, âyet %2$d</string>
-  <string name="sura_ayah_sharing_str">Sure %1$s: %2$d</string>
 
   <string name="update_available">Güncelleme var</string>
   <string name="translation_updates_available">Meâller için güncelleme mevcut. Meâl indirme sayfasını şimdi gözetmek istermisiniz?</string>
   <string name="translation_dialog_later">Sonra</string>
   <string name="translation_dialog_yes">Evet</string>
   <string name="timing_database">Gerekli dosyalar</string>
-  <string name="page_description">sayfa  %1$s, cüz %2$s</string>
+  <string name="page_description">sayfa %1$s, cüz %2$s</string>
 
   <string name="menu_bookmarks_page">Sayfa işaretleri</string>
   <string name="menu_sort_date">Eklendiği tarih</string>
@@ -257,9 +256,6 @@
   <string name="playback_prompt_title">Şuradan başlat:</string>
   <string name="starting_page_label">Sayfa başlangıcı</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Âyet kopyalandı</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Sayfa işareti etiketi</string>
   <string name="delete_tag">Etiketi kaldır</string>
@@ -316,4 +312,5 @@
   <string name="prefs_category_dual_screen">Çift Sayfa Tercihleri</string>
   <string name="prefs_split_page_and_translation_summary">Çevirilerle çift sayfa modunda, Kuran sayfası ve çevirisi gösterilir</string>
   <string name="prefs_split_page_and_translation_title">Kur\'an\'dan bir sayfayı ve çeviriden başka bir sayfa görüntüleme</string>
+  <string name="search_key">"Kur'an'da arama yapmak için arama tuşuna bas"</string>
 </resources>

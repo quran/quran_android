@@ -10,8 +10,11 @@ import com.quran.data.di.AppScope
 import com.quran.labs.androidquran.BookmarksDatabase
 import com.quran.mobile.bookmark.Bookmarks
 import com.quran.mobile.bookmark.Last_pages
+import com.quran.mobile.bookmark.migration.LegacyBookmarkMigrationState
 import com.quran.mobile.bookmark.model.BookmarkCollectionsState
 import com.quran.mobile.di.qualifier.ApplicationContext
+import com.quran.shared.persistence.DriverFactory
+import com.quran.shared.persistence.di.PersistenceModule
 import com.quran.shared.persistence.repository.bookmark.repository.BookmarksRepository
 import com.quran.shared.persistence.repository.collection.repository.CollectionsRepository
 import com.quran.shared.persistence.repository.collectionbookmark.repository.CollectionBookmarksRepository
@@ -26,6 +29,12 @@ import kotlinx.coroutines.runBlocking
 @BindingContainer
 @ContributesTo(AppScope::class)
 class BookmarkDataModule {
+
+  @Provides
+  fun provideLegacyBookmarkMigrationState(@ApplicationContext context: Context): LegacyBookmarkMigrationState {
+    val database = PersistenceModule.provideMobileSyncDatabase(DriverFactory(context))
+    return LegacyBookmarkMigrationState(database.quran)
+  }
 
   @SingleIn(AppScope::class)
   @Provides

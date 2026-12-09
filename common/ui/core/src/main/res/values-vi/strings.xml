@@ -11,6 +11,7 @@
     <item quantity="other">%d bộ sưu tập</item>
   </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Không</string>
   <string name="highlight_color_yellow">Vàng</string>
   <string name="highlight_color_green">Xanh lá</string>
   <string name="highlight_color_blue">Xanh dương</string>

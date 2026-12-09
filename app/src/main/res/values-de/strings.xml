@@ -199,7 +199,6 @@
   <string name="quran_ayah">Vers %1$d</string>
   <string name="quran_sura_title">Sure %1$s</string>
   <string name="sura_ayah_notification_str">Sure %1$s, Vers %2$d</string>
-  <string name="sura_ayah_sharing_str">Sure %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Seite %1$s, Juz\' %2$s</string>
@@ -280,9 +279,6 @@
     <item>dreimal</item>
     <item>unendlich</item>
   </string-array>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">Vers kopiert</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Ein Schlagwort zum Lesezeichen hinzufügen</string>
@@ -381,4 +377,5 @@
   <string name="notification_channel_download">Koran Downloads</string>
   <string name="notification_channel_audio">Koran-Rezitation</string>
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Ğuzʾ %3$s</string>
+  <string name="search_key">Drücken Sie die Suchtaste zum Nachschlagen eines Verses</string>
 </resources>

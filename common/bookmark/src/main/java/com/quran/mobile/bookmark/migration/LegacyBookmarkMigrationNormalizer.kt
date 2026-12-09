@@ -12,9 +12,8 @@ import com.quran.mobile.bookmark.importdata.MobileSyncImportData
 import com.quran.mobile.bookmark.importdata.MobileSyncImportReadingSession
 import com.quran.mobile.bookmark.legacy.LegacyBookmarkIds
 import com.quran.mobile.bookmark.time.legacyTimestampMillis
-import dev.zacsweers.metro.Inject
 
-class LegacyBookmarkMigrationNormalizer @Inject constructor(
+class LegacyBookmarkMigrationNormalizer(
   private val quranInfo: QuranInfo
 ) {
   fun normalize(snapshot: LegacyBookmarksSnapshot): MobileSyncImportData {

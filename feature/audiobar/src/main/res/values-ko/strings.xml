@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">오디오 옵션</string>
+  <string name="audio_play">재생</string>
+  <string name="audio_pause">일시정지</string>
+  <string name="audio_stop">정지</string>
+  <string name="audio_previous_ayah">이전 아야</string>
+  <string name="audio_next_ayah">다음 아야</string>
+  <string name="audio_repeat">반복</string>
+  <string name="audio_playback_speed">재생 속도</string>
+  <string name="audio_recite">낭송</string>
+  <string name="audio_stop_reciting">낭송 중지</string>
+  <string name="audio_toggle_verses">구절 표시 또는 숨기기</string>
+  <string name="audio_end_recitation">낭송 세션 종료</string>
+  <string name="audio_recitation_transcript">녹취록</string>
+</resources>

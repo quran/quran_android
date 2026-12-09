@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Opcje dźwięku</string>
+  <string name="audio_play">Odtwórz</string>
+  <string name="audio_pause">Wstrzymaj</string>
+  <string name="audio_stop">Zatrzymaj</string>
+  <string name="audio_previous_ayah">Poprzedni ajat</string>
+  <string name="audio_next_ayah">Następny ajat</string>
+  <string name="audio_repeat">Powtórz</string>
+  <string name="audio_playback_speed">Prędkość odtwarzania</string>
+  <string name="audio_recite">Recytuj</string>
+  <string name="audio_stop_reciting">Przestań recytować</string>
+  <string name="audio_toggle_verses">Pokaż lub ukryj wersety</string>
+  <string name="audio_end_recitation">Zakończ sesję recytacji</string>
+  <string name="audio_recitation_transcript">Transkrypcja</string>
+</resources>

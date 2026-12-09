@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Ljudalternativ</string>
+  <string name="audio_play">Spela upp</string>
+  <string name="audio_pause">Pausa</string>
+  <string name="audio_stop">Stoppa</string>
+  <string name="audio_previous_ayah">Föregående ayah</string>
+  <string name="audio_next_ayah">Nästa ayah</string>
+  <string name="audio_repeat">Upprepa</string>
+  <string name="audio_playback_speed">Uppspelningshastighet</string>
+  <string name="audio_recite">Recitera</string>
+  <string name="audio_stop_reciting">Sluta recitera</string>
+  <string name="audio_toggle_verses">Visa eller dölj verser</string>
+  <string name="audio_end_recitation">Avsluta recitationssessionen</string>
+  <string name="audio_recitation_transcript">Transkription</string>
+</resources>

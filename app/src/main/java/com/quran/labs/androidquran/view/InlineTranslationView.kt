@@ -5,7 +5,6 @@ import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
@@ -17,12 +16,12 @@ import android.widget.TextView
 import androidx.annotation.StyleRes
 import androidx.core.content.ContextCompat
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.common.QuranAyahInfo
-import com.quran.labs.androidquran.common.TranslationMetadata
+import com.quran.labs.androidquran.ui.helpers.TranslationFootnoteHelper
 import com.quran.labs.androidquran.ui.helpers.TypefaceWrappingSpan
 import com.quran.labs.androidquran.ui.util.TypefaceManager
-import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.AyahTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 
 class InlineTranslationView @JvmOverloads constructor(
   context: Context,
@@ -43,7 +42,7 @@ class InlineTranslationView @JvmOverloads constructor(
   private lateinit var linearLayout: LinearLayout
 
   private var ayat: List<QuranAyahInfo>? = null
-  private var translations: Array<LocalTranslation>? = null
+  private var translations: List<LocalTranslation>? = null
 
   init {
     init(context)
@@ -62,9 +61,6 @@ class InlineTranslationView @JvmOverloads constructor(
   }
 
   private fun initResources() {
-    val settings = QuranSettings.getInstance(context)
-    ayahFontSize = settings.ayahTextSize
-    translationFontSize = settings.translationTextSize
     textStyle = R.style.TranslationText
     inlineAyahColor = ContextCompat.getColor(context, R.color.accent_color)
     ayahTextColor = ContextCompat.getColor(context, R.color.text_primary)
@@ -75,13 +71,20 @@ class InlineTranslationView @JvmOverloads constructor(
     val translations = translations
     if (ayat != null && translations != null) {
       initResources()
-      setAyahs(translations, ayat)
+      setAyahs(translations, ayat, translationFontSize, ayahFontSize)
     }
   }
 
-  fun setAyahs(translations: Array<LocalTranslation>, ayat: List<QuranAyahInfo>) {
+  fun setAyahs(
+    translations: List<LocalTranslation>,
+    ayat: List<QuranAyahInfo>,
+    translationTextSize: Int,
+    ayahTextSize: Int
+  ) {
+    translationFontSize = translationTextSize
+    ayahFontSize = ayahTextSize
     linearLayout.removeAllViews()
-    if (ayat.isNotEmpty() && ayat[0].texts.isNotEmpty()) {
+    if (ayat.isNotEmpty() && translations.isNotEmpty()) {
       this.ayat = ayat
       this.translations = translations
       var i = 0
@@ -106,7 +109,7 @@ class InlineTranslationView @JvmOverloads constructor(
     linearLayout.addView(view, params)
   }
 
-  private fun addTextForAyah(translations: Array<LocalTranslation>, ayah: QuranAyahInfo) {
+  private fun addTextForAyah(translations: List<LocalTranslation>, ayah: QuranAyahInfo) {
     var params = LinearLayout.LayoutParams(
       LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT
     )
@@ -127,25 +130,22 @@ class InlineTranslationView @JvmOverloads constructor(
     // translation
     val showHeader = translations.size > 1
     val builder = SpannableStringBuilder()
-    for (i in translations.indices) {
-      val (_, _, translationText) = ayah.texts[i]
-      if (!TextUtils.isEmpty(translationText)) {
-        if (showHeader) {
-          if (i > 0) {
-            builder.append("\n\n")
-          }
-          val start = builder.length
-          builder.append(translations[i].resolveTranslatorName())
-          builder.setSpan(
-            StyleSpan(Typeface.BOLD),
-            start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-          )
+    for ((index, ayahTranslation) in ayah.translations.withIndex()) {
+      if (showHeader) {
+        if (index > 0) {
           builder.append("\n\n")
         }
-
-        // irrespective of whether it's a link or not, show the text
-        builder.append(stylize(ayah.texts[i], translations[i].languageCode, translationText))
+        val start = builder.length
+        builder.append(ayahTranslation.translation.resolveTranslatorName())
+        builder.setSpan(
+          StyleSpan(Typeface.BOLD),
+          start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        builder.append("\n\n")
       }
+
+      // irrespective of whether it's a link or not, show the text
+      builder.append(stylize(ayahTranslation))
     }
     ayahView.append(builder)
     params = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
@@ -166,14 +166,10 @@ class InlineTranslationView @JvmOverloads constructor(
     return spannableStringBuilder
   }
 
-  private fun stylize(
-    metadata: TranslationMetadata,
-    languageCode: String? = null,
-    translationText: String
-  ): CharSequence {
-    val spannableStringBuilder = SpannableStringBuilder(translationText)
+  private fun stylize(ayahTranslation: AyahTranslation): CharSequence {
+    val spannableStringBuilder = SpannableStringBuilder(ayahTranslation.text)
 
-    if (languageCode == "ar") {
+    if (ayahTranslation.translation.languageCode == "ar") {
       val spans = listOf(
         TypefaceWrappingSpan(TypefaceManager.getTafseerTypeface(context)),
         RelativeSizeSpan(1.1f)
@@ -189,7 +185,7 @@ class InlineTranslationView @JvmOverloads constructor(
       }
     }
 
-    metadata.ayat.forEach { range ->
+    ayahTranslation.ayat.forEach { range ->
       val span = ForegroundColorSpan(inlineAyahColor)
       spannableStringBuilder.setSpan(
         span,
@@ -199,7 +195,8 @@ class InlineTranslationView @JvmOverloads constructor(
       )
     }
 
-    return metadata.footnoteCognizantText(
+    return TranslationFootnoteHelper.footnoteCognizantText(
+      ayahTranslation.footnotes,
       spannableStringBuilder,
       listOf(),
       ::collapsedFootnoteSpan,

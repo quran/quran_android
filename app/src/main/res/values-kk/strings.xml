@@ -197,7 +197,6 @@
   <string name="quran_ayah_details">%1$s %2$s-аят, %3$s-пара</string>
   <string name="quran_sura_title">%1$s сүресі</string>
   <string name="sura_ayah_notification_str">%1$s сүресі, %2$d-аят</string>
-  <string name="sura_ayah_sharing_str">%1$s сүресі: %2$d</string>
 
   <string name="juz2_description">%1$s-пара</string>
   <string name="page_description">%1$s-бет, %2$s-пара</string>
@@ -262,9 +261,6 @@
     <item>шексіз</item>
   </string-array>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Аят көшірілді</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Бетбелгіні белгілеу</string>
   <string name="delete_tag">Белгіні жою</string>
@@ -327,4 +323,5 @@
   <string name="prefs_split_page_and_translation_summary">Аудармалары бар қосарлы бет режимінде Құран беті мен аудармасы көрсетілген</string>
   <string name="notification_channel_download">Құран жүктеулері</string>
   <string name="notification_channel_audio">Құранды қайталау</string>
+  <string name="search_key">Сүрені табу үшін іздеу батырмасын басыңыз</string>
 </resources>

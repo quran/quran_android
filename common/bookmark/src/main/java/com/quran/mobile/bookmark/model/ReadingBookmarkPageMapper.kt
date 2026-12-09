@@ -13,10 +13,10 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 
 @SingleIn(AppScope::class)
-class ReadingBookmarkPageMapper @Inject constructor(
+@Inject
+class ReadingBookmarkPageMapper(
   private val settings: Settings,
   private val pageProviders: Map<@JvmSuppressWildcards String, @JvmSuppressWildcards PageProvider>,
   @param:Named(DependencyInjectionConstants.FALLBACK_PAGE_TYPE) private val fallbackPageType: String
@@ -24,9 +24,8 @@ class ReadingBookmarkPageMapper @Inject constructor(
   private val quranInfoCache = mutableMapOf<String, QuranInfo>()
 
   fun pageTypeFlow(): Flow<String> {
-    return settings.preferencesFlow()
-      .map { currentPageType() }
-      .onStart { emit(currentPageType()) }
+    return settings.pageTypeFlow()
+      .map(::resolveCurrentPageType)
       .distinctUntilChanged()
   }
 

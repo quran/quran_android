@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Mainkan</string>
+  <string name="ayahmenu_translation">Terjemahan</string>
+  <string name="ayahmenu_copy">Salin</string>
+  <string name="ayahmenu_share">Kongsi</string>
+  <string name="ayahmenu_share_link">Kongsikan pautan (URL) ayat</string>
+  <string name="ayahmenu_share_text">Kongsikan teks ayat</string>
+  <string name="ayahmenu_recite">Mengaji dari sini</string>
+  <string name="ayahmenu_back">Kembali</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s di sini</string>
+  <string name="ayahmenu_reading_bookmark_move">Alih ke sini</string>
+  <string name="ayahmenu_reading_bookmark_set">Letak di sini</string>
+  <string name="ayahmenu_reading_bookmark_clear">Kosongkan</string>
+  <string name="ayahmenu_other_reading_bookmarks">Penanda bacaan lain</string>
+  <string name="ayahmenu_collections">Koleksi</string>
+</resources>

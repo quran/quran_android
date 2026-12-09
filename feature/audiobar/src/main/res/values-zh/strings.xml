@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">音频选项</string>
+  <string name="audio_play">播放</string>
+  <string name="audio_pause">暂停</string>
+  <string name="audio_stop">停止</string>
+  <string name="audio_previous_ayah">上一节</string>
+  <string name="audio_next_ayah">下一节</string>
+  <string name="audio_repeat">重复</string>
+  <string name="audio_playback_speed">播放速度</string>
+  <string name="audio_recite">诵读</string>
+  <string name="audio_stop_reciting">停止诵读</string>
+  <string name="audio_toggle_verses">显示或隐藏经文</string>
+  <string name="audio_end_recitation">结束诵读</string>
+  <string name="audio_recitation_transcript">诵读文本</string>
+</resources>

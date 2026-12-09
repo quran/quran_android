@@ -14,8 +14,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.math.max
-import kotlin.math.min
 
 @ActivityScope
 class RecentPagePresenter @Inject constructor(
@@ -27,32 +25,30 @@ class RecentPagePresenter @Inject constructor(
   private val saveMutex = Mutex()
   private var currentJob: Job? = null
 
-  private sealed class RecentPage {
-    data object NoPage : RecentPage()
-    data class Page(val minPage: Int, val maxPage: Int, val page: Int) : RecentPage() {
-      fun withUpdatedPage(page: Int): Page {
-        return copy(minPage = min(page, minPage), maxPage = max(page, maxPage), page = page)
-      }
-    }
-  }
+  private data class Page(val startPage: Int, val page: Int)
 
-  private var recentPage: RecentPage = RecentPage.NoPage
+  private var recentPage: Page? = null
+  private var lastSavedPage: Int? = null
+  var sessionId: String? = null
+    private set
+
+  fun restoreSessionId(id: String?) {
+    if (sessionId == null) sessionId = id
+  }
 
   private fun onPageChanged(page: Int) {
     latestPageTracker.updateLatestPage(page, pageType)
-    recentPage = when (val current = recentPage) {
-      RecentPage.NoPage -> RecentPage.Page(page, page, page)
-      is RecentPage.Page -> current.withUpdatedPage(page)
-    }
+    recentPage = recentPage?.copy(page = page) ?: Page(startPage = page, page = page)
   }
 
-  fun onJump() {
-    saveAndReset()
+  fun onJump(page: Int) {
+    saveAndReset(endSession = true)
+    recentPage = Page(startPage = page, page = page)
   }
 
   fun bind(pageFlow: Flow<Int>) {
     currentJob?.cancel()
-    recentPage = RecentPage.NoPage
+    recentPage = null
     currentJob = pageFlow
       .onEach { onPageChanged(it) }
       .launchIn(scope)
@@ -64,25 +60,20 @@ class RecentPagePresenter @Inject constructor(
     saveAndReset()
   }
 
-  private fun saveAndReset() {
+  private fun saveAndReset(endSession: Boolean = false) {
     val lastRecent = recentPage
-    if (lastRecent is RecentPage.Page) {
-      recentPage = RecentPage.NoPage
-      persist(lastRecent)
-    }
-  }
+    recentPage = null
+    if (lastRecent == null && !endSession) return
 
-  private fun persist(lastRecent: RecentPage.Page) {
     scope.launch {
       saveMutex.withLock {
-        if (lastRecent.minPage == lastRecent.maxPage) {
-          recentPagesDao.addRecentPage(lastRecent.page)
-        } else {
-          recentPagesDao.replaceRecentRangeWithPage(
-            lastRecent.minPage,
-            lastRecent.maxPage,
-            lastRecent.page
-          )
+        if (lastRecent != null && (sessionId == null || lastRecent.page != lastSavedPage)) {
+          sessionId = recentPagesDao.saveRecentPage(sessionId, lastRecent.startPage, lastRecent.page)
+          lastSavedPage = lastRecent.page
+        }
+        if (endSession) {
+          sessionId = null
+          lastSavedPage = null
         }
       }
     }

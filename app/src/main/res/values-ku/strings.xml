@@ -125,7 +125,6 @@
   <string name="quran_ayah">%1$d ئایەت</string>
   <string name="quran_sura_title">سورەت %1$s</string>
   <string name="sura_ayah_notification_str">سورەتی %1$s, ئایەتی %2$d</string>
-  <string name="sura_ayah_sharing_str">سورەتی %1$s: %2$d</string>
 
   <string name="juz2_description">جوزئی %1$s</string>
   <string name="page_description">پەڕەی %1$s, جوزئی %2$s</string>
@@ -167,9 +166,6 @@
     <item quantity="one">%s ئایەت</item>
     <item quantity="other">%s ئایەت</item>
   </plurals>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">ئایەت لەبەریگیراوە</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">بڕگە نیشانەکرا</string>
@@ -283,4 +279,5 @@
   <string name="prefs_split_page_and_translation_summary">لە مۆدی لاپەڕەی دووانەیی لەگەڵ وەرگێڕاندا لاپەڕەی قورئان و وەرگێڕان پیشان دەدرێت</string>
   <string name="notification_channel_download">داگرتنەکانی قورئان</string>
   <string name="notification_channel_audio">قورئان خوێندنەوە</string>
+  <string name="search_key">پەنجە بنێ بە دوگمەی گەڕاندا بۆ دۆزینەوەی ئایەت</string>
 </resources>

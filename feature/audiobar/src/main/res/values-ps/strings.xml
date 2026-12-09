@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">د غږ اختیارونه</string>
+  <string name="audio_play">غږول</string>
+  <string name="audio_pause">ځنډول</string>
+  <string name="audio_stop">درول</string>
+  <string name="audio_previous_ayah">مخکینی آیت</string>
+  <string name="audio_next_ayah">بل آیت</string>
+  <string name="audio_repeat">تکرار</string>
+  <string name="audio_playback_speed">د غږولو سرعت</string>
+  <string name="audio_recite">تلاوت</string>
+  <string name="audio_stop_reciting">تلاوت درول</string>
+  <string name="audio_toggle_verses">آیتونه ښودل یا پټول</string>
+  <string name="audio_end_recitation">د تلاوت ناسته پای ته رسول</string>
+  <string name="audio_recitation_transcript">متن</string>
+</resources>

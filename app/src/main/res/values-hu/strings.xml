@@ -145,7 +145,6 @@
     <string name="quran_ayah">Ája %1$d</string>
     <string name="quran_sura_title">%1$s szúra</string>
     <string name="sura_ayah_notification_str">%1$s szúra, %2$d. ája</string>
-  <string name="sura_ayah_sharing_str">%1$s szúra: %2$d</string>
 
     <string name="juz2_description">%1$s. dzsuz</string>
     <string name="page_description">%1$s. oldal, %2$s. dzsuz</string>
@@ -206,10 +205,7 @@
         <item>végtelenszer</item>
     </string-array>
 
-    <!-- long press -->
-    <string name="ayah_copied_popup">Ája kimásolva</string>
-
-    <!-- bookmarks & tags contextual action bar -->
+      <!-- bookmarks & tags contextual action bar -->
     <string name="tag_bookmark">Könyvelző címkézése</string>
     <string name="delete_tag">Címke törlése</string>
     <string name="delete">Törlés</string>
@@ -306,4 +302,5 @@
   <string name="prefs_split_page_and_translation_summary">Kettős oldalas módban a fordításokkal, a Korán oldal és a fordítás jelenik meg.</string>
   <string name="notification_channel_download">Korán letöltések</string>
   <string name="notification_channel_audio">Korán szavalás</string>
+  <string name="search_key">Nyomja meg a keresés gombot egy vers kereséséhez</string>
 </resources>

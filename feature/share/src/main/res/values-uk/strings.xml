@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sura_ayah_sharing_str">Сура %1$s: %2$d</string>
+  <string name="ayah_copied_popup">Ая скопійований</string>
+</resources>

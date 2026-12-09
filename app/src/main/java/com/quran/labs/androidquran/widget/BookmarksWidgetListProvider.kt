@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService.RemoteViewsFactory
 import androidx.core.content.ContextCompat
-import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.dao.BookmarksDao
 import com.quran.labs.androidquran.QuranApplication
@@ -28,10 +27,7 @@ class BookmarksWidgetListProvider(private val context: Context) : RemoteViewsFac
   private var quranRowList: List<QuranRow> = listOf()
 
   @Inject
-  lateinit var quranInfo: QuranInfo
-
-  @Inject
-  lateinit var quranRowFactory: QuranRowFactory
+  lateinit var quranRowFactoryProvider: () -> QuranRowFactory
 
   @Inject
   lateinit var bookmarksDao: BookmarksDao
@@ -50,6 +46,7 @@ class BookmarksWidgetListProvider(private val context: Context) : RemoteViewsFac
       legacyBookmarksMigrator.migrateIfNeeded()
       bookmarksDao.bookmarks(BookmarkSortOrder.SORT_LOCATION)
     }
+    val quranRowFactory = quranRowFactoryProvider()
     quranRowList = bookmarksList.map { quranRowFactory.fromBookmark(appContext, it) }
   }
 

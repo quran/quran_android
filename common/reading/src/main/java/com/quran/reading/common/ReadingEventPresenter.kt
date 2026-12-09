@@ -27,11 +27,17 @@ class ReadingEventPresenter @Inject constructor(private val quranInfo: QuranInfo
     replay = 0, extraBufferCapacity = 1, onBufferOverflow = DROP_OLDEST)
   private val detailsPanelInternalFlow = MutableStateFlow(false)
   private val ayahSelectionInternalFlow = MutableStateFlow<AyahSelection>(AyahSelection.None)
+  private val detailsPanelAyahInternalFlow = MutableStateFlow<SuraAyah?>(null)
 
   val clicksFlow: Flow<Unit> = clicksInternalFlow.asSharedFlow()
   val quranClicksFlow: Flow<QuranId> = quranClickInternalFlow.asSharedFlow()
   val detailsPanelFlow: Flow<Boolean> = detailsPanelInternalFlow.asSharedFlow()
   val ayahSelectionFlow: StateFlow<AyahSelection> = ayahSelectionInternalFlow.asStateFlow()
+
+  val detailsPanelAyahFlow: StateFlow<SuraAyah?> = detailsPanelAyahInternalFlow.asStateFlow()
+
+  val isDetailsPanelOpen: Boolean
+    get() = detailsPanelInternalFlow.value
 
   fun onClick() {
     clicksInternalFlow.tryEmit(Unit)
@@ -49,17 +55,16 @@ class ReadingEventPresenter @Inject constructor(private val quranInfo: QuranInfo
     }
   }
 
-  fun selectNextAyah() {
-    val currentSelection = ayahSelectionFlow.value
-    val currentEndAyah = currentSelection.endSuraAyah()
-    if (currentEndAyah != null) {
-      val ayat: Int = quranInfo.getNumberOfAyahs(currentEndAyah.sura)
+  fun selectNextAyah(fallback: SuraAyah? = null) {
+    val from = ayahSelectionFlow.value.endSuraAyah() ?: fallback
+    if (from != null) {
+      val ayat: Int = quranInfo.getNumberOfAyahs(from.sura)
       val updatedAyah = when {
-        currentEndAyah.ayah + 1 <= ayat -> {
-          SuraAyah(currentEndAyah.sura, currentEndAyah.ayah + 1)
+        from.ayah + 1 <= ayat -> {
+          SuraAyah(from.sura, from.ayah + 1)
         }
-        currentEndAyah.sura < 114 -> {
-          SuraAyah(currentEndAyah.sura + 1, 1)
+        from.sura < 114 -> {
+          SuraAyah(from.sura + 1, 1)
         }
         else -> {
           null
@@ -72,16 +77,15 @@ class ReadingEventPresenter @Inject constructor(private val quranInfo: QuranInfo
     }
   }
 
-  fun selectPreviousAyah() {
-    val currentSelection = ayahSelectionFlow.value
-    val currentEndAyah = currentSelection.endSuraAyah()
-    if (currentEndAyah != null) {
+  fun selectPreviousAyah(fallback: SuraAyah? = null) {
+    val from = ayahSelectionFlow.value.endSuraAyah() ?: fallback
+    if (from != null) {
       val updatedAyah = when {
-        currentEndAyah.ayah > 1 -> {
-          SuraAyah(currentEndAyah.sura, currentEndAyah.ayah - 1)
+        from.ayah > 1 -> {
+          SuraAyah(from.sura, from.ayah - 1)
         }
-        currentEndAyah.sura > 1 -> {
-          SuraAyah(currentEndAyah.sura - 1, quranInfo.getNumberOfAyahs(currentEndAyah.sura - 1))
+        from.sura > 1 -> {
+          SuraAyah(from.sura - 1, quranInfo.getNumberOfAyahs(from.sura - 1))
         }
         else -> {
           null
@@ -92,6 +96,10 @@ class ReadingEventPresenter @Inject constructor(private val quranInfo: QuranInfo
         onAyahSelection(AyahSelection.Ayah(updatedAyah, SelectionIndicator.None))
       }
     }
+  }
+
+  fun setDetailsPanelAyah(ayah: SuraAyah) {
+    detailsPanelAyahInternalFlow.value = ayah
   }
 
   fun onPanelOpened() {
@@ -100,5 +108,6 @@ class ReadingEventPresenter @Inject constructor(private val quranInfo: QuranInfo
 
   fun onPanelClosed() {
     detailsPanelInternalFlow.value = false
+    detailsPanelAyahInternalFlow.value = null
   }
 }

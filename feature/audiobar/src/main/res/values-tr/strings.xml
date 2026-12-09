@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Ses seçenekleri</string>
+  <string name="audio_play">Dinle</string>
+  <string name="audio_pause">Duraklat</string>
+  <string name="audio_stop">Durdur</string>
+  <string name="audio_previous_ayah">Önceki ayet</string>
+  <string name="audio_next_ayah">Sonraki ayet</string>
+  <string name="audio_repeat">Tekrarla</string>
+  <string name="audio_playback_speed">Oynatma hızı</string>
+  <string name="audio_recite">Oku</string>
+  <string name="audio_stop_reciting">Okumayı durdur</string>
+  <string name="audio_toggle_verses">Ayetleri göster veya gizle</string>
+  <string name="audio_end_recitation">Okuma oturumunu bitir</string>
+  <string name="audio_recitation_transcript">Metin dökümü</string>
+</resources>

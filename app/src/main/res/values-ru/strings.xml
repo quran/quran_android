@@ -243,7 +243,6 @@
   <string name="quran_ayah_details">%1$s - аят %2$s, джуз %3$s</string>
   <string name="quran_sura_title">Сура %1$s</string>
   <string name="sura_ayah_notification_str">Сура %1$s, аят %2$d</string>
-  <string name="sura_ayah_sharing_str">Сура %1$s: %2$d</string>
 
   <string name="juz2_description">джуз %1$s</string>
   <string name="page_description">стр. %1$s, джуз %2$s</string>
@@ -313,9 +312,6 @@
   <string name="playback_prompt_title">Начать воспроизведение с:</string>
   <string name="starting_page_label">Начало страницы</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Аят скопирован</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Отметить закладку</string>
   <string name="delete_tag">Удалить тег</string>
@@ -364,4 +360,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_audio">Рецитация Корана</string>
   <string name="notification_channel_download">Загрузки Корана</string>
+  <string name="search_key">Нажмите кнопку поиска, чтобы найти стих</string>
 </resources>

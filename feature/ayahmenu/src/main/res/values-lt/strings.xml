@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Leisti</string>
+  <string name="ayahmenu_translation">Vertimas</string>
+  <string name="ayahmenu_copy">Kopijuoti</string>
+  <string name="ayahmenu_share">Bendrinti</string>
+  <string name="ayahmenu_share_link">Bendrinti nuorodą</string>
+  <string name="ayahmenu_share_text">Bendrinti tekstą</string>
+  <string name="ayahmenu_recite">Deklamuoti nuo čia</string>
+  <string name="ayahmenu_back">Atgal</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s yra čia</string>
+  <string name="ayahmenu_reading_bookmark_move">Perkelti čia</string>
+  <string name="ayahmenu_reading_bookmark_set">Nustatyti čia</string>
+  <string name="ayahmenu_reading_bookmark_clear">Išvalyti</string>
+  <string name="ayahmenu_other_reading_bookmarks">Kitos skaitymo žymos</string>
+  <string name="ayahmenu_collections">Rinkiniai</string>
+</resources>

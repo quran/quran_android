@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.di.AppCoroutineScope
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.di.MobileSyncDatabase
 import com.quran.mobile.bookmark.importdata.MobileSyncImportBookmark
 import com.quran.mobile.bookmark.importdata.MobileSyncImportCollection
@@ -51,8 +52,10 @@ class MobileSyncImporterImplTest {
     val collectionsRepository = CollectionsRepositoryImpl(mobileSyncDatabase.database.synced)
     val collectionBookmarksRepository =
       CollectionBookmarksRepositoryImpl(mobileSyncDatabase.database.synced)
+    val quranInfo = QuranInfo(MadaniDataSource())
     bookmarksDao = BookmarksDaoImpl(
-      quranInfoProvider = { QuranInfo(MadaniDataSource()) },
+      quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(mobileSyncDatabase.database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -122,6 +125,24 @@ class MobileSyncImporterImplTest {
     assertThat(bookmarksDao.getBookmarkTagIds(bookmarks.single().id))
       .containsExactly(favorites.id, tags.single().id)
     assertThat(readingSessions.map { session -> session.sura to session.ayah }).containsExactly(18 to 1)
+  }
+
+  @Test
+  fun `migration replay preserves collection deletion and manual import can restore it`() = runTest {
+    val data = MobileSyncImportData(
+      collections = listOf(MobileSyncImportCollection("Reading", 1_200_000L))
+    )
+    val collections = CollectionsRepositoryImpl(mobileSyncDatabase.database.synced)
+
+    importer.importData(data, trackHistory = true)
+    val imported = collections.getAllCollections().single { it.name == "Reading" }
+    assertThat(collections.deleteCollection(imported.id)).isTrue()
+
+    importer.importData(data, trackHistory = true)
+    assertThat(collections.getAllCollections().map { it.name }).doesNotContain("Reading")
+
+    importer.importData(data)
+    assertThat(collections.getAllCollections().map { it.name }).contains("Reading")
   }
 
   @Test

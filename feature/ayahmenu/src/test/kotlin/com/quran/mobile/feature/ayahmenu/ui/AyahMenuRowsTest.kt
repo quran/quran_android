@@ -1,0 +1,137 @@
+package com.quran.mobile.feature.ayahmenu.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.google.common.truth.Truth.assertThat
+import com.quran.data.model.bookmark.AyahReadingBookmark
+import com.quran.data.model.bookmark.EmptyReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
+import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
+import kotlin.time.Instant
+import kotlinx.collections.immutable.persistentListOf
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "en")
+class AyahMenuRowsTest {
+  @get:Rule val compose = createComposeRule()
+
+  private val timestamp = Instant.fromEpochMilliseconds(0)
+  private val placed = AyahReadingBookmark(ReadingBookmarkType.ORANGE, 2, 255, timestamp)
+  private val events = mutableListOf<AyahMenuEvent>()
+
+  @Test
+  fun `an unused pin shows Set here and tapping its name places it`() {
+    showBookmarks(EmptyReadingBookmark(ReadingBookmarkType.ORANGE, timestamp))
+    val name = compose.onNodeWithText("Orange", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    val action = compose.onNodeWithText("Set here", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    assertThat(action.bottom > name.top && name.bottom > action.top).isTrue()
+
+    compose.onNodeWithText("Orange").performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.PlaceReadingBookmark) }
+  }
+
+  @Test
+  fun `a pin elsewhere shows Move here and tapping it places the pin`() {
+    showBookmarks(placed.copy(name = "Morning"))
+
+    compose.onNodeWithText("Morning").assertExists()
+    compose.onNodeWithText("Move here").performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.PlaceReadingBookmark) }
+  }
+
+  @Test
+  fun `only the Clear button clears a pin on this ayah`() {
+    showBookmarks(placed, isHere = true)
+
+    compose.onNodeWithText("Orange is here")
+      .assertHasNoClickAction()
+      .performTouchInput { click() }
+    compose.runOnIdle { assertThat(events).isEmpty() }
+
+    val clear = compose.onNodeWithText("Clear")
+    val bounds = clear.getUnclippedBoundsInRoot()
+    assertThat((bounds.right - bounds.left).value).isAtLeast(48f)
+    assertThat((bounds.bottom - bounds.top).value).isAtLeast(48f)
+    clear.performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.ClearReadingBookmark) }
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun `at 1_3x the action moves below a long name and still places the pin`() {
+    val name = "Evening recitation and review"
+    showBookmarks(placed.copy(name = name), fontScale = 1.3f)
+
+    val label = compose.onNodeWithText(name, useUnmergedTree = true).getUnclippedBoundsInRoot()
+    val action = compose.onNodeWithText("Move here", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    assertThat(action.top >= label.bottom).isTrue()
+
+    compose.onNodeWithText("Move here").performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.PlaceReadingBookmark) }
+  }
+
+  @Test
+  fun `other bookmarks opens the other reading bookmarks`() {
+    showBookmarks(placed)
+
+    compose.onNodeWithText("Other reading bookmarks").performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.ShowOtherReadingBookmarks) }
+  }
+
+  @Test
+  @Config(qualifiers = "ar-rEG-ldrtl")
+  fun `collections shows a localized count when positive and opens on click`() {
+    val count = mutableIntStateOf(0)
+    var clicks = 0
+    compose.setContent {
+      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        AyahMenuCollectionsRow(count.intValue, onClick = { clicks++ })
+      }
+    }
+    compose.onNodeWithText("٠", useUnmergedTree = true).assertDoesNotExist()
+
+    compose.runOnIdle { count.intValue = 3 }
+    val numeral = compose.onNodeWithText("٣", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    val label = compose.onNodeWithText("المجموعات", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    assertThat(numeral.right <= label.left).isTrue()
+    compose.onNodeWithText("المجموعات").performClick()
+    compose.runOnIdle { assertThat(clicks).isEqualTo(1) }
+  }
+
+  private fun showBookmarks(suggested: ReadingBookmark, isHere: Boolean = false, fontScale: Float = 1f) {
+    compose.setContent {
+      CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+        Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
+          AyahMenuReadingBookmarkRows(
+            bookmarks = AyahMenuReadingBookmarks(suggested, isHere, persistentListOf()),
+            eventSink = { events += it }
+          )
+        }
+      }
+    }
+  }
+}

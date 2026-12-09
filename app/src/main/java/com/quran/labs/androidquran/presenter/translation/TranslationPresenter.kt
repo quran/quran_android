@@ -2,29 +2,25 @@ package com.quran.labs.androidquran.presenter.translation
 
 import com.quran.data.core.QuranInfo
 import com.quran.data.di.QuranPageScope
-import com.quran.labs.androidquran.common.QuranAyahInfo
-import com.quran.labs.androidquran.database.TranslationsDBAdapter
-import com.quran.labs.androidquran.model.translation.TranslationModel
+import com.quran.labs.androidquran.model.translation.TranslationVerseLoader
 import com.quran.labs.androidquran.presenter.translationlist.TranslationListPresenter
 import com.quran.labs.androidquran.util.QuranSettings
-import com.quran.labs.androidquran.util.TranslationUtil
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @QuranPageScope
 class TranslationPresenter @Inject internal constructor(
-  translationModel: TranslationModel,
+  verseLoader: TranslationVerseLoader,
   private val quranSettings: QuranSettings,
-  translationsAdapter: TranslationsDBAdapter,
-  translationUtil: TranslationUtil,
   translationListPresenter: TranslationListPresenter,
   private val quranInfo: QuranInfo,
   private val pages: IntArray
 ) :
   BaseTranslationPresenter<TranslationPresenter.TranslationScreen>(
-    translationModel, translationsAdapter, translationUtil, quranInfo, translationListPresenter
+    verseLoader, translationListPresenter
   ) {
 
   suspend fun refresh() {
@@ -39,11 +35,8 @@ class TranslationPresenter @Inject internal constructor(
       }
       .onEach { result ->
         val screen = translationScreen
-        if (screen != null && result.ayahInformation.isNotEmpty()) {
-          screen.setVerses(
-            getPage(result.ayahInformation), result.translations,
-            result.ayahInformation
-          )
+        if (screen != null && result.verses.isNotEmpty()) {
+          screen.setVerses(getPage(result.verses), result.translations, result.verses)
           screen.updateScrollPosition()
         }
       }
@@ -61,8 +54,8 @@ class TranslationPresenter @Inject internal constructor(
   interface TranslationScreen {
     fun setVerses(
       page: Int,
-      translations: Array<LocalTranslation>,
-      verses: List<@JvmSuppressWildcards QuranAyahInfo>
+      translations: List<LocalTranslation>,
+      verses: List<QuranAyahInfo>
     )
 
     fun updateScrollPosition()

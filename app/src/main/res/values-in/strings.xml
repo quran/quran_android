@@ -215,7 +215,6 @@
   <string name="quran_ayah_details">%1$s - Ayat %2$s, Juz %3$s</string>
   <string name="quran_sura_title">Surat %1$s</string>
   <string name="sura_ayah_notification_str">Surat %1$s, Ayat %2$d</string>
-  <string name="sura_ayah_sharing_str">Surat %1$s: %2$d</string>
 
   <string name="juz2_description">Juz %1$s</string>
   <string name="manzil_description">Manzil %1$s</string>
@@ -286,9 +285,6 @@
   <string name="playback_prompt_title">Mulai putar dari:</string>
   <string name="starting_page_label">Awal Halaman</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayat Disalin</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tambahkan Label</string>
   <string name="delete_tag">Hapus Label</string>
@@ -335,4 +331,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Unduhan Quran</string>
   <string name="notification_channel_audio">Bacaan Quran</string>
+  <string name="search_key">Tekan tombol pencarian untuk mencari ayat</string>
 </resources>

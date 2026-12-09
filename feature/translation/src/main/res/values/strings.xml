@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The reader supplies the localized versions of these existing resource names. -->
+  <string name="translations">Translations</string>
+  <string name="more_translations">More Translations</string>
+  <string name="need_translation">You don\'t have any translations/tafaseer downloaded yet.</string>
+  <string name="get_translations">Get Translations</string>
+  <string name="next">Next</string>
+  <string name="previous">Previous</string>
+  <string name="sura_ayah" translatable="false">%1$d:%2$d</string>
+</resources>

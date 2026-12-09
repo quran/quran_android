@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Επιλογές ήχου</string>
+  <string name="audio_play">Αναπαραγωγή</string>
+  <string name="audio_pause">Παύση</string>
+  <string name="audio_stop">Διακοπή</string>
+  <string name="audio_previous_ayah">Προηγούμενος στίχος</string>
+  <string name="audio_next_ayah">Επόμενος στίχος</string>
+  <string name="audio_repeat">Επανάληψη</string>
+  <string name="audio_playback_speed">Ταχύτητα αναπαραγωγής</string>
+  <string name="audio_recite">Απαγγελία</string>
+  <string name="audio_stop_reciting">Διακοπή απαγγελίας</string>
+  <string name="audio_toggle_verses">Εμφάνιση ή απόκρυψη στίχων</string>
+  <string name="audio_end_recitation">Τέλος συνεδρίας απαγγελίας</string>
+  <string name="audio_recitation_transcript">Απομαγνητοφώνηση</string>
+</resources>

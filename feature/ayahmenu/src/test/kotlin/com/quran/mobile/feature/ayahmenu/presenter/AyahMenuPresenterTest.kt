@@ -1,0 +1,390 @@
+package com.quran.mobile.feature.ayahmenu.presenter
+
+import app.cash.molecule.RecompositionMode
+import app.cash.molecule.moleculeFlow
+import app.cash.turbine.ReceiveTurbine
+import app.cash.turbine.test
+import com.google.common.truth.Truth.assertThat
+import com.quran.data.core.LastJumpLocation
+import com.quran.data.core.QuranInfo
+import com.quran.data.core.ReadingBookmarkSelector
+import com.quran.data.core.SuggestedReadingBookmark
+import com.quran.data.di.AppCoroutineScope
+import com.quran.data.model.Page
+import com.quran.data.model.SuraAyah
+import com.quran.data.model.bookmark.AyahBookmark
+import com.quran.data.model.bookmark.AyahReadingBookmark
+import com.quran.data.model.bookmark.EmptyReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkTarget
+import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.data.model.collection.ReadingCollection
+import com.quran.data.model.collection.ReadingCollectionBookmarks
+import com.quran.data.model.highlight.Highlight
+import com.quran.data.model.highlight.HighlightColor
+import com.quran.data.model.selection.AyahSelection
+import com.quran.data.model.selection.SelectionIndicator
+import com.quran.mobile.feature.ayahmenu.AyahMenuAction
+import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
+import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
+import com.quran.reading.common.ReadingEventPresenter
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
+class AyahMenuPresenterTest {
+  private val first = SuraAyah(1, 1)
+  private val second = SuraAyah(1, 2)
+  private val position = SelectionIndicator.SelectedPointPosition(10f, 20f)
+  private val firstSelection = AyahSelection.Ayah(first, position)
+  private val secondSelection = AyahSelection.Ayah(second, position)
+  private val rangeSelection = AyahSelection.AyahRange(first, second, position)
+  private val quranInfo = QuranInfo(FakeQuranDataSource)
+  private val selection = ReadingEventPresenter(quranInfo)
+  private val highlights = FakeHighlightsDao()
+  private val readingBookmarks = FakeReadingBookmarksDao()
+  private val collections = FakeBookmarksDao()
+  private val updater = FakeReadingBookmarkUpdater()
+  private val recitation = FakeRecitationPresenter()
+  private val appScope = AppCoroutineScope()
+  private val suggestion = SuggestedReadingBookmark(
+    LastJumpLocation(), readingBookmarks, ReadingBookmarkSelector(quranInfo), appScope
+  )
+  private val actions = mutableListOf<AyahMenuAction>()
+
+  @After fun tearDown() {
+    appScope.cancel()
+  }
+
+  @Test fun `only positioned selections show the menu`() = runTest {
+    states(isSharingEnabled = false).test {
+      assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
+      for (indicator in listOf(SelectionIndicator.None, SelectionIndicator.ScrollOnly)) {
+        selection.onAyahSelection(AyahSelection.Ayah(first, indicator))
+        runCurrent()
+        expectNoEvents()
+      }
+
+      selection.onAyahSelection(firstSelection)
+      val visible = awaitVisible()
+      assertThat(visible.start).isEqualTo(first)
+      assertThat(visible.end).isEqualTo(first)
+      assertThat(visible.position).isEqualTo(position)
+      assertThat(visible.isSharingEnabled).isFalse()
+      assertThat(visible.isRecitationEnabled).isFalse()
+
+      selection.onAyahSelection(AyahSelection.Ayah(first, SelectionIndicator.ScrollOnly))
+      assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
+    }
+  }
+
+  @Test fun `recitation is offered only if it was on when the reader opened`() = runTest {
+    selectFirst()
+    states().test {
+      awaitVisible()
+      recitation.enabled.value = true
+      runCurrent()
+      expectNoEvents()
+    }
+    states().test {
+      assertThat(awaitVisible().isRecitationEnabled).isTrue()
+      recitation.enabled.value = false
+      assertThat(awaitVisible().isRecitationEnabled).isFalse()
+    }
+  }
+
+  @Test fun `the menu stays hidden while the translation panel is open`() = runTest {
+    selection.onPanelOpened()
+    selectFirst()
+
+    states().test {
+      runCurrent()
+      assertThat(expectMostRecentItem()).isEqualTo(AyahMenuState.Hidden)
+      selection.onPanelClosed()
+      assertThat(awaitItem()).isInstanceOf(AyahMenuState.Visible::class.java)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test fun `delegated actions use the current selection and leave it open`() = runTest {
+    recitation.enabled.value = true
+    selectFirst()
+    states().test {
+      val sink = awaitVisible().eventSink
+      selection.onAyahSelection(rangeSelection)
+      sink(AyahMenuEvent.Play)
+      sink(AyahMenuEvent.ShowTranslation)
+      sink(AyahMenuEvent.Copy)
+      sink(AyahMenuEvent.ShareLink)
+      sink(AyahMenuEvent.ShareText)
+      sink(AyahMenuEvent.Recite)
+      assertThat(selection.currentAyahSelection()).isEqualTo(rangeSelection)
+
+      selection.onAyahSelection(secondSelection)
+      sink(AyahMenuEvent.ShowOtherReadingBookmarks)
+      sink(AyahMenuEvent.ShowCollections)
+      assertThat(selection.currentAyahSelection()).isEqualTo(secondSelection)
+
+      selection.onAyahSelection(AyahSelection.None)
+      sink(AyahMenuEvent.Copy)
+      assertThat(actions).containsExactly(
+        AyahMenuAction.Play(first, second),
+        AyahMenuAction.ShowTranslation,
+        AyahMenuAction.Copy(first, second),
+        AyahMenuAction.ShareLink(first, second),
+        AyahMenuAction.ShareText(first, second),
+        AyahMenuAction.Recite,
+        AyahMenuAction.ShowReadingBookmarks(second),
+        AyahMenuAction.ShowCollections(second)
+      ).inOrder()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test fun `setting and clearing a highlight save it without closing the menu`() = runTest {
+    selectFirst()
+    states().test {
+      val sink = awaitVisible().eventSink
+      selection.onAyahSelection(secondSelection)
+      sink(AyahMenuEvent.SetHighlight(HighlightColor.BLUE))
+
+      highlights.highlights.first { it.isNotEmpty() }.single().let { highlight ->
+        assertThat(highlight.suraAyah).isEqualTo(second)
+        assertThat(highlight.color).isEqualTo(HighlightColor.BLUE)
+      }
+      assertThat(awaitHighlight(HighlightColor.BLUE).start).isEqualTo(second)
+
+      sink(AyahMenuEvent.ClearHighlight)
+      awaitHighlight(null)
+      assertThat(highlights.highlights.value).isEmpty()
+      assertThat(selection.currentAyahSelection()).isEqualTo(secondSelection)
+      assertThat(actions).isEmpty()
+    }
+  }
+
+  @Test fun `a range is highlighted together`() = runTest {
+    highlights.highlights.value = listOf(Highlight(first, HighlightColor.BLUE, Instant.DISTANT_PAST))
+    selection.onAyahSelection(rangeSelection)
+
+    states().test {
+      val mixed = awaitVisible()
+      assertThat(mixed.highlight).isNull()
+      assertThat(mixed.hasMixedHighlights).isTrue()
+
+      mixed.eventSink(AyahMenuEvent.SetHighlight(HighlightColor.YELLOW))
+      awaitHighlight(HighlightColor.YELLOW).eventSink(AyahMenuEvent.ClearHighlight)
+      awaitHighlight(null)
+      assertThat(highlights.highlights.value).isEmpty()
+    }
+  }
+
+  @Test fun `a range of one ayah is a single ayah`() = runTest {
+    selection.onAyahSelection(AyahSelection.AyahRange(first, first, position))
+
+    states().test {
+      val visible = awaitVisible()
+      assertThat(visible.readingBookmarks).isNotNull()
+      assertThat(visible.collectionCount).isEqualTo(0)
+
+      visible.eventSink(AyahMenuEvent.ShowCollections)
+      assertThat(actions).containsExactly(AyahMenuAction.ShowCollections(first))
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test fun `a range omits single ayah data and ignores single ayah events`() = runTest {
+    readingBookmarks.bookmarks.value = listOf(pin(first, ReadingBookmarkType.RED, 1))
+    collections.collections.value = listOf(collection("first", first))
+    selection.onAyahSelection(rangeSelection)
+
+    states().test {
+      val visible = awaitVisible()
+      assertThat(visible.start).isEqualTo(first)
+      assertThat(visible.end).isEqualTo(second)
+      assertThat(visible.readingBookmarks).isNull()
+      assertThat(visible.collectionCount).isNull()
+
+      val sink = visible.eventSink
+      sink(AyahMenuEvent.PlaceReadingBookmark)
+      sink(AyahMenuEvent.ClearReadingBookmark)
+      sink(AyahMenuEvent.ShowOtherReadingBookmarks)
+      sink(AyahMenuEvent.ShowCollections)
+      assertThat(updater.placements).isEmpty()
+      assertThat(updater.clears).isEmpty()
+      assertThat(actions).isEmpty()
+      assertThat(selection.currentAyahSelection()).isEqualTo(rangeSelection)
+      runCurrent()
+      expectNoEvents()
+    }
+  }
+
+  @Test fun `the most recent pin here wins even when the shared suggestion is here too`() = runTest {
+    val earlier = pin(first, ReadingBookmarkType.TEAL, 1)
+    val recent = pin(first, ReadingBookmarkType.RED, 2)
+    readingBookmarks.bookmarks.value = listOf(earlier, recent)
+    suggestion.onJump(Page(1), earlier.slot)
+    suggestion.bookmarkType.first { it == earlier.slot }
+    selectFirst()
+
+    states().test {
+      val bookmarks = checkNotNull(awaitVisible().readingBookmarks)
+      assertThat(bookmarks.suggested).isEqualTo(recent)
+      assertThat(bookmarks.isSuggestedHere).isTrue()
+      assertThat(bookmarks.others).containsExactly(earlier, emptyPin(ReadingBookmarkType.ORANGE)).inOrder()
+    }
+  }
+
+  @Test fun `falls back to the shared suggestion when the pin is elsewhere`() = runTest {
+    val elsewhere = pin(second, ReadingBookmarkType.RED, 1)
+    readingBookmarks.bookmarks.value = listOf(elsewhere)
+    suggestion.bookmarkType.first { it == elsewhere.slot }
+    selectFirst()
+
+    states().test {
+      val visible = awaitVisible()
+      val bookmarks = checkNotNull(visible.readingBookmarks)
+      assertThat(bookmarks.suggested).isEqualTo(elsewhere)
+      assertThat(bookmarks.isSuggestedHere).isFalse()
+      assertThat(bookmarks.others).containsExactly(
+        emptyPin(ReadingBookmarkType.TEAL), emptyPin(ReadingBookmarkType.ORANGE)
+      ).inOrder()
+
+      visible.eventSink(AyahMenuEvent.ClearReadingBookmark)
+      assertThat(updater.clears).isEmpty()
+      assertThat(selection.currentAyahSelection()).isEqualTo(firstSelection)
+    }
+  }
+
+  @Test fun `offers an empty suggested slot when no pins are placed`() = runTest {
+    selectFirst()
+    states().test {
+      val visible = awaitVisible()
+      val bookmarks = checkNotNull(visible.readingBookmarks)
+      assertThat(bookmarks.suggested).isEqualTo(emptyPin(ReadingBookmarkType.ORANGE))
+      assertThat(bookmarks.isSuggestedHere).isFalse()
+      assertThat(visible.collectionCount).isEqualTo(0)
+    }
+  }
+
+  @Test fun `placing a pin updates the current ayah and ends selection`() = runTest {
+    val here = pin(first, ReadingBookmarkType.TEAL, 1)
+    val elsewhere = pin(SuraAyah(1, 3), ReadingBookmarkType.RED, 2)
+    readingBookmarks.bookmarks.value = listOf(here, elsewhere)
+    suggestion.bookmarkType.first { it == elsewhere.slot }
+    selectFirst()
+
+    states().test {
+      val sink = awaitVisible().eventSink
+      selection.onAyahSelection(secondSelection)
+      sink(AyahMenuEvent.PlaceReadingBookmark)
+      assertThat(updater.placements).containsExactly(elsewhere.slot to ReadingBookmarkTarget.Ayah(second))
+      assertThat(selection.currentAyahSelection()).isEqualTo(AyahSelection.None)
+      runCurrent()
+      assertThat(expectMostRecentItem()).isEqualTo(AyahMenuState.Hidden)
+    }
+  }
+
+  @Test fun `clearing a pin clears the pin on the current ayah and ends selection`() = runTest {
+    val firstPin = pin(first, ReadingBookmarkType.TEAL, 1)
+    val secondPin = pin(second, ReadingBookmarkType.RED, 2)
+    readingBookmarks.bookmarks.value = listOf(firstPin, secondPin)
+    suggestion.bookmarkType.first { it == secondPin.slot }
+    selectFirst()
+
+    states().test {
+      val sink = awaitVisible().eventSink
+      selection.onAyahSelection(secondSelection)
+      sink(AyahMenuEvent.ClearReadingBookmark)
+      assertThat(updater.clears).containsExactly(secondPin.slot)
+      assertThat(selection.currentAyahSelection()).isEqualTo(AyahSelection.None)
+      runCurrent()
+      assertThat(expectMostRecentItem()).isEqualTo(AyahMenuState.Hidden)
+    }
+  }
+
+  @Test fun `opening and moving immediately show the selected ayah data`() = runTest {
+    val firstPin = pin(first, ReadingBookmarkType.TEAL, 1)
+    val secondPin = pin(second, ReadingBookmarkType.RED, 2)
+    states().test {
+      assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
+      readingBookmarks.bookmarks.value = listOf(firstPin, secondPin)
+      highlights.highlights.value = listOf(
+        Highlight(first, HighlightColor.BLUE, Instant.DISTANT_PAST),
+        Highlight(second, HighlightColor.GREEN, Instant.DISTANT_PAST)
+      )
+      collections.collections.value = listOf(collection("both", first, second), collection("second", second))
+      runCurrent()
+      expectNoEvents()
+
+      selectFirst()
+      val opened = awaitItem() as AyahMenuState.Visible
+      assertThat(opened.highlight).isEqualTo(HighlightColor.BLUE)
+      assertThat(opened.readingBookmarks?.suggested).isEqualTo(firstPin)
+      assertThat(opened.collectionCount).isEqualTo(1)
+
+      selection.onAyahSelection(secondSelection)
+      val moved = awaitItem() as AyahMenuState.Visible
+      assertThat(moved.start).isEqualTo(second)
+      assertThat(moved.highlight).isEqualTo(HighlightColor.GREEN)
+      assertThat(moved.readingBookmarks?.suggested).isEqualTo(secondPin)
+      assertThat(moved.collectionCount).isEqualTo(2)
+    }
+  }
+
+  @Test fun `an initial selection waits for the first collection snapshot`() = runTest {
+    collections.collections.value = null
+    selectFirst()
+    states().test {
+      assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
+      runCurrent()
+      expectNoEvents()
+      collections.collections.value = listOf(collection("first", first))
+      assertThat((awaitItem() as AyahMenuState.Visible).collectionCount).isEqualTo(1)
+    }
+  }
+
+  private fun states(isSharingEnabled: Boolean = true) = AyahMenuPresenter(
+    isSharingEnabled, { actions += it }, selection, highlights, readingBookmarks, collections,
+    suggestion, updater, recitation, quranInfo, appScope
+  ).let { presenter ->
+    moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
+  }
+
+  private fun selectFirst() = selection.onAyahSelection(firstSelection)
+
+  private suspend fun ReceiveTurbine<AyahMenuState>.awaitVisible(): AyahMenuState.Visible {
+    val state = awaitItem()
+    return (if (state == AyahMenuState.Hidden) awaitItem() else state) as AyahMenuState.Visible
+  }
+
+  private suspend fun ReceiveTurbine<AyahMenuState>.awaitHighlight(color: HighlightColor?): AyahMenuState.Visible {
+    while (true) {
+      val state = awaitVisible()
+      if (state.highlight == color && !state.hasMixedHighlights) return state
+    }
+  }
+
+  private fun pin(ayah: SuraAyah, slot: ReadingBookmarkType, timestamp: Long) =
+    AyahReadingBookmark(slot, ayah.sura, ayah.ayah, Instant.fromEpochSeconds(timestamp))
+
+  private fun emptyPin(slot: ReadingBookmarkType) = EmptyReadingBookmark(slot, Instant.DISTANT_PAST)
+
+  private fun collection(id: String, vararg ayat: SuraAyah): ReadingCollectionBookmarks {
+    val timestamp = Instant.DISTANT_PAST
+    return ReadingCollectionBookmarks(
+      ReadingCollection(id, id, timestamp, isSystem = false),
+      ayat.map { AyahBookmark(it.sura, it.ayah, timestamp, timestamp) }
+    )
+  }
+}

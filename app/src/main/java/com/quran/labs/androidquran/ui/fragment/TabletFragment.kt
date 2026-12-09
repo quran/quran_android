@@ -13,8 +13,8 @@ import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.selection.AyahSelection
-import com.quran.labs.androidquran.common.QuranAyahInfo
+import com.quran.data.model.selection.SelectionIndicator.SelectedPointPosition
+import com.quran.data.model.selection.selectionIndicator
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.presenter.quran.QuranPagePresenter
 import com.quran.labs.androidquran.presenter.quran.QuranPageScreen
@@ -39,6 +39,7 @@ import com.quran.labs.androidquran.view.QuranImagePageLayout
 import com.quran.labs.androidquran.view.QuranTranslationPageLayout
 import com.quran.labs.androidquran.view.TabletView
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.page.common.data.AyahCoordinates
 import com.quran.page.common.data.PageCoordinates
 import com.quran.page.common.draw.ImageDrawHelper
@@ -403,7 +404,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
 
   override fun setVerses(
     page: Int,
-    translations: Array<LocalTranslation>,
+    translations: List<LocalTranslation>,
     verses: List<QuranAyahInfo>
   ) {
     if (isSplitScreen) {
@@ -480,22 +481,8 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
   }
 
   override fun onScrollChanged(y: Float) {
-    if (isVisible) {
-      val views = arrayOf(rightTranslation, leftTranslation)
-      for (view in views) {
-        if (view != null) {
-          val ayahSelection = readingEventPresenter.currentAyahSelection()
-          if (ayahSelection is AyahSelection.Ayah) {
-            val (suraAyah) = ayahSelection
-            readingEventPresenter.onAyahSelection(
-              AyahSelection.Ayah(
-                suraAyah,
-                view.getToolbarPosition(suraAyah.sura, suraAyah.ayah)
-              )
-            )
-          }
-        }
-      }
+    if (isVisible && readingEventPresenter.currentAyahSelection().selectionIndicator() is SelectedPointPosition) {
+      endAyahMode()
     }
   }
 

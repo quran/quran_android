@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Ouça</string>
+  <string name="ayahmenu_translation">Tradução</string>
+  <string name="ayahmenu_copy">Copiar</string>
+  <string name="ayahmenu_share">Compartilhar</string>
+  <string name="ayahmenu_share_link">Compartilhar Link da Ayah</string>
+  <string name="ayahmenu_share_text">Compartilhar Texto da Ayah</string>
+  <string name="ayahmenu_recite">Recite daqui</string>
+  <string name="ayahmenu_back">Voltar</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s está aqui</string>
+  <string name="ayahmenu_reading_bookmark_move">Mover para cá</string>
+  <string name="ayahmenu_reading_bookmark_set">Colocar aqui</string>
+  <string name="ayahmenu_reading_bookmark_clear">Remover</string>
+  <string name="ayahmenu_other_reading_bookmarks">Outros marcadores de leitura</string>
+  <string name="ayahmenu_collections">Coleções</string>
+</resources>

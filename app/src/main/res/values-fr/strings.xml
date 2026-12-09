@@ -172,7 +172,6 @@
   <string name="quran_ayah_details">%1$s - Aya %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Sourate %1$s</string>
   <string name="sura_ayah_notification_str">Sourate %1$s, Aya %2$d</string>
-  <string name="sura_ayah_sharing_str">Sourate %1$s: %2$d</string>
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Page %1$s, Juz\' %2$s</string>
   <string name="highlighting_database">Fichiers requis</string>
@@ -235,9 +234,6 @@
     <item>3 fois</item>
     <item>indéfiniment</item>
   </string-array>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">Aya copiée</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Étiqueter le favori</string>
@@ -308,4 +304,5 @@
   <string name="prefs_split_page_and_translation_title">Coran et traduction en mode dual</string>
   <string name="prefs_split_page_and_translation_summary">En mode double page avec traductions, la page du Coran et la traduction sont affichées.</string>
   <string name="about_quran_enc" translatable="false">Encyclopédie du Noble Coran (QuranEnc.com)</string>
+  <string name="search_key">Appuyez sur la touche de recherche pour rechercher une Aya</string>
 </resources>

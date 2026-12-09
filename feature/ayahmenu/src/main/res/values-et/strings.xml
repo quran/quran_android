@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Esita</string>
+  <string name="ayahmenu_translation">Tõlge</string>
+  <string name="ayahmenu_copy">Kopeeri</string>
+  <string name="ayahmenu_share">Jaga</string>
+  <string name="ayahmenu_share_link">Jaga linki</string>
+  <string name="ayahmenu_share_text">Jaga teksti</string>
+  <string name="ayahmenu_recite">Retsiteeri siit</string>
+  <string name="ayahmenu_back">Tagasi</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s on siin</string>
+  <string name="ayahmenu_reading_bookmark_move">Teisalda siia</string>
+  <string name="ayahmenu_reading_bookmark_set">Määra siia</string>
+  <string name="ayahmenu_reading_bookmark_clear">Eemalda</string>
+  <string name="ayahmenu_other_reading_bookmarks">Muud lugemismärgised</string>
+  <string name="ayahmenu_collections">Kogud</string>
+</resources>

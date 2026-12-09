@@ -106,7 +106,6 @@
   <string name="quran_ayah">Versículo %1$d</string>
   <string name="quran_sura_title">Capítulo %1$s</string>
   <string name="sura_ayah_notification_str">Capítulo %1$s, Versículo %2$d</string>
-  <string name="sura_ayah_sharing_str">Capítulo %1$s: %2$d</string>
   <string name="juz2_description">Yuz %1$s</string>
   <string name="page_description">Página %1$s, Yuz %2$s</string>
   <string name="highlighting_database">Archivos requeridos</string>
@@ -153,7 +152,6 @@
   <string name="playback_speed">Velocidad de reproducción:</string>
 
   <!-- long press -->
-  <string name="ayah_copied_popup">Versículo copiado</string>
   <!--bookmarks & tags contextual action bar-->
   <string name="tag_bookmark">Etiquetar Favorito</string>
   <string name="delete_tag">Borrar Etiqueta</string>
@@ -248,4 +246,5 @@
   <string name="notification_channel_download">Descargas del Corán</string>
   <string name="notification_channel_audio">Recitación del Corán</string>
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Yuz\' %3$s</string>
+  <string name="search_key">Pulse la tecla de búsqueda para buscar un versículo</string>
 </resources>

@@ -11,7 +11,8 @@ import androidx.fragment.app.Fragment
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.selection.AyahSelection
-import com.quran.labs.androidquran.common.QuranAyahInfo
+import com.quran.data.model.selection.SelectionIndicator.SelectedPointPosition
+import com.quran.data.model.selection.selectionIndicator
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.presenter.quran.ayahtracker.AyahTrackerItem
 import com.quran.labs.androidquran.presenter.quran.ayahtracker.AyahTrackerPresenter
@@ -27,6 +28,7 @@ import com.quran.labs.androidquran.ui.util.PageController
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.view.QuranTranslationPageLayout
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.reading.common.ReadingEventPresenter
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.MainScope
@@ -131,7 +133,7 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
 
   override fun setVerses(
     page: Int,
-    translations: Array<LocalTranslation>,
+    translations: List<LocalTranslation>,
     verses: List<QuranAyahInfo>
   ) {
     translationView.setVerses(quranDisplayData, translations, verses)
@@ -163,17 +165,8 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
 
   override fun handleRetryClicked() {}
   override fun onScrollChanged(y: Float) {
-    if (isVisible) {
-      val ayahSelection = readingEventPresenter.currentAyahSelection()
-      if (ayahSelection is AyahSelection.Ayah) {
-        val (suraAyah) = ayahSelection
-        readingEventPresenter.onAyahSelection(
-          AyahSelection.Ayah(
-            suraAyah,
-            translationView.getToolbarPosition(suraAyah.sura, suraAyah.ayah)
-          )
-        )
-      }
+    if (isVisible && readingEventPresenter.currentAyahSelection().selectionIndicator() is SelectedPointPosition) {
+      endAyahMode()
     }
   }
 

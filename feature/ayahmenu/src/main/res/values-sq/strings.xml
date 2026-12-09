@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Dëgjo</string>
+  <string name="ayahmenu_translation">Përkthim</string>
+  <string name="ayahmenu_copy">Kopjo</string>
+  <string name="ayahmenu_share">Ndaj</string>
+  <string name="ayahmenu_share_link">Ndaj lidhjen</string>
+  <string name="ayahmenu_share_text">Ndaj tekstin</string>
+  <string name="ayahmenu_recite">Recito që këtu</string>
+  <string name="ayahmenu_back">Prapa</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s është këtu</string>
+  <string name="ayahmenu_reading_bookmark_move">Zhvendose këtu</string>
+  <string name="ayahmenu_reading_bookmark_set">Vendose këtu</string>
+  <string name="ayahmenu_reading_bookmark_clear">Hiq</string>
+  <string name="ayahmenu_other_reading_bookmarks">Shënues të tjerë leximi</string>
+  <string name="ayahmenu_collections">Koleksionet</string>
+</resources>

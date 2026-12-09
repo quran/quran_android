@@ -272,7 +272,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Surah %1$s</string>
   <string name="sura_ayah_notification_str">Surah %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Surah %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="manzil_description">Manzil %1$s</string>
@@ -345,9 +344,6 @@
 
   <string name="playback_prompt_title">Start playback from:</string>
   <string name="starting_page_label">Beginning of Page</string>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Copied</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Bookmark</string>
@@ -435,4 +431,5 @@
   <string name="notification_channel_download">Quran Downloads</string>
   <string name="notification_channel_audio">Quran Recitation</string>
   <string name="tag_save_error">Unable to rename this collection. It may no longer be available.</string>
+  <string name="search_key">Press the search key to look up a verse</string>
 </resources>

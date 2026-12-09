@@ -2,6 +2,7 @@ package com.quran.mobile.feature.ayahbookmark
 
 import android.content.Context
 import android.widget.FrameLayout
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,7 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberStandardBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -98,10 +99,7 @@ class AyahBookmarkWrapper(
     val state by stateFlow.collectAsState()
 
     val scaffoldState = rememberBottomSheetScaffoldState(
-      bottomSheetState = rememberStandardBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        skipHiddenState = false
-      )
+      bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     )
     val hasOpened = remember { mutableStateOf(false) }
     val peekHeight = (LocalConfiguration.current.screenHeightDp / 2).dp
@@ -122,8 +120,9 @@ class AyahBookmarkWrapper(
     }
 
     // fires once for either dismiss path above, or the user swiping the sheet away directly
-    LaunchedEffect(hasOpened.value, scaffoldState.bottomSheetState.currentValue) {
-      if (hasOpened.value && scaffoldState.bottomSheetState.currentValue == SheetValue.Hidden) {
+    val canClose = hasOpened.value || state.isDismissed
+    LaunchedEffect(canClose, scaffoldState.bottomSheetState.currentValue) {
+      if (canClose && scaffoldState.bottomSheetState.currentValue == SheetValue.Hidden) {
         if (!state.isDismissed) {
           // this is an auto-save sheet - a swipe-to-dismiss still needs to persist
           // pending changes, same as tapping Done would
@@ -132,6 +131,8 @@ class AyahBookmarkWrapper(
         notifyDismissed(state)
       }
     }
+
+    BackHandler(enabled = !state.isDismissed) { state.eventSink(AyahBookmarkEvent.Done) }
 
     Box(
       modifier = Modifier

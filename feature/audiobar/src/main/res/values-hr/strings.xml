@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Opcije zvuka</string>
+  <string name="audio_play">Reproduciraj</string>
+  <string name="audio_pause">Pauza</string>
+  <string name="audio_stop">Zaustavi</string>
+  <string name="audio_previous_ayah">Prethodni ajet</string>
+  <string name="audio_next_ayah">Sljedeći ajet</string>
+  <string name="audio_repeat">Ponovi</string>
+  <string name="audio_playback_speed">Brzina reprodukcije</string>
+  <string name="audio_recite">Uči</string>
+  <string name="audio_stop_reciting">Prestani učiti</string>
+  <string name="audio_toggle_verses">Prikaži ili sakrij ajete</string>
+  <string name="audio_end_recitation">Završi sesiju učenja</string>
+  <string name="audio_recitation_transcript">Transkript</string>
+</resources>

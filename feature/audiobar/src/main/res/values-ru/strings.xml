@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Настройки аудио</string>
+  <string name="audio_play">Воспроизвести</string>
+  <string name="audio_pause">Пауза</string>
+  <string name="audio_stop">Остановить</string>
+  <string name="audio_previous_ayah">Предыдущий аят</string>
+  <string name="audio_next_ayah">Следующий аят</string>
+  <string name="audio_repeat">Повтор</string>
+  <string name="audio_playback_speed">Скорость воспроизведения</string>
+  <string name="audio_recite">Читать</string>
+  <string name="audio_stop_reciting">Остановить чтение</string>
+  <string name="audio_toggle_verses">Показать или скрыть аяты</string>
+  <string name="audio_end_recitation">Завершить сеанс чтения</string>
+  <string name="audio_recitation_transcript">Расшифровка</string>
+</resources>

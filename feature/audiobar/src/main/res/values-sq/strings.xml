@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Opsionet e audios</string>
+  <string name="audio_play">Luaj</string>
+  <string name="audio_pause">Pauzë</string>
+  <string name="audio_stop">Ndalo</string>
+  <string name="audio_previous_ayah">Ajeti i mëparshëm</string>
+  <string name="audio_next_ayah">Ajeti tjetër</string>
+  <string name="audio_repeat">Përsërit</string>
+  <string name="audio_playback_speed">Shpejtësia e luajtjes</string>
+  <string name="audio_recite">Recito</string>
+  <string name="audio_stop_reciting">Ndalo recitimin</string>
+  <string name="audio_toggle_verses">Shfaq ose fshih ajetet</string>
+  <string name="audio_end_recitation">Përfundo seancën e recitimit</string>
+  <string name="audio_recitation_transcript">Transkript</string>
+</resources>

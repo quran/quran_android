@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Параметри аудіо</string>
+  <string name="audio_play">Відтворити</string>
+  <string name="audio_pause">Пауза</string>
+  <string name="audio_stop">Зупинити</string>
+  <string name="audio_previous_ayah">Попередній аят</string>
+  <string name="audio_next_ayah">Наступний аят</string>
+  <string name="audio_repeat">Повтор</string>
+  <string name="audio_playback_speed">Швидкість відтворення</string>
+  <string name="audio_recite">Читати</string>
+  <string name="audio_stop_reciting">Припинити читання</string>
+  <string name="audio_toggle_verses">Показати або приховати аяти</string>
+  <string name="audio_end_recitation">Завершити сеанс читання</string>
+  <string name="audio_recitation_transcript">Розшифровка</string>
+</resources>

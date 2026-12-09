@@ -205,7 +205,6 @@
   <string name="quran_ayah_details">%1$s - ajet %2$s, džuz %3$s</string>
   <string name="quran_sura_title">Sura %1$s</string>
   <string name="sura_ayah_notification_str">Sura %1$s, %2$d. ajet</string>
-  <string name="sura_ayah_sharing_str">Sura %1$s: %2$d</string>
 
   <string name="juz2_description">Džuz %1$s</string>
   <string name="page_description">Stranica %1$s, Džuz %2$s</string>
@@ -275,9 +274,6 @@
   <string name="playback_prompt_title">Pokrenite reprodukciju od:</string>
   <string name="starting_page_label">Početak stranice</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ajet kopiran</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Označi zabelešku</string>
   <string name="delete_tag">Izbriši oznaku</string>
@@ -331,4 +327,5 @@
   <string name="prefs_category_dual_screen">Željene postavke dvojne stranice</string>
   <string name="prefs_split_page_and_translation_title">Kuran i prevod u dual modu</string>
   <string name="prefs_split_page_and_translation_summary">U režimu dvojne stranice sa prevodima, prikazana je Stranica Kurana i prevod</string>
+  <string name="search_key">Pritisnite tipku za pretragu da potražite ajet</string>
 </resources>

@@ -1,0 +1,128 @@
+package com.quran.mobile.feature.ayahmenu.presenter
+
+import android.app.Activity
+import com.quran.data.core.ReadingBookmarkUpdater
+import com.quran.data.dao.BookmarksDao
+import com.quran.data.dao.HighlightsDao
+import com.quran.data.dao.ReadingBookmarksDao
+import com.quran.data.model.SuraAyah
+import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.ReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkTarget
+import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.data.model.bookmark.Tag
+import com.quran.data.model.collection.ReadingCollectionBookmarks
+import com.quran.data.model.highlight.Highlight
+import com.quran.data.model.highlight.HighlightColor
+import com.quran.data.source.QuranDataSource
+import com.quran.recitation.presenter.RecitationPresenter
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.update
+import kotlin.time.Instant
+
+internal class FakeHighlightsDao : HighlightsDao {
+  val highlights = MutableStateFlow<List<Highlight>>(emptyList())
+
+  override fun highlightsFlow() = highlights
+  override fun highlightsFlow(currentAyah: SuraAyah) = unused()
+
+  override suspend fun setHighlight(ayah: SuraAyah, color: HighlightColor) {
+    highlights.update { list ->
+      list.filterNot { it.suraAyah == ayah } + Highlight(ayah, color, Instant.DISTANT_PAST)
+    }
+  }
+
+  override suspend fun clearHighlight(ayah: SuraAyah) {
+    highlights.update { list -> list.filterNot { it.suraAyah == ayah } }
+  }
+}
+
+internal class FakeReadingBookmarksDao : ReadingBookmarksDao {
+  val bookmarks = MutableStateFlow<List<ReadingBookmark>>(emptyList())
+
+  override fun readingBookmarksFlow() = bookmarks
+  override suspend fun readingBookmarks() = bookmarks.value
+  override suspend fun setPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
+  override suspend fun setAyahReadingBookmark(slot: ReadingBookmarkType, suraAyah: SuraAyah) = unused()
+  override suspend fun clearReadingBookmark(slot: ReadingBookmarkType) = unused()
+  override suspend fun renameReadingBookmark(slot: ReadingBookmarkType, name: String?) = unused()
+  override suspend fun isPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
+  override suspend fun togglePageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
+  override suspend fun updateReadingBookmarks(
+    ayah: SuraAyah,
+    added: List<ReadingBookmark>,
+    removed: List<ReadingBookmark>
+  ) = unused()
+}
+
+internal class FakeBookmarksDao : BookmarksDao {
+  val collections = MutableStateFlow<List<ReadingCollectionBookmarks>?>(emptyList())
+  override val changes = emptyFlow<Unit>()
+
+  override fun collectionsWithBookmarksFlow() = collections.filterNotNull()
+  override suspend fun bookmarks(sortOrder: Int) = unused()
+  override fun bookmarksFlow(sortOrder: Int) = unused()
+  override fun bookmarksForPage(page: Int) = unused()
+  override suspend fun addCollection(name: String) = unused()
+  override suspend fun tags() = unused()
+  override fun tagsFlow() = unused()
+  override suspend fun addTag(name: String) = unused()
+  override suspend fun updateTag(tag: Tag) = unused()
+  override suspend fun removeTags(tags: List<Tag>) = unused()
+  override suspend fun getBookmarkTagIds(bookmarkId: String) = unused()
+  override suspend fun updateBookmarkTags(
+    bookmarkIds: Array<String>,
+    tagIds: Set<String>,
+    deleteNonTagged: Boolean
+  ) = unused()
+  override suspend fun removeBookmarkFromTag(bookmark: Bookmark, tagId: String) = unused()
+  override suspend fun removeBookmarks(bookmarks: List<Bookmark>) = unused()
+  override suspend fun deleteAyahBookmark(suraAyah: SuraAyah) = unused()
+  override suspend fun isSuraAyahBookmarked(suraAyah: SuraAyah) = unused()
+  override suspend fun replaceAyahBookmarkCollections(suraAyah: SuraAyah, collectionIds: Set<String>) = unused()
+}
+
+internal class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
+  val placements = mutableListOf<Pair<ReadingBookmarkType, ReadingBookmarkTarget>>()
+  val clears = mutableListOf<ReadingBookmarkType>()
+
+  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget) {
+    placements += slot to target
+  }
+
+  override fun clearReadingBookmark(slot: ReadingBookmarkType) {
+    clears += slot
+  }
+}
+
+internal class FakeRecitationPresenter : RecitationPresenter {
+  val enabled = MutableStateFlow(false)
+
+  override fun isRecitationEnabledFlow() = enabled
+  override fun isRecitationEnabled() = unused()
+  override fun bind(what: Activity) = unused()
+  override fun unbind(what: Activity) = unused()
+  override fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) = unused()
+  override fun startOrStopRecitation(startAyah: () -> SuraAyah, showModeSelection: Boolean) = unused()
+  override fun endSession() = unused()
+}
+
+internal object FakeQuranDataSource : QuranDataSource {
+  override val numberOfPages = 1
+  override val pageForSuraArray = intArrayOf(1)
+  override val suraForPageArray = intArrayOf(1)
+  override val ayahForPageArray = intArrayOf(1)
+  override val pageForJuzArray = intArrayOf(1)
+  override val juzDisplayPageArrayOverride = emptyMap<Int, Int>()
+  override val numberOfAyahsForSuraArray = intArrayOf(7)
+  override val isMakkiBySuraArray = booleanArrayOf(true)
+  override val quarterStartByPage = intArrayOf(1)
+  override val quartersArray = arrayOf(SuraAyah(1, 1))
+  override val manzilPageArray = arrayOf(1)
+  override val haveSidelines = false
+  override val pagesToSkip = 0
+}
+
+private fun unused(): Nothing = error("Unexpected call")

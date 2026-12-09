@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Audio sozlamalari</string>
+  <string name="audio_play">Chalish</string>
+  <string name="audio_pause">Pauza</string>
+  <string name="audio_stop">Toʻxtatish</string>
+  <string name="audio_previous_ayah">Oldingi oyat</string>
+  <string name="audio_next_ayah">Keyingi oyat</string>
+  <string name="audio_repeat">Takrorlash</string>
+  <string name="audio_playback_speed">Ijro tezligi</string>
+  <string name="audio_recite">Tilovat qilish</string>
+  <string name="audio_stop_reciting">Tilovatni toʻxtatish</string>
+  <string name="audio_toggle_verses">Oyatlarni koʻrsatish yoki yashirish</string>
+  <string name="audio_end_recitation">Tilovat seansini yakunlash</string>
+  <string name="audio_recitation_transcript">Tilovat matni</string>
+</resources>

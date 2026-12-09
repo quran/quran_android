@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">گزینه‌های صوتی</string>
+  <string name="audio_play">پخش</string>
+  <string name="audio_pause">مکث</string>
+  <string name="audio_stop">توقف</string>
+  <string name="audio_previous_ayah">آیه قبلی</string>
+  <string name="audio_next_ayah">آیه بعدی</string>
+  <string name="audio_repeat">تکرار</string>
+  <string name="audio_playback_speed">سرعت پخش</string>
+  <string name="audio_recite">تلاوت</string>
+  <string name="audio_stop_reciting">توقف تلاوت</string>
+  <string name="audio_toggle_verses">نمایش یا پنهان کردن آیات</string>
+  <string name="audio_end_recitation">پایان جلسه تلاوت</string>
+  <string name="audio_recitation_transcript">متن تلاوت</string>
+</resources>

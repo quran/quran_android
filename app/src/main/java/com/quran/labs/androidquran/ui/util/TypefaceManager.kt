@@ -2,7 +2,9 @@ package com.quran.labs.androidquran.ui.util
 
 import android.content.Context
 import android.graphics.Typeface
+import androidx.core.content.res.ResourcesCompat
 import com.quran.labs.androidquran.data.QuranFileConstants
+import com.quran.mobile.feature.translation.R
 
 object TypefaceManager {
 
@@ -12,7 +14,6 @@ object TypefaceManager {
   const val TYPE_UTHMANIC_QALOON = 4
 
   private var typeface: Typeface? = null
-  private var arabicTafseerTypeface: Typeface? = null
   private var arabicHeaderFooterTypeface: Typeface? = null
   private var dyslexicTypeface: Typeface? = null
 
@@ -32,11 +33,7 @@ object TypefaceManager {
   }
 
   fun getTafseerTypeface(context: Context): Typeface {
-    return arabicTafseerTypeface ?: run {
-      val instance = Typeface.createFromAsset(context.assets, "kitab.ttf")
-      arabicTafseerTypeface = instance
-      instance
-    }
+    return requireNotNull(ResourcesCompat.getFont(context, R.font.kitab))
   }
 
   fun getDyslexicTypeface(context: Context): Typeface {

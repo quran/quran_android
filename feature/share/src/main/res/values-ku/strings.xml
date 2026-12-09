@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sura_ayah_sharing_str">سورەتی %1$s: %2$d</string>
+  <string name="ayah_copied_popup">ئایەت لەبەریگیراوە</string>
+  <string name="share_ayah">ناردنی ئایەت</string>
+  <string name="share_ayah_text">ناردنی دەقی ئایەت</string>
+</resources>

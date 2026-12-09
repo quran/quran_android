@@ -294,7 +294,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Soera %1$s</string>
   <string name="sura_ayah_notification_str">Soera %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Soera %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Pagina %1$s, Juz\' %2$s</string>
@@ -368,9 +367,6 @@
   <string name="playback_prompt_title">Begin met afspelen vanaf:</string>
   <string name="starting_page_label">Begin van Pagina</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Gekopieerd</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Bladwijzer</string>
   <string name="delete_tag">Verwijder Tag</string>
@@ -425,4 +421,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Koran Downloads</string>
   <string name="notification_channel_audio">Koran Recitaties</string>
+  <string name="search_key">Druk op de zoek-toets om een vers te zoeken.</string>
 </resources>

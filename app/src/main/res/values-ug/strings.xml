@@ -171,7 +171,6 @@
   <string name="quran_ayah_details">%1$s-ئايەت %2$s، %3$s-پارە</string>
   <string name="quran_sura_title">سۈرە %1$s</string>
   <string name="sura_ayah_notification_str">سۈرە %1$s، %2$d-ئايەت</string>
-  <string name="sura_ayah_sharing_str">سۈرە %1$s: %2$d</string>
 
   <string name="juz2_description">%1$s -پارە</string>
   <string name="manzil_description">مەنزىل  %1$s</string>
@@ -218,9 +217,6 @@
     <item quantity="one">%s سۈرە</item>
     <item quantity="other">%s سۈرە</item>
   </plurals>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">ئايەت كۆچۈرۈلدى</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">خەتكۈچكە بەلگە قوش</string>
@@ -286,4 +282,5 @@
   <string name="play_restrict_range">پەقەت يۇقىرىدىكى ئايەتلەرنىلا ئاڭلاڭ</string>
   <string name="play_verses_range">بىر يۈرۈش ئايەتلەرنى ئاڭلاڭ:</string>
   <string name="play_each_verse">ھەر بىر ئايەتنى ئاڭلاڭ:</string>
+  <string name="search_key">ئىزدە كۇنۇپكىسى بېسىلسا سۈرە ئىزدەيدۇ</string>
 </resources>

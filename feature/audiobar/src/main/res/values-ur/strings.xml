@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">آڈیو کے اختیارات</string>
+  <string name="audio_play">چلائیں</string>
+  <string name="audio_pause">وقفہ</string>
+  <string name="audio_stop">روکیں</string>
+  <string name="audio_previous_ayah">پچھلی آیت</string>
+  <string name="audio_next_ayah">اگلی آیت</string>
+  <string name="audio_repeat">دہرائیں</string>
+  <string name="audio_playback_speed">پلے بیک کی رفتار</string>
+  <string name="audio_recite">تلاوت کریں</string>
+  <string name="audio_stop_reciting">تلاوت روکیں</string>
+  <string name="audio_toggle_verses">آیات دکھائیں یا چھپائیں</string>
+  <string name="audio_end_recitation">تلاوت کا سیشن ختم کریں</string>
+  <string name="audio_recitation_transcript">متن</string>
+</resources>

@@ -19,7 +19,7 @@ plugins {
 val useFirebase = !project.hasProperty("disableFirebase")
 val oauthProperties = Properties().apply {
   // Optional local sync config. Android OAuth uses PKCE, so client secrets are intentionally unsupported.
-  val oauthPropertiesFile = rootProject.file("oauth.properties")
+  val oauthPropertiesFile = isolated.rootProject.projectDirectory.file("oauth.properties").asFile
   if (oauthPropertiesFile.exists()) {
     oauthPropertiesFile.inputStream().use(::load)
   }
@@ -227,7 +227,6 @@ dependencies {
   implementation(project(":common:reading"))
   implementation(project(":common:recitation"))
   implementation(project(":common:search"))
-  implementation(project(":common:toolbar"))
   implementation(project(":common:translation"))
   implementation(project(":common:upgrade"))
   implementation(project(":common:ui:core"))
@@ -235,10 +234,13 @@ dependencies {
   implementation(project(":feature:audio"))
   implementation(project(":feature:audiobar"))
   implementation(project(":feature:ayahbookmark"))
+  implementation(project(":feature:ayahmenu"))
   implementation(project(":feature:pagetheme"))
   implementation(project(":feature:downloadmanager"))
   implementation(project(":feature:qarilist"))
+  implementation(project(":feature:share"))
   implementation(project(":feature:sync"))
+  implementation(project(":feature:translation"))
 
   // android auto support
   implementation(project(":feature:autoquran"))
@@ -262,6 +264,7 @@ dependencies {
 
   // compose
   implementation(libs.compose.foundation)
+  implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.compose.material3)
   implementation(libs.compose.ui)
   implementation(libs.compose.ui.tooling.preview)
@@ -305,6 +308,7 @@ dependencies {
   testImplementation(libs.espresso.intents)
   testImplementation(libs.turbine)
   testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.kotlinx.collections.immutable)
   testImplementation(libs.sqldelight.sqlite.driver)
   testImplementation(libs.sqldelight.primitive.adapters)
   testImplementation(libs.quran.mobile.sync)

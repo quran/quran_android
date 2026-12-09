@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Opțiuni audio</string>
+  <string name="audio_play">Redare</string>
+  <string name="audio_pause">Pauză</string>
+  <string name="audio_stop">Oprire</string>
+  <string name="audio_previous_ayah">Ayah anterioară</string>
+  <string name="audio_next_ayah">Ayah următoare</string>
+  <string name="audio_repeat">Repetare</string>
+  <string name="audio_playback_speed">Viteză de redare</string>
+  <string name="audio_recite">Recită</string>
+  <string name="audio_stop_reciting">Oprește recitarea</string>
+  <string name="audio_toggle_verses">Afișează sau ascunde versetele</string>
+  <string name="audio_end_recitation">Încheie sesiunea de recitare</string>
+  <string name="audio_recitation_transcript">Transcriere</string>
+</resources>

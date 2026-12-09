@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">ตัวเลือกเสียง</string>
+  <string name="audio_play">เล่น</string>
+  <string name="audio_pause">หยุดชั่วคราว</string>
+  <string name="audio_stop">หยุด</string>
+  <string name="audio_previous_ayah">อายะฮ์ก่อนหน้า</string>
+  <string name="audio_next_ayah">อายะฮ์ถัดไป</string>
+  <string name="audio_repeat">เล่นซ้ำ</string>
+  <string name="audio_playback_speed">ความเร็วในการเล่น</string>
+  <string name="audio_recite">อ่าน</string>
+  <string name="audio_stop_reciting">หยุดอ่าน</string>
+  <string name="audio_toggle_verses">แสดงหรือซ่อนอายะฮ์</string>
+  <string name="audio_end_recitation">สิ้นสุดเซสชันการอ่าน</string>
+  <string name="audio_recitation_transcript">ข้อความถอดเสียง</string>
+</resources>
