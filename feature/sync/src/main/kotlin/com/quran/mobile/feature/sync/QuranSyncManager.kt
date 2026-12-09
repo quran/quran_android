@@ -24,6 +24,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -74,7 +75,11 @@ class QuranSyncManager(
     syncPreferences.getBoolean(KEY_DISMISSED_BOOKMARKS_SIGN_IN_CARD, false)
   )
 
+  private val syncNowInProgressState = MutableStateFlow(false)
+
   internal val quranDataService = graph.quranDataService
+
+  val syncNowInProgress: StateFlow<Boolean> = syncNowInProgressState.asStateFlow()
 
   val isConfigured: Boolean
     get() = graph.authService.isAuthenticationConfigured
@@ -232,6 +237,23 @@ class QuranSyncManager(
    */
   fun triggerSync() {
     graph.quranDataService.triggerSync(immediately = true)
+  }
+
+  fun syncNow() {
+    if (syncNowInProgressState.compareAndSet(expect = false, update = true)) {
+      authActionScope.launch {
+        try {
+          val result = graph.quranDataService.syncNow()
+          Timber.d("Sync now finished: %s", result)
+        } catch (exception: CancellationException) {
+          throw exception
+        } catch (exception: Exception) {
+          Timber.w("Sync now failed (%s)", exception.javaClass.simpleName)
+        } finally {
+          syncNowInProgressState.value = false
+        }
+      }
+    }
   }
 
   fun startForegroundSync() {
