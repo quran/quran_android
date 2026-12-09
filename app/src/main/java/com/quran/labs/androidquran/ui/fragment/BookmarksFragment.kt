@@ -39,6 +39,7 @@ import com.quran.mobile.feature.sync.BookmarksSignInCard
 import com.quran.mobile.feature.sync.QuranSyncActivity
 import com.quran.mobile.feature.sync.QuranSyncManager
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class BookmarksFragment : Fragment(), QuranTouchListener {
@@ -84,7 +85,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
     val bookmarksSwipeRefresh = view.findViewById<SwipeRefreshLayout>(R.id.bookmarks_swipe_refresh)
     this.bookmarksSwipeRefresh = bookmarksSwipeRefresh
     bookmarksSwipeRefresh.setOnRefreshListener { onRefreshBookmarks() }
-    updatePullToRefreshEnabled(syncManager.canTriggerSync)
+    updatePullToRefresh(syncManager.canTriggerSync, syncManager.syncNowInProgress.value)
 
     val recyclerView = view.findViewById<RecyclerView>(R.id.recycler_view)
     recyclerView.setLayoutManager(LinearLayoutManager(context))
@@ -123,8 +124,12 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
     }
     viewLifecycleOwner.lifecycleScope.launch {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-        syncManager.canTriggerSyncFlow.collect { canTriggerSync ->
-          updatePullToRefreshEnabled(canTriggerSync)
+        combine(
+          syncManager.canTriggerSyncFlow,
+          syncManager.syncNowInProgress,
+          ::Pair
+        ).collect { (canTriggerSync, isSyncing) ->
+          updatePullToRefresh(canTriggerSync, isSyncing)
         }
       }
     }
@@ -154,16 +159,16 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
 
   private fun onRefreshBookmarks() {
     if (syncManager.canTriggerSync) {
-      syncManager.triggerSync()
-    }
-    bookmarksSwipeRefresh?.isRefreshing = false
-  }
-
-  private fun updatePullToRefreshEnabled(isEnabled: Boolean) {
-    bookmarksSwipeRefresh?.isEnabled = isEnabled
-    if (!isEnabled) {
+      syncManager.syncNow()
+    } else {
       bookmarksSwipeRefresh?.isRefreshing = false
     }
+  }
+
+  // also overrides the restored spinner state
+  private fun updatePullToRefresh(canTriggerSync: Boolean, isSyncing: Boolean) {
+    bookmarksSwipeRefresh?.isEnabled = canTriggerSync
+    bookmarksSwipeRefresh?.isRefreshing = canTriggerSync && isSyncing
   }
 
   override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
