@@ -190,7 +190,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private var isDualPages = false
   private var promptedForExtraDownload = false
   private var isFoldableDeviceOpenAndVertical = false
-
+  private var isPendingInitialOrientationLock = false
+  private var preOrientationLockSavedState: Bundle? = null
+    
   private var bookmarksMenuItem: MenuItem? = null
   private var isCurrentPageReadingBookmarked = false
   private var readingBookmarkToastView: View? = null
@@ -206,7 +208,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     if (key in PAGE_COLOR_PREFERENCES) {
       refreshQuranPages()
     }
-    if (key == Constants.PREF_LOCK_ORIENTATION || key == Constants.PREF_LANDSCAPE_ORIENTATION) {
+    if (key == null ||
+        key == Constants.PREF_LOCK_ORIENTATION || 
+        key == Constants.PREF_LANDSCAPE_ORIENTATION
+      ) {
       applyOrientationLock()
     }
   }
@@ -298,7 +303,20 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
     // Apply the orientation before inflating the Quran reader UI to avoid showing
     // a frame in the previous orientation.
-    applyOrientationLock()
+    val targetOrientation = applyOrientationLock()
+    val treatAsInitialLaunch = savedInstanceState == null ||
+      savedInstanceState.getBoolean(LAST_PENDING_INITIAL_ORIENTATION_LOCK, false)
+    val isOrientationChangePending = !isInMultiWindowMode &&
+      OrientationLockUtils.isOrientationChangePending(
+        targetOrientation = targetOrientation,
+        currentOrientation = resources.configuration.orientation
+      )
+    isPendingInitialOrientationLock = treatAsInitialLaunch && isOrientationChangePending
+    preOrientationLockSavedState = if (!treatAsInitialLaunch && isOrientationChangePending) {
+      savedInstanceState?.let(::copyReaderSavedState)
+    } else {
+      null
+    }
 
     isFoldableDeviceOpenAndVertical =
       savedInstanceState?.getBoolean(LAST_FOLDING_STATE, isFoldableDeviceOpenAndVertical)
@@ -339,7 +357,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       isAppearanceLightNavigationBars = lightStatusBar
     }
     registerBackPressedCallbacks()
-    initialize(savedInstanceState)
+    initialize(savedInstanceState, treatAsInitialLaunch)
     requestPermissionLauncher =
       registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean? ->
         audioPresenter.onPostNotificationsPermissionResponse(
@@ -356,7 +374,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   }
 
-  private fun applyOrientationLock() {
+  private fun applyOrientationLock(): Int {
     val targetOrientation = OrientationLockUtils.getRequestedOrientation(
       quranSettings.isLockOrientation,
       quranSettings.isLandscapeOrientation,
@@ -364,6 +382,38 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     )
     if (requestedOrientation != targetOrientation) {
       requestedOrientation = targetOrientation
+    }
+    return targetOrientation
+  }
+
+  private fun clearPendingOrientationLockState() {
+    isPendingInitialOrientationLock = false
+    preOrientationLockSavedState = null
+  }
+  
+  private fun copyReaderSavedState(source: Bundle): Bundle {
+    return Bundle().apply {
+      if (source.containsKey(LAST_READ_PAGE)) {
+        putInt(LAST_READ_PAGE, source.getInt(LAST_READ_PAGE))
+      }
+      source.getString(LAST_READING_SESSION_ID)?.let {
+        putString(LAST_READING_SESSION_ID, it)
+      }
+      if (source.containsKey(LAST_READING_MODE_IS_TRANSLATION)) {
+        putBoolean(
+          LAST_READING_MODE_IS_TRANSLATION,
+          source.getBoolean(LAST_READING_MODE_IS_TRANSLATION)
+        )
+      }
+      if (source.containsKey(LAST_ACTIONBAR_STATE)) {
+        putBoolean(LAST_ACTIONBAR_STATE, source.getBoolean(LAST_ACTIONBAR_STATE))
+      }
+      if (source.containsKey(LAST_WAS_DUAL_PAGES)) {
+        putBoolean(LAST_WAS_DUAL_PAGES, source.getBoolean(LAST_WAS_DUAL_PAGES))
+      }
+      if (source.containsKey(LAST_FOLDING_STATE)) {
+        putBoolean(LAST_FOLDING_STATE, source.getBoolean(LAST_FOLDING_STATE))
+      }
     }
   }
 
@@ -402,7 +452,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
   }
 
-  private fun initialize(savedInstanceState: Bundle?) {
+  private fun initialize(savedInstanceState: Bundle?, treatAsInitialLaunch: Boolean) {
     var shouldAdjustPageNumber = false
     isDualPages = QuranUtils.isDualPages(this, quranScreenInfo, isFoldableDeviceOpenAndVertical)
     isSplitScreen = quranSettings.isQuranSplitWithTranslation
@@ -432,7 +482,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
     var page = -1
     isActionBarHidden = true
-    if (savedInstanceState != null) {
+    if (savedInstanceState != null && !treatAsInitialLaunch) {
       Timber.d("non-null saved instance state!")
       page = savedInstanceState.getInt(LAST_READ_PAGE, -1)
       recentPagePresenter.restoreSessionId(savedInstanceState.getString(LAST_READING_SESSION_ID))
@@ -444,6 +494,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       val lastWasDualPages = savedInstanceState.getBoolean(LAST_WAS_DUAL_PAGES, isDualPages)
       shouldAdjustPageNumber = (lastWasDualPages != isDualPages)
     } else {
+      if (savedInstanceState != null) {
+        recentPagePresenter.restoreSessionId(savedInstanceState.getString(LAST_READING_SESSION_ID))
+      }
       val intent = intent
       val extras = intent.extras
       if (extras != null) {
@@ -517,6 +570,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
     val onPageChangeListener: OnPageChangeListener = object : OnPageChangeListener {
       override fun onPageScrollStateChanged(state: Int) {
+        if (state == ViewPager.SCROLL_STATE_DRAGGING) {
+          clearPendingOrientationLockState()
+        }
       }
 
       override fun onPageScrolled(
@@ -593,7 +649,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     // just got created, need to reconnect to service
     shouldReconnect = true
 
-    quranEventLogger.logAnalytics(isDualPages, showingTranslation, isSplitScreen)
+    if (!isPendingInitialOrientationLock && preOrientationLockSavedState == null) {
+      quranEventLogger.logAnalytics(isDualPages, showingTranslation, isSplitScreen)
+    }
 
     // Setup recitation (if enabled)
     pagerActivityRecitationPresenter.bind(
@@ -853,7 +911,19 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     refreshQuranPages()
 
     audioPresenter.bind(this)
-    recentPagePresenter.bind(currentPageFlow)
+    if (isPendingInitialOrientationLock || preOrientationLockSavedState != null) {
+      foregroundDisposable.add(
+        Completable.timer(250, TimeUnit.MILLISECONDS)
+          .observeOn(AndroidSchedulers.mainThread())
+          .subscribe {
+            if (canShowUi()) {
+              recentPagePresenter.bind(currentPageFlow)
+            }
+          }
+      )
+    } else {
+      recentPagePresenter.bind(currentPageFlow)
+    }
     readingBookmarkPresenter.bind(currentPageFlow, this)
 
     if (shouldReconnect) {
@@ -1007,6 +1077,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   public override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
+    clearPendingOrientationLockState()
 
     val extras = intent.extras
     if (extras != null) {
@@ -1099,13 +1170,21 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   public override fun onSaveInstanceState(state: Bundle) {
-    val lastPage = quranInfo.getPageFromPosition(viewPager.currentItem, isDualPageVisible)
-    state.putInt(LAST_READ_PAGE, lastPage)
-    state.putString(LAST_READING_SESSION_ID, recentPagePresenter.sessionId)
-    state.putBoolean(LAST_READING_MODE_IS_TRANSLATION, showingTranslation)
-    state.putBoolean(LAST_ACTIONBAR_STATE, isActionBarHidden)
-    state.putBoolean(LAST_WAS_DUAL_PAGES, isDualPages)
-    state.putBoolean(LAST_FOLDING_STATE, isFoldableDeviceOpenAndVertical)
+    val preservedState = preOrientationLockSavedState
+    if (isChangingConfigurations && preservedState != null) {
+      state.putAll(preservedState)
+    } else {
+      val lastPage = quranInfo.getPageFromPosition(viewPager.currentItem, isDualPageVisible)
+      state.putInt(LAST_READ_PAGE, lastPage)
+      state.putString(LAST_READING_SESSION_ID, recentPagePresenter.sessionId)
+      state.putBoolean(LAST_READING_MODE_IS_TRANSLATION, showingTranslation)
+      state.putBoolean(LAST_ACTIONBAR_STATE, isActionBarHidden)
+      state.putBoolean(LAST_WAS_DUAL_PAGES, isDualPages)
+      state.putBoolean(LAST_FOLDING_STATE, isFoldableDeviceOpenAndVertical)
+      if (isChangingConfigurations && isPendingInitialOrientationLock) {
+        state.putBoolean(LAST_PENDING_INITIAL_ORIENTATION_LOCK, true)
+      }
+    }
     super.onSaveInstanceState(state)
   }
 
@@ -1203,6 +1282,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private fun switchToQuran() {
+    clearPendingOrientationLockState()
     if (selectionStart != null) {
       endAyahMode()
     }
@@ -1220,6 +1300,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private fun switchToTranslation() {
+    clearPendingOrientationLockState()
     if (selectionStart != null) {
       endAyahMode()
     }
@@ -1964,6 +2045,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     private const val LAST_READING_MODE_IS_TRANSLATION = "LAST_READING_MODE_IS_TRANSLATION"
     private const val LAST_ACTIONBAR_STATE = "LAST_ACTIONBAR_STATE"
     private const val LAST_FOLDING_STATE = "LAST_FOLDING_STATE"
+    private const val LAST_PENDING_INITIAL_ORIENTATION_LOCK =
+      "LAST_PENDING_INITIAL_ORIENTATION_LOCK"
 
     const val EXTRA_JUMP_TO_TRANSLATION: String = "jumpToTranslation"
     const val EXTRA_HIGHLIGHT_SURA: String = "highlightSura"
