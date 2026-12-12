@@ -79,6 +79,7 @@ import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
@@ -101,6 +102,7 @@ class AudioService : Service(), Player.Listener {
 
   // are we playing an override file (basmalah/isti3atha)
   private var playerOverride = false
+  private var playingIsti3athaIntro = false
 
   // object representing the current playing request
   private var audioRequest: AudioRequest? = null
@@ -155,6 +157,7 @@ class AudioService : Service(), Player.Listener {
   private var currentWord: Int? = null
   private val compositeDisposable = CompositeDisposable()
   private lateinit var scope: CoroutineScope
+  private var timingLoadJob: Job? = null
 
   @Inject
   lateinit var quranInfo: QuranInfo
@@ -388,9 +391,10 @@ class AudioService : Service(), Player.Listener {
         Timber.d("audio request has changed...")
         player?.stop()
         state = State.Stopped
-        Timber.d("stop if playing...")
+        processPlayRequest(playIsti3athaIntro = updatedAudioRequest.playIsti3athaIntro)
+      } else {
+        processTogglePlaybackRequest()
       }
-      processTogglePlaybackRequest()
     } else if (ACTION_PLAY == action) {
       processPlayRequest()
     } else if (ACTION_PAUSE == action) {
@@ -444,6 +448,9 @@ class AudioService : Service(), Player.Listener {
   }
 
   private fun updateAudioPlayPosition() {
+    if (playingIsti3athaIntro) {
+      return
+    }
     if (DEBUG_TIMINGS) {
       Timber.d("updateAudioPlayPosition")
     }
@@ -610,7 +617,7 @@ class AudioService : Service(), Player.Listener {
     }
   }
 
-  private fun processPlayRequest() {
+  private fun processPlayRequest(playIsti3athaIntro: Boolean = false) {
     val localAudioRequest = audioRequest
     val localAudioQueue = audioQueue
     if (localAudioRequest == null || localAudioQueue == null) {
@@ -621,7 +628,10 @@ class AudioService : Service(), Player.Listener {
     // actually play the file
     if (State.Stopped == state) {
       // If we're stopped, just go ahead to the next file and start playing
-      playAudio(localAudioQueue.getCurrentSura() == 9 && localAudioQueue.getCurrentAyah() == 1)
+      playAudio(
+        playRepeatSeparator = localAudioQueue.getCurrentSura() == 9 && localAudioQueue.getCurrentAyah() == 1,
+        playIsti3athaIntro = playIsti3athaIntro
+      )
     } else if (State.Paused == state) {
       // If we're paused, just continue playback and restore the
       // 'foreground service' state.
@@ -657,6 +667,10 @@ class AudioService : Service(), Player.Listener {
   private fun processRewindRequest() {
     if (State.Playing == state || State.Paused == state) {
       setState(PlaybackStateCompat.STATE_REWINDING)
+      if (playingIsti3athaIntro) {
+        playAudio()
+        return
+      }
       val localPlayer = player ?: return
       val localAudioQueue = audioQueue ?: return
       val localAudioRequest = audioRequest ?: return
@@ -725,6 +739,9 @@ class AudioService : Service(), Player.Listener {
   }
 
   private fun processStopRequest(force: Boolean = false) {
+    val wasLoadingTimings = timingLoadJob?.isActive == true
+    timingLoadJob?.cancel()
+    timingLoadJob = null
     setState(PlaybackStateCompat.STATE_STOPPED)
     serviceHandler.removeMessages(MSG_UPDATE_AUDIO_POS)
     currentWord = null
@@ -732,7 +749,7 @@ class AudioService : Service(), Player.Listener {
       shouldStop = true
       relaxResources(releaseExoPlayer = false, stopForeground = true)
     }
-    if (force || State.Stopped != state) {
+    if (force || wasLoadingTimings || State.Stopped != state) {
       state = State.Stopped
       updateAudioPlaybackStatus()
 
@@ -873,9 +890,12 @@ class AudioService : Service(), Player.Listener {
   /**
    * Starts playing the next file.
    */
-  private fun playAudio(playRepeatSeparator: Boolean = false) {
+  private fun playAudio(playRepeatSeparator: Boolean = false, playIsti3athaIntro: Boolean = false) {
     if (isSetupAsForeground || setUpAsForeground()) {
+      timingLoadJob?.cancel()
+      val continuingAfterIntro = playingIsti3athaIntro && state != State.Stopped
       state = State.Stopped
+      playingIsti3athaIntro = playIsti3athaIntro
       relaxResources(releaseExoPlayer = false, stopForeground = false)
       playerOverride = false
       currentWord = null
@@ -885,9 +905,13 @@ class AudioService : Service(), Player.Listener {
       if (localAudioQueue != null && localAudioRequest != null) {
         val dbPath = localAudioRequest.audioPathInfo.gaplessDatabase
         if (localAudioRequest.isGapless() && dbPath != null) {
-          scope.launch {
-            val timings = updateGaplessData(dbPath, localAudioQueue.getCurrentSura())
-            playAudio(playRepeatSeparator, timings)
+          if (continuingAfterIntro) {
+            playAudio(playRepeatSeparator, gaplessSuraData)
+          } else {
+            timingLoadJob = scope.launch {
+              val timings = updateGaplessData(dbPath, localAudioQueue.getCurrentSura())
+              playAudio(playRepeatSeparator, timings)
+            }
           }
         } else {
           playAudio(playRepeatSeparator, null)
@@ -917,7 +941,9 @@ class AudioService : Service(), Player.Listener {
         }
       }
       var overrideResource = 0
-      if (playRepeatSeparator) {
+      if (playingIsti3athaIntro) {
+        overrideResource = R.raw.isti3atha
+      } else if (playRepeatSeparator) {
         val sura = localAudioQueue.getCurrentSura()
         val ayah = localAudioQueue.getCurrentAyah()
         if (sura != 9 && ayah > 1) {

@@ -118,6 +118,20 @@ class AudioPresenterTest {
   }
 
   @Test
+  fun `should default to no isti3atha intro for a mid sura start`() {
+    fakeAudioUtils.haveAllFilesResult = true
+    presenter.bind(fakeScreen)
+
+    presenter.play(
+      start = SuraAyah(2, 2), end = SuraAyah(2, 4), qari = testQariGapped,
+      verseRepeat = 0, rangeRepeat = 0, enforceRange = false,
+      playbackSpeed = 1.0f, shouldStream = false
+    )
+
+    assertThat(fakeScreen.handlePlaybackCalls.single()!!.playIsti3athaIntro).isFalse()
+  }
+
+  @Test
   fun `should stream when files are missing and streaming enabled`() {
     fakeAudioUtils.haveAllFilesResult = false
     presenter.bind(fakeScreen)
@@ -161,13 +175,14 @@ class AudioPresenterTest {
     presenter.play(
       start = reversedStart, end = reversedEnd, qari = testQariGapped,
       verseRepeat = 1, rangeRepeat = 1, enforceRange = false,
-      playbackSpeed = 1.0f, shouldStream = false
+      playbackSpeed = 1.0f, shouldStream = false, playIsti3athaIntro = true
     )
 
     assertThat(fakeScreen.handlePlaybackCalls).hasSize(1)
     val request = fakeScreen.handlePlaybackCalls[0]!!
     assertThat(request.start).isEqualTo(reversedEnd) // swapped to 1:1
     assertThat(request.end).isEqualTo(reversedStart) // swapped to 1:7
+    assertThat(request.playIsti3athaIntro).isFalse()
   }
 
   // ==================== Download Tests ====================
@@ -292,14 +307,14 @@ class AudioPresenterTest {
   }
 
   @Test
-  fun `should replay audio after download success`() {
+  fun `should preserve the isti3atha intro after download success`() {
     fakeAudioUtils.haveAllFilesResult = false
     presenter.bind(fakeScreen)
 
     presenter.play(
-      start = start, end = end, qari = testQariGapped,
+      start = SuraAyah(2, 2), end = SuraAyah(2, 4), qari = testQariGapped,
       verseRepeat = 1, rangeRepeat = 1, enforceRange = false,
-      playbackSpeed = 1.0f, shouldStream = false
+      playbackSpeed = 1.0f, shouldStream = false, playIsti3athaIntro = true
     )
     assertThat(fakeScreen.handleRequiredDownloadCalls).hasSize(1)
 
@@ -308,7 +323,7 @@ class AudioPresenterTest {
 
     presenter.onDownloadSuccess()
 
-    assertThat(fakeScreen.handlePlaybackCalls).hasSize(1)
+    assertThat(fakeScreen.handlePlaybackCalls.single()!!.playIsti3athaIntro).isTrue()
   }
 
   // ==================== Lifecycle Tests ====================
