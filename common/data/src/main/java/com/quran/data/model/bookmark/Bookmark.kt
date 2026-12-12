@@ -11,7 +11,9 @@ data class Bookmark @JvmOverloads constructor(
   val page: Int,
   val timestamp: Long = System.currentTimeMillis(),
   val tags: List<String> = emptyList(),
-  val ayahText: String? = null
+  val ayahText: String? = null,
+  /** Backup-only membership. Live bookmarks use [tags]. Older backups omit this and restore as Favorites. */
+  val isFavorite: Boolean? = null
 ) {
 
   fun isPageBookmark() = sura == null && ayah == null

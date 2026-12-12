@@ -62,7 +62,7 @@ internal class FakeBookmarksDao : BookmarksDao {
   override val changes = emptyFlow<Unit>()
 
   override fun collectionsWithBookmarksFlow() = collections.filterNotNull()
-  override suspend fun bookmarks(sortOrder: Int) = unused()
+  override suspend fun bookmarksWithTags(sortOrder: Int) = unused()
   override fun bookmarksFlow(sortOrder: Int) = unused()
   override fun bookmarksForPage(page: Int) = unused()
   override suspend fun addCollection(name: String) = unused()

@@ -5,6 +5,7 @@ import com.quran.data.dao.BookmarksDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahBookmark
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.BookmarkData
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.collection.CollectionNameException
 import com.quran.data.model.collection.ReadingCollection
@@ -61,8 +62,11 @@ class FakeBookmarksDao(
     return addedTagNames.toList()
   }
 
-  override suspend fun bookmarks(sortOrder: Int): List<Bookmark> {
-    return sortBookmarks(withDefaultMemberships(bookmarks.value), sortOrder)
+  override suspend fun bookmarksWithTags(sortOrder: Int): BookmarkData {
+    return BookmarkData(
+      tags = tags(),
+      bookmarks = sortBookmarks(withDefaultMemberships(bookmarks.value), sortOrder)
+    )
   }
 
   override fun bookmarksFlow(sortOrder: Int): Flow<List<Bookmark>> {

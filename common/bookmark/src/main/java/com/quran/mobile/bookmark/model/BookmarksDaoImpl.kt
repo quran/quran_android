@@ -8,6 +8,7 @@ import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.AppScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.BookmarkData
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.collection.CollectionNameException
 import com.quran.data.model.collection.ReadingCollection
@@ -64,9 +65,10 @@ class BookmarksDaoImpl(
     .map { }
     .drop(1)
 
-  override suspend fun bookmarks(sortOrder: Int): List<Bookmark> {
+  override suspend fun bookmarksWithTags(sortOrder: Int): BookmarkData {
     return withContext(Dispatchers.IO) {
-      sortBookmarks(bookmarkCollectionData().bookmarks, sortOrder)
+      val data = bookmarkCollectionData()
+      BookmarkData(tags = data.tags, bookmarks = sortBookmarks(data.bookmarks, sortOrder))
     }
   }
 

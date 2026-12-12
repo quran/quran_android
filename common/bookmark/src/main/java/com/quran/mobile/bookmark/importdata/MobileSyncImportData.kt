@@ -4,6 +4,7 @@ import com.quran.shared.persistence.model.Mushaf
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 
 data class MobileSyncImportData(
+  /** Favorites memberships only. Custom collection memberships are in [collectionBookmarks]. */
   val bookmarks: List<MobileSyncImportBookmark> = emptyList(),
   val collections: List<MobileSyncImportCollection> = emptyList(),
   val collectionBookmarks: List<MobileSyncImportCollectionBookmark> = emptyList(),

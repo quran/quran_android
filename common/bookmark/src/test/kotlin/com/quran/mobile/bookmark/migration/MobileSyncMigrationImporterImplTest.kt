@@ -128,6 +128,22 @@ class MobileSyncImporterImplTest {
   }
 
   @Test
+  fun `a custom collection alone restores the ayah without adding it to Favorites`() = runTest {
+    importer.importData(
+      MobileSyncImportData(
+        collections = listOf(MobileSyncImportCollection("Study", 1_200_000L)),
+        collectionBookmarks = listOf(MobileSyncImportCollectionBookmark("Study", 2, 1, 1_234_000L))
+      )
+    )
+
+    val snapshot = bookmarksDao.bookmarksWithTags()
+    val study = snapshot.tags.single { it.name == "Study" }
+    val bookmark = snapshot.bookmarks.single()
+    assertThat(bookmark.sura to bookmark.ayah).isEqualTo(2 to 1)
+    assertThat(bookmark.tags).containsExactly(study.id)
+  }
+
+  @Test
   fun `migration replay preserves collection deletion and manual import can restore it`() = runTest {
     val data = MobileSyncImportData(
       collections = listOf(MobileSyncImportCollection("Reading", 1_200_000L))

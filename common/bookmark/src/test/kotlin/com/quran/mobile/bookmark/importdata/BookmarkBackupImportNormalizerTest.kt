@@ -3,9 +3,11 @@ package com.quran.mobile.bookmark.importdata
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.bookmark.BackupReadingBookmark
+import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.bookmark.BookmarkData
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.RecentPage
+import com.quran.data.model.bookmark.Tag
 import com.quran.data.source.MushafType
 import com.quran.data.source.PageProvider
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
@@ -40,6 +42,27 @@ class BookmarkBackupImportNormalizerTest {
         "shemerly_layout" to TestPageProvider(MushafType.SHEMERLY, WarshDataSource())
       ),
       fallbackPageType = "madani"
+    )
+  }
+
+  @Test
+  fun `duplicate ayahs merge Favorites and custom memberships independently`() = runTest {
+    val data = normalizer.normalize(
+      BookmarkData(
+        tags = listOf(Tag("7", "Study")),
+        bookmarks = listOf(
+          Bookmark("1", null, null, 2, 2_000L),
+          Bookmark("2", 2, 1, 2, 1_000L, isFavorite = true),
+          Bookmark("3", 2, 1, 2, 3_000L, tags = listOf("7"), isFavorite = false)
+        )
+      )
+    )
+
+    // The direct Favorite wins over the legacy page bookmark, even when a custom save is newer.
+    assertThat(data.bookmarks).containsExactly(MobileSyncImportBookmark(2, 1, 1_000_000L))
+    assertThat(data.collectionBookmarks).containsExactly(
+      MobileSyncImportCollectionBookmark("Old Page Bookmarks", 2, 1, 2_000_000L),
+      MobileSyncImportCollectionBookmark("Study", 2, 1, 3_000_000L)
     )
   }
 
