@@ -72,7 +72,7 @@ internal fun SyncActivityScreen(
     ) {
       item(key = "status") {
         SyncStatusCard(
-          summary = screenSyncStatusSummary(activity, rememberNow(activity.lastSynced)),
+          summary = screenSyncStatusSummary(activity, rememberNow(activity.lastSynced), heldRows.size),
           onSyncNow = onSyncNow
         )
       }
