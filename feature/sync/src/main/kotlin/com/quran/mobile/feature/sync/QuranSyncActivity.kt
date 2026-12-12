@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -36,7 +37,7 @@ import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -64,7 +65,7 @@ class QuranSyncActivity : FragmentActivity() {
   private var refreshProfileOnResume = false
   private var profileRefreshJob: Job? = null
   private var authActivityRegistration: QuranSyncManager.AuthActivityRegistration? = null
-  private val accountSyncState = MutableStateFlow<AccountSyncState.SignedIn?>(null)
+  private var accountSyncState: StateFlow<AccountSyncState>? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -89,50 +90,49 @@ class QuranSyncActivity : FragmentActivity() {
     authActivityRegistration = syncManager.registerAuthActivity(this)
     enableEdgeToEdge()
 
-    // the account screen starts with the first sign-in and closes when that session ends
+    val savedReviewSession = savedInstanceState?.takeIf { it.containsKey("reviewSession") }?.getInt("reviewSession")
+    val isStarted = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
+    val states = AccountSyncPresenter(syncManager, pageMapper).launchIn(lifecycleScope, isStarted, savedReviewSession)
+    accountSyncState = states
     lifecycleScope.launch {
-      syncManager.authState.first { it is AuthState.Success }
-      val isStarted = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
-      AccountSyncPresenter(syncManager, pageMapper).launchIn(lifecycleScope, isStarted).collect { state ->
-        when (state) {
-          is AccountSyncState.SignedIn -> accountSyncState.value = state
-          AccountSyncState.SessionEnded -> finish()
-        }
-      }
+      states.first { it == AccountSyncState.SessionEnded }
+      finish()
     }
 
     val verses = QuranVerses((1..QuranConstants.NUMBER_OF_SURAS).map(quranInfo::getNumberOfAyahs))
     setContent {
       QuranTheme {
-        var showSyncActivity by rememberSaveable { mutableStateOf(false) }
-        val screenState = rememberSaveableStateHolder()
-        val state = accountSyncState.collectAsState().value
-        if (state == null) {
+        val state = states.collectAsState().value
+        if (state is AccountSyncState.WaitingForSession) {
           QuranSyncScreen(
             syncManager = syncManager,
             onBackPressed = { finish() }
           )
-        } else {
-          BackHandler(enabled = showSyncActivity) { showSyncActivity = false }
-          screenState.SaveableStateProvider(if (showSyncActivity) "activity" else "account") {
-            if (showSyncActivity) {
-              SyncActivityScreen(
-                activity = state.activity,
-                heldRows = state.heldRows,
-                verses = verses,
-                onBackPressed = { showSyncActivity = false },
-                onSyncNow = { state.eventSink(AccountSyncEvent.SyncNow) },
-                onEdit = ::editHeldItem
-              )
-            } else {
-              AccountSyncScreen(
-                state = state,
-                verses = verses,
-                onBackPressed = { finish() },
-                onManageAccount = ::openProfile,
-                onSyncActivity = { showSyncActivity = true },
-                onEdit = ::editHeldItem
-              )
+        } else if (state is AccountSyncState.SignedIn) {
+          key(state.session) {
+            var showSyncActivity by rememberSaveable { mutableStateOf(false) }
+            val screenState = rememberSaveableStateHolder()
+            BackHandler(enabled = showSyncActivity) { showSyncActivity = false }
+            screenState.SaveableStateProvider(if (showSyncActivity) "activity" else "account") {
+              if (showSyncActivity) {
+                SyncActivityScreen(
+                  activity = state.activity,
+                  heldRows = state.heldRows,
+                  verses = verses,
+                  onBackPressed = { showSyncActivity = false },
+                  onSyncNow = { state.eventSink(AccountSyncEvent.SyncNow) },
+                  onEdit = ::editHeldItem
+                )
+              } else {
+                AccountSyncScreen(
+                  state = state,
+                  verses = verses,
+                  onBackPressed = { finish() },
+                  onManageAccount = ::openProfile,
+                  onSyncActivity = { showSyncActivity = true },
+                  onEdit = ::editHeldItem
+                )
+              }
             }
           }
           readingBookmarkToRename?.let { bookmark ->
@@ -195,6 +195,7 @@ class QuranSyncActivity : FragmentActivity() {
 
   override fun onSaveInstanceState(outState: Bundle) {
     outState.putBoolean("refreshProfileOnResume", refreshProfileOnResume)
+    accountSyncState?.value?.reviewSession?.let { outState.putInt("reviewSession", it) }
     readingBookmarkToRename?.let { bookmark ->
       outState.putString("renameBookmarkId", bookmark.id)
       outState.putString("renameBookmarkSlot", bookmark.slot.name)

@@ -3,6 +3,7 @@ package com.quran.mobile.feature.sync
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.core.app.LocaleManagerCompat
+import androidx.core.content.edit
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.quran.data.di.AppScope
 import com.quran.mobile.di.qualifier.ApplicationContext
@@ -88,6 +89,11 @@ class QuranSyncManager(
 
   val authState: StateFlow<AuthState>
     get() = graph.authService.authState
+
+  internal val signedInSession = authState.trackSignedInSession(
+    authActionScope,
+    syncPreferences.getInt(KEY_AUTH_SESSION, 0)
+  ) { session -> syncPreferences.edit { putInt(KEY_AUTH_SESSION, session) } }
 
   internal val profileUrl: String
     get() = if (config.appEnvironment == AppEnvironment.PRELIVE) PRELIVE_PROFILE_URL else PROFILE_URL
@@ -340,6 +346,7 @@ class QuranSyncManager(
 
   private companion object {
     const val SYNC_PREFERENCES_NAME = "quran_sync"
+    const val KEY_AUTH_SESSION = "auth_session_generation"
     const val KEY_LOGOUT_PENDING_PROCESS_ID = "logout_pending_process_id"
     const val KEY_DISMISSED_BOOKMARKS_SIGN_IN_CARD = "dismissed_bookmarks_sign_in_card"
     const val PROFILE_URL = "https://quran.com/profile"
