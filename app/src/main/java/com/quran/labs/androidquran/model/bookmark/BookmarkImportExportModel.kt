@@ -3,7 +3,6 @@ package com.quran.labs.androidquran.model.bookmark
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
-import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.dao.RecentPagesDao
@@ -98,16 +97,21 @@ class BookmarkImportExportModel @Inject internal constructor(
     return Single.fromCallable {
       runBlocking {
         val pageType = pageMapper.currentPageType()
-        val allTags = bookmarksDao.tags()
-        val systemTagIds = allTags.filter { tag -> tag.isSystem }.mapTo(mutableSetOf()) { it.id }
+        val snapshot = bookmarksDao.bookmarksWithTags()
+        val favoritesId = snapshot.tags.firstOrNull { it.isDefault }?.id
+        val systemTagIds = snapshot.tags.filter { it.isSystem }.mapTo(mutableSetOf()) { it.id }
         BookmarkData(
-          tags = allTags.filterNot { tag -> tag.isSystem },
-          bookmarks = bookmarksDao.bookmarks(BookmarkSortOrder.SORT_DATE_ADDED)
+          tags = snapshot.tags.filterNot { it.isSystem },
+          bookmarks = snapshot.bookmarks
             .filterNot { bookmark -> bookmark.isPageBookmark() }
             // mobile-sync ids are "sura:ayah", but older app versions restore a backup's bookmark
             // ids as numeric keys (this version ignores them), so the backup numbers its bookmarks
             .mapIndexed { index, bookmark ->
-              bookmark.copy(id = (index + 1).toString()).withTags(bookmark.tags - systemTagIds)
+              bookmark.copy(
+                id = (index + 1).toString(),
+                tags = bookmark.tags - systemTagIds,
+                isFavorite = favoritesId != null && favoritesId in bookmark.tags
+              )
             },
           recentPages = recentPagesDao.recentPages(),
           readingBookmarks = readingBookmarksDao.readingBookmarks()

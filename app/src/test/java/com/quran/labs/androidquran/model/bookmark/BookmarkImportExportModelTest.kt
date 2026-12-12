@@ -6,6 +6,7 @@ import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
+import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.BackupReadingBookmark
 import com.quran.data.model.bookmark.Bookmark
@@ -28,9 +29,11 @@ import com.quran.mobile.bookmark.importdata.MobileSyncImportData
 import com.quran.mobile.bookmark.importdata.MobileSyncImportReadingBookmark
 import com.quran.mobile.bookmark.importdata.MobileSyncImportResult
 import com.quran.mobile.bookmark.importdata.MobileSyncImporter
+import com.quran.mobile.bookmark.importdata.toPersistenceImportData
 import com.quran.mobile.bookmark.model.ReadingBookmarkPageMapper
 import com.quran.mobile.bookmark.time.DefaultMobileSyncTimestampProvider
 import io.reactivex.rxjava3.observers.TestObserver
+import kotlinx.coroutines.test.runTest
 import okio.Buffer
 import okio.buffer
 import okio.source
@@ -167,7 +170,7 @@ class BookmarkImportExportModelTest {
     assertThat(testObserver.values()[0]).isNotNull()
 
     val exportedData = BookmarkJsonModel().fromJson(backupFile().source().buffer())
-    assertThat(exportedData.bookmarks).containsExactly(ayahBookmark)
+    assertThat(exportedData.bookmarks).containsExactly(ayahBookmark.copy(isFavorite = true))
     assertThat(exportedData.recentPages)
       .containsExactly(
         RecentPage(50, Instant.fromEpochSeconds(1000)),
@@ -183,6 +186,52 @@ class BookmarkImportExportModelTest {
         timestamp = Instant.fromEpochSeconds(1234)
       )
     )
+  }
+
+  @Test
+  fun jsonRoundTripPreservesFavoritesAndCustomCollections() = runTest {
+    val favorites = bookmarksDao.tags().single { it.isDefault }.id
+    val study = bookmarksDao.addTag("Study")
+    bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 1), setOf(study))
+    bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 2), setOf(favorites))
+    bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 3), setOf(favorites, study))
+
+    bookmarkImportExportModel.exportBookmarksObservable().blockingGet()
+    val backup = backupFile().source().buffer().use { source ->
+      bookmarkImportExportModel.readBookmarks(source).blockingGet()
+    }
+    assertThat(backup.tags.map { it.id }).containsExactly(study)
+    assertThat(backup.bookmarks.flatMap { it.tags }).containsExactly(study, study)
+    assertThat(backup.bookmarks.associate { it.ayah to it.isFavorite })
+      .containsExactly(1, false, 2, true, 3, true)
+
+    importData(backup)
+
+    val memberships = importedData().toPersistenceImportData(context).collectionBookmarks
+    assertThat(memberships.map { it.ayah to it.collectionName })
+      .containsExactly(1 to "Study", 2 to "Favorites", 3 to "Favorites", 3 to "Study")
+  }
+
+  @Test
+  fun legacyJsonRestoresTaggedAndUntaggedAyahsToFavorites() {
+    // v3.6.5 exports used numeric IDs and had no collection metadata or Favorites flag.
+    val json = """
+      {
+        "tags": [{"id":7,"name":"Study"}],
+        "bookmarks": [
+          {"id":1,"sura":2,"ayah":1,"page":2,"timestamp":1700000000,"tags":[7]},
+          {"id":2,"sura":2,"ayah":2,"page":2,"timestamp":1700000001,"tags":[]}
+        ],
+        "recentPages": []
+      }
+    """.trimIndent()
+    val backup = bookmarkImportExportModel.readBookmarks(Buffer().writeUtf8(json)).blockingGet()
+
+    importData(backup)
+
+    val memberships = importedData().toPersistenceImportData(context).collectionBookmarks
+    assertThat(memberships.map { it.ayah to it.collectionName })
+      .containsExactly(1 to "Favorites", 1 to "Study", 2 to "Favorites")
   }
 
   @Test
