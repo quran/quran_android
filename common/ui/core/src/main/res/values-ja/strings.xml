@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">読み込み中…</string>
   <string name="default_collection">お気に入り</string>
   <plurals name="ayah_collections">
     <item quantity="other">%d件のコレクション</item>

@@ -6,10 +6,10 @@
   <string name="quran_sync_not_signed_in">Nehatiye têketin</string>
   <string name="quran_sync_signed_in">Têketî</string>
   <string name="quran_sync_loading">Têketin</string>
-  <string name="quran_sync_login">Têkeve</string>
+  <!-- Android can lay out ku left to right. Isolate the Sorani sentence around the Latin brand. -->
+  <string name="quran_sync_sign_in">&#x2067;بە Quran ID بچۆ ژوورەوە&#x2069;</string>
   <string name="quran_sync_action_error">Niha nikare senkronîzasyonê nûve bike.</string>
   <string name="quran_sync_bookmarks_cta_title">Bookmarkên xwe li her derê senkronîze bike</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Ji her cîhazê, di her demê de bigihîje wan</string>
-  <string name="quran_sync_bookmarks_cta_button">Bi Quran.com têkeve</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Paşguh bike</string>
 </resources>

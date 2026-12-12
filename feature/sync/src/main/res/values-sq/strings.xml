@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">Nuk je i identifikuar</string>
   <string name="quran_sync_signed_in">Je i identifikuar</string>
   <string name="quran_sync_loading">Duke u identifikuar</string>
-  <string name="quran_sync_login">Identifikohu</string>
+  <string name="quran_sync_sign_in">Identifikohu me Quran ID</string>
   <string name="quran_sync_action_error">Sinkronizimi nuk mund të përditësohet tani.</string>
   <string name="quran_sync_bookmarks_cta_title">Sinkronizoni faqerojtësit tuaj kudo</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Qasuni në to nga çdo pajisje, në çdo kohë</string>
-  <string name="quran_sync_bookmarks_cta_button">Identifikohu me Quran.com</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Hiq</string>
 </resources>

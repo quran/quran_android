@@ -44,7 +44,10 @@ import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.modifier.autoMirror
 import com.quran.shared.auth.model.AuthState
+import com.quran.shared.auth.model.AuthenticationCancelledException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.quran.mobile.common.ui.core.R as UiCoreR
 
 @Composable
 internal fun QuranSyncScreen(
@@ -93,31 +96,29 @@ internal fun QuranSyncScreen(
       verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
       when (val state = authState) {
-        AuthState.Idle -> SignedOutContent(
+        AuthState.Restoring -> SignInLoadingRow()
+        // The account screen replaces this once signed in.
+        AuthState.Loading, is AuthState.Success -> SignInLoadingRow(label = stringResource(R.string.quran_sync_loading))
+        AuthState.Idle, is AuthState.Error -> SignedOutContent(
           isLoading = isActionRunning,
-          actionError = actionError,
+          actionError = if (state is AuthState.Error) state.message.ifBlank { actionError.orEmpty() } else actionError,
           onLogin = {
-            scope.launch {
+            if (!isActionRunning) {
               isActionRunning = true
               actionError = null
-              runCatching { syncManager.login() }
-                .onFailure { actionError = it.message ?: "" }
-              isActionRunning = false
-            }
-          }
-        )
-        // the account screen replaces this once signed in
-        AuthState.Restoring, AuthState.Loading, is AuthState.Success -> LoadingContent()
-        is AuthState.Error -> SignedOutContent(
-          isLoading = isActionRunning,
-          actionError = state.message.ifBlank { actionError },
-          onLogin = {
-            scope.launch {
-              isActionRunning = true
-              actionError = null
-              runCatching { syncManager.login() }
-                .onFailure { actionError = it.message ?: "" }
-              isActionRunning = false
+              scope.launch {
+                try {
+                  syncManager.login()
+                } catch (_: AuthenticationCancelledException) {
+                  // Closing the browser returns authState to Idle.
+                } catch (e: CancellationException) {
+                  throw e
+                } catch (e: Exception) {
+                  actionError = e.message.orEmpty()
+                } finally {
+                  isActionRunning = false
+                }
+              }
             }
           }
         )
@@ -182,7 +183,7 @@ private fun SignedOutContent(
     ) {
       ButtonContent(
         isLoading = isLoading,
-        text = stringResource(R.string.quran_sync_login)
+        text = stringResource(R.string.quran_sync_sign_in)
       )
     }
     Text(
@@ -222,15 +223,20 @@ private fun SyncBenefitRow(text: String) {
 }
 
 @Composable
-private fun LoadingContent() {
+internal fun SignInLoadingRow(
+  modifier: Modifier = Modifier,
+  label: String = stringResource(UiCoreR.string.loading)
+) {
   Row(
+    modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp)
   ) {
     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
     Text(
-      text = stringResource(R.string.quran_sync_loading),
-      style = MaterialTheme.typography.bodyLarge
+      text = label,
+      style = MaterialTheme.typography.bodyLarge,
+      color = MaterialTheme.colorScheme.onSurface
     )
   }
 }

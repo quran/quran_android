@@ -6,11 +6,10 @@
   <string name="quran_sync_not_signed_in">Кірмегенсіз</string>
   <string name="quran_sync_signed_in">Кіргенсіз</string>
   <string name="quran_sync_loading">Кіру</string>
-  <string name="quran_sync_login">Кіру</string>
+  <string name="quran_sync_sign_in">Quran ID арқылы кіру</string>
   <string name="quran_sync_action_error">Қазір синхрондауды жаңарту мүмкін емес.</string>
   <string name="quran_sync_bookmarks_cta_title">Бетбелгілеріңізді барлық жерде синхрондаңыз</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Оларға кез келген құрылғыдан, кез келген уақытта қатынасыңыз</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.com арқылы кіру</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Жабу</string>
   <string name="quran_sync_account_title">Есептік жазба және синхрондау</string>
   <string name="quran_sync_activity_title">Синхрондау әрекеттері</string>

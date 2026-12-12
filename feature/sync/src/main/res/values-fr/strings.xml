@@ -6,11 +6,10 @@
   <string name="quran_sync_not_signed_in">Non connecté</string>
   <string name="quran_sync_signed_in">Connecté</string>
   <string name="quran_sync_loading">Connexion en cours</string>
-  <string name="quran_sync_login">Se connecter</string>
+  <string name="quran_sync_sign_in">Se connecter avec Quran ID</string>
   <string name="quran_sync_action_error">Impossible de mettre à jour la synchronisation pour le moment.</string>
   <string name="quran_sync_bookmarks_cta_title">Synchronisez vos signets partout</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Accédez-y depuis n\'importe quel appareil, à tout moment</string>
-  <string name="quran_sync_bookmarks_cta_button">Se connecter avec Quran.com</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Ignorer</string>
   <string name="quran_sync_account_title">Compte et synchronisation</string>
   <string name="quran_sync_activity_title">Activité de synchronisation</string>

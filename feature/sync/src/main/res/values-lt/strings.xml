@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">Neprisijungta</string>
   <string name="quran_sync_signed_in">Prisijungta</string>
   <string name="quran_sync_loading">Jungiamasi</string>
-  <string name="quran_sync_login">Prisijungti</string>
+  <string name="quran_sync_sign_in">Prisijungti su „Quran ID“</string>
   <string name="quran_sync_action_error">Šiuo metu nepavyksta atnaujinti sinchronizavimo.</string>
   <string name="quran_sync_bookmarks_cta_title">Sinchronizuokite žymes visur</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Pasiekite jas iš bet kurio įrenginio, bet kuriuo metu</string>
-  <string name="quran_sync_bookmarks_cta_button">Prisijungti su „Quran.com“</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Atmesti</string>
 </resources>

@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">Neautentificat</string>
   <string name="quran_sync_signed_in">Autentificat</string>
   <string name="quran_sync_loading">Se autentifică</string>
-  <string name="quran_sync_login">Conectare</string>
+  <string name="quran_sync_sign_in">Conectează-te cu Quran ID</string>
   <string name="quran_sync_action_error">Sincronizarea nu poate fi actualizată acum.</string>
   <string name="quran_sync_bookmarks_cta_title">Sincronizează-ți semnele de carte peste tot</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Accesează-le de pe orice dispozitiv, oricând</string>
-  <string name="quran_sync_bookmarks_cta_button">Conectează-te cu Quran.com</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Renunță</string>
 </resources>

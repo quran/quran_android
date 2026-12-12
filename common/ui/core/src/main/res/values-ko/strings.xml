@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">불러오는 중…</string>
   <string name="default_collection">즐겨찾기</string>
   <plurals name="ayah_collections">
     <item quantity="other">컬렉션 %d개</item>

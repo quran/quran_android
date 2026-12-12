@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">Načítava sa…</string>
   <string name="default_collection">Obľúbené</string>
   <plurals name="ayah_collections">
     <item quantity="one">%d kolekcia</item>

@@ -6,11 +6,10 @@
   <string name="quran_sync_not_signed_in">Вход не выполнен</string>
   <string name="quran_sync_signed_in">Вход выполнен</string>
   <string name="quran_sync_loading">Выполняется вход</string>
-  <string name="quran_sync_login">Войти</string>
+  <string name="quran_sync_sign_in">Войти через Quran ID</string>
   <string name="quran_sync_action_error">Сейчас невозможно обновить синхронизацию.</string>
   <string name="quran_sync_bookmarks_cta_title">Синхронизируйте закладки везде</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Получайте к ним доступ с любого устройства в любое время</string>
-  <string name="quran_sync_bookmarks_cta_button">Войти через Quran.com</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Закрыть</string>
   <string name="quran_sync_account_title">Аккаунт и синхронизация</string>
   <string name="quran_sync_activity_title">История синхронизации</string>

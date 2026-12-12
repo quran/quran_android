@@ -2,6 +2,7 @@ package com.quran.mobile.feature.sync
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.core.app.LocaleManagerCompat
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.quran.data.di.AppScope
 import com.quran.mobile.di.qualifier.ApplicationContext
@@ -32,6 +33,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.publicvalue.multiplatform.oidc.OpenIdConnectClient
 import org.publicvalue.multiplatform.oidc.appsupport.AndroidCodeAuthFlowFactory
 import org.publicvalue.multiplatform.oidc.appsupport.HandleRedirectActivity
@@ -111,16 +113,9 @@ class QuranSyncManager(
   val canTriggerSync: Boolean
     get() = isConfigured && authState.value is AuthState.Success
 
-  /**
-   * Emits whether the bookmarks sign-in CTA card should be shown.
-   *
-   * The card is only useful when this build has usable sync configuration, the user is not
-   * already signed in, and they have not already dismissed it.
-   */
-  val showBookmarksSignInCardFlow: Flow<Boolean>
-    get() = combine(authState, bookmarksSignInCardDismissed) { authState, dismissed ->
-      isConfigured && authState !is AuthState.Success && !dismissed
-    }.distinctUntilChanged()
+  internal val bookmarksSignInCardStateFlow = combine(authState, bookmarksSignInCardDismissed) { auth, dismissed ->
+    bookmarksSignInCardState(auth, configured = isConfigured, dismissed = dismissed)
+  }.distinctUntilChanged()
 
   /**
    * Persists that the user dismissed the bookmarks sign-in CTA card so it does not reappear.
@@ -169,7 +164,8 @@ class QuranSyncManager(
   }
 
   /**
-   * Starts the OAuth login flow. mobile-sync handles the initial sync after sign-in.
+   * Starts OAuth login with the app's preferred languages followed by the phone's fallback languages.
+   * mobile-sync handles the initial sync after sign-in.
    *
    * mobile-sync's login always forces provider-side reauthentication (`prompt=login`), so signing in
    * after a logout never silently reuses a previous Quran.com browser session.
@@ -180,7 +176,14 @@ class QuranSyncManager(
   suspend fun login() {
     runAuthAction {
       if (!isConfigured || codeAuthFlowFactory == null) return@runAuthAction
-      graph.authService.login()
+      // Before Android 13, reading saved app locales can access disk.
+      val uiLocales = withContext(Dispatchers.IO) {
+        signInUiLocales(
+          appLanguageTags = LocaleManagerCompat.getApplicationLocales(context).toLanguageTags(),
+          systemLanguageTags = LocaleManagerCompat.getSystemLocales(context).toLanguageTags()
+        )
+      }
+      graph.authService.login(uiLocales = uiLocales)
     }
   }
 
@@ -347,6 +350,9 @@ class QuranSyncManager(
     internal val id: Int
   )
 }
+
+internal fun signInUiLocales(appLanguageTags: String, systemLanguageTags: String): List<String> =
+  (appLanguageTags.split(',') + systemLanguageTags.split(',')).filter(String::isNotEmpty).distinct()
 
 private object InactiveAuthFlowFactory : CodeAuthFlowFactory {
   override fun createAuthFlow(client: OpenIdConnectClient): CodeAuthFlow {
