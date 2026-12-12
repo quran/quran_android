@@ -38,9 +38,10 @@ class AccountSettingsPresenterTest {
     presenter.present(observing)
   }
 
-  @Test fun `signed in only while auth succeeds`() = runTest {
+  @Test fun `restoring a session goes directly from loading to the account`() = runTest {
+    authState.value = AuthState.Restoring
     states().test {
-      assertEquals(AccountSettingsState.SignedOut, awaitItem())
+      assertEquals(AccountSettingsState.Loading, awaitItem())
 
       authState.value = AuthState.Success(user)
       runCurrent()
@@ -48,6 +49,17 @@ class AccountSettingsPresenterTest {
       assertEquals("Aisha Rahman", signedIn.profile.name)
       assertEquals(Status.NeverSynced, signedIn.activity.status)
 
+      authState.value = AuthState.Idle
+      runCurrent()
+      assertEquals(AccountSettingsState.SignedOut, expectMostRecentItem())
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test fun `sign in becomes available again after the browser closes`() = runTest {
+    authState.value = AuthState.Loading
+    states().test {
+      assertEquals(AccountSettingsState.Loading, awaitItem())
       authState.value = AuthState.Idle
       runCurrent()
       assertEquals(AccountSettingsState.SignedOut, expectMostRecentItem())

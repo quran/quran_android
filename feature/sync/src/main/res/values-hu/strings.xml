@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">Nincs bejelentkezve</string>
   <string name="quran_sync_signed_in">Bejelentkezve</string>
   <string name="quran_sync_loading">Bejelentkezés</string>
-  <string name="quran_sync_login">Bejelentkezés</string>
+  <string name="quran_sync_sign_in">Bejelentkezés Quran ID fiókkal</string>
   <string name="quran_sync_action_error">A szinkronizálás jelenleg nem frissíthető.</string>
   <string name="quran_sync_bookmarks_cta_title">Szinkronizáld a könyvjelzőidet mindenhol</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Érd el őket bármely eszközről, bármikor</string>
-  <string name="quran_sync_bookmarks_cta_button">Bejelentkezés Quran.com fiókkal</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Elvetés</string>
 </resources>

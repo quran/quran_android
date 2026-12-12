@@ -6,11 +6,10 @@
   <string name="quran_sync_not_signed_in">Tizimga kirilmagan</string>
   <string name="quran_sync_signed_in">Tizimga kirilgan</string>
   <string name="quran_sync_loading">Tizimga kirilmoqda</string>
-  <string name="quran_sync_login">Kirish</string>
+  <string name="quran_sync_sign_in">Quran ID bilan kiring</string>
   <string name="quran_sync_action_error">Hozircha sinxronlashni yangilab boʻlmaydi.</string>
   <string name="quran_sync_bookmarks_cta_title">Xatchoʻplaringizni hamma joyda sinxronlang</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Ularga istalgan qurilmadan, istalgan vaqtda kiring</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.com bilan kiring</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Yopish</string>
   <string name="quran_sync_account_title">Hisob va sinxronlash</string>
   <string name="quran_sync_activity_title">Sinxronlash faoliyati</string>

@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">Niezalogowano</string>
   <string name="quran_sync_signed_in">Zalogowano</string>
   <string name="quran_sync_loading">Logowanie</string>
-  <string name="quran_sync_login">Zaloguj się</string>
+  <string name="quran_sync_sign_in">Zaloguj się przez Quran ID</string>
   <string name="quran_sync_action_error">Nie można teraz zaktualizować synchronizacji.</string>
   <string name="quran_sync_bookmarks_cta_title">Synchronizuj zakładki wszędzie</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Uzyskaj do nich dostęp z dowolnego urządzenia, o dowolnej porze</string>
-  <string name="quran_sync_bookmarks_cta_button">Zaloguj się przez Quran.com</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Odrzuć</string>
 </resources>

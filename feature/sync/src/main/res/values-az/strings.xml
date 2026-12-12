@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">Daxil olunmayıb</string>
   <string name="quran_sync_signed_in">Daxil olunub</string>
   <string name="quran_sync_loading">Daxil olunur</string>
-  <string name="quran_sync_login">Daxil ol</string>
+  <string name="quran_sync_sign_in">Quran ID ilə daxil olun</string>
   <string name="quran_sync_action_error">Hazırda sinxronizasiyanı yeniləmək mümkün deyil.</string>
   <string name="quran_sync_bookmarks_cta_title">Əlfəcinlərinizi hər yerdə sinxronlaşdırın</string>
   <string name="quran_sync_bookmarks_cta_subtitle">İstənilən cihazdan, istənilən vaxt əldə edin</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.com ilə daxil olun</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Bağla</string>
 </resources>

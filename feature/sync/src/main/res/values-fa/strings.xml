@@ -6,11 +6,10 @@
   <string name="quran_sync_not_signed_in">وارد نشده‌اید</string>
   <string name="quran_sync_signed_in">وارد شده‌اید</string>
   <string name="quran_sync_loading">در حال ورود</string>
-  <string name="quran_sync_login">ورود</string>
+  <string name="quran_sync_sign_in">ورود با Quran ID</string>
   <string name="quran_sync_action_error">در حال حاضر امکان به‌روزرسانی همگام‌سازی وجود ندارد.</string>
   <string name="quran_sync_bookmarks_cta_title">نشانک‌های خود را در همه جا همگام‌سازی کنید</string>
   <string name="quran_sync_bookmarks_cta_subtitle">از هر دستگاهی، در هر زمانی به آن‌ها دسترسی داشته باشید</string>
-  <string name="quran_sync_bookmarks_cta_button">ورود با Quran.com</string>
   <string name="quran_sync_bookmarks_cta_dismiss">نادیده گرفتن</string>
   <string name="quran_sync_account_title">حساب و همگام‌سازی</string>
   <string name="quran_sync_activity_title">فعالیت همگام‌سازی</string>

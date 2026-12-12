@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">Nepřihlášen</string>
   <string name="quran_sync_signed_in">Přihlášen</string>
   <string name="quran_sync_loading">Přihlašování</string>
-  <string name="quran_sync_login">Přihlásit se</string>
+  <string name="quran_sync_sign_in">Přihlásit se přes Quran ID</string>
   <string name="quran_sync_action_error">Nyní není možné aktualizovat synchronizaci.</string>
   <string name="quran_sync_bookmarks_cta_title">Synchronizujte své záložky všude</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Přistupujte k nim z jakéhokoli zařízení, kdykoli</string>
-  <string name="quran_sync_bookmarks_cta_button">Přihlásit se přes Quran.com</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Zavřít</string>
 </resources>

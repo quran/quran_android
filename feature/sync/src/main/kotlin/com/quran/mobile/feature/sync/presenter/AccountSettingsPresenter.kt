@@ -34,8 +34,11 @@ internal class AccountSettingsPresenter(
     // sessions are counted by a collector, so a sign-out while frames are paused still counts
     val auth by remember { authState.withSessions() }
       .collectAsState(initial = remember { AuthSession(authState.value, 0) })
-    if (auth.state !is AuthState.Success) return AccountSettingsState.SignedOut
-    return key(auth.session) { presentSignedIn(observing) }
+    return when (auth.state) {
+      AuthState.Restoring, AuthState.Loading -> AccountSettingsState.Loading
+      AuthState.Idle, is AuthState.Error -> AccountSettingsState.SignedOut
+      is AuthState.Success -> key(auth.session) { presentSignedIn(observing) }
+    }
   }
 
   @Composable

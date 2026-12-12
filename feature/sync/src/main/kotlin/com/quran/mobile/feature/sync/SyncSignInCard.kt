@@ -29,9 +29,26 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.shared.auth.model.AuthState
+import com.quran.mobile.common.ui.core.R as UiCoreR
+
+internal enum class BookmarksSignInCardState { Hidden, Loading, SignIn }
+
+internal fun bookmarksSignInCardState(
+  auth: AuthState,
+  configured: Boolean,
+  dismissed: Boolean
+): BookmarksSignInCardState {
+  if (!configured || dismissed) return BookmarksSignInCardState.Hidden
+  return when (auth) {
+    AuthState.Restoring, AuthState.Loading -> BookmarksSignInCardState.Loading
+    AuthState.Idle, is AuthState.Error -> BookmarksSignInCardState.SignIn
+    is AuthState.Success -> BookmarksSignInCardState.Hidden
+  }
+}
 
 /**
- * Shows a card prompting the user to sign in to sync their bookmarks, when applicable.
+ * Shows progress while authentication is pending, then offers sign-in if the user is signed out.
  *
  * The card is hidden entirely (renders nothing) when sync isn't configured for this build, the
  * user is already signed in, or they previously dismissed it.
@@ -42,9 +59,17 @@ fun BookmarksSignInCard(
   onSignIn: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  val isVisible by syncManager.showBookmarksSignInCardFlow.collectAsState(initial = false)
-  if (isVisible) {
-    SyncSignInCard(
+  val state by syncManager.bookmarksSignInCardStateFlow.collectAsState(initial = BookmarksSignInCardState.Hidden)
+  when (state) {
+    BookmarksSignInCardState.Hidden -> Unit
+    // The pager keeps Bookmarks composed offscreen, so use a loading label that needs no animation.
+    BookmarksSignInCardState.Loading -> Text(
+      text = stringResource(UiCoreR.string.loading),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurface,
+      modifier = modifier.padding(12.dp)
+    )
+    BookmarksSignInCardState.SignIn -> SyncSignInCard(
       onSignIn = onSignIn,
       onDismiss = { syncManager.dismissBookmarksSignInCard() },
       modifier = modifier.padding(12.dp)
@@ -106,7 +131,7 @@ private fun SyncSignInCard(
           .fillMaxWidth()
           .padding(top = 12.dp)
       ) {
-        Text(text = stringResource(R.string.quran_sync_bookmarks_cta_button))
+        Text(text = stringResource(R.string.quran_sync_sign_in))
       }
     }
     IconButton(

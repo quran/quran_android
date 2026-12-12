@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">Зареждане…</string>
   <string name="default_collection">Любими</string>
   <plurals name="ayah_collections">
     <item quantity="one">%d колекция</item>

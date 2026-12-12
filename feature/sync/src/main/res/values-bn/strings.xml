@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">সাইন ইন করা হয়নি</string>
   <string name="quran_sync_signed_in">সাইন ইন করা হয়েছে</string>
   <string name="quran_sync_loading">সাইন ইন হচ্ছে</string>
-  <string name="quran_sync_login">লগ ইন</string>
+  <string name="quran_sync_sign_in">Quran ID দিয়ে সাইন ইন করুন</string>
   <string name="quran_sync_action_error">এই মুহূর্তে সিঙ্ক আপডেট করা যাচ্ছে না।</string>
   <string name="quran_sync_bookmarks_cta_title">আপনার বুকমার্কগুলো সব জায়গায় সিঙ্ক করুন</string>
   <string name="quran_sync_bookmarks_cta_subtitle">যেকোনো ডিভাইস থেকে, যেকোনো সময় অ্যাক্সেস করুন</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.com দিয়ে সাইন ইন করুন</string>
   <string name="quran_sync_bookmarks_cta_dismiss">বাতিল</string>
 </resources>

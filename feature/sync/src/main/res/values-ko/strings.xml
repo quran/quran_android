@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">로그인하지 않음</string>
   <string name="quran_sync_signed_in">로그인됨</string>
   <string name="quran_sync_loading">로그인 중</string>
-  <string name="quran_sync_login">로그인</string>
+  <string name="quran_sync_sign_in">Quran ID로 로그인</string>
   <string name="quran_sync_action_error">지금은 동기화를 업데이트할 수 없습니다.</string>
   <string name="quran_sync_bookmarks_cta_title">북마크를 어디서나 동기화하세요</string>
   <string name="quran_sync_bookmarks_cta_subtitle">어떤 기기에서든, 언제든지 액세스하세요</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.com으로 로그인</string>
   <string name="quran_sync_bookmarks_cta_dismiss">닫기</string>
 </resources>

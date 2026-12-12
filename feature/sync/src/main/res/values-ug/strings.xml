@@ -6,11 +6,10 @@
   <string name="quran_sync_not_signed_in">تىزىملانمىدى</string>
   <string name="quran_sync_signed_in">تىزىملاندى</string>
   <string name="quran_sync_loading">تىزىملىنىۋاتىدۇ</string>
-  <string name="quran_sync_login">تىزىملىنىش</string>
+  <string name="quran_sync_sign_in">Quran ID بىلەن تىزىملىنىڭ</string>
   <string name="quran_sync_action_error">ھازىر قەدەمداشلىقنى يېڭىلىغىلى بولمايدۇ.</string>
   <string name="quran_sync_bookmarks_cta_title">خەتكۈچلىرىڭىزنى ھەممە يەردە قەدەمداشلاڭ</string>
   <string name="quran_sync_bookmarks_cta_subtitle">خالىغان ئۈسكۈنىدىن، خالىغان ۋاقىتتا زىيارەت قىلىڭ</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.com بىلەن تىزىملىنىڭ</string>
   <string name="quran_sync_bookmarks_cta_dismiss">تاقاش</string>
   <string name="quran_sync_account_title">ھېسابات ۋە ماسقەدەملەش</string>
   <string name="quran_sync_activity_title">ماسقەدەملەش پائالىيىتى</string>

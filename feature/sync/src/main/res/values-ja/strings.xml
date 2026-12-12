@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">サインインしていません</string>
   <string name="quran_sync_signed_in">サインイン済み</string>
   <string name="quran_sync_loading">サインイン中</string>
-  <string name="quran_sync_login">ログイン</string>
+  <string name="quran_sync_sign_in">Quran IDでサインイン</string>
   <string name="quran_sync_action_error">現在、同期を更新できません。</string>
   <string name="quran_sync_bookmarks_cta_title">ブックマークをどこでも同期</string>
   <string name="quran_sync_bookmarks_cta_subtitle">いつでもどのデバイスからでもアクセスできます</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.comでサインイン</string>
   <string name="quran_sync_bookmarks_cta_dismiss">閉じる</string>
 </resources>

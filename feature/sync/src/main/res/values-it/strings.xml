@@ -6,10 +6,9 @@
   <string name="quran_sync_not_signed_in">Accesso non effettuato</string>
   <string name="quran_sync_signed_in">Accesso effettuato</string>
   <string name="quran_sync_loading">Accesso in corso</string>
-  <string name="quran_sync_login">Accedi</string>
+  <string name="quran_sync_sign_in">Accedi con Quran ID</string>
   <string name="quran_sync_action_error">Al momento non è possibile aggiornare la sincronizzazione.</string>
   <string name="quran_sync_bookmarks_cta_title">Sincronizza i tuoi segnalibri ovunque</string>
   <string name="quran_sync_bookmarks_cta_subtitle">Accedi ad essi da qualsiasi dispositivo, in qualsiasi momento</string>
-  <string name="quran_sync_bookmarks_cta_button">Accedi con Quran.com</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Ignora</string>
 </resources>

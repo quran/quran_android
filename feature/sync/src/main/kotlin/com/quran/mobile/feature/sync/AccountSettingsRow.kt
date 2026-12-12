@@ -28,13 +28,6 @@ import com.quran.labs.androidquran.common.ui.core.modifier.autoMirror
 import com.quran.mobile.feature.sync.state.AccountSettingsEvent
 import com.quran.mobile.feature.sync.state.AccountSettingsState
 
-/**
- * Renders the Account row in Settings for [state].
- *
- * Signed out (or configured but not yet authenticated) shows a benefit-forward CTA. Signed in shows
- * the account card with the profile and the live sync status. Both open the account through
- * [onOpenAccount].
- */
 @Composable
 internal fun AccountSettingsRow(
   state: AccountSettingsState,
@@ -42,6 +35,7 @@ internal fun AccountSettingsRow(
   modifier: Modifier = Modifier
 ) {
   when (state) {
+    AccountSettingsState.Loading -> SignInLoadingRow(modifier = modifier.padding(12.dp))
     AccountSettingsState.SignedOut -> SignInPromptRow(onClick = onOpenAccount, modifier = modifier)
     is AccountSettingsState.SignedIn -> SyncAccountCard(
       profile = state.profile,
@@ -87,7 +81,7 @@ private fun SignInPromptRow(onClick: () -> Unit, modifier: Modifier = Modifier) 
           .weight(1f)
       ) {
         Text(
-          text = stringResource(R.string.quran_sync_sign_in_prompt_title),
+          text = stringResource(R.string.quran_sync_sign_in),
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onSecondaryContainer

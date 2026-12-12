@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">লোড হচ্ছে…</string>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">কিছু না</string>
   <string name="highlight_color_yellow">হলুদ</string>
