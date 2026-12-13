@@ -109,6 +109,61 @@ class ReadingBookmarkSelectorTest {
     assertThat(selector.select(null, emptyList())).isEqualTo(ORANGE)
   }
 
+  @Test
+  fun `ayah suggestion prefers its bookmark over a newer suggested color on another ayah`() {
+    val here = ayah(RED, SuraAyah(1, 5))
+    val elsewhere = ayah(TEAL, SuraAyah(1, 3), 10)
+
+    assertThat(suggestedBookmarkForAyah(SuraAyah(1, 5), listOf(here, elsewhere), TEAL))
+      .isEqualTo(here)
+  }
+
+  @Test
+  fun `ayah suggestion keeps the suggested color when multiple bookmarks are here`() {
+    val suggested = ayah(TEAL, destination)
+    val newer = ayah(RED, destination, 10)
+
+    assertThat(suggestedBookmarkForAyah(destination, listOf(newer, suggested), TEAL))
+      .isEqualTo(suggested)
+  }
+
+  @Test
+  fun `ayah suggestion uses the newest bookmark here when the suggested color is elsewhere`() {
+    val older = ayah(TEAL, destination)
+    val newer = ayah(RED, destination, 10)
+    val elsewhere = ayah(ORANGE, SuraAyah(2, 256), 20)
+
+    assertThat(suggestedBookmarkForAyah(destination, listOf(newer, older, elsewhere), ORANGE))
+      .isEqualTo(newer)
+  }
+
+  @Test
+  fun `ayah suggestion falls back to the suggested color when no bookmark is here`() {
+    val suggested = ayah(TEAL, SuraAyah(1, 5))
+    val newer = ayah(RED, SuraAyah(2, 3), 10)
+
+    assertThat(suggestedBookmarkForAyah(SuraAyah(2, 5), listOf(suggested, newer), TEAL))
+      .isEqualTo(suggested)
+  }
+
+  @Test
+  fun `ayah suggestion does not treat page bookmarks as exact ayah matches`() {
+    val samePage = page(RED, destinationPage, 10)
+    val suggested = page(TEAL, 1)
+
+    assertThat(suggestedBookmarkForAyah(destination, listOf(samePage, suggested), TEAL))
+      .isEqualTo(suggested)
+  }
+
+  @Test
+  fun `ayah suggestion preserves an empty suggested slot and its name`() {
+    val empty = EmptyReadingBookmark(TEAL, time(10), name = "Daily reading")
+
+    assertThat(suggestedBookmarkForAyah(destination, listOf(empty), TEAL)).isEqualTo(empty)
+    assertThat(suggestedBookmarkForAyah(destination, emptyList(), ORANGE))
+      .isEqualTo(EmptyReadingBookmark(ORANGE, Instant.DISTANT_PAST))
+  }
+
   private fun page(slot: ReadingBookmarkType, page: Int, timestamp: Long = 1) =
     PageReadingBookmark(slot, page, time(timestamp))
 

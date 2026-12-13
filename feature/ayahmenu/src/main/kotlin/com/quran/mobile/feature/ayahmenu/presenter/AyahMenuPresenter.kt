@@ -7,12 +7,12 @@ import androidx.compose.runtime.remember
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkUpdater
 import com.quran.data.core.SuggestedReadingBookmark
+import com.quran.data.core.suggestedBookmarkForAyah
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
@@ -118,7 +118,7 @@ class AyahMenuPresenter(
     bookmarks: List<ReadingBookmark>,
     suggestedType: ReadingBookmarkType
   ): AyahMenuReadingBookmarks {
-    val suggested = suggestedBookmarkFor(ayah, bookmarks, suggestedType)
+    val suggested = suggestedBookmarkForAyah(ayah, bookmarks, suggestedType)
     val placed = bookmarks.filterNot { it is EmptyReadingBookmark }.associateBy { it.slot }
     val others = ReadingBookmarkType.entries
       .filterNot { it == suggested.slot }
@@ -126,16 +126,6 @@ class AyahMenuPresenter(
       .toImmutableList()
     return AyahMenuReadingBookmarks(suggested, suggested.isAt(ReadingBookmarkTarget.Ayah(ayah)), others)
   }
-
-  private fun suggestedBookmarkFor(
-    ayah: SuraAyah,
-    bookmarks: List<ReadingBookmark>,
-    suggestedType: ReadingBookmarkType
-  ): ReadingBookmark = bookmarks.filterIsInstance<AyahReadingBookmark>()
-    .filter { it.asSuraAyah() == ayah }
-    .maxByOrNull { it.timestamp }
-    ?: bookmarks.firstOrNull { it.slot == suggestedType }
-    ?: EmptyReadingBookmark(suggestedType, Instant.DISTANT_PAST)
 
   private fun handleEvent(event: AyahMenuEvent, bookmarks: List<ReadingBookmark>?) {
     val selection = readingEventPresenter.currentAyahSelection()
@@ -166,7 +156,7 @@ class AyahMenuPresenter(
       AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark -> {
         if (ayah == null || bookmarks == null) return
         val target = ReadingBookmarkTarget.Ayah(ayah)
-        val suggested = suggestedBookmarkFor(ayah, bookmarks, suggestedReadingBookmark.bookmarkType.value)
+        val suggested = suggestedBookmarkForAyah(ayah, bookmarks, suggestedReadingBookmark.bookmarkType.value)
         if (event == AyahMenuEvent.PlaceReadingBookmark) {
           readingBookmarkUpdater.placeReadingBookmark(suggested.slot, target)
         } else {

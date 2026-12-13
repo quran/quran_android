@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.SuggestedReadingBookmark
+import com.quran.data.core.suggestedBookmarkForAyah
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.ReadingBookmarksDao
@@ -77,8 +78,7 @@ class AyahBookmarkPresenter(
 
     val suggestedType = suggestedReadingBookmark.bookmarkType.collectAsState()
     val suggestedReadingBookmark = remember(suggestedType.value, readingBookmarks.value) {
-      readingBookmarks.value.orEmpty().firstOrNull { it.slot == suggestedType.value }
-        ?: EmptyReadingBookmark(suggestedType.value, Instant.DISTANT_PAST)
+      suggestedBookmarkForAyah(currentAyah, readingBookmarks.value.orEmpty(), suggestedType.value)
     }
 
     val otherReadingBookmarks = remember(readingBookmarks.value, suggestedReadingBookmark.slot) {
