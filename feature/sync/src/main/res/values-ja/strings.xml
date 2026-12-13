@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Quran.com を運営する非営利団体 Quran Foundation の無料アカウント</string>
   <string name="quran_sync_action_error">現在、同期を更新できません。</string>
   <string name="quran_sync_bookmarks_cta_dismiss">閉じる</string>
+  <string name="quran_welcome_title">あなたのクルアーン、いつもつながる</string>
+  <string name="quran_welcome_every_device_title">どのデバイスでも続きから</string>
+  <string name="quran_welcome_every_device_subtitle">ブックマークと読書の進み具合を、スマートフォン、タブレット、Quran.com で確認できます</string>
+  <string name="quran_welcome_go_deeper_title">読むことから理解へ</string>
+  <string name="quran_welcome_go_deeper_subtitle">Quran.com で同じアーヤを開いて、タフスィール、考察、教訓などを読めます</string>
+  <string name="quran_welcome_not_now">後で</string>
+  <string name="quran_welcome_orbit_phone">スマホ</string>
+  <string name="quran_welcome_orbit_tablet">タブレット</string>
 </resources>

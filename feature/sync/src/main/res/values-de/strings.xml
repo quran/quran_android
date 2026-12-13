@@ -122,4 +122,12 @@
   <string name="quran_sync_held_edit_accessibility">Bearbeiten, %1$s</string>
   <string name="quran_sync_rename">Umbenennen</string>
   <string name="quran_sync_bookmark_name">Name des Lesezeichens %1$s</string>
+  <string name="quran_welcome_title">Dein Koran, überall verbunden</string>
+  <string name="quran_welcome_every_device_title">Deine Stelle auf jedem Gerät</string>
+  <string name="quran_welcome_every_device_subtitle">Sieh deine Lesezeichen und deinen Lesefortschritt auf deinem Smartphone, Tablet und Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Vom Lesen zum Verstehen</string>
+  <string name="quran_welcome_go_deeper_subtitle">Öffne denselben Vers auf Quran.com und lies Tafsir, Reflexionen, Lektionen und mehr</string>
+  <string name="quran_welcome_not_now">Nicht jetzt</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

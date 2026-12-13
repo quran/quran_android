@@ -114,4 +114,12 @@
   <string name="quran_sync_held_edit_accessibility">编辑，%1$s</string>
   <string name="quran_sync_rename">重命名</string>
   <string name="quran_sync_bookmark_name">%1$s书签名称</string>
+  <string name="quran_welcome_title">你的古兰经，处处相连</string>
+  <string name="quran_welcome_every_device_title">每台设备都记得你读到哪里</string>
+  <string name="quran_welcome_every_device_subtitle">在手机、平板电脑和 Quran.com 上查看你的书签和阅读进度</string>
+  <string name="quran_welcome_go_deeper_title">从阅读到理解</string>
+  <string name="quran_welcome_go_deeper_subtitle">在 Quran.com 上打开同一节经文，阅读它的注释、感悟、课程等内容</string>
+  <string name="quran_welcome_not_now">以后再说</string>
+  <string name="quran_welcome_orbit_phone">手机</string>
+  <string name="quran_welcome_orbit_tablet">平板</string>
 </resources>

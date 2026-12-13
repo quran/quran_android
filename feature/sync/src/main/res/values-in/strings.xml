@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Akun gratis dari Quran Foundation, organisasi nirlaba di balik Quran.com</string>
   <string name="quran_sync_action_error">Tidak dapat memperbarui sinkronisasi saat ini.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Tutup</string>
+  <string name="quran_welcome_title">Al-Qur\'an Anda, selalu terhubung</string>
+  <string name="quran_welcome_every_device_title">Posisi bacaan Anda di setiap perangkat</string>
+  <string name="quran_welcome_every_device_subtitle">Lihat penanda dan progres bacaan Anda di ponsel, tablet, dan Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Dari membaca hingga memahami</string>
+  <string name="quran_welcome_go_deeper_subtitle">Buka ayat yang sama di Quran.com untuk membaca tafsir, renungan, pelajaran, dan lainnya</string>
+  <string name="quran_welcome_not_now">Lain kali</string>
+  <string name="quran_welcome_orbit_phone">Ponsel</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

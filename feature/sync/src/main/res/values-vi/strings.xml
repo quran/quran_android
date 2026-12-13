@@ -114,4 +114,12 @@
   <string name="quran_sync_held_edit_accessibility">Sửa, %1$s</string>
   <string name="quran_sync_rename">Đổi tên</string>
   <string name="quran_sync_bookmark_name">Tên dấu trang %1$s</string>
+  <string name="quran_welcome_title">Quran của bạn, luôn kết nối</string>
+  <string name="quran_welcome_every_device_title">Chỗ đang đọc trên mọi thiết bị</string>
+  <string name="quran_welcome_every_device_subtitle">Xem dấu trang và tiến độ đọc trên điện thoại, máy tính bảng và Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Từ đọc đến hiểu</string>
+  <string name="quran_welcome_go_deeper_subtitle">Mở cùng ayah trên Quran.com để đọc tafseer, suy ngẫm, bài học và nhiều nội dung khác</string>
+  <string name="quran_welcome_not_now">Để sau</string>
+  <string name="quran_welcome_orbit_phone">Điện thoại</string>
+  <string name="quran_welcome_orbit_tablet">Máy tính bảng</string>
 </resources>

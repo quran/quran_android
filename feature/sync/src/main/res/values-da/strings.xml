@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">En gratis konto fra Quran Foundation, nonprofitorganisationen bag Quran.com</string>
   <string name="quran_sync_action_error">Kan ikke opdatere synkroniseringen lige nu.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Afvis</string>
+  <string name="quran_welcome_title">Din Koran, altid forbundet</string>
+  <string name="quran_welcome_every_device_title">Dit sted på alle enheder</string>
+  <string name="quran_welcome_every_device_subtitle">Se dine bogmærker og din læsefremgang på din telefon, tablet og Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Fra læsning til forståelse</string>
+  <string name="quran_welcome_go_deeper_subtitle">Åbn det samme vers på Quran.com, og læs dets tafsir, refleksioner, lektioner og meget mere</string>
+  <string name="quran_welcome_not_now">Ikke nu</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

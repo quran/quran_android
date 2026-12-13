@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Ilmainen tili Quran Foundationilta, Quran.comin takana olevalta voittoa tavoittelemattomalta järjestöltä</string>
   <string name="quran_sync_action_error">Synkronointia ei voi päivittää juuri nyt.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Hylkää</string>
+  <string name="quran_welcome_title">Koraanisi, aina yhteydessä</string>
+  <string name="quran_welcome_every_device_title">Paikkasi jokaisella laitteella</string>
+  <string name="quran_welcome_every_device_subtitle">Näe kirjanmerkkisi ja lukemisen edistymisesi puhelimessa, tabletilla ja Quran.comissa</string>
+  <string name="quran_welcome_go_deeper_title">Lukemisesta ymmärtämiseen</string>
+  <string name="quran_welcome_go_deeper_subtitle">Avaa sama jae Quran.comissa ja lue sen tafsir, pohdintoja, opetuksia ja paljon muuta</string>
+  <string name="quran_welcome_not_now">Ei nyt</string>
+  <string name="quran_welcome_orbit_phone">Puhelin</string>
+  <string name="quran_welcome_orbit_tablet">Tabletti</string>
 </resources>

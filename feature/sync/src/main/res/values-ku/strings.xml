@@ -12,4 +12,12 @@
   <string name="quran_sync_footnote">&#x2067;هەژمارێکی بێبەرامبەر لەلایەن Quran Foundation، ڕێکخراوە ناقازانجییەکەی پشت Quran.com&#x2069;</string>
   <string name="quran_sync_action_error">Niha nikare senkronîzasyonê nûve bike.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Paşguh bike</string>
+  <string name="quran_welcome_title">&#x2067;قورئانەکەت، هەمیشە پەیوەست&#x2069;</string>
+  <string name="quran_welcome_every_device_title">&#x2067;شوێنی خوێندنەوەت لە هەموو ئامێرێک&#x2069;</string>
+  <string name="quran_welcome_every_device_subtitle">&#x2067;نیشانەکان و پێشکەوتنی خوێندنەوەت لە مۆبایل و تابلێت و Quran.com ببینە&#x2069;</string>
+  <string name="quran_welcome_go_deeper_title">&#x2067;لە خوێندنەوەوە بۆ تێگەیشتن&#x2069;</string>
+  <string name="quran_welcome_go_deeper_subtitle">&#x2067;هەمان ئایەت لە Quran.com بکەرەوە بۆ خوێندنەوەی تەفسیر و تێڕامان و وانەکان و زیاتر&#x2069;</string>
+  <string name="quran_welcome_not_now">&#x2067;ئێستا نا&#x2069;</string>
+  <string name="quran_welcome_orbit_phone">&#x2067;مۆبایل&#x2069;</string>
+  <string name="quran_welcome_orbit_tablet">&#x2067;تابلێت&#x2069;</string>
 </resources>

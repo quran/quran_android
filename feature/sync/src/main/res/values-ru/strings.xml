@@ -138,4 +138,12 @@
   <string name="quran_sync_held_edit_accessibility">Изменить, %1$s</string>
   <string name="quran_sync_rename">Переименовать</string>
   <string name="quran_sync_bookmark_name">Название закладки %1$s</string>
+  <string name="quran_welcome_title">Ваш Коран — всегда на связи</string>
+  <string name="quran_welcome_every_device_title">Ваше место чтения на каждом устройстве</string>
+  <string name="quran_welcome_every_device_subtitle">Смотрите закладки и прогресс чтения на телефоне, планшете и Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">От чтения к пониманию</string>
+  <string name="quran_welcome_go_deeper_subtitle">Откройте тот же аят на Quran.com, чтобы прочитать тафсир, размышления, уроки и многое другое</string>
+  <string name="quran_welcome_not_now">Не сейчас</string>
+  <string name="quran_welcome_orbit_phone">Телефон</string>
+  <string name="quran_welcome_orbit_tablet">Планшет</string>
 </resources>

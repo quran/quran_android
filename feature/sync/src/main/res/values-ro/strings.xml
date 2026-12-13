@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Un cont gratuit de la Quran Foundation, organizația non-profit din spatele Quran.com</string>
   <string name="quran_sync_action_error">Sincronizarea nu poate fi actualizată acum.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Renunță</string>
+  <string name="quran_welcome_title">Coranul tău, mereu conectat</string>
+  <string name="quran_welcome_every_device_title">Locul tău pe fiecare dispozitiv</string>
+  <string name="quran_welcome_every_device_subtitle">Vezi semnele de carte și progresul lecturii pe telefon, tabletă și Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">De la citire la înțelegere</string>
+  <string name="quran_welcome_go_deeper_subtitle">Deschide același verset pe Quran.com pentru a citi tafsirul, reflecții, lecții și multe altele</string>
+  <string name="quran_welcome_not_now">Nu acum</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tabletă</string>
 </resources>

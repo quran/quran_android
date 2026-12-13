@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Ένας δωρεάν λογαριασμός από το Quran Foundation, τον μη κερδοσκοπικό οργανισμό πίσω από το Quran.com</string>
   <string name="quran_sync_action_error">Δεν είναι δυνατή η ενημέρωση του συγχρονισμού αυτήν τη στιγμή.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Απόρριψη</string>
+  <string name="quran_welcome_title">Το Κοράνι σας, πάντα συνδεδεμένο</string>
+  <string name="quran_welcome_every_device_title">Το σημείο σας σε κάθε συσκευή</string>
+  <string name="quran_welcome_every_device_subtitle">Δείτε τους σελιδοδείκτες και την πρόοδο ανάγνωσής σας στο τηλέφωνο, στο tablet και στο Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Από την ανάγνωση στην κατανόηση</string>
+  <string name="quran_welcome_go_deeper_subtitle">Ανοίξτε το ίδιο εδάφιο στο Quran.com για να διαβάσετε το ταφσίρ, σκέψεις, μαθήματα και πολλά άλλα</string>
+  <string name="quran_welcome_not_now">Όχι τώρα</string>
+  <string name="quran_welcome_orbit_phone">Τηλέφωνο</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

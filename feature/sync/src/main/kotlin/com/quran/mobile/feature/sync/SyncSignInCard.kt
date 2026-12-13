@@ -31,6 +31,16 @@ internal fun bookmarksSignInCardState(
   }
 }
 
+/** Signed in, signed out, or null while the stored session is read or a login is underway. */
+internal fun signedInState(auth: AuthState, configured: Boolean, hasPendingLogin: Boolean): Boolean? {
+  if (!configured) return false
+  return when (auth) {
+    is AuthState.Success -> true
+    AuthState.Restoring, AuthState.Loading -> null
+    AuthState.Idle, is AuthState.Error -> if (hasPendingLogin) null else false
+  }
+}
+
 /**
  * Shows progress while the stored session is read, then offers sign-in if the user is signed out.
  *

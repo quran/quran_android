@@ -126,4 +126,12 @@
   <string name="quran_sync_held_edit_accessibility">Modifier, %1$s</string>
   <string name="quran_sync_rename">Renommer</string>
   <string name="quran_sync_bookmark_name">Nom du signet %1$s</string>
+  <string name="quran_welcome_title">Votre Coran, connecté</string>
+  <string name="quran_welcome_every_device_title">Là où vous en êtes, sur chaque appareil</string>
+  <string name="quran_welcome_every_device_subtitle">Retrouvez vos signets et votre progression de lecture sur votre téléphone, votre tablette et Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">De la lecture à la compréhension</string>
+  <string name="quran_welcome_go_deeper_subtitle">Ouvrez la même ayah sur Quran.com pour lire son tafsir, des réflexions, des leçons et plus encore</string>
+  <string name="quran_welcome_not_now">Plus tard</string>
+  <string name="quran_welcome_orbit_phone">Téléphone</string>
+  <string name="quran_welcome_orbit_tablet">Tablette</string>
 </resources>

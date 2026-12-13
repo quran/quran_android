@@ -127,4 +127,12 @@
   <string name="quran_sync_held_edit_accessibility">Edit, %1$s</string>
   <string name="quran_sync_rename">Rename</string>
   <string name="quran_sync_bookmark_name">%1$s bookmark name</string>
+  <string name="quran_welcome_title">Your Quran, Connected</string>
+  <string name="quran_welcome_every_device_title">Your place on every device</string>
+  <string name="quran_welcome_every_device_subtitle">See your bookmarks and reading progress on your phone, tablet and Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">From reading to understanding</string>
+  <string name="quran_welcome_go_deeper_subtitle">Open the same ayah on Quran.com to read its tafsir, reflections, lessons and more</string>
+  <string name="quran_welcome_not_now">Not Now</string>
+  <string name="quran_welcome_orbit_phone">Phone</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>
