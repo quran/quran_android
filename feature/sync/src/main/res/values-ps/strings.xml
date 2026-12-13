@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">د Quran Foundation لخوا وړیا حساب، هغه غیرانتفاعي بنسټ چې د Quran.com تر شا دی</string>
   <string name="quran_sync_action_error">اوس مهال همغږي نشي اپډیټ کیدی.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">رد کول</string>
+  <string name="quran_welcome_title">ستاسو قرآن، تل نښلول شوی</string>
+  <string name="quran_welcome_every_device_title">په هره وسیله کې ستاسو د لوستلو ځای</string>
+  <string name="quran_welcome_every_device_subtitle">خپل نښانونه او د لوستلو پرمختګ په خپل ټیلیفون، ټابلیټ او Quran.com کې وګورئ</string>
+  <string name="quran_welcome_go_deeper_title">له لوستلو تر پوهېدو پورې</string>
+  <string name="quran_welcome_go_deeper_subtitle">همدا آیت په Quran.com کې پرانیزئ څو یې تفسیر، فکرونه، درسونه او نور ولولئ</string>
+  <string name="quran_welcome_not_now">اوس نه</string>
+  <string name="quran_welcome_orbit_phone">ټیلیفون</string>
+  <string name="quran_welcome_orbit_tablet">ټابلیټ</string>
 </resources>

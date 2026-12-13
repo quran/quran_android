@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Ingyenes fiók a Quran Foundationtől, a Quran.com mögött álló nonprofit szervezettől</string>
   <string name="quran_sync_action_error">A szinkronizálás jelenleg nem frissíthető.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Elvetés</string>
+  <string name="quran_welcome_title">A Koránod, mindig kapcsolatban</string>
+  <string name="quran_welcome_every_device_title">A helyed minden eszközön</string>
+  <string name="quran_welcome_every_device_subtitle">Lásd a könyvjelzőidet és az olvasási előrehaladásodat a telefonodon, a tableteden és a Quran.com-on</string>
+  <string name="quran_welcome_go_deeper_title">Az olvasástól a megértésig</string>
+  <string name="quran_welcome_go_deeper_subtitle">Nyisd meg ugyanazt a verset a Quran.com-on, és olvasd el a tafszírját, elmélkedéseket, tanulságokat és még sok mást</string>
+  <string name="quran_welcome_not_now">Most nem</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

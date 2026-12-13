@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Quran.com-un arxasında duran qeyri-kommersiya təşkilatı Quran Foundation-dan pulsuz hesab</string>
   <string name="quran_sync_action_error">Hazırda sinxronizasiyanı yeniləmək mümkün deyil.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Bağla</string>
+  <string name="quran_welcome_title">Kur\'anınız, hər zaman bağlantıda</string>
+  <string name="quran_welcome_every_device_title">Hər cihazda qaldığınız yer</string>
+  <string name="quran_welcome_every_device_subtitle">Əlfəcinlərinizi və oxu irəliləyişinizi telefonunuzda, planşetinizdə və Quran.com-da görün</string>
+  <string name="quran_welcome_go_deeper_title">Oxumaqdan anlamağa</string>
+  <string name="quran_welcome_go_deeper_subtitle">Eyni ayəni Quran.com-da açın və onun təfsirini, düşüncələri, dərsləri və daha çoxunu oxuyun</string>
+  <string name="quran_welcome_not_now">İndi yox</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Planşet</string>
 </resources>

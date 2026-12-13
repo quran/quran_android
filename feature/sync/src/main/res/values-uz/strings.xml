@@ -122,4 +122,12 @@
   <string name="quran_sync_held_edit_accessibility">Tahrirlash, %1$s</string>
   <string name="quran_sync_rename">Nomini o‘zgartirish</string>
   <string name="quran_sync_bookmark_name">%1$s xatcho‘pi nomi</string>
+  <string name="quran_welcome_title">Qur’oningiz doim bog‘langan</string>
+  <string name="quran_welcome_every_device_title">Har bir qurilmada to‘xtagan joyingiz</string>
+  <string name="quran_welcome_every_device_subtitle">Xatcho‘plar va o‘qish jarayonini telefoningiz, planshetingiz va Quran.com’da ko‘ring</string>
+  <string name="quran_welcome_go_deeper_title">O‘qishdan tushunishgacha</string>
+  <string name="quran_welcome_go_deeper_subtitle">Tafsir, mulohazalar, saboqlar va boshqalarni o‘qish uchun o‘sha oyatni Quran.com’da oching</string>
+  <string name="quran_welcome_not_now">Hozir emas</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Planshet</string>
 </resources>

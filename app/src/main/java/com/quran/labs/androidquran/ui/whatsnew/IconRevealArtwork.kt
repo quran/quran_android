@@ -39,16 +39,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.quran.labs.androidquran.R
+import com.quran.labs.androidquran.common.ui.core.NightfallPalette
 
 // fixed colors from quran-ios, independent of the app theme
 internal object RevealPalette {
-  val Gold = Color(0xFFE2AF56)
+  val Gold = NightfallPalette.Gold
   val GoldLight = Color(0xFFF6D493)
   val GoldDark = Color(0xFFB8893F)
   val Cream = Color(0xFFFFF3D6)
-  val NightTop = Color(0xFF00085A)
-  val NightMiddle = Color(0xFF000A48)
-  val NightBottom = Color(0xFF00062A)
+  val NightTop = NightfallPalette.NightTop
+  val NightMiddle = NightfallPalette.NightMiddle
+  val NightBottom = NightfallPalette.NightBottom
   val ContinueText = Color(0xFF000A3D)
 }
 

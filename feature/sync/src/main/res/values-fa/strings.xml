@@ -122,4 +122,12 @@
   <string name="quran_sync_held_edit_accessibility">ویرایش، %1$s</string>
   <string name="quran_sync_rename">تغییر نام</string>
   <string name="quran_sync_bookmark_name">نام نشانک %1$s</string>
+  <string name="quran_welcome_title">قرآن شما، همه‌جا متصل</string>
+  <string name="quran_welcome_every_device_title">جای مطالعه‌تان در همهٔ دستگاه‌ها</string>
+  <string name="quran_welcome_every_device_subtitle">نشانک‌ها و پیشرفت مطالعه‌تان را در تلفن، تبلت و Quran.com ببینید</string>
+  <string name="quran_welcome_go_deeper_title">از خواندن تا فهمیدن</string>
+  <string name="quran_welcome_go_deeper_subtitle">همان آیه را در Quran.com باز کنید تا تفسیر، تأملات، درس‌ها و موارد بیشتر آن را بخوانید</string>
+  <string name="quran_welcome_not_now">اکنون نه</string>
+  <string name="quran_welcome_orbit_phone">تلفن</string>
+  <string name="quran_welcome_orbit_tablet">تبلت</string>
 </resources>

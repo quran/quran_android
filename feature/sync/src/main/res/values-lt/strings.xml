@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Nemokama paskyra iš Quran Foundation – ne pelno organizacijos, kuri stovi už Quran.com</string>
   <string name="quran_sync_action_error">Šiuo metu nepavyksta atnaujinti sinchronizavimo.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Atmesti</string>
+  <string name="quran_welcome_title">Jūsų Koranas, visada susietas</string>
+  <string name="quran_welcome_every_device_title">Jūsų vieta kiekviename įrenginyje</string>
+  <string name="quran_welcome_every_device_subtitle">Peržiūrėkite savo žymes ir skaitymo pažangą telefone, planšetėje ir Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Nuo skaitymo iki supratimo</string>
+  <string name="quran_welcome_go_deeper_subtitle">Atidarykite tą patį ajatą Quran.com ir perskaitykite jo tafsyrą, apmąstymus, pamokas ir dar daugiau</string>
+  <string name="quran_welcome_not_now">Ne dabar</string>
+  <string name="quran_welcome_orbit_phone">Telefonas</string>
+  <string name="quran_welcome_orbit_tablet">Planšetė</string>
 </resources>

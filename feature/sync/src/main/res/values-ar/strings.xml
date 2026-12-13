@@ -154,4 +154,12 @@
   <string name="quran_sync_held_edit_accessibility">تعديل، %1$s</string>
   <string name="quran_sync_rename">إعادة التسمية</string>
   <string name="quran_sync_bookmark_name">اسم العلامة %1$s</string>
+  <string name="quran_welcome_title">مصحفك متّصل بكل أجهزتك</string>
+  <string name="quran_welcome_every_device_title">موضع قراءتك على كل أجهزتك</string>
+  <string name="quran_welcome_every_device_subtitle">اطّلع على علاماتك المرجعية وتقدّم قراءتك على هاتفك وجهازك اللوحي وQuran.com</string>
+  <string name="quran_welcome_go_deeper_title">من القراءة إلى الفهم</string>
+  <string name="quran_welcome_go_deeper_subtitle">افتح الآية نفسها على Quran.com لتقرأ تفسيرها وتأملاتها ودروسها والمزيد</string>
+  <string name="quran_welcome_not_now">ليس الآن</string>
+  <string name="quran_welcome_orbit_phone">هاتف</string>
+  <string name="quran_welcome_orbit_tablet">جهاز لوحي</string>
 </resources>

@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Bezpłatne konto od Quran Foundation, organizacji non-profit stojącej za Quran.com</string>
   <string name="quran_sync_action_error">Nie można teraz zaktualizować synchronizacji.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Odrzuć</string>
+  <string name="quran_welcome_title">Twój Koran, zawsze połączony</string>
+  <string name="quran_welcome_every_device_title">Twoje miejsce na każdym urządzeniu</string>
+  <string name="quran_welcome_every_device_subtitle">Przeglądaj swoje zakładki i postęp czytania na telefonie, tablecie i Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Od czytania do zrozumienia</string>
+  <string name="quran_welcome_go_deeper_subtitle">Otwórz ten sam ajat na Quran.com i przeczytaj jego tafsir, refleksje, lekcje i nie tylko</string>
+  <string name="quran_welcome_not_now">Nie teraz</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

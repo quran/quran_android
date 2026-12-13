@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Безкоштовний обліковий запис від Quran Foundation — некомерційної організації, що стоїть за Quran.com</string>
   <string name="quran_sync_action_error">Наразі неможливо оновити синхронізацію.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Закрити</string>
+  <string name="quran_welcome_title">Ваш Коран — завжди на зв’язку</string>
+  <string name="quran_welcome_every_device_title">Ваше місце читання на кожному пристрої</string>
+  <string name="quran_welcome_every_device_subtitle">Переглядайте закладки й прогрес читання на телефоні, планшеті та Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Від читання до розуміння</string>
+  <string name="quran_welcome_go_deeper_subtitle">Відкрийте той самий аят на Quran.com, щоб прочитати тафсир, роздуми, уроки та багато іншого</string>
+  <string name="quran_welcome_not_now">Не зараз</string>
+  <string name="quran_welcome_orbit_phone">Телефон</string>
+  <string name="quran_welcome_orbit_tablet">Планшет</string>
 </resources>

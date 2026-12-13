@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Quran.com을 운영하는 비영리 단체 Quran Foundation의 무료 계정</string>
   <string name="quran_sync_action_error">지금은 동기화를 업데이트할 수 없습니다.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">닫기</string>
+  <string name="quran_welcome_title">어디서나 이어지는 꾸란</string>
+  <string name="quran_welcome_every_device_title">모든 기기에서 이어 읽기</string>
+  <string name="quran_welcome_every_device_subtitle">휴대전화, 태블릿, Quran.com에서 북마크와 읽기 진행 상황을 확인하세요</string>
+  <string name="quran_welcome_go_deeper_title">읽기에서 이해로</string>
+  <string name="quran_welcome_go_deeper_subtitle">Quran.com에서 같은 아야를 열어 타프시르, 묵상, 교훈 등을 읽어 보세요</string>
+  <string name="quran_welcome_not_now">나중에</string>
+  <string name="quran_welcome_orbit_phone">휴대전화</string>
+  <string name="quran_welcome_orbit_tablet">태블릿</string>
 </resources>

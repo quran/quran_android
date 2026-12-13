@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Besplatan račun od Quran Foundation, neprofitne organizacije koja stoji iza Quran.com</string>
   <string name="quran_sync_action_error">Trenutačno nije moguće ažurirati sinkronizaciju.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Odbaci</string>
+  <string name="quran_welcome_title">Vaš Kur\'an, uvijek povezan</string>
+  <string name="quran_welcome_every_device_title">Vaše mjesto na svakom uređaju</string>
+  <string name="quran_welcome_every_device_subtitle">Pregledajte svoje oznake i napredak čitanja na telefonu, tabletu i Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Od čitanja do razumijevanja</string>
+  <string name="quran_welcome_go_deeper_subtitle">Otvorite isti ajet na Quran.com i pročitajte njegov tefsir, razmišljanja, pouke i još mnogo toga</string>
+  <string name="quran_welcome_not_now">Ne sada</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

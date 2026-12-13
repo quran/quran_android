@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Një llogari falas nga Quran Foundation, organizata jofitimprurëse pas Quran.com</string>
   <string name="quran_sync_action_error">Sinkronizimi nuk mund të përditësohet tani.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Hiq</string>
+  <string name="quran_welcome_title">Kurani juaj, gjithmonë i lidhur</string>
+  <string name="quran_welcome_every_device_title">Vendi juaj në çdo pajisje</string>
+  <string name="quran_welcome_every_device_subtitle">Shikoni shënuesit dhe përparimin e leximit në telefon, tablet dhe Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Nga leximi te kuptimi</string>
+  <string name="quran_welcome_go_deeper_subtitle">Hapni të njëjtin ajet në Quran.com për të lexuar tefsirin, reflektimet, mësimet dhe më shumë</string>
+  <string name="quran_welcome_not_now">Jo tani</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

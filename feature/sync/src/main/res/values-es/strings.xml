@@ -126,4 +126,12 @@
   <string name="quran_sync_held_edit_accessibility">Editar, %1$s</string>
   <string name="quran_sync_rename">Cambiar nombre</string>
   <string name="quran_sync_bookmark_name">Nombre del marcador %1$s</string>
+  <string name="quran_welcome_title">Tu Corán, conectado</string>
+  <string name="quran_welcome_every_device_title">Tu lugar en cada dispositivo</string>
+  <string name="quran_welcome_every_device_subtitle">Consulta tus marcadores y tu progreso de lectura en tu teléfono, tablet y Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">De la lectura a la comprensión</string>
+  <string name="quran_welcome_go_deeper_subtitle">Abre la misma aleya en Quran.com para leer su tafsir, reflexiones, lecciones y más</string>
+  <string name="quran_welcome_not_now">Ahora no</string>
+  <string name="quran_welcome_orbit_phone">Teléfono</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

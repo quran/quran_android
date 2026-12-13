@@ -122,4 +122,12 @@
   <string name="quran_sync_held_edit_accessibility">Bewerken, %1$s</string>
   <string name="quran_sync_rename">Naam wijzigen</string>
   <string name="quran_sync_bookmark_name">Naam van bladwijzer %1$s</string>
+  <string name="quran_welcome_title">Je Koran, overal verbonden</string>
+  <string name="quran_welcome_every_device_title">Je plek op elk apparaat</string>
+  <string name="quran_welcome_every_device_subtitle">Bekijk je bladwijzers en leesvoortgang op je telefoon, tablet en Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Van lezen naar begrijpen</string>
+  <string name="quran_welcome_go_deeper_subtitle">Open dezelfde ayah op Quran.com om de tafsir, reflecties, lessen en meer te lezen</string>
+  <string name="quran_welcome_not_now">Niet nu</string>
+  <string name="quran_welcome_orbit_phone">Telefoon</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

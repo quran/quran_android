@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Quran.com-এর পেছনের অলাভজনক প্রতিষ্ঠান Quran Foundation-এর একটি বিনামূল্যের অ্যাকাউন্ট</string>
   <string name="quran_sync_action_error">এই মুহূর্তে সিঙ্ক আপডেট করা যাচ্ছে না।</string>
   <string name="quran_sync_bookmarks_cta_dismiss">বাতিল</string>
+  <string name="quran_welcome_title">আপনার কুরআন, সবসময় সংযুক্ত</string>
+  <string name="quran_welcome_every_device_title">প্রতিটি ডিভাইসে আপনার পড়ার জায়গা</string>
+  <string name="quran_welcome_every_device_subtitle">আপনার ফোন, ট্যাবলেট ও Quran.com-এ আপনার বুকমার্ক ও পড়ার অগ্রগতি দেখুন</string>
+  <string name="quran_welcome_go_deeper_title">পড়া থেকে বোঝা পর্যন্ত</string>
+  <string name="quran_welcome_go_deeper_subtitle">একই আয়াত Quran.com-এ খুলে তার তাফসির, চিন্তাভাবনা, শিক্ষা ও আরও অনেক কিছু পড়ুন</string>
+  <string name="quran_welcome_not_now">এখন নয়</string>
+  <string name="quran_welcome_orbit_phone">ফোন</string>
+  <string name="quran_welcome_orbit_tablet">ট্যাবলেট</string>
 </resources>

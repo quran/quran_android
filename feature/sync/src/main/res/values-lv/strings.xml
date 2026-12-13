@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Bezmaksas konts no Quran Foundation — bezpeļņas organizācijas, kas stāv aiz Quran.com</string>
   <string name="quran_sync_action_error">Pašlaik nevar atjaunināt sinhronizāciju.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Nerādīt</string>
+  <string name="quran_welcome_title">Jūsu Korāns, vienmēr savienots</string>
+  <string name="quran_welcome_every_device_title">Jūsu vieta katrā ierīcē</string>
+  <string name="quran_welcome_every_device_subtitle">Skatiet savas grāmatzīmes un lasīšanas progresu tālrunī, planšetdatorā un Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">No lasīšanas līdz izpratnei</string>
+  <string name="quran_welcome_go_deeper_subtitle">Atveriet to pašu ajatu Quran.com, lai lasītu tā tafsīru, pārdomas, mācības un vairāk</string>
+  <string name="quran_welcome_not_now">Ne tagad</string>
+  <string name="quran_welcome_orbit_phone">Tālrunis</string>
+  <string name="quran_welcome_orbit_tablet">Planšete</string>
 </resources>

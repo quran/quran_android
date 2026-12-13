@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Tasuta konto Quran Foundationilt, Quran.com-i taga olevalt mittetulundusühingult</string>
   <string name="quran_sync_action_error">Sünkroonimist ei saa praegu värskendada.</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Loobu</string>
+  <string name="quran_welcome_title">Teie Koraan, alati ühenduses</string>
+  <string name="quran_welcome_every_device_title">Teie koht igas seadmes</string>
+  <string name="quran_welcome_every_device_subtitle">Vaadake oma järjehoidjaid ja lugemise edenemist oma telefonis, tahvelarvutis ja Quran.com-is</string>
+  <string name="quran_welcome_go_deeper_title">Lugemisest mõistmiseni</string>
+  <string name="quran_welcome_go_deeper_subtitle">Avage sama salm Quran.com-is, et lugeda selle tafsiiri, mõtisklusi, õppetunde ja muud</string>
+  <string name="quran_welcome_not_now">Mitte praegu</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tahvel</string>
 </resources>

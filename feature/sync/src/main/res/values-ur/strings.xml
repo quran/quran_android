@@ -11,4 +11,12 @@
   <string name="quran_sync_footnote">Quran.com کے پیچھے غیر منافع بخش ادارے Quran Foundation کی جانب سے ایک مفت اکاؤنٹ</string>
   <string name="quran_sync_action_error">اس وقت ہم آہنگی کو اپ ڈیٹ نہیں کیا جا سکتا۔</string>
   <string name="quran_sync_bookmarks_cta_dismiss">مسترد کریں</string>
+  <string name="quran_welcome_title">آپ کا قرآن، ہمیشہ جڑا ہوا</string>
+  <string name="quran_welcome_every_device_title">ہر ڈیوائس پر آپ کے پڑھنے کی جگہ</string>
+  <string name="quran_welcome_every_device_subtitle">اپنے فون، ٹیبلٹ اور Quran.com پر اپنے بُک مارکس اور پڑھنے کی پیش رفت دیکھیں</string>
+  <string name="quran_welcome_go_deeper_title">پڑھنے سے سمجھنے تک</string>
+  <string name="quran_welcome_go_deeper_subtitle">وہی آیت Quran.com پر کھولیں اور اس کی تفسیر، غور و فکر، اسباق اور بہت کچھ پڑھیں</string>
+  <string name="quran_welcome_not_now">ابھی نہیں</string>
+  <string name="quran_welcome_orbit_phone">فون</string>
+  <string name="quran_welcome_orbit_tablet">ٹیبلٹ</string>
 </resources>

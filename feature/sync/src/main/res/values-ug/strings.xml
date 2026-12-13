@@ -122,4 +122,12 @@
   <string name="quran_sync_held_edit_accessibility">تەھرىرلەش، %1$s</string>
   <string name="quran_sync_rename">نامىنى ئۆزگەرتىش</string>
   <string name="quran_sync_bookmark_name">%1$s خەتكۈچنىڭ نامى</string>
+  <string name="quran_welcome_title">قۇرئانىڭىز ھەمىشە ئۇلىنىشتا</string>
+  <string name="quran_welcome_every_device_title">ھەر بىر ئۈسكۈنىدە ئوقۇغان يېرىڭىز</string>
+  <string name="quran_welcome_every_device_subtitle">خەتكۈچ ۋە ئوقۇش ئىلگىرىلىشىڭىزنى تېلېفون، تاختا كومپيۇتېر ۋە Quran.com دا كۆرۈڭ</string>
+  <string name="quran_welcome_go_deeper_title">ئوقۇشتىن چۈشىنىشكىچە</string>
+  <string name="quran_welcome_go_deeper_subtitle">ئوخشاش ئايەتنى Quran.com دا ئېچىپ، تەپسىرى، تەپەككۇر، دەرسلەر ۋە باشقىلىرىنى ئوقۇڭ</string>
+  <string name="quran_welcome_not_now">ھازىر ئەمەس</string>
+  <string name="quran_welcome_orbit_phone">تېلېفون</string>
+  <string name="quran_welcome_orbit_tablet">تاختا كومپيۇتېر</string>
 </resources>
