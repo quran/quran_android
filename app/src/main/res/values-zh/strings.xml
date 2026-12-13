@@ -229,6 +229,7 @@
   <string name="import_data_error">无效的备份文件（或无法读取备份文件）。</string>
   <string name="import_data">进口数据</string>
   <string name="import_data_and_merge">如果导入此文件，它会将 %1$d 个书签和 %2$d 个标签添加到你当前的数据中。导入？</string>
+  <string name="import_data_with_reading_bookmarks">此备份中的每个阅读书签都会替换同色书签已保存的位置和名称。\n\n%1$d 个书签和 %2$d 个标签将与现有数据合并。\n\n如果你已登录，这些更改将同步到你的其他设备。</string>
   <string name="import_successful">进口成功</string>
   <string name="export_data_error">输出数据时出错</string>
   <string name="exported_data">数据导出到%1$s</string>

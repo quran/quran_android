@@ -233,6 +233,7 @@
   <string name="import_data_error">فایلی پاشەکەوت نادروستە (یان ناتوانێت فایلی پاڵپشت بخوێنێتەوە).</string>
   <string name="import_data">هێنانی داتا</string>
   <string name="import_data_and_merge">ئەگەر ئەم فایلە هاوردە بکەیت، %1$d نیشانە و %2$d تاگ بۆ داتاکانی ئێستات زیاد دەکرێت. هاوردن؟</string>
+  <string name="import_data_with_reading_bookmarks">هەر نیشانەیەکی خوێندنەوە لەم کۆپییە پاشەکەوتکراوەدا جێگەی نیشانەی هاوڕەنگی دەگرێتەوە، لەگەڵ شوێن و ناوە پاشەکەوتکراوەکەی.\n\n%1$d نیشانە و %2$d تاگ لەگەڵ داتاکانی ئێستات تێکەڵ دەکرێن.\n\nئەگەر چووبیتە ژوورەوە، ئەم گۆڕانکارییانە لەگەڵ ئامێرەکانی ترت هاوکات دەکرێن.</string>
   <string name="import_successful">هێنانی سەرکەوتوو</string>
   <string name="export_data_error">هەڵە لە هەناردەکردنی داتا</string>
   <string name="exported_data">داتا نێردراوە بۆ %1$s</string>

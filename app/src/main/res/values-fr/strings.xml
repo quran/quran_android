@@ -140,6 +140,7 @@
   <string name="import_data_error">Fichier de sauvegarde invalide (ou impossible de lire le fichier de sauvegarde).</string>
   <string name="import_data">Importer des données</string>
   <string name="import_data_and_merge">Si vous importez ce fichier, %1$d favori(s) et %2$d tag(s) seront ajoutés à vos données actuelles. Importer ?</string>
+  <string name="import_data_with_reading_bookmarks">Chaque signet de lecture de cette sauvegarde remplacera la position et le nom enregistrés pour le signet de même couleur.\n\nLes favoris (%1$d) et les tags (%2$d) seront fusionnés avec vos données actuelles.\n\nSi vous êtes connecté, ces changements seront synchronisés avec vos autres appareils.</string>
   <string name="import_successful">Données importées avec succès</string>
   <string name="export_data_error">Erreur lors de l\'export des données.</string>
   <string name="exported_data">Données exportées dans %1$s.</string>

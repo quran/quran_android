@@ -172,6 +172,7 @@
   <string name="import_data_error">Nevalidna backup datoteka (ili nije moguće da se pročita backup datoteka).</string>
   <string name="import_data">Uvezi podatke</string>
   <string name="import_data_and_merge">Ako uvezete ovu datoteku, dodat će %1$d bilješki i %2$d oznaka vašim postojećim podacima. Uvesti?</string>
+  <string name="import_data_with_reading_bookmarks">Svaka čitalačka oznaka iz ove sigurnosne kopije zamijenit će sačuvano mjesto i naziv oznake iste boje.\n\nBilješke (%1$d) i oznake (%2$d) spojit će se s vašim postojećim podacima.\n\nAko ste prijavljeni, ove promjene će se sinhronizirati s vašim drugim uređajima.</string>
   <string name="import_successful">Uvoz uspješno završen</string>
   <string name="export_data_error">Problem izvoza podataka.</string>
   <string name="exported_data">Podaci izvezeni na %1$s.</string>

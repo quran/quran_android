@@ -184,6 +184,7 @@
   <string name="import_data_error">Tệp sao lưu không hợp lệ (hoặc không thể đọc tệp sao lưu).</string>
   <string name="import_data">Nhập Data</string>
   <string name="import_data_and_merge">Nếu bạn nhập tệp này, %1$d đánh dấu và %2$d thẻ sẽ được thêm vào dữ liệu hiện tại của bạn. Nhập?</string>
+  <string name="import_data_with_reading_bookmarks">Mỗi dấu trang đọc trong bản sao lưu này sẽ thay thế vị trí và tên đã lưu của dấu trang cùng màu.\n\n%1$d dấu trang và %2$d thẻ sẽ được hợp nhất với dữ liệu hiện có của bạn.\n\nNếu bạn đã đăng nhập, những thay đổi này sẽ được đồng bộ hóa với các thiết bị khác của bạn.</string>
   <string name="import_successful">Nhập thành công</string>
   <string name="export_data_error">Lỗi xuất dữ liệu</string>
   <string name="exported_data">Dữ liệu được xuất sang %1$s</string>

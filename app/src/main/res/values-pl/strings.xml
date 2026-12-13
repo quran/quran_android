@@ -165,6 +165,7 @@
   <string name="import_data_error">Nieprawidłowy plik kopii zapasowej (lub błąd przy jego odczycie).</string>
   <string name="import_data">Zaimportuj dane</string>
   <string name="import_data_and_merge">Zaimportowanie tego pliku doda %1$d zakładkę/zakładki i %2$d tag/tagi do bieżących danych. Zaimportować?</string>
+  <string name="import_data_with_reading_bookmarks">Każda zakładka czytania z tej kopii zapasowej zastąpi zapisaną pozycję i nazwę zakładki tego samego koloru.\n\nZ bieżącymi danymi zostaną scalone zakładki (%1$d) i tagi (%2$d).\n\nJeśli jesteś zalogowany, zmiany zostaną zsynchronizowane z Twoimi pozostałymi urządzeniami.</string>
   <string name="import_successful">Import danych zakończony sukcesem</string>
   <string name="export_data_error">Błąd przy eksporcie danych</string>
   <string name="exported_data">Dane zostały wyeksportowane do %1$s</string>

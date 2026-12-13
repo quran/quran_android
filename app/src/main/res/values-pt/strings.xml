@@ -244,6 +244,7 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="import_data_error">Arquivo de backup inválido (ou incapaz de ler o arquivo de backup).</string>
   <string name="import_data">Dados de importação</string>
   <string name="import_data_and_merge">Se você importar este arquivo, ele adicionará %1$d favoritos e %2$d tags aos seus dados atuais. Importar?</string>
+  <string name="import_data_with_reading_bookmarks">Cada marcador de leitura deste backup substituirá a posição e o nome salvos para o marcador da mesma cor.\n\nOs favoritos (%1$d) e as tags (%2$d) serão mesclados com seus dados atuais.\n\nSe você estiver conectado à sua conta, essas alterações serão sincronizadas com seus outros dispositivos.</string>
   <string name="import_successful">Importação bem sucedida</string>
   <string name="export_data_error">Erro ao exportar dados</string>
   <string name="exported_data">Dados exportados para %1$s</string>

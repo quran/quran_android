@@ -185,6 +185,7 @@
   <string name="import_data_error">Yaroqsiz zaxira fayl (yoxud zaxira faylni oʻqib boʻlmadi).</string>
   <string name="import_data">Import</string>
   <string name="import_data_and_merge">Ushbu fayl import qilinsa, joriy maʼlumotlaringizga %1$d ta xatchoʻp va %2$d ta teg qoʻshiladi. Import qilinsinmi?</string>
+  <string name="import_data_with_reading_bookmarks">Bu zaxira nusxadagi har bir oʻqish xatchoʻpi bir xil rangdagi xatchoʻpning saqlangan joyi va nomini almashtiradi.\n\n%1$d ta xatchoʻp va %2$d ta teg joriy maʼlumotlaringiz bilan birlashtiriladi.\n\nHisobingizga kirgan boʻlsangiz, bu oʻzgarishlar boshqa qurilmalaringiz bilan ham sinxronlanadi.</string>
   <string name="import_successful">Muvaffaqiyatli import qilindi</string>
   <string name="export_data_error">Eksport qilishda xatolik yuz berdi</string>
   <string name="exported_data">Maʼlumotlar \"%1$s\"ga eksport qilindi</string>

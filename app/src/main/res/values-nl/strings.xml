@@ -249,6 +249,7 @@
   <string name="import_data_error">Ongeldig back-upbestand (of kan back-upbestand niet lezen).</string>
   <string name="import_data">Gegevens importeren</string>
   <string name="import_data_and_merge">Als je dit bestand importeert, worden %1$d bladwijzers en %2$d tags aan je huidige gegevens toegevoegd. Importeren?</string>
+  <string name="import_data_with_reading_bookmarks">Elke leesbladwijzer in deze back-up vervangt de opgeslagen positie en naam van de bladwijzer met dezelfde kleur.\n\nBladwijzers (%1$d) en tags (%2$d) worden samengevoegd met je bestaande gegevens.\n\nAls je bent ingelogd, worden deze wijzigingen gesynchroniseerd met je andere apparaten.</string>
   <string name="import_successful">Importeren voltooid</string>
   <string name="export_data_error">Fout bij exporteren van gegevens</string>
   <string name="exported_data">Gegevens geëxporteerd naar %1$s</string>

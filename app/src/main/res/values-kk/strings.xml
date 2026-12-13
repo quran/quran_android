@@ -168,6 +168,7 @@
   <string name="import_data_error">Жарамсыз резервтік файл (немесе резервтік файл оқылмайды).</string>
   <string name="import_data">Импорт</string>
   <string name="import_data_and_merge">Бұл файлды импорттасаңыз, ағымдағы деректеріңізге %1$d бетбелгі және %2$d белгі қосылады. Импорттау керек пе?</string>
+  <string name="import_data_with_reading_bookmarks">Осы сақтық көшірмедегі әр оқу бетбелгісі түсі бірдей бетбелгінің сақталған орны мен атауын ауыстырады.\n\n%1$d бетбелгі мен %2$d белгі ағымдағы деректеріңізбен біріктіріледі.\n\nЕсептік жазбаңызға кірген болсаңыз, бұл өзгерістер басқа құрылғыларыңызбен синхрондалады.</string>
   <string name="import_successful">Деректер импортталды</string>
   <string name="export_data_error">Экспорт қателігі</string>
   <string name="exported_data">Деректер %1$s жеріне экспортталды</string>

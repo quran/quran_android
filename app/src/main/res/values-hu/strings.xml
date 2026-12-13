@@ -265,6 +265,7 @@
   <string name="import_data_error">Érvénytelen mentési fájl (vagy a mentési fájl nem olvasható).</string>
   <string name="import_data">Adatok importálása</string>
   <string name="import_data_and_merge">Ha importálja ezt a fájlt, %1$d könyvjelző és %2$d címke hozzáadódik a jelenlegi adataihoz. Importálja?</string>
+  <string name="import_data_with_reading_bookmarks">A biztonsági mentésben lévő minden olvasási könyvjelző felülírja az azonos színű könyvjelző mentett helyét és nevét.\n\n%1$d könyvjelzőt és %2$d címkét egyesítünk a meglévő adataival.\n\nHa be van jelentkezve, a módosítások a többi eszközére is szinkronizálódnak.</string>
   <string name="import_successful">Sikeres importálás</string>
   <string name="export_data_error">Hiba az adatok exportálásában</string>
   <string name="exported_data">A %1$s címre exportált adatok</string>

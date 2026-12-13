@@ -340,6 +340,7 @@
   <string name="import_data_error">Ungültige Sicherungsdatei (oder Sicherungsdatei kann nicht gelesen werden).</string>
   <string name="import_data">Daten importieren</string>
   <string name="import_data_and_merge">Wenn Sie diese Datei importieren, werden %1$d Lesezeichen und %2$d Tags zu Ihren aktuellen Daten hinzugefügt. Importieren?</string>
+  <string name="import_data_with_reading_bookmarks">Jedes verschiebbare Lesezeichen in dieser Sicherung ersetzt die gespeicherte Position und den Namen des gleichfarbigen Lesezeichens.\n\nLesezeichen (%1$d) und Tags (%2$d) werden mit Ihren vorhandenen Daten zusammengeführt.\n\nWenn Sie angemeldet sind, werden diese Änderungen mit Ihren anderen Geräten synchronisiert.</string>
   <string name="import_successful">Import erfolgreich</string>
   <string name="export_data_error">Fehler beim Exportieren von Daten</string>
   <string name="exported_data">In %1$s exportierte Daten</string>

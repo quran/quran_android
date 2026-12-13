@@ -246,6 +246,7 @@
 
   <string name="import_data">استيراد البيانات</string>
   <string name="import_data_and_merge">إذا قمت باستيراد هذا الملف، فسيضيف %1$d مرجعيات و %2$d تصنيفات إلى بياناتك الحالية. استيراد؟</string>
+  <string name="import_data_with_reading_bookmarks">ستحلّ كل علامة قراءة في هذه النسخة الاحتياطية محلّ العلامة من اللون نفسه، بما في ذلك موضعها المحفوظ واسمها.\n\nسيتم دمج المرجعيات (%1$d) والتصنيفات (%2$d) مع بياناتك الحالية.\n\nإذا كنت مسجّل الدخول، فستتم مزامنة هذه التغييرات مع أجهزتك الأخرى.</string>
   <string name="import_successful">تم الاستيراد بنجاح</string>
   <string name="export_data_error">خطأ في استيراد البيانات.</string>
   <string name="warning">تحذير</string>
