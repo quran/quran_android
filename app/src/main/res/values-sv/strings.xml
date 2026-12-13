@@ -162,6 +162,7 @@
   <string name="import_data_error">Ogiltig säkerhetskopieringsfil (eller kan inte läsa säkerhetskopieringsfilen).</string>
   <string name="import_data">Importera data</string>
   <string name="import_data_and_merge">Om du importerar den här filen läggs %1$d bokmärken och %2$d taggar till i dina nuvarande data. Importera?</string>
+  <string name="import_data_with_reading_bookmarks">Varje läsbokmärke i säkerhetskopian ersätter den sparade positionen och namnet för bokmärket med samma färg.\n\nBokmärken (%1$d) och taggar (%2$d) slås ihop med dina befintliga data.\n\nOm du är inloggad synkroniseras ändringarna med dina andra enheter.</string>
   <string name="import_successful">Import lyckad</string>
   <string name="export_data_error">Fel vid export av data</string>
   <string name="exported_data">Uppgifter som exporteras till %1$s</string>

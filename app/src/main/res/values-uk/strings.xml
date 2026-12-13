@@ -163,6 +163,7 @@
   <string name="import_data_error">Неприпустимий файл резервної копії (або не вдалося прочитати файл резервної копії).</string>
   <string name="import_data">Імпорт даних</string>
   <string name="import_data_and_merge">Якщо ви імпортуєте цей файл, до поточних даних буде додано %1$d закладок і %2$d тегів. Імпортувати?</string>
+  <string name="import_data_with_reading_bookmarks">Кожна закладка для читання з цієї резервної копії замінить збережену позицію та назву закладки того самого кольору.\n\nЗакладки (%1$d) і теги (%2$d) буде об’єднано з вашими поточними даними.\n\nЯкщо ви ввійшли в обліковий запис, ці зміни синхронізуються з іншими вашими пристроями.</string>
   <string name="import_successful">Імпорт успішний</string>
   <string name="export_data_error">Помилка експорту даних</string>
   <string name="exported_data">Дані експортуються до %1$s</string>

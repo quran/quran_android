@@ -178,6 +178,7 @@
   <string name="import_data_error">Berkas cadangan tidak valid (atau tidak dapat membaca berkas cadangan).</string>
   <string name="import_data">Impor Data</string>
   <string name="import_data_and_merge">Jika Anda mengimpor berkas ini, %1$d penanda dan %2$d label akan ditambahkan ke data saat ini. Impor?</string>
+  <string name="import_data_with_reading_bookmarks">Setiap penanda baca dalam cadangan ini akan menggantikan posisi dan nama yang tersimpan untuk penanda dengan warna yang sama.\n\n%1$d penanda dan %2$d label akan digabungkan dengan data Anda saat ini.\n\nJika Anda sudah masuk, perubahan ini akan disinkronkan ke perangkat Anda yang lain.</string>
   <string name="import_successful">Impor Berhasil</string>
   <string name="export_data_error">Kesalahan saat mengekspor data</string>
   <string name="exported_data">Data diekspor ke %1$s</string>

@@ -154,6 +154,7 @@
   <string name="import_data_error">แฟ้มสํารองไม่ถูกต้อง (หรือไม่สามารถอ่านแฟ้มสํารองได้)</string>
   <string name="import_data">นําเข้าข้อมูล</string>
   <string name="import_data_and_merge">หากคุณนำเข้าไฟล์นี้ จะเพิ่มบุ๊กมาร์ก %1$d รายการและแท็ก %2$d รายการลงในข้อมูลปัจจุบันของคุณ นำเข้า?</string>
+  <string name="import_data_with_reading_bookmarks">ที่คั่นหน้าการอ่านแต่ละรายการในข้อมูลสำรองนี้จะแทนที่ตำแหน่งและชื่อที่บันทึกไว้ของที่คั่นหน้าสีเดียวกัน\n\nบุ๊กมาร์ก %1$d รายการและแท็ก %2$d รายการจะรวมกับข้อมูลปัจจุบันของคุณ\n\nหากคุณลงชื่อเข้าใช้อยู่ การเปลี่ยนแปลงนี้จะซิงค์กับอุปกรณ์อื่นของคุณ</string>
   <string name="import_successful">การนําเข้าเสร็จสมบูรณ์</string>
   <string name="export_data_error">ข้อผิดพลาดในการส่งออกข้อมูล</string>
   <string name="exported_data">ข้อมูลที่ส่งออกไปยัง %1$s</string>

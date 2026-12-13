@@ -52,11 +52,12 @@ class QuranImportActivity : AppCompatActivity(), ActivityCompat.OnRequestPermiss
   fun isShowingDialog(): Boolean = alertDialog != null
 
   fun showImportConfirmationDialog(bookmarkData: BookmarkData) {
-    val dialogMessage = getString(
-      R.string.import_data_and_merge,
-      bookmarkData.bookmarks.size,
-      bookmarkData.tags.size
-    )
+    val messageId = if (bookmarkData.readingBookmarks.isEmpty()) {
+      R.string.import_data_and_merge
+    } else {
+      R.string.import_data_with_reading_bookmarks
+    }
+    val dialogMessage = getString(messageId, bookmarkData.bookmarks.size, bookmarkData.tags.size)
     val builder = AlertDialog.Builder(this).apply {
       setMessage(dialogMessage)
       setPositiveButton(R.string.import_data) { _, _ ->

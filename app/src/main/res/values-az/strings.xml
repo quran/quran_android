@@ -153,6 +153,7 @@
   <string name="import_data_error">Geçersiz yedekleme dosyası (veya yedekleme dosyası okunamıyor)</string>
   <string name="import_data">Verileri içe aktar</string>
   <string name="import_data_and_merge">Bu faylı içə aktarsanız, cari məlumatlarınıza %1$d işarə və %2$d etiket əlavə ediləcək. İdxal edilsin?</string>
+  <string name="import_data_with_reading_bookmarks">Bu ehtiyat nüsxədəki hər oxu əlfəcini eyni rəngli əlfəcinin yadda saxlanmış yerini və adını əvəz edəcək.\n\n%1$d işarə və %2$d etiket mövcud məlumatlarınızla birləşdiriləcək.\n\nHesabınıza daxil olmusunuzsa, bu dəyişikliklər digər cihazlarınızla sinxronlaşdırılacaq.</string>
   <string name="import_successful">İçe aktarma başarıyla tamamlandı</string>
   <string name="export_data_error">Veriler dışa aktarılırken hata oluştu</string>
   <string name="exported_data">"Veriler %1$s'e aktarıldı"</string>

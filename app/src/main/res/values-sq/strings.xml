@@ -163,6 +163,7 @@
   <string name="import_data_error">File backup i pavlefshëm (ose i pamundur leximi i file backup).</string>
   <string name="import_data">Importo të dhënat</string>
   <string name="import_data_and_merge">Nëse importoni këtë skedar, ai do të shtojë %1$d libërshënues dhe %2$d etiketa te të dhënat tuaja aktuale. Të importohet?</string>
+  <string name="import_data_with_reading_bookmarks">Çdo libërshënues leximi në këtë kopje rezervë do të zëvendësojë pozicionin dhe emrin e ruajtur të libërshënuesit me të njëjtën ngjyrë.\n\nLibërshënuesit (%1$d) dhe etiketat (%2$d) do të bashkohen me të dhënat tuaja aktuale.\n\nNëse keni hyrë në llogari, këto ndryshime do të sinkronizohen me pajisjet tuaja të tjera.</string>
   <string name="import_successful">Importo i suksesshëm</string>
   <string name="export_data_error">Gabim gjatë eksportimit të të dhënave</string>
   <string name="exported_data">Të dhënat e eksportuara në %1$s</string>

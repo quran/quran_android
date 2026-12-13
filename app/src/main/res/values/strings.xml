@@ -230,6 +230,7 @@
   <string name="import_data_error">Invalid backup file (or unable to read backup file).</string>
   <string name="import_data">Import Data</string>
   <string name="import_data_and_merge">If you import this file, it will add %1$d bookmark(s) and %2$d tag(s) to your current data. Import?</string>
+  <string name="import_data_with_reading_bookmarks">Each reading bookmark in this backup will replace the position and name saved for that color.\n\nBookmarks (%1$d) and tags (%2$d) will be merged with your existing data.\n\nIf you\'re signed in, these changes will sync to your other devices.</string>
   <string name="import_successful">Import Successful</string>
   <string name="export_data_error">Error exporting data</string>
   <string name="exported_data">Data exported to %1$s</string>
