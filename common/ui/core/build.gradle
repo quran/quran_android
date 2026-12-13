@@ -6,6 +6,7 @@ android.namespace 'com.quran.mobile.common.ui.core'
 
 dependencies {
   api project(':common:data')
+  implementation project(':common:search')
 
   implementation libs.androidx.annotation
   implementation libs.compose.foundation

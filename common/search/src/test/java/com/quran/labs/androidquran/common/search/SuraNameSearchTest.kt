@@ -1,0 +1,57 @@
+package com.quran.labs.androidquran.common.search
+
+import com.google.common.truth.Truth.assertThat
+import com.quran.common.search.findSurasByName
+import org.junit.Test
+
+class SuraNameSearchTest {
+  private val names = listOf(
+    listOf("Al-Fātihah", "Al-Baqarah", "Āli-ʿImrān", "An-Nisāʾ"),
+    listOf("الفَاتِحَةِ", "البَقَرَةِ", "آلِ عِمۡرَانَ", "النِّسَاءِ")
+  )
+
+  @Test
+  fun `matches Latin names regardless of case accents or separators`() {
+    for (query in listOf("fatih", "FĀTIH", "al fatihah", "Al-Fatihah")) {
+      assertThat(findSurasByName(query, names)).containsExactly(1)
+    }
+    assertThat(findSurasByName("ali imran", names)).containsExactly(3)
+    assertThat(findSurasByName("an nisa", names)).containsExactly(4)
+  }
+
+  @Test
+  fun `matches Arabic without vowel marks and with normalized alifs`() {
+    assertThat(findSurasByName("البقرة", names)).containsExactly(2)
+    assertThat(findSurasByName("بَقَرَة", names)).containsExactly(2)
+    assertThat(findSurasByName("آل عمران", names)).containsExactly(3)
+    assertThat(findSurasByName("الشورا", listOf(listOf("الشُّورَىٰ")))).containsExactly(1)
+    assertThat(findSurasByName("مومنون", listOf(listOf("المُؤْمِنُونَ")))).containsExactly(1)
+  }
+
+  @Test
+  fun `keeps Uyghur letters when normalizing RTL names`() {
+    val uyghurNames = listOf(listOf("نىسا", "نۇھ", "ناس"))
+    assertThat(findSurasByName("نۇھ", uyghurNames)).containsExactly(2)
+  }
+
+  @Test
+  fun `short names are searchable`() {
+    assertThat(findSurasByName("طه", listOf(listOf("طه")))).containsExactly(1)
+    assertThat(findSurasByName("ق", listOf(listOf("قٓ")))).containsExactly(1)
+  }
+
+  @Test
+  fun `empty and punctuation only queries do not match every sura`() {
+    for (query in listOf("", "  ", "-'", "َ")) {
+      assertThat(findSurasByName(query, names)).isEmpty()
+    }
+    assertThat(findSurasByName("no match", names)).isEmpty()
+  }
+
+  @Test
+  fun `matches are deduplicated and returned in Quran order across languages`() {
+    val localizedNames = listOf("Фатиха", "Бакара", "Имран", "Ниса")
+    assertThat(findSurasByName("БАКАРА", names + listOf(localizedNames))).containsExactly(2)
+    assertThat(findSurasByName("a", names + names)).containsExactly(1, 2, 3, 4).inOrder()
+  }
+}
