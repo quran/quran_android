@@ -2,14 +2,14 @@
 <resources>
   <string name="quran_sync_title">Sincronización de Quran.com</string>
   <string name="quran_sync_settings_category">Cuenta</string>
-  <string name="quran_sync_settings_summary">Marcadores, colecciones e historial de lectura</string>
   <string name="quran_sync_not_signed_in">No has iniciado sesión</string>
   <string name="quran_sync_signed_in">Sesión iniciada</string>
   <string name="quran_sync_loading">Iniciando sesión</string>
   <string name="quran_sync_sign_in">Iniciar sesión con Quran ID</string>
+  <string name="quran_sync_entry_title">Lleva tu Corán a donde vayas</string>
+  <string name="quran_sync_entry_subtitle">Sincroniza tu recorrido en la aplicación del Corán, Quran.com y otras aplicaciones conectadas.</string>
+  <string name="quran_sync_footnote">Una cuenta gratuita de la Quran Foundation, la organización sin ánimo de lucro detrás de Quran.com</string>
   <string name="quran_sync_action_error">No se puede actualizar la sincronización en este momento.</string>
-  <string name="quran_sync_bookmarks_cta_title">Sincroniza tus marcadores en todas partes</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Accede a ellos desde cualquier dispositivo, en cualquier momento</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Descartar</string>
   <string name="quran_sync_account_title">Cuenta y sincronización</string>
   <string name="quran_sync_activity_title">Actividad de sincronización</string>

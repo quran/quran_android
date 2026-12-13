@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Quran.com sünkroonimine</string>
   <string name="quran_sync_settings_category">Konto</string>
-  <string name="quran_sync_settings_summary">Järjehoidjad, kogud ja lugemisajalugu</string>
   <string name="quran_sync_not_signed_in">Pole sisse logitud</string>
   <string name="quran_sync_signed_in">Sisse logitud</string>
   <string name="quran_sync_loading">Sisselogimine</string>
   <string name="quran_sync_sign_in">Logi sisse Quran ID kaudu</string>
+  <string name="quran_sync_entry_title">Võtke oma Koraan kõikjale kaasa</string>
+  <string name="quran_sync_entry_subtitle">Sünkroonige oma teekond Koraani rakenduses, Quran.com-is ja teistes ühendatud rakendustes.</string>
+  <string name="quran_sync_footnote">Tasuta konto Quran Foundationilt, Quran.com-i taga olevalt mittetulundusühingult</string>
   <string name="quran_sync_action_error">Sünkroonimist ei saa praegu värskendada.</string>
-  <string name="quran_sync_bookmarks_cta_title">Sünkroonige oma järjehoidjad kõikjal</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Pääsete neile ligi mistahes seadmest, igal ajal</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Loobu</string>
 </resources>

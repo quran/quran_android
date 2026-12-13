@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Quran.com Sinxronizasiyası</string>
   <string name="quran_sync_settings_category">Hesab</string>
-  <string name="quran_sync_settings_summary">Əlfəcinlər, kolleksiyalar və oxu tarixçəsi</string>
   <string name="quran_sync_not_signed_in">Daxil olunmayıb</string>
   <string name="quran_sync_signed_in">Daxil olunub</string>
   <string name="quran_sync_loading">Daxil olunur</string>
   <string name="quran_sync_sign_in">Quran ID ilə daxil olun</string>
+  <string name="quran_sync_entry_title">Kur\'anınızı getdiyiniz hər yerə aparın</string>
+  <string name="quran_sync_entry_subtitle">Səyahətinizi Kur\'an tətbiqində, Quran.com-da və digər qoşulmuş tətbiqlərdə sinxronlaşdırın.</string>
+  <string name="quran_sync_footnote">Quran.com-un arxasında duran qeyri-kommersiya təşkilatı Quran Foundation-dan pulsuz hesab</string>
   <string name="quran_sync_action_error">Hazırda sinxronizasiyanı yeniləmək mümkün deyil.</string>
-  <string name="quran_sync_bookmarks_cta_title">Əlfəcinlərinizi hər yerdə sinxronlaşdırın</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">İstənilən cihazdan, istənilən vaxt əldə edin</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Bağla</string>
 </resources>

@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Quran.com синхронизација</string>
   <string name="quran_sync_settings_category">Налог</string>
-  <string name="quran_sync_settings_summary">Обележивачи, колекције и историја читања</string>
   <string name="quran_sync_not_signed_in">Нисте пријављени</string>
   <string name="quran_sync_signed_in">Пријављени сте</string>
   <string name="quran_sync_loading">Пријављивање</string>
   <string name="quran_sync_sign_in">Пријавите се преко Quran ID</string>
+  <string name="quran_sync_entry_title">Понесите свој Куран где год да идете</string>
+  <string name="quran_sync_entry_subtitle">Синхронизујте своје путовање у апликацији Куран, на Quran.com и у другим повезаним апликацијама.</string>
+  <string name="quran_sync_footnote">Бесплатан налог од Quran Foundation, непрофитне организације која стоји иза Quran.com</string>
   <string name="quran_sync_action_error">Тренутно није могуће ажурирати синхронизацију.</string>
-  <string name="quran_sync_bookmarks_cta_title">Синхронизујте своје обележиваче свуда</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Приступите им са било ког уређаја, у било које време</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Одбаци</string>
 </resources>

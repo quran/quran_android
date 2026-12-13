@@ -2,14 +2,14 @@
 <resources>
   <string name="quran_sync_title">Синхронизация Quran.com</string>
   <string name="quran_sync_settings_category">Аккаунт</string>
-  <string name="quran_sync_settings_summary">Закладки, коллекции и история чтения</string>
   <string name="quran_sync_not_signed_in">Вход не выполнен</string>
   <string name="quran_sync_signed_in">Вход выполнен</string>
   <string name="quran_sync_loading">Выполняется вход</string>
   <string name="quran_sync_sign_in">Войти через Quran ID</string>
+  <string name="quran_sync_entry_title">Берите свой Коран с собой, куда бы вы ни отправились</string>
+  <string name="quran_sync_entry_subtitle">Синхронизируйте свой путь в приложении Коран, на Quran.com и в других подключённых приложениях.</string>
+  <string name="quran_sync_footnote">Бесплатный аккаунт от Quran Foundation — некоммерческой организации, стоящей за Quran.com</string>
   <string name="quran_sync_action_error">Сейчас невозможно обновить синхронизацию.</string>
-  <string name="quran_sync_bookmarks_cta_title">Синхронизируйте закладки везде</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Получайте к ним доступ с любого устройства в любое время</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Закрыть</string>
   <string name="quran_sync_account_title">Аккаунт и синхронизация</string>
   <string name="quran_sync_activity_title">История синхронизации</string>

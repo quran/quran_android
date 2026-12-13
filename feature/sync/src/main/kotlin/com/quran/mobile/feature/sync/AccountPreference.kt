@@ -69,7 +69,8 @@ internal class AccountPreference(
           Intent(context, QuranSyncActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         )
-      }
+      },
+      onSignIn = { context.startActivity(QuranSyncActivity.signInIntent(context)) }
     )
   }
 }

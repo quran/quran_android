@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Quran.com 동기화</string>
   <string name="quran_sync_settings_category">계정</string>
-  <string name="quran_sync_settings_summary">북마크, 컬렉션 및 읽기 기록</string>
   <string name="quran_sync_not_signed_in">로그인하지 않음</string>
   <string name="quran_sync_signed_in">로그인됨</string>
   <string name="quran_sync_loading">로그인 중</string>
   <string name="quran_sync_sign_in">Quran ID로 로그인</string>
+  <string name="quran_sync_entry_title">어디서나 꾸란과 함께하세요</string>
+  <string name="quran_sync_entry_subtitle">꾸란 앱, Quran.com 및 기타 연결된 앱에서 나의 여정을 동기화하세요.</string>
+  <string name="quran_sync_footnote">Quran.com을 운영하는 비영리 단체 Quran Foundation의 무료 계정</string>
   <string name="quran_sync_action_error">지금은 동기화를 업데이트할 수 없습니다.</string>
-  <string name="quran_sync_bookmarks_cta_title">북마크를 어디서나 동기화하세요</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">어떤 기기에서든, 언제든지 액세스하세요</string>
   <string name="quran_sync_bookmarks_cta_dismiss">닫기</string>
 </resources>

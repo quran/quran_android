@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Συγχρονισμός Quran.com</string>
   <string name="quran_sync_settings_category">Λογαριασμός</string>
-  <string name="quran_sync_settings_summary">Σελιδοδείκτες, συλλογές και ιστορικό ανάγνωσης</string>
   <string name="quran_sync_not_signed_in">Δεν έχετε συνδεθεί</string>
   <string name="quran_sync_signed_in">Έχετε συνδεθεί</string>
   <string name="quran_sync_loading">Σύνδεση σε εξέλιξη</string>
   <string name="quran_sync_sign_in">Σύνδεση με Quran ID</string>
+  <string name="quran_sync_entry_title">Πάρτε το Κοράνι σας μαζί σας όπου κι αν πάτε</string>
+  <string name="quran_sync_entry_subtitle">Συγχρονίστε το ταξίδι σας στην εφαρμογή Κοράνι, στο Quran.com και σε άλλες συνδεδεμένες εφαρμογές.</string>
+  <string name="quran_sync_footnote">Ένας δωρεάν λογαριασμός από το Quran Foundation, τον μη κερδοσκοπικό οργανισμό πίσω από το Quran.com</string>
   <string name="quran_sync_action_error">Δεν είναι δυνατή η ενημέρωση του συγχρονισμού αυτήν τη στιγμή.</string>
-  <string name="quran_sync_bookmarks_cta_title">Συγχρονίστε τους σελιδοδείκτες σας παντού</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Αποκτήστε πρόσβαση από οποιαδήποτε συσκευή, ανά πάσα στιγμή</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Απόρριψη</string>
 </resources>

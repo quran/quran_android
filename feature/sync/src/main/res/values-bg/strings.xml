@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Синхронизация с Quran.com</string>
   <string name="quran_sync_settings_category">Акаунт</string>
-  <string name="quran_sync_settings_summary">Отметки, колекции и история на четенето</string>
   <string name="quran_sync_not_signed_in">Не сте влезли</string>
   <string name="quran_sync_signed_in">Влезли сте</string>
   <string name="quran_sync_loading">Влизане</string>
   <string name="quran_sync_sign_in">Вход с Quran ID</string>
+  <string name="quran_sync_entry_title">Носете своя Коран навсякъде, където отидете</string>
+  <string name="quran_sync_entry_subtitle">Синхронизирайте пътя си в приложението Коран, в Quran.com и в други свързани приложения.</string>
+  <string name="quran_sync_footnote">Безплатен акаунт от Quran Foundation – организацията с нестопанска цел зад Quran.com</string>
   <string name="quran_sync_action_error">В момента синхронизацията не може да бъде актуализирана.</string>
-  <string name="quran_sync_bookmarks_cta_title">Синхронизирайте отметките си навсякъде</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Достъп до тях от всяко устройство, по всяко време</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Отхвърли</string>
 </resources>

@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Quran.com szinkronizálás</string>
   <string name="quran_sync_settings_category">Fiók</string>
-  <string name="quran_sync_settings_summary">Könyvjelzők, gyűjtemények és olvasási előzmények</string>
   <string name="quran_sync_not_signed_in">Nincs bejelentkezve</string>
   <string name="quran_sync_signed_in">Bejelentkezve</string>
   <string name="quran_sync_loading">Bejelentkezés</string>
   <string name="quran_sync_sign_in">Bejelentkezés Quran ID fiókkal</string>
+  <string name="quran_sync_entry_title">Vidd magaddal a Koránodat, bárhová mész</string>
+  <string name="quran_sync_entry_subtitle">Szinkronizáld az utadat a Korán alkalmazásban, a Quran.com-on és más csatlakoztatott alkalmazásokban.</string>
+  <string name="quran_sync_footnote">Ingyenes fiók a Quran Foundationtől, a Quran.com mögött álló nonprofit szervezettől</string>
   <string name="quran_sync_action_error">A szinkronizálás jelenleg nem frissíthető.</string>
-  <string name="quran_sync_bookmarks_cta_title">Szinkronizáld a könyvjelzőidet mindenhol</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Érd el őket bármely eszközről, bármikor</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Elvetés</string>
 </resources>

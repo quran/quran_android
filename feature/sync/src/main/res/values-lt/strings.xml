@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">„Quran.com“ sinchronizavimas</string>
   <string name="quran_sync_settings_category">Paskyra</string>
-  <string name="quran_sync_settings_summary">Žymės, rinkiniai ir skaitymo istorija</string>
   <string name="quran_sync_not_signed_in">Neprisijungta</string>
   <string name="quran_sync_signed_in">Prisijungta</string>
   <string name="quran_sync_loading">Jungiamasi</string>
   <string name="quran_sync_sign_in">Prisijungti su „Quran ID“</string>
+  <string name="quran_sync_entry_title">Pasiimkite savo Koraną, kad ir kur keliautumėte</string>
+  <string name="quran_sync_entry_subtitle">Sinchronizuokite savo kelionę Korano programėlėje, Quran.com ir kitose susietose programėlėse.</string>
+  <string name="quran_sync_footnote">Nemokama paskyra iš Quran Foundation – ne pelno organizacijos, kuri stovi už Quran.com</string>
   <string name="quran_sync_action_error">Šiuo metu nepavyksta atnaujinti sinchronizavimo.</string>
-  <string name="quran_sync_bookmarks_cta_title">Sinchronizuokite žymes visur</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Pasiekite jas iš bet kurio įrenginio, bet kuriuo metu</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Atmesti</string>
 </resources>

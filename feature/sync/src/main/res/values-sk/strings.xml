@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Synchronizácia Quran.com</string>
   <string name="quran_sync_settings_category">Účet</string>
-  <string name="quran_sync_settings_summary">Záložky, kolekcie a história čítania</string>
   <string name="quran_sync_not_signed_in">Neprihlásený</string>
   <string name="quran_sync_signed_in">Prihlásený</string>
   <string name="quran_sync_loading">Prihlasovanie</string>
   <string name="quran_sync_sign_in">Prihlásiť sa cez Quran ID</string>
+  <string name="quran_sync_entry_title">Majte svoj Korán so sebou, kamkoľvek idete</string>
+  <string name="quran_sync_entry_subtitle">Synchronizujte svoju cestu v aplikácii Korán, na Quran.com a v ďalších prepojených aplikáciách.</string>
+  <string name="quran_sync_footnote">Bezplatný účet od Quran Foundation, neziskovej organizácie, ktorá stojí za Quran.com</string>
   <string name="quran_sync_action_error">Synchronizáciu momentálne nemožno aktualizovať.</string>
-  <string name="quran_sync_bookmarks_cta_title">Synchronizujte svoje záložky všade</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Pristupujte k nim z akéhokoľvek zariadenia, kedykoľvek</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Zavrieť</string>
 </resources>
