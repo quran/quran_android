@@ -2,14 +2,14 @@
 <resources>
   <string name="quran_sync_title">Quran.com sinxronlash</string>
   <string name="quran_sync_settings_category">Hisob</string>
-  <string name="quran_sync_settings_summary">Xatchoʻplar, toʻplamlar va oʻqish tarixi</string>
   <string name="quran_sync_not_signed_in">Tizimga kirilmagan</string>
   <string name="quran_sync_signed_in">Tizimga kirilgan</string>
   <string name="quran_sync_loading">Tizimga kirilmoqda</string>
   <string name="quran_sync_sign_in">Quran ID bilan kiring</string>
+  <string name="quran_sync_entry_title">Qur’oningizni qayerga borsangiz ham o‘zingiz bilan olib yuring</string>
+  <string name="quran_sync_entry_subtitle">Qur’on ilovasi, Quran.com va boshqa ulangan ilovalardagi yo‘lingizni sinxronlang.</string>
+  <string name="quran_sync_footnote">Quran.com ortidagi notijorat tashkilot Quran Foundation’dan bepul hisob</string>
   <string name="quran_sync_action_error">Hozircha sinxronlashni yangilab boʻlmaydi.</string>
-  <string name="quran_sync_bookmarks_cta_title">Xatchoʻplaringizni hamma joyda sinxronlang</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Ularga istalgan qurilmadan, istalgan vaqtda kiring</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Yopish</string>
   <string name="quran_sync_account_title">Hisob va sinxronlash</string>
   <string name="quran_sync_activity_title">Sinxronlash faoliyati</string>

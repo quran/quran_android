@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">Quran.com-synkronisering</string>
   <string name="quran_sync_settings_category">Konto</string>
-  <string name="quran_sync_settings_summary">Bogmærker, samlinger og læsehistorik</string>
   <string name="quran_sync_not_signed_in">Ikke logget ind</string>
   <string name="quran_sync_signed_in">Logget ind</string>
   <string name="quran_sync_loading">Logger ind</string>
   <string name="quran_sync_sign_in">Log ind med Quran ID</string>
+  <string name="quran_sync_entry_title">Tag din Koran med, uanset hvor du går</string>
+  <string name="quran_sync_entry_subtitle">Synkroniser din rejse på tværs af Koran-appen, Quran.com og andre forbundne apps.</string>
+  <string name="quran_sync_footnote">En gratis konto fra Quran Foundation, nonprofitorganisationen bag Quran.com</string>
   <string name="quran_sync_action_error">Kan ikke opdatere synkroniseringen lige nu.</string>
-  <string name="quran_sync_bookmarks_cta_title">Synkroniser dine bogmærker overalt</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Få adgang til dem fra enhver enhed, når som helst</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Afvis</string>
 </resources>

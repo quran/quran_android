@@ -2,14 +2,14 @@
 <resources>
   <string name="quran_sync_title">مزامنة Quran.com</string>
   <string name="quran_sync_settings_category">الحساب</string>
-  <string name="quran_sync_settings_summary">الإشارات المرجعية والمجموعات وسجل القراءة</string>
   <string name="quran_sync_not_signed_in">لم يتم تسجيل الدخول</string>
   <string name="quran_sync_signed_in">تم تسجيل الدخول</string>
   <string name="quran_sync_loading">جارٍ تسجيل الدخول</string>
-  <string name="quran_sync_sign_in">تسجيل الدخول باستخدام Quran ID</string>
+  <string name="quran_sync_sign_in">سجّل الدخول بحساب قرآن</string>
+  <string name="quran_sync_entry_title">خذ مصحفك معك أينما ذهبت</string>
+  <string name="quran_sync_entry_subtitle">زامن رحلتك عبر تطبيق قرآن وموقع Quran.com والتطبيقات المرتبطة الأخرى.</string>
+  <string name="quran_sync_footnote">حساب مجاني من مؤسسة قرآن، الجهة غير الربحية التي تقف وراء Quran.com</string>
   <string name="quran_sync_action_error">تعذر تحديث المزامنة الآن.</string>
-  <string name="quran_sync_bookmarks_cta_title">زامن إشاراتك المرجعية في كل مكان</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">الوصول إليها من أي جهاز وفي أي وقت</string>
   <string name="quran_sync_bookmarks_cta_dismiss">إغلاق</string>
   <string name="quran_sync_account_title">الحساب والمزامنة</string>
   <string name="quran_sync_activity_title">نشاط المزامنة</string>

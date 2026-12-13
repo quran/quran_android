@@ -2,14 +2,14 @@
 <resources>
   <string name="quran_sync_title">Penyegerakan Quran.com</string>
   <string name="quran_sync_settings_category">Akaun</string>
-  <string name="quran_sync_settings_summary">Penanda buku, koleksi dan sejarah bacaan</string>
   <string name="quran_sync_not_signed_in">Belum log masuk</string>
   <string name="quran_sync_signed_in">Log masuk</string>
   <string name="quran_sync_loading">Sedang log masuk</string>
   <string name="quran_sync_sign_in">Log masuk dengan Quran ID</string>
+  <string name="quran_sync_entry_title">Bawa Al-Quran anda ke mana sahaja anda pergi</string>
+  <string name="quran_sync_entry_subtitle">Segerakkan perjalanan anda merentasi aplikasi Quran, Quran.com dan aplikasi lain yang disambungkan.</string>
+  <string name="quran_sync_footnote">Akaun percuma daripada Quran Foundation, organisasi bukan untung di sebalik Quran.com</string>
   <string name="quran_sync_action_error">Tidak dapat mengemas kini penyegerakan buat masa ini.</string>
-  <string name="quran_sync_bookmarks_cta_title">Segerakkan penanda buku anda di mana-mana</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Akses daripada mana-mana peranti, pada bila-bila masa</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Ketepikan</string>
   <string name="quran_sync_account_title">Akaun &amp; Penyegerakan</string>
   <string name="quran_sync_activity_title">Aktiviti penyegerakan</string>

@@ -2,14 +2,14 @@
 <resources>
   <string name="quran_sync_title">Quran.com-Synchronisierung</string>
   <string name="quran_sync_settings_category">Konto</string>
-  <string name="quran_sync_settings_summary">Lesezeichen, Sammlungen und Leseverlauf</string>
   <string name="quran_sync_not_signed_in">Nicht angemeldet</string>
   <string name="quran_sync_signed_in">Angemeldet</string>
   <string name="quran_sync_loading">Anmeldung läuft</string>
   <string name="quran_sync_sign_in">Mit Quran ID anmelden</string>
+  <string name="quran_sync_entry_title">Nimm deinen Koran überallhin mit</string>
+  <string name="quran_sync_entry_subtitle">Synchronisiere deinen Leseweg in der Quran-App, auf Quran.com und in anderen verbundenen Apps.</string>
+  <string name="quran_sync_footnote">Ein kostenloses Konto von der Quran Foundation, der gemeinnützigen Organisation hinter Quran.com</string>
   <string name="quran_sync_action_error">Synchronisierung kann derzeit nicht aktualisiert werden.</string>
-  <string name="quran_sync_bookmarks_cta_title">Synchronisiere deine Lesezeichen überall</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Greife jederzeit von jedem Gerät darauf zu</string>
   <string name="quran_sync_bookmarks_cta_dismiss">Schließen</string>
   <string name="quran_sync_account_title">Konto &amp; Synchronisierung</string>
   <string name="quran_sync_activity_title">Synchronisierungsverlauf</string>

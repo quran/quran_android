@@ -68,7 +68,9 @@ class AccountSyncPresenterTest {
   ) = AccountSyncPresenter(
     auth,
     sessions,
-    AccountSettingsPresenter(auth, SyncActivityPresenter(syncStatus, history, heldItems)) { syncCalls++ },
+    AccountSettingsPresenter(auth, MutableStateFlow(false), SyncActivityPresenter(syncStatus, history, heldItems)) {
+      syncCalls++
+    },
     notes,
     collections,
     bookmarks,

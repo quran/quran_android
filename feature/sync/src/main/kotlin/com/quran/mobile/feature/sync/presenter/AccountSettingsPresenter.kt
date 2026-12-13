@@ -20,12 +20,14 @@ import kotlinx.coroutines.flow.mapNotNull
 
 internal class AccountSettingsPresenter(
   private val authState: StateFlow<AuthState>,
+  private val hasPendingLogin: StateFlow<Boolean>,
   private val syncActivityPresenter: SyncActivityPresenter,
   private val triggerSync: () -> Unit
 ) {
   @Inject
   constructor(syncManager: QuranSyncManager) : this(
     syncManager.authState,
+    syncManager.hasPendingLogin,
     SyncActivityPresenter(syncManager),
     syncManager::triggerSync
   )
@@ -35,9 +37,13 @@ internal class AccountSettingsPresenter(
     // sessions are counted by a collector, so a sign-out while frames are paused still counts
     val auth by remember { authState.withSessions() }
       .collectAsState(initial = remember { AuthSession(authState.value, 0) })
+    val loginPending by hasPendingLogin.collectAsState()
     return when (auth.state) {
-      AuthState.Restoring, AuthState.Loading -> AccountSettingsState.Loading
-      AuthState.Idle, is AuthState.Error -> AccountSettingsState.SignedOut
+      AuthState.Restoring -> AccountSettingsState.Loading
+      // stays put while the browser is open, so the list keeps its place if sign-in is cancelled
+      AuthState.Loading -> AccountSettingsState.SigningIn
+      AuthState.Idle, is AuthState.Error ->
+        if (loginPending) AccountSettingsState.SigningIn else AccountSettingsState.SignedOut
       is AuthState.Success -> key(auth.session) { presentSignedIn(observing) }
     }
   }

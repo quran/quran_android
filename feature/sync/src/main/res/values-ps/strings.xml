@@ -2,13 +2,13 @@
 <resources>
   <string name="quran_sync_title">د Quran.com همغږي</string>
   <string name="quran_sync_settings_category">حساب</string>
-  <string name="quran_sync_settings_summary">نښکرښې، ټولګې او د لوستلو تاریخچه</string>
   <string name="quran_sync_not_signed_in">ننوتی نه دی</string>
   <string name="quran_sync_signed_in">ننوتی دی</string>
   <string name="quran_sync_loading">ننوتل روان دي</string>
   <string name="quran_sync_sign_in">د Quran ID سره ننوځئ</string>
+  <string name="quran_sync_entry_title">خپل قرآن هر چېرې چې ځئ له ځان سره یوسئ</string>
+  <string name="quran_sync_entry_subtitle">خپل سفر د قرآن اپ، Quran.com او نورو تړلو اپونو کې همغږي کړئ.</string>
+  <string name="quran_sync_footnote">د Quran Foundation لخوا وړیا حساب، هغه غیرانتفاعي بنسټ چې د Quran.com تر شا دی</string>
   <string name="quran_sync_action_error">اوس مهال همغږي نشي اپډیټ کیدی.</string>
-  <string name="quran_sync_bookmarks_cta_title">خپلې نښکرښې هرچیرته همغږي کړئ</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">له هرې وسیلې څخه، هر وخت ورته لاسرسی ومومئ</string>
   <string name="quran_sync_bookmarks_cta_dismiss">رد کول</string>
 </resources>
