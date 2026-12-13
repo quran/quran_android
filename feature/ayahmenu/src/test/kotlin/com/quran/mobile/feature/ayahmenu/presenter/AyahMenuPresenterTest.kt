@@ -229,7 +229,7 @@ class AyahMenuPresenterTest {
     }
   }
 
-  @Test fun `the most recent pin here wins even when the shared suggestion is here too`() = runTest {
+  @Test fun `the shared suggestion is kept when it is among the pins here`() = runTest {
     val earlier = pin(first, ReadingBookmarkType.TEAL, 1)
     val recent = pin(first, ReadingBookmarkType.RED, 2)
     readingBookmarks.bookmarks.value = listOf(earlier, recent)
@@ -238,10 +238,36 @@ class AyahMenuPresenterTest {
     selectFirst()
 
     states().test {
-      val bookmarks = checkNotNull(awaitVisible().readingBookmarks)
+      val visible = awaitVisible()
+      val bookmarks = checkNotNull(visible.readingBookmarks)
+      assertThat(bookmarks.suggested).isEqualTo(earlier)
+      assertThat(bookmarks.isSuggestedHere).isTrue()
+      assertThat(bookmarks.others).containsExactly(emptyPin(ReadingBookmarkType.ORANGE), recent).inOrder()
+
+      visible.eventSink(AyahMenuEvent.ClearReadingBookmark)
+      assertThat(updater.clears).containsExactly(earlier.slot)
+      assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
+    }
+  }
+
+  @Test fun `the most recent pin here wins when the shared suggestion is elsewhere`() = runTest {
+    val earlier = pin(first, ReadingBookmarkType.TEAL, 1)
+    val recent = pin(first, ReadingBookmarkType.RED, 2)
+    val elsewhere = pin(second, ReadingBookmarkType.ORANGE, 3)
+    readingBookmarks.bookmarks.value = listOf(earlier, recent, elsewhere)
+    suggestion.bookmarkType.first { it == elsewhere.slot }
+    selectFirst()
+
+    states().test {
+      val visible = awaitVisible()
+      val bookmarks = checkNotNull(visible.readingBookmarks)
       assertThat(bookmarks.suggested).isEqualTo(recent)
       assertThat(bookmarks.isSuggestedHere).isTrue()
-      assertThat(bookmarks.others).containsExactly(earlier, emptyPin(ReadingBookmarkType.ORANGE)).inOrder()
+      assertThat(bookmarks.others).containsExactly(earlier, elsewhere).inOrder()
+
+      visible.eventSink(AyahMenuEvent.ClearReadingBookmark)
+      assertThat(updater.clears).containsExactly(recent.slot)
+      assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
     }
   }
 

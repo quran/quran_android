@@ -9,6 +9,20 @@ import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import dev.zacsweers.metro.Inject
+import kotlin.time.Instant
+
+fun suggestedBookmarkForAyah(
+  ayah: SuraAyah,
+  bookmarks: List<ReadingBookmark>,
+  suggestedType: ReadingBookmarkType
+): ReadingBookmark {
+  val bookmarksHere = bookmarks.filterIsInstance<AyahReadingBookmark>()
+    .filter { it.asSuraAyah() == ayah }
+  return bookmarksHere.firstOrNull { it.slot == suggestedType }
+    ?: bookmarksHere.maxByOrNull { it.timestamp }
+    ?: bookmarks.firstOrNull { it.slot == suggestedType }
+    ?: EmptyReadingBookmark(suggestedType, Instant.DISTANT_PAST)
+}
 
 class ReadingBookmarkSelector @Inject constructor(private val quranInfo: QuranInfo) {
 
