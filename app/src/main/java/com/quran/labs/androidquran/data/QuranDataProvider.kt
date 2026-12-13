@@ -4,15 +4,22 @@ import android.app.SearchManager
 import android.content.ContentProvider
 import android.content.ContentResolver
 import android.content.ContentValues
+import android.content.Context
 import android.content.UriMatcher
+import android.content.res.Configuration
 import android.database.Cursor
 import android.database.MatrixCursor
+import android.database.MergeCursor
 import android.net.Uri
 import android.provider.BaseColumns
+import androidx.core.content.ContextCompat
+import com.quran.data.core.QuranConstants
 import com.quran.data.core.QuranInfo
 import com.quran.labs.androidquran.BuildConfig
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
+import com.quran.labs.androidquran.common.ui.core.SuraNameMatch
+import com.quran.labs.androidquran.common.ui.core.findSuraNameMatches
 import com.quran.labs.androidquran.database.DatabaseHandler.Companion.getDatabaseHandler
 import com.quran.labs.androidquran.database.DatabaseUtils.closeCursor
 import com.quran.labs.androidquran.database.TranslationsDBAdapter
@@ -74,15 +81,12 @@ class QuranDataProvider : ContentProvider() {
   }
 
   private fun getSuggestions(query: String): Cursor? {
-    if (query.length < 3) {
-      return null
-    }
+    val context = ContextCompat.getContextForLanguage(context ?: return null)
+    if (query.isBlank()) return null
+    val matchingSuras = findSuraNameMatches(context, query)
     val queryIsArabic = QuranUtils.doesStringContainArabic(query)
-    val haveArabic = queryIsArabic && quranFileUtils.hasArabicSearchDatabase()
-    val translations = availableTranslations()
-    if (translations.isEmpty() && queryIsArabic && !haveArabic) {
-      return null
-    }
+    val haveArabic = query.length >= 3 && queryIsArabic && quranFileUtils.hasArabicSearchDatabase()
+    val translations = if (query.length >= 3) availableTranslations() else emptyList()
     val total = translations.size
     val start = if (haveArabic) -1 else 0
     val cols = arrayOf(
@@ -92,9 +96,17 @@ class QuranDataProvider : ContentProvider() {
       SearchManager.SUGGEST_COLUMN_INTENT_DATA_ID
     )
     val mc = MatrixCursor(cols)
-    val context = context
+    for ((sura, match) in matchingSuras.entries.take(5)) {
+      val id = -(sura + 1)
+      mc.addRow(arrayOf<Any>(
+        id,
+        suraTitle(context, match),
+        quranDisplayData.getSuraListMetaString(context, sura),
+        id
+      ))
+    }
     var gotResults = false
-    var likelyHaveMoreResults = false
+    var likelyHaveMoreResults = matchingSuras.size > 5
     for (i in start until total) {
       if (gotResults) {
         continue
@@ -119,7 +131,7 @@ class QuranDataProvider : ContentProvider() {
       var suggestions: Cursor? = null
       try {
         suggestions = search(query, database, false)
-        if (context != null && suggestions != null && suggestions.moveToFirst()) {
+        if (suggestions != null && suggestions.moveToFirst()) {
           if (suggestions.count > 5) {
             likelyHaveMoreResults = true
           }
@@ -153,7 +165,7 @@ class QuranDataProvider : ContentProvider() {
         closeCursor(suggestions)
       }
     }
-    if (context != null && (queryIsArabic || likelyHaveMoreResults)) {
+    if (haveArabic || likelyHaveMoreResults) {
       mc.addRow(
         arrayOf<Any>(
           -1, context.getString(R.string.search_full_results),
@@ -164,7 +176,42 @@ class QuranDataProvider : ContentProvider() {
     return mc
   }
 
-  private fun search(
+  private fun search(query: String): Cursor? {
+    val context = ContextCompat.getContextForLanguage(context ?: return null)
+    return if (query.isBlank()) {
+      null
+    } else {
+      val suras = findSuraNameMatches(context, query)
+      val verses = searchVerses(query)
+      if (suras.isEmpty()) {
+        verses
+      } else {
+        val matches =
+          MatrixCursor(verses?.columnNames ?: arrayOf(BaseColumns._ID, "sura", "ayah", "text"))
+        for ((sura, match) in suras) {
+          matches.addRow(
+            arrayOf<Any>(
+              -(sura + 1),
+              sura,
+              1,
+              suraTitle(context, match)
+            )
+          )
+        }
+        if (verses == null) matches else MergeCursor(arrayOf(matches, verses))
+      }
+    }
+  }
+
+  private fun suraTitle(context: Context, match: SuraNameMatch): String {
+    val configuration = Configuration(context.resources.configuration).apply {
+      setLocale(match.locale)
+    }
+    return context.createConfigurationContext(configuration)
+      .getString(R.string.quran_sura_title, match.name)
+  }
+
+  private fun searchVerses(
     query: String,
     translations: List<LocalTranslation> = availableTranslations()
   ): Cursor? {
@@ -194,6 +241,7 @@ class QuranDataProvider : ContentProvider() {
       if (cursor != null && cursor.count > 0) {
         return cursor
       }
+      closeCursor(cursor)
     }
     return null
   }
@@ -241,6 +289,11 @@ class QuranDataProvider : ContentProvider() {
     const val VERSES_MIME_TYPE =
       ContentResolver.CURSOR_DIR_BASE_TYPE + "/vnd.com.quran.labs.androidquran"
     const val QURAN_ARABIC_DATABASE = QuranFileConstants.ARABIC_DATABASE
+
+    // Positive IDs identify ayahs; -1 is reserved for the full-results suggestion.
+    fun suraForSearchResultId(id: Int): Int? {
+      return if (id in -(QuranConstants.LAST_SURA + 1)..-2) -id - 1 else null
+    }
 
     // UriMatcher stuff
     private const val SEARCH_VERSES = 0

@@ -34,6 +34,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.data.QuranDataProvider
+import com.quran.labs.androidquran.data.QuranDataProvider.Companion.suraForSearchResultId
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.presenter.data.ReaderReadinessTracker
 import com.quran.labs.androidquran.service.QuranDownloadService
@@ -246,9 +247,15 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
 
   override fun onLoadFinished(loader: Loader<Cursor?>, cursor: Cursor?) {
     val containsArabic = QuranUtils.doesStringContainArabic(query)
-    val showArabicWarning = containsArabic &&
+    val missingArabicDatabase = containsArabic &&
         !quranFileUtils.hasTranslation(QuranDataProvider.QURAN_ARABIC_DATABASE)
-    val jumpToTranslation = !containsArabic || showArabicWarning
+    val hasSuraMatches = cursor != null && cursor.moveToFirst() &&
+        suraForSearchResultId(cursor.getInt(0)) != null
+    val showArabicWarning = missingArabicDatabase && !hasSuraMatches
+    val jumpToTranslation = !containsArabic || missingArabicDatabase
+
+    warningView.visibility = View.GONE
+    buttonGetTranslations.visibility = View.GONE
 
     if (showArabicWarning) {
       // Without the Arabic database, Arabic tafseer matches should open in translation view.
@@ -263,9 +270,7 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
 
     if (cursor == null) {
       messageView.text = getString(R.string.no_results, query)
-      // cursor is null either when the query length is less than 3 characters or when
-      // there are no valid databases to search at all. in this case, if it's not an
-      // Arabic search, show the "get translations" button.
+      // if there are no results for a non-Arabic query, offer to get translations.
       if (!containsArabic && query.length > 2) {
         buttonGetTranslations.setText(R.string.get_translations)
         buttonGetTranslations.visibility = View.VISIBLE
@@ -296,7 +301,8 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
           jumpToResult(
             currentCursor.getInt(1),
             currentCursor.getInt(2),
-            jumpToTranslation = jumpToTranslation
+            jumpToTranslation = jumpToTranslation &&
+                suraForSearchResultId(currentCursor.getInt(0)) == null
           )
         }
     }
@@ -334,6 +340,12 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
       val id = intentData?.lastPathSegment?.toIntOrNull() ?: return
       if (id == -1) {
         showResults(query)
+        return
+      }
+      val matchingSura = suraForSearchResultId(id)
+      if (matchingSura != null) {
+        jumpToResult(matchingSura, 1, jumpToTranslation = false)
+        finish()
         return
       }
       if (id !in 1..quranInfo.getNumberOfAyahsInQuran()) return
@@ -405,6 +417,11 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
     override fun bindView(view: View, context: Context?, cursor: Cursor) {
       val holder = view.tag as ViewHolder
       val sura = cursor.getInt(1)
+      if (suraForSearchResultId(cursor.getInt(0)) != null) {
+        holder.text.text = cursor.getString(3)
+        holder.metadata.text = quranDisplayData.getSuraListMetaString(this.context, sura)
+        return
+      }
       val ayah = cursor.getInt(2)
       val page = quranInfo.getPageFromSuraAyah(sura, ayah)
 
