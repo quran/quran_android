@@ -83,7 +83,7 @@
   <string name="quran_sync_run_trigger_sign_in">Đăng nhập</string>
   <string name="quran_sync_run_sent">Đã gửi %s</string>
   <string name="quran_sync_run_received">Đã nhận %s</string>
-  <string name="quran_sync_run_held">Giữ lại %s</string>
+  <string name="quran_sync_run_held">%s chưa đồng bộ</string>
   <string name="quran_sync_run_sending_paused">Tạm dừng gửi</string>
   <string name="quran_sync_run_stopped">Đã dừng</string>
   <string name="quran_sync_run_up_to_date">Đã cập nhật</string>

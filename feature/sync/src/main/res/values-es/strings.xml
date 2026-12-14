@@ -108,18 +108,22 @@
   <string name="quran_sync_sign_out_held_waiting">%1$s, y %2$s</string>
   <plurals name="quran_sync_sign_out_pending">
     <item quantity="one">%1$s cambio aún está pendiente de sincronizarse con Quran.com.</item>
+    <item quantity="many">%1$s cambios aún están pendientes de sincronizarse con Quran.com.</item>
     <item quantity="other">%1$s cambios aún están pendientes de sincronizarse con Quran.com.</item>
   </plurals>
   <plurals name="quran_sync_sign_out_held">
     <item quantity="one">%1$s elemento no se puede sincronizar hasta que lo corrijas.</item>
+    <item quantity="many">%1$s elementos no se pueden sincronizar hasta que los corrijas.</item>
     <item quantity="other">%1$s elementos no se pueden sincronizar hasta que los corrijas.</item>
   </plurals>
   <plurals name="quran_sync_sign_out_held_parent">
     <item quantity="one">%1$s elemento no se puede sincronizar hasta que lo corrijas</item>
+    <item quantity="many">%1$s elementos no se pueden sincronizar hasta que los corrijas</item>
     <item quantity="other">%1$s elementos no se pueden sincronizar hasta que los corrijas</item>
   </plurals>
   <plurals name="quran_sync_sign_out_waiting">
     <item quantity="one">%1$s más tendrá que esperar hasta entonces.</item>
+    <item quantity="many">%1$s más tendrán que esperar hasta entonces.</item>
     <item quantity="other">%1$s más tendrán que esperar hasta entonces.</item>
   </plurals>
   <string name="quran_sync_held_edit">Editar</string>
