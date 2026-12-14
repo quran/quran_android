@@ -72,8 +72,7 @@
 
   <!-- Shown above search results when we receive a search request. -->
   <plurals name="search_results">
-    <item quantity="one">ผลลัพธ์เดียวสําหรับ \"%1$s\": </item>
-    <item quantity="other">%2$d ผลการค้นหาสําหรับ \"%1$s\": </item>
+    <item quantity="other">%2$d ผลการค้นหาสําหรับ \"%1$s\":</item>
   </plurals>
 
   <!-- m permissions stuff -->
@@ -229,7 +228,6 @@
   <string name="makki">มักกียะฮุ</string>
   <string name="madani">มะดะนิยะฮุ</string>
   <plurals name="verses">
-    <item quantity="one">วัน อายะห์</item>
     <item quantity="other">%s อายตนะ</item>
   </plurals>
 
@@ -263,7 +261,6 @@
   <string name="edit_tag">แก้ไขแท็ก</string>
   <string name="new_tag">สร้างแท็ก</string>
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">ลบไปหนึ่งรายการ</item>
     <item quantity="other">รายการที่ถูกลบ %d</item>
   </plurals>
   <string name="undo">แก้</string>
