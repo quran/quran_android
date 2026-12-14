@@ -90,8 +90,7 @@
 
   <!-- Shown above search results when we receive a search request. -->
   <plurals name="search_results">
-    <item quantity="one">Satu hasil untuk \"%1$s\": </item>
-    <item quantity="other">%2$d hasil untuk \"%1$s\": </item>
+    <item quantity="other">%2$d hasil untuk \"%1$s\":</item>
   </plurals>
 
   <!-- m permissions stuff -->
@@ -259,7 +258,6 @@
   <string name="makki">Makki</string>
   <string name="madani">Madani</string>
   <plurals name="verses">
-    <item quantity="one">Satu ayat</item>
     <item quantity="other">%s ayat</item>
   </plurals>
 
@@ -293,7 +291,6 @@
   <string name="edit_tag">Ubah Label</string>
   <string name="new_tag">Label Baru</string>
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">Menghapus satu item</item>
     <item quantity="other">Menghapus %d item</item>
   </plurals>
   <string name="undo">Batal</string>

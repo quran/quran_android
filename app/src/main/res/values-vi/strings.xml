@@ -97,8 +97,7 @@
 
   <!-- Shown above search results when we receive a search request. -->
   <plurals name="search_results">
-    <item quantity="one">Một kết quả cho \"%1$s\": </item>
-    <item quantity="other">%2$d kết quả cho \"%1$s\": </item>
+    <item quantity="other">%2$d kết quả cho \"%1$s\":</item>
   </plurals>
 
   <!-- m permissions stuff -->
@@ -265,7 +264,6 @@
   <string name="makki">Makki</string>
   <string name="madani">Madani</string>
   <plurals name="verses">
-    <item quantity="one">Một câu</item>
     <item quantity="other">%s câu</item>
   </plurals>
 
@@ -299,7 +297,6 @@
   <string name="edit_tag">Sửa Thẻ</string>
   <string name="new_tag">Thẻ Mới</string>
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">Đã xóa một mục</item>
     <item quantity="other">Đã xóa %d mục</item>
   </plurals>
   <string name="undo">Hoàn tác</string>
