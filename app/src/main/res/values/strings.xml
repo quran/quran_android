@@ -359,6 +359,11 @@
   <string name="undo">Undo</string>
 
   <!-- bookmarks empty state -->
+  <string name="bookmark_migration_title">Couldn’t transfer your bookmarks</string>
+  <string name="bookmark_migration_message">Your original data is still on this device. Some bookmarks, tags and reading history may be missing and won’t sync until transferred. You can keep reading. We’ll try again when the app restarts.</string>
+  <string name="bookmark_migration_storage">Free up storage to transfer your bookmarks, tags and reading history. Your original data is still on this device. You can keep reading. We’ll try again when the app restarts.</string>
+  <string name="bookmark_migration_pending">Some earlier bookmarks, tags and reading history may be missing. They won’t sync until transferred. We’ll try again when the app restarts.</string>
+
   <string name="bookmarks_empty_title">No bookmarks yet</string>
   <string name="bookmarks_empty_subtitle">Tap the bookmark icon to save a page, or long press an ayah to bookmark it.</string>
 

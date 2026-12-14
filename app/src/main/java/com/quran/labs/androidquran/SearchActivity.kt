@@ -387,8 +387,7 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
   }
 
   private fun canOpenReaderDirectly(): Boolean {
-    return quranSettings.haveMigratedLegacyBookmarksToMobileSync() &&
-      readerReadinessTracker.isReady(quranSettings.pageType)
+    return readerReadinessTracker.isReady(quranSettings.pageType)
   }
 
   private fun showResults(query: String?) {

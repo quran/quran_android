@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService.RemoteViewsFactory
 import androidx.core.content.ContextCompat
@@ -16,6 +17,7 @@ import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.ui.helpers.QuranRowFactory
 import com.quran.labs.androidquran.ui.PagerActivity
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -24,7 +26,8 @@ import kotlinx.coroutines.runBlocking
  */
 class BookmarksWidgetListProvider(private val context: Context) : RemoteViewsFactory {
 
-  private var quranRowList: List<QuranRow> = listOf()
+  private class Data(val rows: List<QuranRow>, val pending: Boolean)
+  private var data: Data? = null
 
   @Inject
   lateinit var quranRowFactoryProvider: () -> QuranRowFactory
@@ -37,35 +40,46 @@ class BookmarksWidgetListProvider(private val context: Context) : RemoteViewsFac
 
   init {
     (context.applicationContext as QuranApplication).applicationComponent.inject(this)
-    populateListItem()
   }
 
-  private fun populateListItem() {
-    val appContext = context.applicationContext
-    val bookmarksList = runBlocking {
-      legacyBookmarksMigrator.migrateIfNeeded()
-      bookmarksDao.bookmarks(BookmarkSortOrder.SORT_LOCATION)
-    }
-    val quranRowFactory = quranRowFactoryProvider()
-    quranRowList = bookmarksList.map { quranRowFactory.fromBookmark(appContext, it) }
+  // A new factory can be queried without onDataSetChanged. Defer the first load until
+  // a collection callback, away from service creation on the main thread.
+  @Synchronized
+  private fun load(refresh: Boolean = false): Data {
+    if (!refresh) data?.let { return it }
+    return runBlocking(Dispatchers.IO) {
+      val pending = !legacyBookmarksMigrator.migrateIfNeeded()
+      val factory = quranRowFactoryProvider()
+      val rows = bookmarksDao.bookmarks(BookmarkSortOrder.SORT_LOCATION)
+        .map { factory.fromBookmark(context.applicationContext, it) }
+      Data(rows, pending)
+    }.also { data = it }
   }
 
   override fun onCreate() = Unit
   override fun onDestroy() = Unit
 
   override fun onDataSetChanged() {
-    populateListItem()
+    load(refresh = true)
   }
 
-  override fun getCount() = quranRowList.size
+  override fun getCount() = load().run { rows.size + if (pending) 1 else 0 }
 
   override fun getItemId(position: Int) = position.toLong()
 
   override fun hasStableIds() = false
 
   override fun getViewAt(position: Int): RemoteViews {
+    val snapshot = load()
+    val item = snapshot.rows.getOrNull(if (snapshot.pending) position - 1 else position)
+    if (item == null) {
+      // A host can still request an old position just after recovery removed the reminder.
+      return RemoteViews(context.packageName, R.layout.bookmark_migration_pending).apply {
+        setTextColor(R.id.migration_pending, Color.WHITE)
+        if (!snapshot.pending || position != 0) setViewVisibility(R.id.migration_pending, View.GONE)
+      }
+    }
     val remoteView = RemoteViews(context.packageName, R.layout.bookmarks_widget_list_row)
-    val item = quranRowList[position]
     remoteView.setTextViewText(R.id.sura_title, item.text)
     remoteView.setTextViewText(R.id.sura_meta_data, item.metadata)
     remoteView.setImageViewResource(R.id.widget_favorite_icon, item.imageResource)
@@ -89,5 +103,5 @@ class BookmarksWidgetListProvider(private val context: Context) : RemoteViewsFac
 
   override fun getLoadingView() = null
 
-  override fun getViewTypeCount() = 1
+  override fun getViewTypeCount() = 2
 }
