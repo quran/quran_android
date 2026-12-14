@@ -259,7 +259,8 @@
     <item quantity="one">تم حذف عنصر واحد</item>
     <item quantity="two">تم حذف عنصران</item>
     <item quantity="few">تم حذف %d عناصر</item>
-    <item quantity="many">تم حذف %d عنصر</item>
+    <item quantity="many">تم حذف %d عنصرًا</item>
+    <item quantity="other">تم حذف %d عنصر</item>
   </plurals>
   <string name="undo">تراجع</string>
 
