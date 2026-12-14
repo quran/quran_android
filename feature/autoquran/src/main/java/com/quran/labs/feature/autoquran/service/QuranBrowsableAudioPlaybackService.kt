@@ -239,7 +239,7 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     ): ListenableFuture<LibraryResult<Void>> {
       return scope.callbackFuture {
         runCatching {
-          session.notifySearchResultChanged(browser, query, surahBuilder.search(query).size, params)
+          session.notifySearchResultChanged(browser, query, surahBuilder.searchCount(query), params)
           LibraryResult.ofVoid(params)
         }.getOrElse { t ->
           if (t is CancellationException) throw t
@@ -259,7 +259,7 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
       return scope.callbackFuture {
         runCatching {
-          val items = surahBuilder.search(query).page(page, pageSize)
+          val items = surahBuilder.search(query, page, pageSize)
           LibraryResult.ofItemList(items, LibraryParams.Builder().build())
         }.getOrElse { t ->
           if (t is CancellationException) throw t
