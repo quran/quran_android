@@ -9,8 +9,13 @@ import com.quran.common.search.findSurasByName as matchSuraNames
 /**
  * Returns sura numbers and the names and locales that matched, in Quran order.
  * If multiple versions of a name match, uses the current locale's name and locale.
+ * Set [exactMatch] to require equality after name normalization in any searched locale.
  */
-fun findSuraNameMatches(context: Context, query: String): Map<Int, SuraNameMatch> {
+fun findSuraNameMatches(
+  context: Context,
+  query: String,
+  exactMatch: Boolean = false,
+): Map<Int, SuraNameMatch> {
   if (query.isBlank()) return emptyMap()
 
   val contexts = buildList {
@@ -26,7 +31,7 @@ fun findSuraNameMatches(context: Context, query: String): Map<Int, SuraNameMatch
   val matches = mutableMapOf<Int, MutableSet<SuraNameMatch>>()
   for ((index, localizedNames) in names.withIndex()) {
     val locale = contexts[index].resources.configuration.locales[0]
-    for (sura in matchSuraNames(query, listOf(localizedNames))) {
+    for (sura in matchSuraNames(query, listOf(localizedNames), exactMatch = exactMatch)) {
       matches.getOrPut(sura) { mutableSetOf() }.add(SuraNameMatch(localizedNames[sura - 1], locale))
     }
   }

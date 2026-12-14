@@ -9,6 +9,7 @@ import com.google.common.collect.ImmutableList
 import com.quran.common.search.normalizeNameForSearch
 import com.quran.data.model.audio.Qari
 import com.quran.data.source.PageProvider
+import com.quran.labs.androidquran.common.audio.repository.CurrentQariManager
 import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
 import com.quran.labs.androidquran.common.ui.core.findSuraNameMatches
 import com.quran.labs.feature.autoquran.R
@@ -24,6 +25,7 @@ class BrowsableSurahBuilder @Inject constructor(
   private val audioExtensionDecider: AudioExtensionDecider,
   private val qariArtworkProvider: QariArtworkProvider,
   private val recentQariManager: RecentQariManager,
+  private val currentQariManager: CurrentQariManager,
 ) {
 
   private val qariMediaItem: MediaItem by lazy {
@@ -150,6 +152,51 @@ class BrowsableSurahBuilder @Inject constructor(
       }
 
       matchingQaris + matchingSuras
+    }
+  }
+
+  /** Resolves a media ID or search request to a single playable recording. */
+  suspend fun resolveForPlayback(request: MediaItem): MediaItem? = withContext(Dispatchers.IO) {
+    val qaris = pageProvider.getQaris().filter { it.isGapless }
+    if (request.mediaId.isNotEmpty()) {
+      val qariId = request.mediaId.substringAfterLast("_").toIntOrNull()
+      val qari = qaris.firstOrNull { it.id == qariId }
+      if (qari == null) {
+        null
+      } else {
+        if (request.mediaId == "quran_${qari.id}") {
+          makeSuraMediaItem(qari, 1)
+        } else {
+          child(request.mediaId)?.takeIf { it.mediaMetadata.isPlayable == true }
+        }
+      }
+    } else {
+      val query = request.requestMetadata.searchQuery ?: return@withContext null
+      val exactSura = findSuraNameMatches(appContext, query, exactMatch = true).keys.firstOrNull()
+      val matches = if (query.isBlank() || exactSura != null) emptyList() else search(query)
+      val sura = exactSura ?: matches.firstOrNull { it.mediaMetadata.isPlayable == true }
+        ?.mediaMetadata?.trackNumber
+      val candidates = if (query.isBlank() || sura != null) {
+        qaris
+      } else {
+        val matchingQariIds =
+          matches.map { it.mediaId.substringAfterLast("_").toIntOrNull() }.toSet()
+        qaris.filter { it.id in matchingQariIds }
+      }
+
+      if (candidates.isEmpty()) {
+        null
+      } else {
+        val recents = recentQariManager.getRecentQaris().filter { recent ->
+          recent.lastSura in 1..114 && candidates.any { it.id == recent.qariId }
+        }
+        val qari = candidates.firstOrNull { it.id == recents.firstOrNull()?.qariId }
+          ?: candidates.firstOrNull { it.id == currentQariManager.currentQariId() }
+          ?: candidates.firstOrNull { it.id == pageProvider.getDefaultQariId() }
+          ?: candidates.first()
+        val startSura = sura ?: recents.firstOrNull { it.qariId == qari.id }?.lastSura ?: 1
+        makeSuraMediaItem(qari, startSura)
+      }
     }
   }
 

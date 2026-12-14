@@ -160,7 +160,7 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     }
   }
 
-  private inner class QuranServiceCallback : MediaLibrarySession.Callback {
+  private inner class QuranServiceCallback : QuranPlaybackCallback(surahBuilder, scope) {
     override fun onGetLibraryRoot(
       session: MediaLibrarySession,
       browser: MediaSession.ControllerInfo,
@@ -231,58 +231,6 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
         settable.set(result)
       }
       return settable
-    }
-
-    override fun onAddMediaItems(
-      mediaSession: MediaSession,
-      controller: MediaSession.ControllerInfo,
-      mediaItems: List<MediaItem>
-    ): ListenableFuture<List<MediaItem>> {
-      val settable = SettableFuture.create<List<MediaItem>>()
-      scope.launch {
-        val items = runCatching {
-          mediaItems.mapNotNull { surahBuilder.child(it.mediaId) }
-        }.getOrElse { t ->
-          Timber.e(t, "onAddMediaItems failed")
-          emptyList()
-        }
-        settable.set(items)
-      }
-      return settable
-    }
-
-    override fun onSetMediaItems(
-      mediaSession: MediaSession,
-      controller: MediaSession.ControllerInfo,
-      mediaItems: List<MediaItem>,
-      startIndex: Int,
-      startPositionMs: Long
-    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-      return if (mediaItems.size == 1) {
-        val settable = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
-        scope.launch {
-          val result = runCatching {
-            val firstItem = mediaItems.first()
-            val items = surahBuilder.expandMediaItem(firstItem.mediaId)
-            val index = items.indexOfFirst { it.mediaId == firstItem.mediaId }
-            val startPosition = if (index != -1) index else 0
-            MediaSession.MediaItemsWithStartPosition(items, startPosition, 0)
-          }.getOrElse { t ->
-            Timber.e(t, "onSetMediaItems failed")
-            MediaSession.MediaItemsWithStartPosition(ImmutableList.of(), 0, 0)
-          }
-          settable.set(result)
-        }
-        settable
-      } else {
-        super.onSetMediaItems(
-          mediaSession,
-          controller,
-          mediaItems,
-          startIndex,
-          startPositionMs
-        )
-      }
     }
 
     override fun onSearch(
