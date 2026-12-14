@@ -98,9 +98,33 @@ class LokaliseTests(unittest.TestCase):
         exported = "<resources><string-array name=\"a\"><item>A2</item><item></item></string-array></resources>"
         self.assertEqual(lokalise.values(lokalise.merged(current, exported, ["a"], "de"))["a"], (("", "A2"), ("", "B")))
 
-    def test_plurals_need_other_only_where_whole_numbers_reach_it(self):
-        self.assertTrue(lokalise.missing_other((("one", "a"), ("few", "b")), "ar"))
-        self.assertFalse(lokalise.missing_other((("one", "a"), ("few", "b"), ("many", "c")), "pl"))
+    def test_plurals_need_every_whole_number_form(self):
+        self.assertTrue(lokalise.incomplete_plural((("one", "a"), ("few", "b")), "ar"))
+        self.assertFalse(lokalise.incomplete_plural((("one", "a"), ("few", "b"), ("many", "c")), "pl"))
+        # Without "many", a Polish count of 7 has no form to fall back to.
+        self.assertTrue(lokalise.incomplete_plural((("one", "a"), ("few", "b")), "pl"))
+        current = '<resources>\n  <plurals name="v">\n    <item quantity="one">%s a</item>\n    <item quantity="few">%s b</item>\n    <item quantity="many">%s c</item>\n  </plurals>\n</resources>\n'
+        exported = '<resources><plurals name="v"><item quantity="one">%s a</item><item quantity="few">%s b2</item><item quantity="many"></item></plurals></resources>'
+        self.assertEqual(lokalise.merged(current, exported, ["v"], "pl"), current)
+
+    def test_merged_adds_only_fully_translated_arrays(self):
+        exported = "<resources><string-array name=\"a\"><item>A</item><item></item></string-array></resources>"
+        self.assertNotIn('name="a"', lokalise.merged("<resources>\n</resources>\n", exported, ["a"], "es"))
+
+    def test_push_merges_arrays_item_by_item(self):
+        def array(*items):
+            return "<resources><string-array name=\"a\">" + "".join(f"<item>{i}</item>" for i in items) + "</string-array></resources>"
+
+        base, exported, repo = array("A", "B"), array("A", "B-reviewed"), array("A2", "B")
+        keys, conflicts = lokalise.entries_to_upload(
+            lokalise.by_item(lokalise.values(base)),
+            lokalise.by_item(lokalise.values(exported)),
+            lokalise.by_item(lokalise.values(repo)),
+            english_changed={"a[0]"},
+        )
+        self.assertEqual((keys, conflicts), (["a[0]"], []))
+        [(_, element)] = lokalise.upload_elements(keys, lokalise.elements(repo), lokalise.elements(exported))
+        self.assertEqual(lokalise.value(element), (("", "A2"), ("", "B-reviewed")))
 
     def test_merged_fills_self_closing_strings_and_keeps_commented_markup(self):
         current = '<resources>\n  <!-- <string name="old">Hizb</string> -->\n  <string name="s"/>\n</resources>\n'
