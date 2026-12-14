@@ -221,7 +221,7 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
       val settable = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
       scope.launch {
         val result = runCatching {
-          val children = surahBuilder.children(parentId)
+          val children = surahBuilder.children(parentId).page(page, pageSize)
           LibraryResult.ofItemList(children, LibraryParams.Builder().build())
         }.getOrElse { t ->
           Timber.e(t, "onGetChildren failed for parentId=$parentId")
@@ -316,7 +316,7 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
       val settable = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
       scope.launch {
         val result = runCatching {
-          val items = surahBuilder.search(query)
+          val items = surahBuilder.search(query).page(page, pageSize)
           LibraryResult.ofItemList(items, LibraryParams.Builder().build())
         }.getOrElse { t ->
           Timber.e(t, "onGetSearchResult failed for query=$query")

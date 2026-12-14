@@ -18,7 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [33], qualifiers = "en")
 class BrowsableSurahBuilderTest {
 
   private lateinit var recentQariManager: RecentQariManager
@@ -30,15 +30,21 @@ class BrowsableSurahBuilderTest {
     val context = RuntimeEnvironment.getApplication()
     recentQariManager = RecentQariManager(context)
     qaris = listOf(
+      android.R.string.copy,
+      android.R.string.paste,
+      android.R.string.cut,
+      android.R.string.copy,
+    ).mapIndexed { index, nameResource ->
+      val id = index + 1
       Qari(
-        id = 1,
-        nameResource = android.R.string.copy,
-        url = "https://example.com/1/",
-        path = "qari_1",
+        id = id,
+        nameResource = nameResource,
+        url = "https://example.com/$id/",
+        path = "qari_$id",
         hasGaplessAlternative = false,
-        db = "gapless.sqlite",
+        db = if (id == 4) null else "gapless.sqlite",
       )
-    )
+    }
     builder = BrowsableSurahBuilder(
       appContext = context,
       pageProvider = object : PageProvider {
@@ -107,5 +113,69 @@ class BrowsableSurahBuilderTest {
     assertThat(recentItem?.mediaMetadata?.isBrowsable).isTrue()
     assertThat(qariRootItem?.mediaMetadata?.isBrowsable).isTrue()
     assertThat(qariItem?.mediaMetadata?.isBrowsable).isTrue()
+  }
+
+  @Test
+  fun `sura search returns playable recordings for every gapless reciter`() = runTest {
+    val items = builder.search("baqarah")
+
+    assertThat(items.map { it.mediaId })
+      .containsExactly("sura_2_1", "sura_2_2", "sura_2_3").inOrder()
+    val context = RuntimeEnvironment.getApplication()
+    for ((index, item) in items.withIndex()) {
+      val qari = qaris[index]
+      assertThat(item.mediaMetadata.isPlayable).isTrue()
+      assertThat(item.mediaMetadata.isBrowsable).isFalse()
+      assertThat(item.mediaMetadata.subtitle.toString()).isEqualTo(context.getString(qari.nameResource))
+      assertThat(item.localConfiguration?.uri.toString()).isEqualTo("${qari.url}002.mp3")
+    }
+  }
+
+  @Test
+  fun `sura search uses shared name normalization`() = runTest {
+    for (query in listOf("FĀTIH", " al fatihah ", "الفَاتِحَةِ")) {
+      assertThat(builder.search(query).map { it.mediaId })
+        .containsExactly("sura_1_1", "sura_1_2", "sura_1_3").inOrder()
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `sura search matches current locale Arabic and English names`() = runTest {
+    for (query in listOf("Бакара", "البقرة", "baqarah")) {
+      assertThat(builder.search(query).map { it.mediaId })
+        .containsExactly("sura_2_1", "sura_2_2", "sura_2_3").inOrder()
+    }
+  }
+
+  @Test
+  fun `reciter search still returns gapless folders beyond the browse limit`() = runTest {
+    for ((query, mediaId) in listOf(" CoPy " to "quran_1", "cut" to "quran_3")) {
+      val items = builder.search(query)
+
+      assertThat(items.map { it.mediaId }).containsExactly(mediaId)
+      assertThat(items.single().mediaMetadata.isBrowsable).isTrue()
+      assertThat(items.single().mediaMetadata.isPlayable).isFalse()
+    }
+  }
+
+  @Test
+  fun `blank and unmatched searches return no results`() = runTest {
+    for (query in listOf("", "  ", "!!!", "no match")) {
+      assertThat(builder.search(query)).isEmpty()
+    }
+  }
+
+  @Test
+  fun `sura search results resolve and expand to the reciters full queue`() = runTest {
+    val result = builder.search("baqarah").last()
+    val resolved = builder.child(result.mediaId)
+    val queue = builder.expandMediaItem(result.mediaId)
+
+    assertThat(resolved?.localConfiguration?.uri).isEqualTo(result.localConfiguration?.uri)
+    assertThat(queue).hasSize(114)
+    assertThat(queue[1].mediaId).isEqualTo(result.mediaId)
+    assertThat(queue.first().mediaId).isEqualTo("sura_1_3")
+    assertThat(queue.last().mediaId).isEqualTo("sura_114_3")
   }
 }

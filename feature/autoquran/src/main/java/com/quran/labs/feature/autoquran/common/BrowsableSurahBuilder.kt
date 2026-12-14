@@ -8,6 +8,7 @@ import com.google.common.collect.ImmutableList
 import com.quran.data.model.audio.Qari
 import com.quran.data.source.PageProvider
 import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
+import com.quran.labs.androidquran.common.ui.core.findSuraNameMatches
 import com.quran.labs.feature.autoquran.R
 import com.quran.mobile.di.qualifier.ApplicationContext
 import dev.zacsweers.metro.Inject
@@ -118,13 +119,23 @@ class BrowsableSurahBuilder @Inject constructor(
   }
 
   suspend fun search(query: String): List<MediaItem> {
-    return withContext(Dispatchers.IO) {
-      val matchingQaris = pageProvider.getQaris()
-        .filter { it.isGapless && appContext.getString(it.nameResource).contains(query, true) }
-        .map { makeMediaItem(it) }
+    val searchQuery = query.trim()
+    if (searchQuery.isEmpty()) return emptyList()
 
-      // TODO: add sura search
-      matchingQaris
+    return withContext(Dispatchers.IO) {
+      val qaris = pageProvider.getQaris()
+        .filter { it.isGapless }
+        .map { it to appContext.getString(it.nameResource) }
+      val matchingQaris = qaris
+        .filter { (_, name) -> name.contains(searchQuery, true) }
+        .map { (qari, name) -> makeMediaItem(qari, name) }
+      val matchingSuras = findSuraNameMatches(appContext, searchQuery).keys.flatMap { sura ->
+        qaris.map { (qari, name) ->
+          makeSuraMediaItem(qari, sura, showQariSubtitle = true, qariName = name)
+        }
+      }
+
+      matchingQaris + matchingSuras
     }
   }
 
@@ -169,14 +180,17 @@ class BrowsableSurahBuilder @Inject constructor(
   /**
    * Make a [MediaItem] representing a [Qari] folder
    */
-  private fun makeMediaItem(qari: Qari): MediaItem {
+  private fun makeMediaItem(
+    qari: Qari,
+    qariName: String = appContext.getString(qari.nameResource)
+  ): MediaItem {
     val mediaId = "quran_${qari.id}"
     val artworkUri = qariArtworkProvider.artworkUriFor(qari)
     return MediaItem.Builder()
       .setMediaId(mediaId)
       .setMediaMetadata(
         MediaMetadata.Builder()
-          .setTitle(appContext.getString(qari.nameResource))
+          .setTitle(qariName)
           .setIsBrowsable(true)
           .setMediaType(MediaMetadata.MEDIA_TYPE_ARTIST)
           .apply { setArtworkUri(artworkUri) }
@@ -192,7 +206,8 @@ class BrowsableSurahBuilder @Inject constructor(
   private fun makeSuraMediaItem(
     qari: Qari,
     sura: Int,
-    showQariSubtitle: Boolean = false
+    showQariSubtitle: Boolean = false,
+    qariName: String = appContext.getString(qari.nameResource)
   ): MediaItem {
     val suraName = getSuraName(appContext, sura, wantPrefix = true, wantTranslation = false)
     val extension = audioExtensionDecider.audioExtensionForQari(qari)
@@ -202,7 +217,6 @@ class BrowsableSurahBuilder @Inject constructor(
       qari.url to MimeTypes.AUDIO_MPEG
     }
     val artworkUri = qariArtworkProvider.suraArtworkUriFor(qari, sura)
-    val qariName = appContext.getString(qari.nameResource)
 
     return MediaItem.Builder()
       .setMediaId("sura_${sura}_${qari.id}")
