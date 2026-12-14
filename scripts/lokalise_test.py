@@ -24,13 +24,11 @@ FILE = """<?xml version="1.0" encoding="utf-8"?>
 
 
 class LokaliseTests(unittest.TestCase):
-    def test_elements_finds_translatable_strings_plurals_and_arrays(self):
+    def test_elements_skip_untranslatable_references_and_commented_out(self):
         found = lokalise.elements(FILE)
         self.assertEqual(list(found), ["wait", "gone", "items", "suras", "orphan"])
         self.assertEqual(found["wait"][1], "Shown while files download.")
         self.assertEqual(found["suras"][0], "string-array")
-
-    def test_elements_skip_commented_out_strings_and_references(self):
         text = """<resources>
   <!-- <string name="hidden">Hizb</string> -->
 
@@ -39,19 +37,15 @@ class LokaliseTests(unittest.TestCase):
 </resources>"""
         self.assertEqual(list(lokalise.elements(text)), ["kept"])
 
-    def test_no_break_spaces_stay(self):
-        self.assertEqual(lokalise.android_text("Lecture depuis\u00a0: "), "Lecture depuis\u00a0:")
-
-    def test_values_ignore_escaping_style_and_dropped_plural_forms(self):
+    def test_values_read_text_like_aapt(self):
         a = '<resources><string name="s">It\\\'s &lt;b&gt;</string><plurals name="p"><item quantity="one">%d</item><item quantity="other">%d x</item></plurals></resources>'
         b = '<resources><string name="s">"It\'s <b>"</string><plurals name="p"><item quantity="other">%d x</item></plurals></resources>'
         self.assertEqual(lokalise.values(a, {"other"}), lokalise.values(b, {"other"}))
-
-    def test_values_read_line_wrapping_quotes_and_cdata_like_android(self):
         wrapped = '<resources><string name="s">Two\n        lines &lt;b>bold&lt;/b>\n    </string></resources>'
         exported = '<resources><string name="s"><![CDATA[Two lines <b>bold</b>]]></string></resources>'
         self.assertEqual(lokalise.values(wrapped), lokalise.values(exported))
         self.assertEqual(lokalise.android_text('"  kept  "\\n\\u0041'), "  kept  \nA")
+        self.assertEqual(lokalise.android_text("Lecture depuis\u00a0: "), "Lecture depuis\u00a0:")
         self.assertNotEqual(lokalise.values(wrapped), lokalise.values('<resources><string name="s">Two\\nlines</string></resources>'))
 
     def test_element_text_reads_back_as_its_meaning(self):
@@ -94,12 +88,6 @@ class LokaliseTests(unittest.TestCase):
             {"p": (("one", "%d x"),), "partial": (("", "A"), ("", ""), ("", "C"))},
         )
 
-    def test_array_item_translated_later_uploads(self):
-        base = lokalise.values('<resources><string-array name="a"><item>X</item></string-array></resources>')
-        exported = lokalise.values('<resources><string-array name="a"><item>X</item><item></item></string-array></resources>')
-        repo = lokalise.values('<resources><string-array name="a"><item>X</item><item>Y</item></string-array></resources>')
-        self.assertEqual(lokalise.entries_to_upload(base, exported, repo), (["a"], []))
-
     def test_merged_leaves_plurals_lokalise_has_without_other(self):
         current = '<resources>\n  <plurals name="p">\n    <item quantity="one">%d a</item>\n  </plurals>\n</resources>\n'
         exported = '<resources><plurals name="p"><item quantity="one">%d b</item><item quantity="other"></item></plurals></resources>'
@@ -128,16 +116,17 @@ class LokaliseTests(unittest.TestCase):
         lokalise_values = {"same": "A", "changed": "B", "both": "D-reviewed"}
         repo = {"same": "A", "changed": "B2", "cleared": "C", "both": "D2", "added": "E"}
         self.assertEqual(lokalise.entries_to_upload(base, lokalise_values, repo), (["changed", "added"], ["both"]))
-
-    def test_upload_takes_repo_translation_when_english_changed_or_key_is_new(self):
         self.assertEqual(lokalise.entries_to_upload({"k": "Old"}, {"k": "Reviewed"}, {"k": "New"}, english_changed={"k"}), (["k"], []))
         self.assertEqual(lokalise.entries_to_upload({"k": "A"}, {}, {"k": "A"}, new_keys={"k"}), (["k"], []))
         self.assertEqual(lokalise.entries_to_upload(None, {"kept": "L"}, {"kept": "R", "added": "N"}), (["added"], ["kept"]))
+        # An array item translated in the repo after Lokalise exported it empty.
+        array = '<resources><string-array name="a"><item>X</item>{}</string-array></resources>'
+        values = [lokalise.values(array.format(extra)) for extra in ["", "<item></item>", "<item>Y</item>"]]
+        self.assertEqual(lokalise.entries_to_upload(*values), (["a"], []))
 
-    def test_lokalise_key_names_include_each_array_item(self):
+    def test_keys_to_delete_spares_other_files_and_names_array_items(self):
         self.assertEqual(lokalise.lokalise_key_names(FILE), {"wait", "gone", "items", "suras", "suras[0]", "orphan"})
 
-    def test_keys_to_delete_spares_other_files(self):
         def key(name, filename):
             return {"key_name": {"android": name}, "filenames": {"android": filename}}
 
@@ -147,8 +136,7 @@ class LokaliseTests(unittest.TestCase):
             key("dropped", "app/src/main/res/%LANG_ISO%/strings.xml"),
             key("dropped", "feature/sync/src/main/res/%LANG_ISO%/strings.xml"),
         ]
-        self.assertEqual([k["key_name"]["android"] for k in lokalise.keys_to_delete(keys, english)], ["dropped"])
-        self.assertEqual(lokalise.keys_to_delete(keys, english)[0]["filenames"]["android"], "app/src/main/res/%LANG_ISO%/strings.xml")
+        self.assertEqual(lokalise.keys_to_delete(keys, english), [keys[1]])
 
 
 if __name__ == "__main__":

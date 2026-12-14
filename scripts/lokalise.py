@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """Syncs the app's translatable Android strings with the Quran Android project on Lokalise.
 
-    scripts/lokalise.py push [--since REV]  upload English and translation changes, and delete keys English dropped
+    scripts/lokalise.py push [--since REV]  upload English and translation changes; delete keys English dropped
     scripts/lokalise.py pull                write Lokalise's translations into the values-* files
 
-Every tracked res/values/*.xml file with a translatable <string>, <plurals> or <string-array> syncs.
-The repo owns English: a push replaces Lokalise's English, and a pull never writes it. Translations
-merge per string: a push uploads a translation the repo changed since REV while Lokalise still has
-REV's value, or whose English changed too; otherwise a reviewer's edit on Lokalise wins. Without REV,
-a push only adds translations Lokalise lacks. A pull edits translation files string by string and
-leaves everything else in them alone. The Lokalise workflow pushes from main; pushing a local
-checkout needs --force. Reads the API token from LOKALISE_API_TOKEN.
+Syncs every tracked res/values/*.xml file with a translatable <string>, <plurals> or <string-array>.
+The repo owns English: a push replaces Lokalise's, and a pull never writes it. A push uploads a
+translation the repo changed since REV if Lokalise still has REV's value or the English changed;
+otherwise Lokalise's wins. Without REV, it only adds translations Lokalise lacks. A pull edits
+translation files string by string and leaves the rest alone. Pushing outside the Lokalise
+workflow needs --force. Reads the API token from LOKALISE_API_TOKEN.
 """
 
 import argparse
@@ -31,7 +30,7 @@ from pathlib import Path
 PROJECT_ID = os.environ.get("LOKALISE_PROJECT_ID", "845038106b19d2b88d0ca6.00924046")
 API = f"https://api.lokalise.com/api2/projects/{PROJECT_ID}"
 ROOT = Path(__file__).resolve().parent.parent
-# values-* folder suffix: Lokalise language code. English is the plain values folder.
+# values-* folder suffix to Lokalise language code; "" is English's plain values folder.
 LANGUAGES = {
     "": "en", "ar": "ar", "az": "az", "bg": "bg", "bn": "bn", "bs": "bs", "cs": "cs", "da": "da", "de": "de",
     "el": "el", "es": "es_US", "et": "et", "fa": "fa", "fi": "fi", "fr": "fr", "hi": "hi", "hr": "hr",
@@ -177,9 +176,9 @@ def plural_forms():
 
 
 def elements(text, *, translatable_only=True):
-    """The file's synced elements by name: (tag, comment, raw text, (start, end, start with comment)).
+    """The file's elements by name: (tag, comment, raw text, (start, end, start with comment)).
 
-    Untranslatable strings don't sync, nor do references such as @string/cancel, which aren't text.
+    translatable_only skips untranslatable strings and references such as @string/cancel.
     """
     found = {}
     for match in ELEMENT.finditer(text or ""):
@@ -206,7 +205,7 @@ def elements(text, *, translatable_only=True):
 def android_text(raw):
     """What Android shows for a string body, so escaping and line wrapping don't count as changes.
 
-    Like aapt: outside double quotes, whitespace runs become one space and the ends are trimmed.
+    Like aapt, outside double quotes whitespace runs become one space and the ends trim.
     """
     raw = re.sub(r"<!\[CDATA\[(.*?)\]\]>", lambda match: html.escape(match[1], quote=False), raw, flags=re.S)
     text, quoted, index = [], False, 0
@@ -326,10 +325,10 @@ def upload_file(chosen, *, with_comments):
 
 
 def merged(current, exported, english_names, language):
-    """current with its synced strings replaced by exported's: added, changed or removed.
+    """current with its synced strings added, changed or removed to match exported's.
 
-    A removed string's comment goes with it. Strings English doesn't have, untranslatable ones, every
-    other resource, and plurals Lokalise has without "other", which Android needs, stay as they are.
+    A removed string's comment goes with it. Strings English lacks, untranslatable ones, other
+    resources, and plurals Lokalise has without the "other" Android needs stay as they are.
     """
     exported_elements = {name: element for name, element in elements(exported).items() if not untranslated(value(element))}
     incomplete = {name for name, element in exported_elements.items() if missing_other(value(element), language)}
@@ -380,9 +379,9 @@ def merged(current, exported, english_names, language):
 def entries_to_upload(base, lokalise, repo, *, new_keys=frozenset(), english_changed=frozenset()):
     """The keys whose repo translation Lokalise should take, and the keys both changed since base.
 
-    A key new to Lokalise, or one Lokalise lacks with no base, takes the repo's translation. A key the
-    repo changed since base does too if Lokalise still has base's value or its English changed. A
-    translation a reviewer cleared stays cleared.
+    Uploads a key new to Lokalise, or one it lacks when there's no base, and a key the repo changed
+    since base if Lokalise still has base's value or its English changed. A translation a reviewer
+    cleared stays cleared.
     """
     upload, conflicts = [], []
     for key, current in repo.items():
