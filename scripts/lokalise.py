@@ -41,9 +41,11 @@ LANGUAGES = {
     "uk": "uk", "ur": "ur", "uz": "uz", "vi": "vi", "zh": "zh_CN",
 }
 TRANSLATIONS = [language for language in LANGUAGES if language]
+# An element with the comment right above it, or any other comment, so commented-out elements never match.
 ELEMENT = re.compile(
     r"(?:<!--(?P<comment>(?:(?!-->).)*)-->[ \t]*\n[ \t]*)?"
-    r"<(?P<tag>string-array|string|plurals)(?=[\s/>])(?P<attributes>[^>]*?)(?:/>|>(?P<body>.*?)</(?P=tag)\s*>)",
+    r"<(?P<tag>string-array|string|plurals)(?=[\s/>])(?P<attributes>[^>]*?)(?:/>|>(?P<body>.*?)</(?P=tag)\s*>)"
+    r"|<!--(?:(?!-->).)*-->",
     re.S,
 )
 ITEM = re.compile(r"<item\b(?P<attributes>[^>]*?)(?:/>|>(?P<body>.*?)</item\s*>)", re.S)
@@ -175,16 +177,24 @@ def plural_forms():
 
 
 def elements(text, *, translatable_only=True):
-    """The file's <string>, <plurals> and <string-array> elements by name: (tag, comment, raw text, span)."""
+    """The file's synced elements by name: (tag, comment, raw text, (start, end, start with comment)).
+
+    Untranslatable strings don't sync, nor do references such as @string/cancel, which aren't text.
+    """
     found = {}
     for match in ELEMENT.finditer(text or ""):
+        if not match["tag"]:
+            continue
         attributes = match["attributes"]
         if translatable_only and re.search(r'\btranslatable\s*=\s*"false"', attributes):
+            continue
+        if translatable_only and match["tag"] == "string" and re.match(r"\s*[@?]", match["body"] or ""):
             continue
         name = re.search(r'\bname\s*=\s*"([^"]*)"', attributes)
         if name:
             start = match.start("tag") - 1
-            found[name[1]] = (match["tag"], (match["comment"] or "").strip(), text[start : match.end()], (start, match.end()))
+            span = (start, match.end(), match.start())
+            found[name[1]] = (match["tag"], (match["comment"] or "").strip(), text[start : match.end()], span)
     return found
 
 
@@ -210,7 +220,8 @@ def android_text(raw):
             continue
         if character == '"':
             quoted = not quoted
-        elif character.isspace() and not quoted:
+        # aapt collapses ASCII whitespace only; a no-break space stays.
+        elif character in " \t\n\r" and not quoted:
             # A collapsed run, marked so only these trim at the ends.
             if text and text[-1] != "\0":
                 text.append("\0")
@@ -294,8 +305,9 @@ def merged(current, exported, english_names):
     for name, element in sorted(present.items(), key=lambda item: item[1][3][0], reverse=True):
         if name not in english_names:
             continue
-        start, end = element[3]
+        start, end, comment_start = element[3]
         if name not in lokalise:
+            start = comment_start
             line_start = text.rfind("\n", 0, start) + 1
             line_end = text.find("\n", end)
             if text[line_start:start].strip() == "" and (line_end == -1 or text[end:line_end].strip() == ""):
@@ -304,14 +316,18 @@ def merged(current, exported, english_names):
         elif value(element) != value(lokalise[name]):
             indent = text[text.rfind("\n", 0, start) + 1 : start]
             text = text[:start] + element_text(element[0], opening_tag(element), value(lokalise[name]), indent) + text[end:]
+    first = min((element[3][0] for element in present.values()), default=None)
+    indent = text[text.rfind("\n", 0, first) + 1 : first] if first is not None else "  "
+    indent = indent if indent.strip() == "" else "  "
     added = [
-        element_text(lokalise[name][0], f'<{lokalise[name][0]} name="{name}">', value(lokalise[name]))
+        element_text(lokalise[name][0], f'<{lokalise[name][0]} name="{name}">', value(lokalise[name]), indent)
         for name in english_names
-        if name in lokalise and name not in present
+        # A name the file has in any form, such as a reference or an untranslatable string, isn't added again.
+        if name in lokalise and name not in elements(current, translatable_only=False)
     ]
     if added:
         closing = text.rfind("</resources>")
-        text = text[:closing].rstrip(" \t") + "".join(f"  {raw}\n" for raw in added) + text[closing:]
+        text = text[:closing].rstrip(" \t") + "".join(f"{indent}{raw}\n" for raw in added) + text[closing:]
     return text
 
 
@@ -376,7 +392,10 @@ def base_files():
 def read(path, revision=None):
     """The file's text, or None when it doesn't exist."""
     if revision is None:
-        return (ROOT / path).read_text(encoding="utf-8") if (ROOT / path).exists() else None
+        if not (ROOT / path).exists():
+            return None
+        with open(ROOT / path, encoding="utf-8", newline="") as file:
+            return file.read().replace("\r\n", "\n")
     shown = git("show", f"{revision}:{path}")
     return shown.stdout if shown.returncode == 0 else None
 
@@ -462,7 +481,9 @@ def pull():
             text = merged(current or HEADER + "</resources>\n", exported, english_names)
             if text != current:
                 (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
-                (ROOT / path).write_text(text, encoding="utf-8")
+                crlf = current is not None and b"\r\n" in (ROOT / path).read_bytes()
+                with open(ROOT / path, "w", encoding="utf-8", newline="\r\n" if crlf else "\n") as file:
+                    file.write(text)
                 changed += 1
     print(f"Updated {changed} translation files from Lokalise.")
 

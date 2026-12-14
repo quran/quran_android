@@ -30,6 +30,18 @@ class LokaliseTests(unittest.TestCase):
         self.assertEqual(found["wait"][1], "Shown while files download.")
         self.assertEqual(found["suras"][0], "string-array")
 
+    def test_elements_skip_commented_out_strings_and_references(self):
+        text = """<resources>
+  <!-- <string name="hidden">Hizb</string> -->
+
+  <string name="menu">@string/goto</string>
+  <string name="kept">\\@string/goto</string>
+</resources>"""
+        self.assertEqual(list(lokalise.elements(text)), ["kept"])
+
+    def test_no_break_spaces_stay(self):
+        self.assertEqual(lokalise.android_text("Lecture depuis\u00a0: "), "Lecture depuis\u00a0:")
+
     def test_values_ignore_escaping_style_and_dropped_plural_forms(self):
         a = '<resources><string name="s">It\\\'s &lt;b&gt;</string><plurals name="p"><item quantity="one">%d</item><item quantity="other">%d x</item></plurals></resources>'
         b = '<resources><string name="s">"It\'s <b>"</string><plurals name="p"><item quantity="other">%d x</item></plurals></resources>'
@@ -59,9 +71,11 @@ class LokaliseTests(unittest.TestCase):
   </plurals>
   <string name="new">Neu</string>
 </resources>"""
-        result = lokalise.merged(FILE, exported, ["app_name", "wait", "gone", "items", "suras", "new"])
+        result = lokalise.merged(FILE, exported.replace("</resources>", '<string name="app_name">Q</string></resources>'), ["app_name", "wait", "gone", "items", "suras", "new"])
+        self.assertEqual(result.count('name="app_name"'), 1)
         self.assertIn('<string name="wait">Bitte warten</string>', result)
         self.assertNotIn('name="gone"', result)
+        self.assertNotIn("Shown while files download", lokalise.merged(FILE, exported.replace("Bitte warten", ""), ["wait"]))
         self.assertNotIn('name="suras"', result)
         self.assertIn('<string name="new">Neu</string>\n</resources>', result)
         # Untranslatable strings, other resources, strings English lacks and unchanged plurals stay as they were.
