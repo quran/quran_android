@@ -162,7 +162,7 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
 
   internal inner class QuranServiceCallback(
     private val scope: CoroutineScope = this@QuranBrowsableAudioPlaybackService.scope,
-  ) : QuranPlaybackCallback(surahBuilder, scope) {
+  ) : QuranPlaybackCallback(this@QuranBrowsableAudioPlaybackService, surahBuilder, scope) {
     override fun onGetLibraryRoot(
       session: MediaLibrarySession,
       browser: MediaSession.ControllerInfo,

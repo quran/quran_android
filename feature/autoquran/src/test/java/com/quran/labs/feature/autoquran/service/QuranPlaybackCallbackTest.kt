@@ -1,14 +1,19 @@
 package com.quran.labs.feature.autoquran.service
 
+import android.media.session.PlaybackState
 import android.os.Bundle
+import android.os.Looper
 import android.provider.MediaStore
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionError
 import com.google.common.truth.Truth.assertThat
+import com.quran.labs.feature.autoquran.R
 import com.quran.labs.feature.autoquran.common.AutoQuranTestFixture
 import com.quran.labs.feature.autoquran.common.searchRequest
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +27,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.annotation.Resetter
+import org.robolectric.shadows.ShadowMediaSession
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 
@@ -42,7 +52,7 @@ class QuranPlaybackCallbackTest {
     val context = RuntimeEnvironment.getApplication()
     fixture = AutoQuranTestFixture(context)
     scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    callback = QuranPlaybackCallback(fixture.builder, scope)
+    callback = QuranPlaybackCallback(context, fixture.builder, scope)
     player = ExoPlayer.Builder(context).build()
     session = MediaSession.Builder(context, player).setCallback(callback).build()
     controller = MediaSession.ControllerInfo.createTestOnlyControllerInfo(
@@ -188,6 +198,110 @@ class QuranPlaybackCallbackTest {
 
     assertThat(addError.cause).isInstanceOf(IllegalArgumentException::class.java)
     assertThat(setError.cause).isInstanceOf(IllegalArgumentException::class.java)
+  }
+
+  @Test
+  @Config(shadows = [PlaybackStateRecordingSession::class])
+  fun `legacy requests publish a transient platform error without changing playback`() {
+    val context = RuntimeEnvironment.getApplication()
+    val states = PlaybackStateRecordingSession.states
+    val queue = listOf("sura_18_3", "sura_36_3").map {
+      MediaItem.Builder().setMediaId(it).setUri("https://example.com/$it.mp3").build()
+    }
+    player.setMediaItems(queue, 1, 1234L)
+    player.playWhenReady = true
+    shadowOf(Looper.getMainLooper()).idle()
+    val previousState = states.last().state
+
+    assertThrows(ExecutionException::class.java) {
+      setItems(listOf(searchRequest("baqarah by unknown")))
+    }
+    shadowOf(Looper.getMainLooper()).idle()
+
+    val error = states.filter { !it.errorMessage.isNullOrEmpty() }.single()
+    assertThat(error.errorMessage.toString())
+      .isEqualTo(context.getString(R.string.autoquran_no_matching_recording))
+    assertThat(error.state).isEqualTo(previousState)
+    assertThat(error.state).isNotEqualTo(PlaybackState.STATE_ERROR)
+    assertThat((0 until player.mediaItemCount).map { player.getMediaItemAt(it) })
+      .containsExactlyElementsIn(queue).inOrder()
+    assertThat(player.currentMediaItemIndex).isEqualTo(1)
+    assertThat(player.currentPosition).isEqualTo(1234L)
+    assertThat(player.playWhenReady).isTrue()
+    assertThat(player.playerError).isNull()
+    // Media3 clears the transient platform error after notifying controllers.
+    assertThat(states.last().errorMessage).isNull()
+  }
+
+  @Test
+  fun `modern controllers receive one no match error for set and add requests`() {
+    val context = RuntimeEnvironment.getApplication()
+    val errors = mutableListOf<SessionError>()
+    val controllerFuture = MediaController.Builder(context, session.token)
+      .setListener(object : MediaController.Listener {
+        override fun onError(controller: MediaController, sessionError: SessionError) {
+          errors.add(sessionError)
+        }
+      }).buildAsync()
+    try {
+      awaitMainLooper { controllerFuture.isDone }
+      val mediaController = controllerFuture.get(0, TimeUnit.SECONDS)
+
+      mediaController.setMediaItem(searchRequest("no match"))
+      awaitMainLooper { errors.size == 1 }
+      mediaController.addMediaItems(listOf(searchRequest("baqarah"), searchRequest("no match")))
+      awaitMainLooper { errors.size == 2 }
+      mediaController.setMediaItems(listOf(searchRequest("baqarah"), searchRequest("no match")))
+      awaitMainLooper { errors.size == 3 }
+
+      assertThat(errors.map { it.code }).containsExactly(
+        SessionError.ERROR_BAD_VALUE, SessionError.ERROR_BAD_VALUE, SessionError.ERROR_BAD_VALUE
+      )
+      assertThat(errors.map { it.message }.distinct())
+        .containsExactly(context.getString(R.string.autoquran_no_matching_recording))
+
+      mediaController.setMediaItem(searchRequest("Qaf by cut"))
+      awaitMainLooper { player.mediaItemCount == 114 }
+      assertThat(player.currentMediaItem?.mediaId).isEqualTo("sura_50_3")
+      assertThat(errors).hasSize(3)
+
+      fixture.onGetQaris = { throw IllegalStateException("Lookup failed") }
+      assertThrows(ExecutionException::class.java) {
+        callback.onAddMediaItems(
+          session, session.connectedControllers.single(), listOf(searchRequest("baqarah"))
+        ).get(5, TimeUnit.SECONDS)
+      }
+      shadowOf(Looper.getMainLooper()).idle()
+      assertThat(errors).hasSize(3)
+    } finally {
+      MediaController.releaseFuture(controllerFuture)
+    }
+  }
+
+  private fun awaitMainLooper(condition: () -> Boolean) {
+    val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+    while (!condition() && System.nanoTime() < deadline) {
+      shadowOf(Looper.getMainLooper()).idle()
+      Thread.sleep(1)
+    }
+    assertThat(condition()).isTrue()
+  }
+
+  /** Captures Media3's outgoing platform state; Robolectric's controllers do not receive it. */
+  @Implements(android.media.session.MediaSession::class)
+  class PlaybackStateRecordingSession : ShadowMediaSession() {
+    @Implementation
+    protected fun setPlaybackState(state: PlaybackState?) {
+      state?.let(states::add)
+    }
+
+    companion object {
+      val states = mutableListOf<PlaybackState>()
+
+      @Resetter
+      @JvmStatic
+      fun clearStates() = states.clear()
+    }
   }
 
   private fun setItems(
