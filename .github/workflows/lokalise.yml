@@ -1,7 +1,7 @@
 name: Lokalise
 
-# Pushes the app's strings to Lokalise after each merge that changes them. On weekdays, and when run by
-# hand, it pushes and then pulls Lokalise's translations into one pull request.
+# Pushes the app's strings to Lokalise after each merge that changes them. On weekdays and when run by
+# hand, it also pulls Lokalise's translations into one pull request.
 on:
   push:
     branches:
@@ -43,7 +43,7 @@ jobs:
           fetch-depth: 0
 
       - name: Test the Lokalise tool
-        run: python3 -m unittest discover -s scripts -p 'lokalise_test.py'
+        run: python3 -B -m unittest discover -s scripts -p 'lokalise_test.py'
 
       # lokalise-pushed marks the last commit pushed in full; a failed or cancelled run leaves it behind
       # so the next run covers those commits too.
