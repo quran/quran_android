@@ -129,31 +129,52 @@ class BrowsableSurahBuilder @Inject constructor(
     if (normalizedQuery.isEmpty()) return emptyList()
 
     return withContext(Dispatchers.IO) {
-      val searchContexts = listOf(Locale.forLanguageTag("ar"), Locale.ENGLISH).map { locale ->
-        val configuration = Configuration(appContext.resources.configuration).apply {
-          setLocale(locale)
-        }
-        appContext.createConfigurationContext(configuration)
-      }
       val qaris = pageProvider.getQaris()
         .filter { it.isGapless }
         .map { it to appContext.getString(it.nameResource) }
-      val matchingQaris = qaris
-        .filter { (qari, name) ->
-          normalizeNameForSearch(name).contains(normalizedQuery) || searchContexts.any { context ->
-            normalizeNameForSearch(context.getString(qari.nameResource)).contains(normalizedQuery)
-          }
-        }
-        .map { (qari, name) -> makeMediaItem(qari, name) }
-      val matchingSuras = findSuraNameMatches(appContext, searchQuery).keys.flatMap { sura ->
-        qaris.map { (qari, name) ->
+      val filters = parseAudioSearchQuery(searchQuery)
+      val matchingQaris = findQariMatches(qaris, filters?.qariName ?: searchQuery)
+      val qariFolders = if (filters == null) {
+        matchingQaris.map { (qari, name) -> makeMediaItem(qari, name) }
+      } else {
+        emptyList()
+      }
+      val suraQuery = filters?.suraName ?: searchQuery
+      val suraQaris = if (filters?.qariName == null) qaris else matchingQaris
+      val matchingSuras = findSuraNameMatches(appContext, suraQuery).keys.flatMap { sura ->
+        suraQaris.map { (qari, name) ->
           makeSuraMediaItem(qari, sura, showQariSubtitle = true, qariName = name)
         }
       }
 
-      matchingQaris + matchingSuras
+      qariFolders + matchingSuras
     }
   }
+
+  private fun findQariMatches(
+    qaris: List<Pair<Qari, String>>,
+    query: String,
+  ): List<Pair<Qari, String>> {
+    val normalizedQuery = normalizeNameForSearch(query)
+    if (normalizedQuery.isEmpty()) return emptyList()
+
+    val searchContexts = listOf(Locale.forLanguageTag("ar"), Locale.ENGLISH).map { locale ->
+      val configuration = Configuration(appContext.resources.configuration).apply {
+        setLocale(locale)
+      }
+      appContext.createConfigurationContext(configuration)
+    }
+    return qaris.filter { (qari, name) ->
+      normalizeNameForSearch(name).contains(normalizedQuery) || searchContexts.any { context ->
+        normalizeNameForSearch(context.getString(qari.nameResource)).contains(normalizedQuery)
+      }
+    }
+  }
+
+  private fun findSuraMatchesForPlayback(query: String): Set<Int> =
+    findSuraNameMatches(appContext, query, exactMatch = true).keys.ifEmpty {
+      findSuraNameMatches(appContext, query).keys
+    }
 
   /** Resolves a media ID or search request to a single playable recording. */
   suspend fun resolveForPlayback(request: MediaItem): MediaItem? = withContext(Dispatchers.IO) {
@@ -171,17 +192,25 @@ class BrowsableSurahBuilder @Inject constructor(
         }
       }
     } else {
-      val query = request.requestMetadata.searchQuery ?: return@withContext null
-      val exactSura = findSuraNameMatches(appContext, query, exactMatch = true).keys.firstOrNull()
-      val matches = if (query.isBlank() || exactSura != null) emptyList() else search(query)
-      val sura = exactSura ?: matches.firstOrNull { it.mediaMetadata.isPlayable == true }
-        ?.mediaMetadata?.trackNumber
-      val candidates = if (query.isBlank() || sura != null) {
-        qaris
-      } else {
-        val matchingQariIds =
-          matches.map { it.mediaId.substringAfterLast("_").toIntOrNull() }.toSet()
-        qaris.filter { it.id in matchingQariIds }
+      val query = request.requestMetadata.searchQuery
+      val namedQaris = qaris.map { it to appContext.getString(it.nameResource) }
+      val filters = request.audioSearchQuery(
+        findSuraMatches = ::findSuraMatchesForPlayback,
+        findQariMatches = { name -> findQariMatches(namedQaris, name).map { it.first.id }.toSet() },
+        isExactSuraName = { name -> findSuraNameMatches(appContext, name, exactMatch = true).isNotEmpty() },
+      )
+      if (query == null && filters == null) return@withContext null
+
+      val suraQuery = filters?.suraName ?: query.takeIf { filters == null }
+      val sura = suraQuery?.let {
+        findSuraMatchesForPlayback(it).firstOrNull()
+      }
+      val qariQuery = filters?.qariName
+        ?: query?.takeIf { filters == null && sura == null && it.isNotBlank() }
+      val candidates = when {
+        filters?.suraName != null && sura == null -> emptyList()
+        qariQuery != null -> findQariMatches(namedQaris, qariQuery).map { it.first }
+        else -> qaris
       }
 
       if (candidates.isEmpty()) {

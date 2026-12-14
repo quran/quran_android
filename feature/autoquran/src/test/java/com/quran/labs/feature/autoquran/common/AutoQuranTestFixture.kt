@@ -1,6 +1,7 @@
 package com.quran.labs.feature.autoquran.common
 
 import android.content.Context
+import android.os.Bundle
 import androidx.media3.common.MediaItem
 import com.quran.data.model.audio.Qari
 import com.quran.data.source.DisplaySize
@@ -72,6 +73,6 @@ internal class AutoQuranTestFixture(context: Context) {
   )
 }
 
-internal fun searchRequest(query: String): MediaItem = MediaItem.Builder()
-  .setRequestMetadata(MediaItem.RequestMetadata.Builder().setSearchQuery(query).build())
+internal fun searchRequest(query: String, extras: Bundle? = null): MediaItem = MediaItem.Builder()
+  .setRequestMetadata(MediaItem.RequestMetadata.Builder().setSearchQuery(query).setExtras(extras).build())
   .build()
