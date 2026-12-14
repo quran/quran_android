@@ -71,11 +71,11 @@ class LokaliseTests(unittest.TestCase):
   </plurals>
   <string name="new">Neu</string>
 </resources>"""
-        result = lokalise.merged(FILE, exported.replace("</resources>", '<string name="app_name">Q</string></resources>'), ["app_name", "wait", "gone", "items", "suras", "new"])
+        result = lokalise.merged(FILE, exported.replace("</resources>", '<string name="app_name">Q</string></resources>'), ["app_name", "wait", "gone", "items", "suras", "new"], "de")
         self.assertEqual(result.count('name="app_name"'), 1)
         self.assertIn('<string name="wait">Bitte warten</string>', result)
         self.assertNotIn('name="gone"', result)
-        self.assertNotIn("Shown while files download", lokalise.merged(FILE, exported.replace("Bitte warten", ""), ["wait"]))
+        self.assertNotIn("Shown while files download", lokalise.merged(FILE, exported.replace("Bitte warten", ""), ["wait"], "de"))
         self.assertNotIn('name="suras"', result)
         self.assertIn('<string name="new">Neu</string>\n</resources>', result)
         # Untranslatable strings, other resources, strings English lacks and unchanged plurals stay as they were.
@@ -103,16 +103,25 @@ class LokaliseTests(unittest.TestCase):
     def test_merged_leaves_plurals_lokalise_has_without_other(self):
         current = '<resources>\n  <plurals name="p">\n    <item quantity="one">%d a</item>\n  </plurals>\n</resources>\n'
         exported = '<resources><plurals name="p"><item quantity="one">%d b</item><item quantity="other"></item></plurals></resources>'
-        self.assertEqual(lokalise.merged(current, exported, ["p"]), current)
+        self.assertEqual(lokalise.merged(current, exported, ["p"], "ar"), current)
+
+    def test_merged_keeps_repo_array_items_lokalise_lacks(self):
+        current = "<resources>\n  <string-array name=\"a\">\n    <item>A</item>\n    <item>B</item>\n  </string-array>\n</resources>\n"
+        exported = "<resources><string-array name=\"a\"><item>A2</item><item></item></string-array></resources>"
+        self.assertEqual(lokalise.values(lokalise.merged(current, exported, ["a"], "de"))["a"], (("", "A2"), ("", "B")))
+
+    def test_plurals_need_other_only_where_whole_numbers_reach_it(self):
+        self.assertTrue(lokalise.missing_other((("one", "a"), ("few", "b")), "ar"))
+        self.assertFalse(lokalise.missing_other((("one", "a"), ("few", "b"), ("many", "c")), "pl"))
 
     def test_merged_fills_self_closing_strings_and_keeps_commented_markup(self):
         current = '<resources>\n  <!-- <string name="old">Hizb</string> -->\n  <string name="s"/>\n</resources>\n'
         exported = '<resources><string name="s">T</string></resources>'
         self.assertEqual(
-            lokalise.merged(current, exported, ["s"]),
+            lokalise.merged(current, exported, ["s"], "de"),
             '<resources>\n  <!-- <string name="old">Hizb</string> -->\n  <string name="s">T</string>\n</resources>\n',
         )
-        self.assertIn("Hizb", lokalise.merged(current, "<resources/>", ["s"]))
+        self.assertIn("Hizb", lokalise.merged(current, "<resources/>", ["s"], "de"))
 
     def test_upload_takes_repo_changes_lokalise_did_not_make(self):
         base = {"same": "A", "changed": "B", "cleared": "C", "both": "D"}
