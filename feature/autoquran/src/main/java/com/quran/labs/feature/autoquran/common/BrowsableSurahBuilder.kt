@@ -74,7 +74,6 @@ class BrowsableSurahBuilder @Inject constructor(
       } else if (parentId == QARI_ID) {
         val items = pageProvider.getQaris()
           .filter { it.isGapless }
-          .take(2)
           .map { qari -> makeMediaItem(qari) }
         ImmutableList.copyOf(items)
       } else {

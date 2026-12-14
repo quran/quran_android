@@ -100,7 +100,7 @@ class BrowsableSurahBuilderTest {
   }
 
   @Test
-  fun `reciter search still returns gapless folders beyond the browse limit`() = runTest {
+  fun `reciter search returns matching gapless folders`() = runTest {
     for ((query, mediaId) in listOf(" CoPy " to "quran_1", "cut" to "quran_3")) {
       val items = builder.search(query)
 
