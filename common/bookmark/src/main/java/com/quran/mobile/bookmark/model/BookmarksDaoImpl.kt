@@ -319,10 +319,9 @@ class BookmarksDaoImpl(
     val tagMembershipsByBookmarkId = membershipsByBookmarkId.mapValues { (_, memberships) ->
       memberships.associateBy { membership -> membership.collectionId }
     }
+    // An ayah is dated by its earliest membership: highlight colors aren't in this list.
     val representativeMembershipsByBookmarkId = membershipsByBookmarkId.mapValues { (_, memberships) ->
-      memberships.maxBy { membership ->
-        membership.bookmarkLastUpdated.fromPlatform().toEpochMilliseconds()
-      }
+      memberships.minBy { membership -> membership.addedDate.fromPlatform().toEpochMilliseconds() }
     }
     val ayahBookmarksById = representativeMembershipsByBookmarkId
       .mapValues { (_, membership) -> membership.asAyahBookmark() }
@@ -373,8 +372,7 @@ class BookmarksDaoImpl(
       sura = sura,
       ayah = ayah,
       id = bookmarkId,
-      lastUpdated = bookmarkLastUpdated,
-      addedDate = bookmarkAddedDate
+      lastUpdated = addedDate
     )
   }
 
@@ -383,7 +381,7 @@ class BookmarksDaoImpl(
     tagIds: List<String>,
     quranInfo: QuranInfo
   ): Bookmark {
-    val timestampSeconds = bookmark.bookmarkLastUpdated.fromPlatform().toEpochMilliseconds() / 1000
+    val timestampSeconds = bookmark.addedDate.fromPlatform().toEpochMilliseconds() / 1000
     val page = quranInfo.getPageFromSuraAyah(bookmark.sura, bookmark.ayah)
     return Bookmark(
       id = bookmark.bookmarkId,

@@ -327,6 +327,19 @@ class BookmarksDaoImplTest {
   }
 
   @Test
+  fun `a bookmark is dated by its earliest collection`() = runTest {
+    val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
+    val laterTagId = dao.addTag("Later")
+    val earlierTagId = dao.addTag("Earlier")
+    timestampProvider.timestampSeconds = 5_000
+    collectionBookmarksRepository.addAyahBookmarkToCollection(laterTagId, 2, 255, timestampProvider.now())
+    timestampProvider.timestampSeconds = 3_000
+    collectionBookmarksRepository.addAyahBookmarkToCollection(earlierTagId, 2, 255, timestampProvider.now())
+
+    assertThat(dao.bookmarks().single().timestamp).isEqualTo(3_000)
+  }
+
+  @Test
   fun `updating multiple bookmark tags adds without deleting existing links`() = runTest {
     val firstTagId = dao.addTag("First")
     val secondTagId = dao.addTag("Second")
@@ -476,7 +489,7 @@ class BookmarksDaoImplTest {
   }
 
   @Test
-  fun `first saved collection stamps bookmark time and preserves highlight creation time`() = runTest {
+  fun `first saved collection stamps bookmark time and preserves the highlight`() = runTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     val suraAyah = SuraAyah(2, 255)
     val tagId = dao.addTag("Review")
@@ -495,10 +508,8 @@ class BookmarksDaoImplTest {
     val bookmark = dao.bookmarks().single()
     assertThat(bookmark.id).isEqualTo(managedBookmarkId)
     assertThat(bookmark.timestamp).isEqualTo(2_000)
-    // the added date is the earliest membership, the highlight
-    val storedBookmark = collectionBookmarksRepository.getBookmarksForCollection(tagId).single()
-    assertThat(storedBookmark.bookmarkAddedDate.fromPlatform().toEpochMilliseconds())
-      .isEqualTo(1_000_000L)
+    val membership = collectionBookmarksRepository.getBookmarksForCollection(tagId).single()
+    assertThat(membership.addedDate.fromPlatform().toEpochMilliseconds()).isEqualTo(2_000_000L)
     assertThat(bookmark.tags).containsExactly(tagId)
     assertThat(collectionBookmarksRepository.getHighlightsFlow().first().single().color)
       .isEqualTo(AyahHighlightColor.PINK)
