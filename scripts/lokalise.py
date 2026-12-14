@@ -296,15 +296,31 @@ def comparable(meaning):
 NO_WHOLE_NUMBER_OTHER = {"pl", "ru", "uk"}
 
 
-def missing_other(meaning, language):
-    """Whether a plural lacks the "other" form Android needs for some whole numbers in this language."""
-    return (
-        language not in NO_WHOLE_NUMBER_OTHER
-        and isinstance(meaning, tuple)
-        and bool(meaning)
-        and meaning[0][0] != ""
-        and "other" not in dict(meaning)
-    )
+def incomplete_plural(meaning, language):
+    """Whether a plural lacks a form Android needs for some whole number in this language.
+
+    Android falls back to "other" for a missing form and throws when "other" is missing too.
+    """
+    if not (isinstance(meaning, tuple) and meaning and meaning[0][0] != ""):
+        return False
+    forms = set(dict(meaning))
+    return "other" not in forms and (language not in NO_WHOLE_NUMBER_OTHER or not {"one", "few", "many"} <= forms)
+
+
+def partial_array(meaning):
+    """Whether an array has untranslated items: Android shows those blank, where a missing array falls back."""
+    return isinstance(meaning, tuple) and bool(meaning) and meaning[0][0] == "" and any(not text for _, text in meaning)
+
+
+def by_item(meanings):
+    """meanings with each array split into its translated items, keyed "name[i]" as Lokalise keys them."""
+    split = {}
+    for name, meaning in meanings.items():
+        if isinstance(meaning, tuple) and meaning and meaning[0][0] == "":
+            split |= {f"{name}[{index}]": text for index, (_, text) in enumerate(meaning) if text}
+        else:
+            split[name] = meaning
+    return split
 
 
 def values(text, forms=None):
@@ -331,7 +347,7 @@ def merged(current, exported, english_names, language):
     resources, and plurals Lokalise has without the "other" Android needs stay as they are.
     """
     exported_elements = {name: element for name, element in elements(exported).items() if not untranslated(value(element))}
-    incomplete = {name for name, element in exported_elements.items() if missing_other(value(element), language)}
+    incomplete = {name for name, element in exported_elements.items() if incomplete_plural(value(element), language)}
     lokalise = {name: element for name, element in exported_elements.items() if name not in incomplete}
     present = elements(current)
     first = min((element[3][0] for element in present.values()), default=None)
@@ -366,7 +382,9 @@ def merged(current, exported, english_names, language):
         element_text(lokalise[name][0], f'<{lokalise[name][0]} name="{name}">', value(lokalise[name]), added_indent)
         for name in english_names
         # A name the file has in any form, such as a reference or an untranslatable string, isn't added again.
-        if name in lokalise and name not in elements(current, translatable_only=False)
+        if name in lokalise
+        and name not in elements(current, translatable_only=False)
+        and not partial_array(value(lokalise[name]))
     ]
     if added:
         closing = text.rfind("</resources>")
@@ -463,9 +481,10 @@ def push(since, max_deletions, force):
     lokalise = download(files)
     for base_file in files:
         english = elements(read(base_file))
-        english_values = values(read(base_file), forms[""])
-        new_keys = set(english) - set(values(lokalise[base_file, ""], forms[""]))
-        old_english = values(read(base_file, since), forms[""]) if since else None
+        # Arrays merge item by item, as Lokalise keys them, so an edit to one item leaves the others.
+        english_values = by_item(values(read(base_file), forms[""]))
+        new_keys = set(english_values) - set(by_item(values(lokalise[base_file, ""], forms[""])))
+        old_english = by_item(values(read(base_file, since), forms[""])) if since else None
         english_changed = {key for key, text in english_values.items() if old_english is not None and old_english.get(key) != text}
         upload("", base_file, upload_file(english.items(), with_comments=True), tag_new_keys=True)
         for language in TRANSLATIONS:
@@ -475,20 +494,39 @@ def push(since, max_deletions, force):
                 continue
             repo = {key: text for key, text in values(current, forms[language]).items() if key in english}
             keys, conflicts = entries_to_upload(
-                values(read(path, since), forms[language]) if since else None,
-                values(lokalise[base_file, language], forms[language]),
-                repo,
+                by_item(values(read(path, since), forms[language])) if since else None,
+                by_item(values(lokalise[base_file, language], forms[language])),
+                by_item(repo),
                 new_keys=new_keys,
                 english_changed=english_changed,
             )
             for key in sorted(conflicts):
                 print(f"::warning::{path}: kept Lokalise's translation of {key}, changed there and in the repo")
-            for key in sorted(key for key, meaning in repo.items() if missing_other(meaning, language)):
-                print(f'::warning::{path}: {key} has no "other" plural form, so Android throws for counts that need it')
+            for key in sorted(key for key, meaning in repo.items() if incomplete_plural(meaning, language)):
+                print(f"::warning::{path}: {key} lacks a plural form Android needs for some whole numbers, so it throws")
             if keys:
-                chosen = elements(current)
-                upload(language, base_file, upload_file([(key, chosen[key]) for key in keys], with_comments=False))
+                chosen = upload_elements(keys, elements(current), elements(lokalise[base_file, language]))
+                upload(language, base_file, upload_file(chosen, with_comments=False))
     delete_removed_keys(files, max_deletions)
+
+
+def upload_elements(keys, current, exported):
+    """The elements to upload for keys. An array sends Lokalise's items but for the ones it should take."""
+    plain, items = [], {}
+    for key in keys:
+        match = re.fullmatch(r"(.+)\[(\d+)\]", key)
+        if match and current.get(match[1], ("",))[0] == "string-array":
+            items.setdefault(match[1], set()).add(int(match[2]))
+        else:
+            plain.append((key, current[key]))
+    for name, indexes in items.items():
+        lokalise_items = value(exported[name]) if name in exported else ()
+        meaning = tuple(
+            item if index in indexes or index >= len(lokalise_items) else lokalise_items[index]
+            for index, item in enumerate(value(current[name]))
+        )
+        plain.append((name, ("string-array", "", element_text("string-array", f'<string-array name="{name}">', meaning), None)))
+    return plain
 
 
 def delete_removed_keys(files, max_deletions):
