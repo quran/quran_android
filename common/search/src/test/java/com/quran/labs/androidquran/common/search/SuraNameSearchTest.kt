@@ -44,6 +44,7 @@ class SuraNameSearchTest {
   fun `empty and punctuation only queries do not match every sura`() {
     for (query in listOf("", "  ", "-'", "َ")) {
       assertThat(findSurasByName(query, names)).isEmpty()
+      assertThat(findSurasByName(query, names, exactMatch = true)).isEmpty()
     }
     assertThat(findSurasByName("no match", names)).isEmpty()
   }
@@ -53,5 +54,26 @@ class SuraNameSearchTest {
     val localizedNames = listOf("Фатиха", "Бакара", "Имран", "Ниса")
     assertThat(findSurasByName("БАКАРА", names + listOf(localizedNames))).containsExactly(2)
     assertThat(findSurasByName("a", names + names)).containsExactly(1, 2, 3, 4).inOrder()
+  }
+
+  @Test
+  fun `exact matches distinguish complete normalized names from substrings`() {
+    val overlappingNames = listOf(
+      listOf("Al-Aḥqāf", "Qāf", "An-Naṣr", "An-Nās"),
+      listOf("الأحقاف", "قٓ", "النصر", "الناس"),
+    )
+
+    for (query in listOf(" QĀF ", "ق")) {
+      assertThat(findSurasByName(query, overlappingNames)).containsExactly(1, 2).inOrder()
+      assertThat(findSurasByName(query, overlappingNames, exactMatch = true)).containsExactly(2)
+    }
+    assertThat(findSurasByName("an nas", overlappingNames)).containsExactly(3, 4).inOrder()
+    assertThat(findSurasByName("an nas", overlappingNames, exactMatch = true)).containsExactly(4)
+  }
+
+  @Test
+  fun `exact matching rejects partial names and deduplicates matching languages`() {
+    assertThat(findSurasByName("fatih", names, exactMatch = true)).isEmpty()
+    assertThat(findSurasByName("al fatihah", names + names, exactMatch = true)).containsExactly(1)
   }
 }

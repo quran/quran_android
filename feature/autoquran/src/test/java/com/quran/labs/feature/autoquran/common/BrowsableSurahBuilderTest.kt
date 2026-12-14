@@ -1,14 +1,8 @@
 package com.quran.labs.feature.autoquran.common
 
+import androidx.media3.common.MediaItem
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.audio.Qari
-import com.quran.data.source.DisplaySize
-import com.quran.data.source.MushafType
-import com.quran.data.source.PageProvider
-import com.quran.data.source.PageSizeCalculator
-import com.quran.data.source.QuranDataSource
-import com.quran.labs.androidquran.common.audio.model.QariItem
-import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -22,63 +16,16 @@ import com.quran.labs.androidquran.common.audio.R as AudioR
 @Config(sdk = [33], qualifiers = "en")
 class BrowsableSurahBuilderTest {
 
-  private lateinit var recentQariManager: RecentQariManager
-  private lateinit var builder: BrowsableSurahBuilder
-  private lateinit var qaris: List<Qari>
+  private lateinit var fixture: AutoQuranTestFixture
+  private val recentQariManager get() = fixture.recentQariManager
+  private val builder get() = fixture.builder
+  private var qaris: List<Qari>
+    get() = fixture.qaris
+    set(value) { fixture.qaris = value }
 
   @Before
   fun setUp() {
-    val context = RuntimeEnvironment.getApplication()
-    recentQariManager = RecentQariManager(context)
-    qaris = listOf(
-      android.R.string.copy,
-      android.R.string.paste,
-      android.R.string.cut,
-      android.R.string.copy,
-    ).mapIndexed { index, nameResource ->
-      val id = index + 1
-      Qari(
-        id = id,
-        nameResource = nameResource,
-        url = "https://example.com/$id/",
-        path = "qari_$id",
-        hasGaplessAlternative = false,
-        db = if (id == 4) null else "gapless.sqlite",
-      )
-    }
-    builder = BrowsableSurahBuilder(
-      appContext = context,
-      pageProvider = object : PageProvider {
-        override fun getDataSource(): QuranDataSource = throw NotImplementedError()
-        override fun getPageSizeCalculator(displaySize: DisplaySize): PageSizeCalculator =
-          throw NotImplementedError()
-        override fun getImageVersion(): Int = throw NotImplementedError()
-        override fun mushafType(): MushafType = throw NotImplementedError()
-        override fun getImagesBaseUrl(): String = throw NotImplementedError()
-        override fun getImagesZipBaseUrl(): String = throw NotImplementedError()
-        override fun getPatchBaseUrl(): String = throw NotImplementedError()
-        override fun getAyahInfoBaseUrl(): String = throw NotImplementedError()
-        override fun getDatabasesBaseUrl(): String = throw NotImplementedError()
-        override fun getAudioDatabasesBaseUrl(): String = throw NotImplementedError()
-        override fun getAudioDirectoryName(): String = throw NotImplementedError()
-        override fun getDatabaseDirectoryName(): String = throw NotImplementedError()
-        override fun getAyahInfoDirectoryName(): String = throw NotImplementedError()
-        override fun getImagesDirectoryName(): String = throw NotImplementedError()
-        override fun getPreviewTitle(): Int = throw NotImplementedError()
-        override fun getPreviewDescription(): Int = throw NotImplementedError()
-        override fun getQaris(): List<Qari> = qaris
-        override fun getDefaultQariId(): Int = throw NotImplementedError()
-      },
-      audioExtensionDecider = object : AudioExtensionDecider {
-        override fun audioExtensionForQari(qari: Qari): String = "mp3"
-        override fun audioExtensionForQari(qariItem: QariItem): String = throw NotImplementedError()
-        override fun allowedAudioExtensions(qari: Qari): List<String> = throw NotImplementedError()
-        override fun allowedAudioExtensions(qariItem: QariItem): List<String> =
-          throw NotImplementedError()
-      },
-      qariArtworkProvider = QariArtworkProvider(context),
-      recentQariManager = recentQariManager,
-    )
+    fixture = AutoQuranTestFixture(RuntimeEnvironment.getApplication())
   }
 
   @Test
@@ -229,5 +176,142 @@ class BrowsableSurahBuilderTest {
     assertThat(queue[1].mediaId).isEqualTo(result.mediaId)
     assertThat(queue.first().mediaId).isEqualTo("sura_1_3")
     assertThat(queue.last().mediaId).isEqualTo("sura_114_3")
+  }
+
+  @Test
+  fun `voice sura requests prefer the recent reciter over the selected reciter`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    recentQariManager.recordQari(3, 36)
+
+    for (query in listOf("baqarah", "البقرة")) {
+      val item = builder.resolveForPlayback(searchRequest(query))
+
+      assertThat(item?.mediaId).isEqualTo("sura_2_3")
+      assertThat(item?.localConfiguration?.uri.toString()).isEqualTo("https://example.com/3/002.mp3")
+    }
+  }
+
+  @Test
+  fun `voice sura requests prefer exact names while browsing keeps partial matches`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    recentQariManager.recordQari(3, 36)
+
+    for ((query, exactSura, firstPartialSura) in listOf(
+      Triple("Qaf", 50, 46),
+      Triple("An-Nas", 114, 110),
+      Triple("ق", 50, 2),
+    )) {
+      val item = builder.resolveForPlayback(searchRequest(query))
+      val browsableResults = builder.search(query).filter { it.mediaMetadata.isPlayable == true }
+
+      assertThat(item?.mediaId).isEqualTo("sura_${exactSura}_3")
+      assertThat(browsableResults.first().mediaMetadata.trackNumber).isEqualTo(firstPartialSura)
+      assertThat(browsableResults.map { it.mediaMetadata.trackNumber }).contains(exactSura)
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `voice exact sura matches use current locale Arabic and English names`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+
+    for (query in listOf("Каф", " QĀF ", "قٓ")) {
+      assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_50_2")
+    }
+  }
+
+  @Test
+  fun `voice sura requests fall back to partial matches when no exact name matches`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+
+    assertThat(builder.resolveForPlayback(searchRequest("baqar"))?.mediaId).isEqualTo("sura_2_2")
+  }
+
+  @Test
+  fun `voice requests ignore stale gapped and invalid recent entries`() = runTest {
+    fixture.currentQariManager.setCurrentQari(3)
+    recentQariManager.recordQari(2, 18)
+    recentQariManager.recordQari(99, 36)
+    recentQariManager.recordQari(4, 36)
+    recentQariManager.recordQari(3, 115)
+
+    assertThat(builder.resolveForPlayback(searchRequest("baqarah"))?.mediaId).isEqualTo("sura_2_2")
+    assertThat(builder.resolveForPlayback(searchRequest(""))?.mediaId).isEqualTo("sura_18_2")
+  }
+
+  @Test
+  fun `voice sura requests fall back through selected default and first gapless reciter`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    assertThat(builder.resolveForPlayback(searchRequest("baqarah"))?.mediaId).isEqualTo("sura_2_2")
+
+    fixture.currentQariManager.setCurrentQari(4)
+    fixture.defaultQariId = 3
+    assertThat(builder.resolveForPlayback(searchRequest("baqarah"))?.mediaId).isEqualTo("sura_2_3")
+
+    fixture.currentQariManager.setCurrentQari(99)
+    fixture.defaultQariId = 4
+    assertThat(builder.resolveForPlayback(searchRequest("baqarah"))?.mediaId).isEqualTo("sura_2_1")
+  }
+
+  @Test
+  fun `voice reciter requests start at their last sura or Fatihah`() = runTest {
+    assertThat(builder.resolveForPlayback(searchRequest("cut"))?.mediaId).isEqualTo("sura_1_3")
+
+    recentQariManager.recordQari(3, 36)
+    recentQariManager.recordQari(2, 18)
+    assertThat(builder.resolveForPlayback(searchRequest("cut"))?.mediaId).isEqualTo("sura_36_3")
+  }
+
+  @Test
+  fun `voice reciter requests choose a recent matching variant`() = runTest {
+    qaris = listOf(
+      qaris[0].copy(nameResource = AudioR.string.qari_abdulbaset_gapless),
+      qaris[2].copy(nameResource = AudioR.string.qari_abdulbaset_mujawwad_gapless),
+    )
+    recentQariManager.recordQari(3, 36)
+
+    for (query in listOf("abd al basit", "عبد الباسط")) {
+      assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_36_3")
+    }
+  }
+
+  @Test
+  fun `empty voice requests use the last selection or Fatihah`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    assertThat(builder.resolveForPlayback(searchRequest(""))?.mediaId).isEqualTo("sura_1_2")
+
+    recentQariManager.recordQari(3, 36)
+    for (query in listOf("", "  ")) {
+      assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_36_3")
+    }
+  }
+
+  @Test
+  fun `unmatched voice requests do not fall back to recent playback`() = runTest {
+    recentQariManager.recordQari(3, 36)
+
+    for (query in listOf("no match", "!!!", "َ")) {
+      assertThat(builder.resolveForPlayback(searchRequest(query))).isNull()
+    }
+    qaris = emptyList()
+    assertThat(builder.resolveForPlayback(searchRequest(""))).isNull()
+    assertThat(builder.resolveForPlayback(searchRequest("baqarah"))).isNull()
+  }
+
+  @Test
+  fun `explicit media IDs take precedence over search metadata`() = runTest {
+    recentQariManager.recordQari(3, 36)
+    val request = searchRequest("baqarah").buildUpon().setMediaId("sura_18_2").build()
+
+    assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_18_2")
+    val folder = MediaItem.Builder().setMediaId("quran_3").build()
+    assertThat(builder.resolveForPlayback(folder)?.mediaId).isEqualTo("sura_1_3")
+  }
+
+  @Test
+  fun `invalid and unsupported playback IDs are rejected`() = runTest {
+    for (id in listOf("", "__QARI__", "unknown_1", "quran_99", "quran_4", "sura_2_4", "sura_115_1")) {
+      assertThat(builder.resolveForPlayback(MediaItem.Builder().setMediaId(id).build())).isNull()
+    }
   }
 }

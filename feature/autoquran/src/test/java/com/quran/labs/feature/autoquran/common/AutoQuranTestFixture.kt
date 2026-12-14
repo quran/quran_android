@@ -1,0 +1,77 @@
+package com.quran.labs.feature.autoquran.common
+
+import android.content.Context
+import androidx.media3.common.MediaItem
+import com.quran.data.model.audio.Qari
+import com.quran.data.source.DisplaySize
+import com.quran.data.source.MushafType
+import com.quran.data.source.PageProvider
+import com.quran.data.source.PageSizeCalculator
+import com.quran.data.source.QuranDataSource
+import com.quran.labs.androidquran.common.audio.model.QariItem
+import com.quran.labs.androidquran.common.audio.repository.CurrentQariManager
+import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
+import com.quran.labs.androidquran.common.audio.util.QariUtil
+
+internal class AutoQuranTestFixture(context: Context) {
+  var defaultQariId = 1
+  var qaris = listOf(
+    android.R.string.copy,
+    android.R.string.paste,
+    android.R.string.cut,
+    android.R.string.copy,
+  ).mapIndexed { index, nameResource ->
+    val id = index + 1
+    Qari(
+      id = id,
+      nameResource = nameResource,
+      url = "https://example.com/$id/",
+      path = "qari_$id",
+      hasGaplessAlternative = false,
+      db = if (id == 4) null else "gapless.sqlite",
+    )
+  }
+
+  private val pageProvider = object : PageProvider {
+    override fun getDataSource(): QuranDataSource = throw NotImplementedError()
+    override fun getPageSizeCalculator(displaySize: DisplaySize): PageSizeCalculator =
+      throw NotImplementedError()
+    override fun getImageVersion(): Int = throw NotImplementedError()
+    override fun mushafType(): MushafType = throw NotImplementedError()
+    override fun getImagesBaseUrl(): String = throw NotImplementedError()
+    override fun getImagesZipBaseUrl(): String = throw NotImplementedError()
+    override fun getPatchBaseUrl(): String = throw NotImplementedError()
+    override fun getAyahInfoBaseUrl(): String = throw NotImplementedError()
+    override fun getDatabasesBaseUrl(): String = throw NotImplementedError()
+    override fun getAudioDatabasesBaseUrl(): String = throw NotImplementedError()
+    override fun getAudioDirectoryName(): String = throw NotImplementedError()
+    override fun getDatabaseDirectoryName(): String = throw NotImplementedError()
+    override fun getAyahInfoDirectoryName(): String = throw NotImplementedError()
+    override fun getImagesDirectoryName(): String = throw NotImplementedError()
+    override fun getPreviewTitle(): Int = throw NotImplementedError()
+    override fun getPreviewDescription(): Int = throw NotImplementedError()
+    override fun getQaris(): List<Qari> = qaris
+    override fun getDefaultQariId(): Int = defaultQariId
+  }
+
+  val recentQariManager = RecentQariManager(context)
+  val currentQariManager = CurrentQariManager(context, QariUtil(pageProvider))
+  val builder = BrowsableSurahBuilder(
+    appContext = context,
+    pageProvider = pageProvider,
+    audioExtensionDecider = object : AudioExtensionDecider {
+      override fun audioExtensionForQari(qari: Qari): String = "mp3"
+      override fun audioExtensionForQari(qariItem: QariItem): String = throw NotImplementedError()
+      override fun allowedAudioExtensions(qari: Qari): List<String> = throw NotImplementedError()
+      override fun allowedAudioExtensions(qariItem: QariItem): List<String> =
+        throw NotImplementedError()
+    },
+    qariArtworkProvider = QariArtworkProvider(context),
+    recentQariManager = recentQariManager,
+    currentQariManager = currentQariManager,
+  )
+}
+
+internal fun searchRequest(query: String): MediaItem = MediaItem.Builder()
+  .setRequestMetadata(MediaItem.RequestMetadata.Builder().setSearchQuery(query).build())
+  .build()
