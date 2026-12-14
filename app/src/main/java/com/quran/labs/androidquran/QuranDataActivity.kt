@@ -501,6 +501,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
 
   private fun runListView() {
     if (!isFinishing && !isDestroyed && launchJob == null) {
+      quranDataPresenter.onReaderReady()
       if (intent?.action == ACTION_OPEN_PAGE) {
         jumpToRequestedPage(intent)
         finish()
@@ -508,7 +509,9 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
         val isNormalLaunch = intent?.action == null || intent?.action == Intent.ACTION_MAIN
         val destination = targetIntent()
         launchJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-          val announcement = if (isNormalLaunch) AnnouncementActivity.next(quranSettings, quranSyncManager) else null
+          val announcement = if (isNormalLaunch && quranDataPresenter.awaitBookmarkMigration()) {
+            AnnouncementActivity.next(quranSettings, quranSyncManager)
+          } else null
           // another launch (a widget, say) may have opened on top while this waited
           lifecycle.withResumed {
             AnnouncementActivity.launchIntent(this@QuranDataActivity, quranSettings, destination, announcement)

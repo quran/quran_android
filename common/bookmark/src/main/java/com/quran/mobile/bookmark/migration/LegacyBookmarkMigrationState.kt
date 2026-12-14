@@ -21,12 +21,18 @@ class LegacyBookmarkMigrationState(database: QuranDatabase) {
     return state.takeUnless { it == COMPLETE }
   }
 
+  // Every upgrade works on a fresh copy. Keep synthesized dates stable for SDK replay fingerprints.
+  internal fun fallbackTimestamp(): Long =
+    queries.getValue(LAST_PAGE_SECONDS).executeAsOneOrNull()?.toLong()
+      ?: (System.currentTimeMillis() / 1000).also { queries.putValue(LAST_PAGE_SECONDS, it.toString()) }
+
   fun markComplete() {
     queries.putValue(KEY, COMPLETE)
   }
 
   private companion object {
     const val KEY = "android.legacyBookmarksMigration"
+    const val LAST_PAGE_SECONDS = "android.legacyBookmarksMigration.lastPageSeconds"
     const val COMPLETE = "complete"
   }
 }

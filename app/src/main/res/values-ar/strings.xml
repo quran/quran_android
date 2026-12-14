@@ -265,6 +265,11 @@
   <string name="undo">تراجع</string>
 
   <!-- bookmarks empty state -->
+  <string name="bookmark_migration_title">تعذّر نقل المرجعيات</string>
+  <string name="bookmark_migration_message">لا تزال بياناتك الأصلية على هذا الجهاز. قد لا تظهر بعض المرجعيات والوسوم وسجل القراءة، ولن تتم مزامنتها حتى يتم نقلها. يمكنك مواصلة القراءة وسنحاول مجددًا عند إعادة تشغيل التطبيق.</string>
+  <string name="bookmark_migration_storage">وفّر مساحة على جهازك لنقل المرجعيات والوسوم وسجل القراءة. لا تزال بياناتك الأصلية على هذا الجهاز. يمكنك مواصلة القراءة وسنحاول مجددًا عند إعادة تشغيل التطبيق.</string>
+  <string name="bookmark_migration_pending">قد لا تظهر بعض المرجعيات والوسوم وسجل القراءة السابقة، ولن تتم مزامنتها حتى يتم نقلها. سنحاول مجددًا عند إعادة تشغيل التطبيق.</string>
+
   <string name="bookmarks_empty_title">لا توجد مرجعيات بعد</string>
   <string name="bookmarks_empty_subtitle">اضغط على أيقونة المرجعية لحفظ صفحة، أو اضغط مطولاً على آية لحفظها كمرجعية.</string>
   <string name="reading_bookmark">علامة موضع القراءة</string>

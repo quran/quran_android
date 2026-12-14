@@ -1,6 +1,7 @@
 package com.quran.labs.androidquran.presenter.data
 
 import android.content.Context
+import android.content.Intent
 import androidx.annotation.UiThread
 import androidx.annotation.WorkerThread
 import androidx.work.Constraints
@@ -77,7 +78,6 @@ class QuranDataPresenter @Inject internal constructor(
                   // done, though the cached data suggests otherwise.
                   cachedPageType = pageType
                   this.lastCachedResult = it
-                  readerReadinessTracker.markReady(pageType)
                 }
                 activity?.onPagesChecked(it)
                 checkPagesDisposable = null
@@ -86,12 +86,23 @@ class QuranDataPresenter @Inject internal constructor(
     }
   }
 
+  // Downloads and on-demand pages also finish setup. Search can open the reader even if
+  // legacy bookmarks need another attempt.
+  fun onReaderReady() {
+    quranSettings.pageType?.let(readerReadinessTracker::markReady)
+  }
+
+  // A reconnected download can finish before the page check. Join the attempt before
+  // deciding whether to offer sync, even if the usual setup path was bypassed.
+  suspend fun awaitBookmarkMigration() = legacyBookmarksMigrator.migrateIfNeeded()
+
   private fun migrateLegacyBookmarks(): Completable {
-    return Completable.fromAction {
-      runBlocking {
-        legacyBookmarksMigrator.migrateIfNeeded()
-      }
+    // A fresh launcher entry may reuse this process. Resuming, a widget tap or
+    // repeating the page check must not undo Continue.
+    val retry = legacyBookmarksMigrator.failure.value?.takeIf {
+      it.dismissed && activity?.intent?.action == Intent.ACTION_MAIN
     }
+    return Completable.fromAction { runBlocking { legacyBookmarksMigrator.migrateIfNeeded(retry) } }
   }
 
   private fun pageCheckResult(pages: Int): Single<QuranDataStatus> {

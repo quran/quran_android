@@ -83,6 +83,7 @@ import com.quran.labs.androidquran.feature.reading.presenter.ReadingBookmarkChan
 import com.quran.labs.androidquran.feature.reading.presenter.ReadingBookmarkPresenter
 import com.quran.labs.androidquran.feature.reading.presenter.RecentPagePresenter
 import com.quran.labs.androidquran.feature.reading.presenter.recitation.PagerActivityRecitationPresenter
+import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
 import com.quran.labs.androidquran.presenter.data.QuranEventLogger
 import com.quran.labs.androidquran.presenter.translationlist.TranslationListPresenter
 import com.quran.labs.androidquran.service.AudioService
@@ -232,6 +233,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   @Inject lateinit var bookmarksDao: BookmarksDao
   @Inject lateinit var recentPagePresenter: RecentPagePresenter
   @Inject lateinit var readingBookmarkPresenter: ReadingBookmarkPresenter
+  @Inject lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
   @Inject lateinit var quranSettings: QuranSettings
   @Inject lateinit var quranNaming: QuranNaming
   @Inject lateinit var quranScreenInfo: QuranScreenInfo
@@ -417,6 +419,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     var page = -1
     isActionBarHidden = true
     if (savedInstanceState != null) {
+      // Android can restore the reader without starting the launcher or home activity.
+      lifecycleScope.launch { legacyBookmarksMigrator.migrateIfNeeded() }
       Timber.d("non-null saved instance state!")
       page = savedInstanceState.getInt(LAST_READ_PAGE, -1)
       recentPagePresenter.restoreSessionId(savedInstanceState.getString(LAST_READING_SESSION_ID))

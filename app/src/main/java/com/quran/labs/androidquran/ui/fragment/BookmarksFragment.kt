@@ -30,6 +30,7 @@ import com.quran.labs.androidquran.R
 import com.quran.data.dao.BookmarkSortOrder
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
+import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkPresenter
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkView
 import com.quran.labs.androidquran.presenter.bookmark.BookmarksContextualModePresenter
@@ -64,6 +65,9 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   lateinit var bookmarkUIConverter: BookmarkUIConverter
 
   @Inject
+  lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
+
+  @Inject
   lateinit var syncManager: QuranSyncManager
 
   override fun onAttach(context: Context) {
@@ -89,6 +93,11 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     recyclerView.setItemAnimator(DefaultItemAnimator())
     this.recyclerView = recyclerView
 
+    val reminder = SingleViewAdapter({ parent ->
+      inflater.inflate(R.layout.bookmark_migration_pending, parent, false)
+    })
+    reminder.isShown = legacyBookmarksMigrator.failure.value != null
+
     val signInCardAdapter = SingleViewAdapter({ parent ->
       ComposeView(parent.context).apply {
         layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
@@ -102,7 +111,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
         }
       }
     })
-    signInCardAdapter.isShown = syncManager.bookmarksSignInCardStateFlow.value != BookmarksSignInCardState.Hidden
+    signInCardAdapter.isShown = !reminder.isShown &&
+        syncManager.bookmarksSignInCardStateFlow.value != BookmarksSignInCardState.Hidden
 
     val bookmarksAdapter =
       QuranListAdapter(context, recyclerView, emptyArray(), true)
@@ -129,7 +139,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     )
     emptyStateAdapter.isShown = false
     this.emptyStateAdapter = emptyStateAdapter
-    recyclerView.setAdapter(ConcatAdapter(signInCardAdapter, bookmarksAdapter, emptyStateAdapter))
+    recyclerView.setAdapter(ConcatAdapter(reminder, signInCardAdapter, bookmarksAdapter, emptyStateAdapter))
 
     ViewCompat.setOnApplyWindowInsetsListener(
       recyclerView
@@ -151,8 +161,16 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         // a zero-height first item makes the list look scrolled, which blocks pull-to-refresh
         launch {
-          syncManager.bookmarksSignInCardStateFlow.collect { state ->
-            val shown = state != BookmarksSignInCardState.Hidden
+          combine(
+            legacyBookmarksMigrator.failure,
+            syncManager.bookmarksSignInCardStateFlow,
+            ::Pair
+          ).collect { (failure, state) ->
+            if (reminder.isShown != (failure != null)) {
+              reminder.isShown = failure != null
+              emptyStateAdapter.isShown = failure == null && bookmarksAdapter.itemCount == 0
+            }
+            val shown = failure == null && state != BookmarksSignInCardState.Hidden
             if (signInCardAdapter.isShown != shown) {
               signInCardAdapter.isShown = shown
               emptyStateAdapter.notifyItemRangeChanged(0, emptyStateAdapter.itemCount)
@@ -291,7 +309,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       )
       bookmarksAdapter.notifyDataSetChanged()
 
-      emptyStateAdapter?.isShown = items.rows.isEmpty()
+      emptyStateAdapter?.isShown = items.rows.isEmpty() && legacyBookmarksMigrator.failure.value == null
     }
   }
 

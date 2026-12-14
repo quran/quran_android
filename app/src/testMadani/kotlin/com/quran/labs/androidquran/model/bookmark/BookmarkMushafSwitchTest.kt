@@ -18,7 +18,7 @@ import org.robolectric.annotation.LooperMode
 
 @RunWith(RobolectricTestRunner::class)
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)
-@Config(application = TestApplication::class, sdk = [33], qualifiers = "en")
+@Config(application = TestApplication::class, sdk = [33], qualifiers = "en", shadows = [LegacyFileStat::class])
 class BookmarkMushafSwitchTest {
   @Test
   fun `ayah bookmark moves from Madani to Shemerly without a collection edit`() = runTest {

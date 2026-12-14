@@ -29,6 +29,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import androidx.viewpager.widget.ViewPager
 import com.quran.data.model.Page
 import com.quran.data.model.SuraAyah
@@ -41,6 +42,7 @@ import com.quran.labs.androidquran.SearchActivity
 import com.quran.labs.androidquran.ShortcutsActivity
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.feature.reading.model.LatestPageTracker
+import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
 import com.quran.labs.androidquran.presenter.data.QuranIndexEventLogger
 import com.quran.labs.androidquran.presenter.translation.TranslationManagerPresenter
 import com.quran.labs.androidquran.service.AudioService
@@ -87,6 +89,8 @@ import kotlin.math.abs
 class QuranActivity : AppCompatActivity(),
     OnBookmarkTagsUpdateListener,
     JumpDestination {
+  @Inject lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
+  private var migrationDialog: AlertDialog? = null
   private var upgradeDialog: AlertDialog? = null
   private var showedTranslationUpgradeDialog = false
   private var isRtl = false
@@ -178,17 +182,42 @@ class QuranActivity : AppCompatActivity(),
       val extras = intent.extras
       if (extras != null) {
         if (extras.getBoolean(EXTRA_SHOW_TRANSLATION_UPGRADE, false)) {
-          if (!showedTranslationUpgradeDialog) {
+          if (!showedTranslationUpgradeDialog && legacyBookmarksMigrator.failure.value == null) {
             showTranslationsUpgradeDialog()
           }
         }
       }
-      if (ShortcutsActivity.ACTION_JUMP_TO_LATEST == intent.action) {
-        jumpToLastPage()
-      }
     }
+    checkBookmarkMigration()
     updateTranslationsListAsNeeded()
     quranIndexEventLogger.logAnalytics()
+  }
+
+  // Normal launch already checked during setup. Restoring this task after process death
+  // bypasses setup, so join or start the same process-wide attempt here too.
+  private fun checkBookmarkMigration(retry: LegacyBookmarksMigrator.Failure? = null) {
+    lifecycleScope.launch {
+      legacyBookmarksMigrator.migrateIfNeeded(retry)
+      val action = intent?.action
+      if (action != null) {
+        // A restored shortcut may need the reading history imported by this attempt.
+        if (action == ShortcutsActivity.ACTION_JUMP_TO_LATEST) jumpToLastPage()
+        return@launch
+      }
+      lifecycle.withResumed {
+        val failure = legacyBookmarksMigrator.failure.value ?: return@withResumed
+        if (failure.dismissed || isFinishing) return@withResumed
+        val dialog = Builder(this@QuranActivity)
+          .setTitle(R.string.bookmark_migration_title)
+          .setMessage(if (failure.storageFull) R.string.bookmark_migration_storage else R.string.bookmark_migration_message)
+          .setNegativeButton(R.string.whats_new_continue) { _, _ -> failure.dismissed = true }
+          .setOnCancelListener { failure.dismissed = true }
+        if (failure.canRetry) {
+          dialog.setPositiveButton(R.string.download_retry) { _, _ -> checkBookmarkMigration(failure) }
+        }
+        migrationDialog = dialog.show()
+      }
+    }
   }
 
   public override fun onResume() {
@@ -230,6 +259,7 @@ class QuranActivity : AppCompatActivity(),
   }
 
   override fun onDestroy() {
+    migrationDialog?.dismiss()
     // only set to handle Android Q memory leaks
     backStackListener?.let {
       supportFragmentManager.removeOnBackStackChangedListener(it)
