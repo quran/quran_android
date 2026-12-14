@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import com.quran.labs.androidquran.common.audio.R as AudioR
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "en")
@@ -160,8 +161,59 @@ class BrowsableSurahBuilderTest {
   }
 
   @Test
+  fun `reciter search ignores case accents and separators`() = runTest {
+    qaris = listOf(qaris.first().copy(nameResource = AudioR.string.qari_abdulbaset_gapless))
+
+    for (query in listOf("ABD AL BASIT", "Ābd Al-Bāsit", "abdalbasit")) {
+      val items = builder.search(query)
+
+      assertThat(items.map { it.mediaId }).containsExactly("quran_1")
+      assertThat(items.single().mediaMetadata.title.toString()).isEqualTo("Abd Al-Basit")
+    }
+  }
+
+  @Test
+  fun `reciter search matches Arabic names and ignores marks and alif variants`() = runTest {
+    qaris = listOf(qaris.first().copy(nameResource = AudioR.string.qari_shatri_gapless))
+
+    for (query in listOf("أبو بكر", "ابو بكر", "أَبُو بَكْر الشَّـاطري")) {
+      val items = builder.search(query)
+
+      assertThat(items.map { it.mediaId }).containsExactly("quran_1")
+      assertThat(items.single().mediaMetadata.title.toString()).isEqualTo("Abu Bakr Ash-Shatri")
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `reciter search matches current locale Arabic and English without changing display names`() = runTest {
+    qaris = listOf(qaris.first().copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+
+    for (query in listOf("Миншави", "المنشاوي", "Minshawi")) {
+      val items = builder.search(query)
+
+      assertThat(items.map { it.mediaId }).containsExactly("quran_1")
+      assertThat(items.single().mediaMetadata.title.toString()).isEqualTo("Мухаммад Сиддик аль-Миншави")
+    }
+  }
+
+  @Test
+  fun `reciter search preserves catalog order and excludes gapped variants`() = runTest {
+    qaris = listOf(
+      qaris[2].copy(nameResource = AudioR.string.qari_abdulbaset_mujawwad_gapless),
+      qaris[0].copy(nameResource = AudioR.string.qari_abdulbaset_gapless),
+      qaris[3].copy(nameResource = AudioR.string.qari_abdulbaset),
+    )
+
+    for (query in listOf("abd al basit", "عبد الباسط")) {
+      assertThat(builder.search(query).map { it.mediaId })
+        .containsExactly("quran_3", "quran_1").inOrder()
+    }
+  }
+
+  @Test
   fun `blank and unmatched searches return no results`() = runTest {
-    for (query in listOf("", "  ", "!!!", "no match")) {
+    for (query in listOf("", "  ", "!!!", "-'", "َ", "ـ", "no match")) {
       assertThat(builder.search(query)).isEmpty()
     }
   }
