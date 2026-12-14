@@ -1,10 +1,12 @@
 package com.quran.labs.feature.autoquran.common
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import com.google.common.collect.ImmutableList
+import com.quran.common.search.normalizeNameForSearch
 import com.quran.data.model.audio.Qari
 import com.quran.data.source.PageProvider
 import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
@@ -14,6 +16,7 @@ import com.quran.mobile.di.qualifier.ApplicationContext
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 class BrowsableSurahBuilder @Inject constructor(
   @param:ApplicationContext private val appContext: Context,
@@ -120,14 +123,25 @@ class BrowsableSurahBuilder @Inject constructor(
 
   suspend fun search(query: String): List<MediaItem> {
     val searchQuery = query.trim()
-    if (searchQuery.isEmpty()) return emptyList()
+    val normalizedQuery = normalizeNameForSearch(searchQuery)
+    if (normalizedQuery.isEmpty()) return emptyList()
 
     return withContext(Dispatchers.IO) {
+      val searchContexts = listOf(Locale.forLanguageTag("ar"), Locale.ENGLISH).map { locale ->
+        val configuration = Configuration(appContext.resources.configuration).apply {
+          setLocale(locale)
+        }
+        appContext.createConfigurationContext(configuration)
+      }
       val qaris = pageProvider.getQaris()
         .filter { it.isGapless }
         .map { it to appContext.getString(it.nameResource) }
       val matchingQaris = qaris
-        .filter { (_, name) -> name.contains(searchQuery, true) }
+        .filter { (qari, name) ->
+          normalizeNameForSearch(name).contains(normalizedQuery) || searchContexts.any { context ->
+            normalizeNameForSearch(context.getString(qari.nameResource)).contains(normalizedQuery)
+          }
+        }
         .map { (qari, name) -> makeMediaItem(qari, name) }
       val matchingSuras = findSuraNameMatches(appContext, searchQuery).keys.flatMap { sura ->
         qaris.map { (qari, name) ->
