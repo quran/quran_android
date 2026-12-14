@@ -18,6 +18,9 @@ jobs:
       - name: Checkout the Code
         uses: actions/checkout@v7
 
+      - name: Test the Lokalise tool
+        run: python3 -m unittest discover -s scripts -p 'lokalise_test.py'
+
       - name: Setup JDK
         uses: actions/setup-java@v6
         with:
