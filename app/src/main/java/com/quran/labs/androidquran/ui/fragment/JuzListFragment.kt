@@ -10,7 +10,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -28,8 +30,6 @@ import com.quran.labs.androidquran.ui.helpers.QuranRow.Builder
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.view.JuzView
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
 /**
@@ -41,7 +41,6 @@ import kotlinx.coroutines.launch
 class JuzListFragment : Fragment() {
   private var recyclerView: RecyclerView? = null
   private var adapter: QuranListAdapter? = null
-  private val mainScope: CoroutineScope = MainScope()
 
   @Inject
   lateinit var quranInfo: QuranInfo
@@ -102,24 +101,26 @@ class JuzListFragment : Fragment() {
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    mainScope.launch {
+    viewLifecycleOwner.lifecycleScope.launch {
       fetchJuz2List()
+      val activity = activity as? QuranActivity
+      if (activity != null) {
+        var hadRecentPage = false
+        viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+          activity.latestPageFlow.collect { page ->
+            if (page != Constants.NO_PAGE) {
+              recyclerView?.scrollToPosition((quranInfo.getJuzFromPage(page) - 1) * 9)
+            } else if (hadRecentPage) {
+              recyclerView?.scrollToPosition(0)
+            }
+            hadRecentPage = page != Constants.NO_PAGE
+          }
+        }
+      }
     }
   }
 
   override fun onResume() {
-    val activity = requireActivity()
-    if (activity is QuranActivity) {
-      viewLifecycleOwner.lifecycleScope.launch {
-        val recentPage = activity.latestPage()
-        if (recentPage != Constants.NO_PAGE) {
-          val juz = quranInfo.getJuzFromPage(recentPage)
-          val position = (juz - 1) * 9
-          recyclerView?.scrollToPosition(position)
-        }
-      }
-    }
-
     if (QuranUtils.isRtl()) {
       updateScrollBarPositionHoneycomb()
     }

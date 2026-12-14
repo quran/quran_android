@@ -97,6 +97,8 @@ class QuranSyncManager(
   val authState: StateFlow<AuthState>
     get() = graph.authService.authState
 
+  val readingSessionWrites = ReadingSessionWrites(authState.trackAccountChanges(authActionScope))
+
   internal val signedInSession = authState.trackSignedInSession(
     authActionScope,
     syncPreferences.getInt(KEY_AUTH_SESSION, 0)
@@ -266,7 +268,7 @@ class QuranSyncManager(
       }
 
       try {
-        graph.quranDataService.logout()
+        readingSessionWrites.serialized { graph.quranDataService.logout() }
       } catch (e: Exception) {
         graph.authService.clearError()
         throw e

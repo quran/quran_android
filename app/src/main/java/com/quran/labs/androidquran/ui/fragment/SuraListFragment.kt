@@ -34,6 +34,7 @@ import com.quran.labs.androidquran.ui.helpers.QuranRowFactory
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -82,10 +83,23 @@ class SuraListFragment : Fragment(), QuranTouchListener {
     }
 
     viewLifecycleOwner.lifecycleScope.launch {
-      viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-        readingBookmarksDao.readingBookmarksFlow()
-          .distinctUntilChanged()
-          .collect { updateReadingBookmarks(it) }
+      val activity = activity as? QuranActivity ?: return@launch
+      var hadRecentPage = false
+      viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+        combine(activity.latestPageFlow, readingBookmarksDao.readingBookmarksFlow()) { page, bookmarks ->
+          updateReadingBookmarks(bookmarks)
+          // only a page change should change the scroll
+          page
+        }.distinctUntilChanged().collect { page ->
+          if (page != Constants.NO_PAGE) {
+            val sura = quranDisplayData.safelyGetSuraOnPage(page)
+            val juz = quranInfo.getJuzFromPage(page)
+            recyclerView.scrollToPosition(sura + juz - 1 + readingBookmarkOffset())
+          } else if (hadRecentPage) {
+            recyclerView.scrollToPosition(0)
+          }
+          hadRecentPage = page != Constants.NO_PAGE
+        }
       }
     }
 
@@ -110,23 +124,12 @@ class SuraListFragment : Fragment(), QuranTouchListener {
     super.onResume()
     val activity = requireActivity()
     if (activity is QuranActivity) {
-      val newValueOfShowSuraTranslatedName = quranSettings.isShowSuraTranslatedName
-      if (showSuraTranslatedName != newValueOfShowSuraTranslatedName) {
-        showHideSuraTranslatedName()
-        showSuraTranslatedName = newValueOfShowSuraTranslatedName
-      }
-      viewLifecycleOwner.lifecycleScope.launch {
-        readingBookmarks = placedReadingBookmarks(readingBookmarksDao.readingBookmarks())
+      val showTranslatedName = quranSettings.isShowSuraTranslatedName
+      // the relative time changes even if the bookmark didn't change
+      if (showSuraTranslatedName != showTranslatedName || readingBookmarks.isNotEmpty()) {
+        showSuraTranslatedName = showTranslatedName
         updateSuraList()
-        val recentPage = activity.latestPage()
-        if (recentPage != Constants.NO_PAGE) {
-          val sura = quranDisplayData.safelyGetSuraOnPage(recentPage)
-          val juz = quranInfo.getJuzFromPage(recentPage)
-          val position = sura + juz - 1 + readingBookmarkOffset()
-          recyclerView.scrollToPosition(position)
-        }
       }
-
       if (QuranUtils.isRtl()) {
         updateScrollBarPositionHoneycomb()
       }
@@ -179,10 +182,6 @@ class SuraListFragment : Fragment(), QuranTouchListener {
       }
     }
     return elements.filterNotNull().toTypedArray()
-  }
-
-  private fun showHideSuraTranslatedName() {
-    updateSuraList()
   }
 
   private fun updateReadingBookmarks(readingBookmarks: List<ReadingBookmark>) {

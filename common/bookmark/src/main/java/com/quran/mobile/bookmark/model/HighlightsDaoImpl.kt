@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
@@ -30,10 +31,13 @@ class HighlightsDaoImpl(
   appCoroutineScope: AppCoroutineScope
 ) : HighlightsDao {
 
+  private val persistedHighlights = collectionBookmarksRepository.getHighlightsFlow()
+    .map { it.map { highlight -> highlight.fromPlatform() } }
+
   private val highlightsDataState: StateFlow<List<Highlight>> =
-    collectionBookmarksRepository.getHighlightsFlow()
-      .map { it.map { highlight -> highlight.fromPlatform() } }
-      .stateIn(appCoroutineScope, SharingStarted.Eagerly, emptyList())
+    persistedHighlights.stateIn(appCoroutineScope, SharingStarted.Eagerly, emptyList())
+
+  override suspend fun highlights(): List<Highlight> = persistedHighlights.first()
 
   override fun highlightsFlow(): Flow<List<Highlight>> {
     return highlightsDataState

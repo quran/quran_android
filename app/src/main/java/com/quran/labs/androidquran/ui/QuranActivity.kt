@@ -30,7 +30,6 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager.widget.ViewPager
-import com.quran.data.dao.RecentPagesDao
 import com.quran.data.model.Page
 import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.AboutUsActivity
@@ -66,10 +65,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import kotlin.math.abs
@@ -98,23 +94,8 @@ class QuranActivity : AppCompatActivity(),
   private var searchItem: MenuItem? = null
   private var supportActionMode: ActionMode? = null
   private val compositeDisposable = CompositeDisposable()
-  private val latestPageFlow: Flow<Int> by lazy {
-    combine(
-      recentPagesDao.recentPagesFlow()
-        .map { recentPages -> recentPages.firstOrNull()?.page ?: Constants.NO_PAGE },
-      latestPageTracker.latestPage
-    ) { persistedPage, latestPage ->
-      latestPage
-        ?.takeIf { it.pageType == settings.pageType }
-        ?.page
-        ?: persistedPage
-    }
-      .distinctUntilChanged()
-  }
 
-  suspend fun latestPage(): Int {
-    return latestPageFlow.first()
-  }
+  internal val latestPageFlow: Flow<Int> get() = latestPageTracker.latestPage
 
   private var backStackListener: FragmentManager.OnBackStackChangedListener? = null
   private lateinit var searchItemCollapserCallback: OnBackPressedCallback
@@ -126,8 +107,6 @@ class QuranActivity : AppCompatActivity(),
   lateinit var settings: QuranSettings
   @Inject
   lateinit var audioUtils: AudioUtils
-  @Inject
-  lateinit var recentPagesDao: RecentPagesDao
   @Inject
   lateinit var latestPageTracker: LatestPageTracker
   @Inject
@@ -416,7 +395,7 @@ class QuranActivity : AppCompatActivity(),
 
   private fun jumpToLastPage() {
     lifecycleScope.launch {
-      val recentPage = latestPage()
+      val recentPage = latestPageFlow.first()
       jumpTo(
         if (recentPage == Constants.NO_PAGE) 1 else recentPage
       )

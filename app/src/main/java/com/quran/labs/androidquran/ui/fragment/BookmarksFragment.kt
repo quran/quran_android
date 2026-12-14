@@ -31,6 +31,7 @@ import com.quran.data.dao.BookmarkSortOrder
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkPresenter
+import com.quran.labs.androidquran.presenter.bookmark.BookmarkView
 import com.quran.labs.androidquran.presenter.bookmark.BookmarksContextualModePresenter
 import com.quran.labs.androidquran.ui.BookmarkListActivity
 import com.quran.labs.androidquran.ui.QuranActivity
@@ -47,7 +48,7 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-class BookmarksFragment : Fragment(), QuranTouchListener {
+class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private var bookmarksSwipeRefresh: SwipeRefreshLayout? = null
   private var recyclerView: RecyclerView? = null
   private var bookmarksAdapter: QuranListAdapter? = null
@@ -274,12 +275,12 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
     return super.onOptionsItemSelected(item)
   }
 
-  fun onNewRawData(rawItems: BookmarkRawResult) {
-    val items = bookmarkUIConverter?.convertToUIResult(requireContext(), rawItems)
+  override fun onNewRawData(rawItems: BookmarkRawResult) {
+    val items = bookmarkUIConverter.convertToUIResult(requireContext(), rawItems)
 
     val bookmarksAdapter = bookmarksAdapter
     val bookmarkPresenter = bookmarkPresenter
-    if (bookmarksAdapter != null && items != null) {
+    if (bookmarksAdapter != null) {
       if (bookmarksContextualModePresenter.isInActionMode()) {
         bookmarksContextualModePresenter.finishActionMode()
       }
