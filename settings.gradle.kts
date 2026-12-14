@@ -2,6 +2,7 @@ pluginManagement {
   includeBuild("build-logic")
   repositories {
     google()
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     gradlePluginPortal()
     mavenCentral()
   }
@@ -13,6 +14,7 @@ dependencyResolutionManagement {
       content { includeGroup("com.quran") }
     }
     google()
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
     maven("https://androidx.dev/storage/compose-compiler/repository/")
   }
