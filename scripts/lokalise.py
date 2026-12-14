@@ -193,8 +193,13 @@ def elements(text, *, translatable_only=True):
         name = re.search(r'\bname\s*=\s*"([^"]*)"', attributes)
         if name:
             start = match.start("tag") - 1
-            span = (start, match.end(), match.start())
-            found[name[1]] = (match["tag"], (match["comment"] or "").strip(), text[start : match.end()], span)
+            comment = match["comment"] or ""
+            # A commented-out element above isn't this element's description.
+            if re.search(r"<(string|plurals|string-array)\b", comment):
+                comment, span = "", (start, match.end(), start)
+            else:
+                span = (start, match.end(), match.start())
+            found[name[1]] = (match["tag"], comment.strip(), text[start : match.end()], span)
     return found
 
 
@@ -252,7 +257,7 @@ def element_text(tag, opening, meaning, indent="  "):
 
 
 def opening_tag(element):
-    return re.match(r"<[^>]*>", element[2])[0]
+    return re.sub(r"\s*/>$", ">", re.match(r"<[^>]*>", element[2])[0])
 
 
 def value(element, forms=None):
@@ -278,9 +283,26 @@ def untranslated(meaning):
     return meaning == "" or meaning == () or (isinstance(meaning, tuple) and all(not text for _, text in meaning))
 
 
+def comparable(meaning):
+    """meaning without the untranslated items Lokalise exports at the end of an array."""
+    if isinstance(meaning, tuple) and meaning and meaning[0][0] == "":
+        items = list(meaning)
+        while items and not items[-1][1]:
+            items.pop()
+        return tuple(items)
+    return meaning
+
+
+def missing_other(meaning):
+    """Whether a plural lacks "other", which Android needs for some counts in every language."""
+    return isinstance(meaning, tuple) and bool(meaning) and meaning[0][0] != "" and "other" not in dict(meaning)
+
+
 def values(text, forms=None):
     """The file's translated elements' meanings by name; Lokalise exports untranslated ones empty."""
-    return {name: meaning for name, element in elements(text).items() if not untranslated(meaning := value(element, forms))}
+    return {
+        name: comparable(meaning) for name, element in elements(text).items() if not untranslated(meaning := value(element, forms))
+    }
 
 
 def upload_file(chosen, *, with_comments):
@@ -296,14 +318,17 @@ def upload_file(chosen, *, with_comments):
 def merged(current, exported, english_names):
     """current with its synced strings replaced by exported's: added, changed or removed.
 
-    Strings English doesn't have, untranslatable ones and every other resource stay as they are.
+    A removed string's comment goes with it. Strings English doesn't have, untranslatable ones, every
+    other resource, and plurals Lokalise has without "other", which Android needs, stay as they are.
     """
-    lokalise = {name: element for name, element in elements(exported).items() if not untranslated(value(element))}
+    exported_elements = {name: element for name, element in elements(exported).items() if not untranslated(value(element))}
+    incomplete = {name for name, element in exported_elements.items() if missing_other(value(element))}
+    lokalise = {name: element for name, element in exported_elements.items() if name not in incomplete}
     present = elements(current)
     text = current
     # Replace and remove from the end, so earlier spans stay valid.
     for name, element in sorted(present.items(), key=lambda item: item[1][3][0], reverse=True):
-        if name not in english_names:
+        if name not in english_names or name in incomplete:
             continue
         start, end, comment_start = element[3]
         if name not in lokalise:
@@ -313,8 +338,9 @@ def merged(current, exported, english_names):
             if text[line_start:start].strip() == "" and (line_end == -1 or text[end:line_end].strip() == ""):
                 start, end = line_start, (line_end + 1 if line_end != -1 else end)
             text = text[:start] + text[end:]
-        elif value(element) != value(lokalise[name]):
+        elif comparable(value(element)) != comparable(value(lokalise[name])):
             indent = text[text.rfind("\n", 0, start) + 1 : start]
+            indent = indent if indent.strip() == "" else "  "
             text = text[:start] + element_text(element[0], opening_tag(element), value(lokalise[name]), indent) + text[end:]
     first = min((element[3][0] for element in present.values()), default=None)
     indent = text[text.rfind("\n", 0, first) + 1 : first] if first is not None else "  "
@@ -327,7 +353,9 @@ def merged(current, exported, english_names):
     ]
     if added:
         closing = text.rfind("</resources>")
-        text = text[:closing].rstrip(" \t") + "".join(f"{indent}{raw}\n" for raw in added) + text[closing:]
+        head = text[:closing].rstrip(" \t")
+        head += "" if head.endswith("\n") else "\n"
+        text = head + "".join(f"{indent}{raw}\n" for raw in added) + text[closing:]
     return text
 
 
@@ -438,6 +466,8 @@ def push(since, max_deletions, force):
             )
             for key in sorted(conflicts):
                 print(f"::warning::{path}: kept Lokalise's translation of {key}, changed there and in the repo")
+            for key in sorted(key for key, meaning in repo.items() if missing_other(meaning)):
+                print(f'::warning::{path}: {key} has no "other" plural form, so Android throws for counts that need it')
             if keys:
                 chosen = elements(current)
                 upload(language, base_file, upload_file([(key, chosen[key]) for key in keys], with_comments=False))
@@ -478,6 +508,9 @@ def pull():
             current, exported = read(path), lokalise[base_file, language]
             if current is None and not values(exported):
                 continue
+            shadowed = set(values(exported)) & set(elements(current, translatable_only=False)) - set(elements(current))
+            for name in sorted(shadowed & set(english_names)):
+                print(f"::warning::{path}: kept {name}, which this file sets as a reference or untranslatable, over Lokalise's")
             text = merged(current or HEADER + "</resources>\n", exported, english_names)
             if text != current:
                 (ROOT / path).parent.mkdir(parents=True, exist_ok=True)

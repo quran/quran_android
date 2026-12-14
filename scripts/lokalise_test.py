@@ -94,6 +94,26 @@ class LokaliseTests(unittest.TestCase):
             {"p": (("one", "%d x"),), "partial": (("", "A"), ("", ""), ("", "C"))},
         )
 
+    def test_array_item_translated_later_uploads(self):
+        base = lokalise.values('<resources><string-array name="a"><item>X</item></string-array></resources>')
+        exported = lokalise.values('<resources><string-array name="a"><item>X</item><item></item></string-array></resources>')
+        repo = lokalise.values('<resources><string-array name="a"><item>X</item><item>Y</item></string-array></resources>')
+        self.assertEqual(lokalise.entries_to_upload(base, exported, repo), (["a"], []))
+
+    def test_merged_leaves_plurals_lokalise_has_without_other(self):
+        current = '<resources>\n  <plurals name="p">\n    <item quantity="one">%d a</item>\n  </plurals>\n</resources>\n'
+        exported = '<resources><plurals name="p"><item quantity="one">%d b</item><item quantity="other"></item></plurals></resources>'
+        self.assertEqual(lokalise.merged(current, exported, ["p"]), current)
+
+    def test_merged_fills_self_closing_strings_and_keeps_commented_markup(self):
+        current = '<resources>\n  <!-- <string name="old">Hizb</string> -->\n  <string name="s"/>\n</resources>\n'
+        exported = '<resources><string name="s">T</string></resources>'
+        self.assertEqual(
+            lokalise.merged(current, exported, ["s"]),
+            '<resources>\n  <!-- <string name="old">Hizb</string> -->\n  <string name="s">T</string>\n</resources>\n',
+        )
+        self.assertIn("Hizb", lokalise.merged(current, "<resources/>", ["s"]))
+
     def test_upload_takes_repo_changes_lokalise_did_not_make(self):
         base = {"same": "A", "changed": "B", "cleared": "C", "both": "D"}
         lokalise_values = {"same": "A", "changed": "B", "both": "D-reviewed"}
