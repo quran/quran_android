@@ -1,6 +1,7 @@
 package com.quran.labs.feature.autoquran.service
 
 import android.os.Bundle
+import android.provider.MediaStore
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -82,6 +83,42 @@ class QuranPlaybackCallbackTest {
   }
 
   @Test
+  fun `combined text and legacy voice requests expand the requested reciters queue`() {
+    val legacyRequest = searchRequest("unparsed voice phrase", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_TITLE, "Qaf")
+      putString(MediaStore.EXTRA_MEDIA_ARTIST, "cut")
+    })
+    for (request in listOf(searchRequest("Qaf by cut"), legacyRequest)) {
+      val result = setItems(listOf(request))
+
+      assertThat(result.mediaItems).hasSize(114)
+      assertThat(result.startIndex).isEqualTo(49)
+      assertThat(result.mediaItems[result.startIndex].mediaId).isEqualTo("sura_50_3")
+      assertThat(result.mediaItems.last().mediaId).isEqualTo("sura_114_3")
+    }
+  }
+
+  @Test
+  fun `partial metadata expands the queue at the sura and reciter specified by the query`() {
+    fixture.currentQariManager.setCurrentQari(2)
+    fixture.recentQariManager.recordQari(3, 36)
+    val artistRequest = searchRequest("baqarah", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_ARTIST, "cut")
+    })
+    val titleRequest = searchRequest("cut", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_TITLE, "Qaf")
+    })
+
+    for ((request, sura) in listOf(artistRequest to 2, titleRequest to 50)) {
+      val result = setItems(listOf(request))
+
+      assertThat(result.mediaItems).hasSize(114)
+      assertThat(result.startIndex).isEqualTo(sura - 1)
+      assertThat(result.mediaItems[result.startIndex].mediaId).isEqualTo("sura_${sura}_3")
+    }
+  }
+
+  @Test
   fun `adding search requests resolves individual recordings without expanding the queue`() {
     val items = callback.onAddMediaItems(
       session, controller,
@@ -129,11 +166,13 @@ class QuranPlaybackCallbackTest {
 
   @Test
   fun `unmatched searches fail instead of returning an empty replacement queue`() {
-    val error = assertThrows(ExecutionException::class.java) {
-      setItems(listOf(searchRequest("no match")))
+    for (query in listOf("no match", "baqarah by unknown")) {
+      val error = assertThrows(ExecutionException::class.java) {
+        setItems(listOf(searchRequest(query)))
+      }
+      assertThat(error.cause).isInstanceOf(IllegalArgumentException::class.java)
     }
 
-    assertThat(error.cause).isInstanceOf(IllegalArgumentException::class.java)
     assertThat(setItems(listOf(searchRequest("baqarah"))).mediaItems).hasSize(114)
   }
 

@@ -1,6 +1,9 @@
 package com.quran.labs.feature.autoquran.common
 
+import android.os.Bundle
+import android.provider.MediaStore
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.audio.Qari
 import kotlinx.coroutines.test.runTest
@@ -312,6 +315,411 @@ class BrowsableSurahBuilderTest {
   fun `invalid and unsupported playback IDs are rejected`() = runTest {
     for (id in listOf("", "__QARI__", "unknown_1", "quran_99", "quran_4", "sura_2_4", "sura_115_1")) {
       assertThat(builder.resolveForPlayback(MediaItem.Builder().setMediaId(id).build())).isNull()
+    }
+  }
+
+  @Test
+  fun `combined searches match both names across languages and normalization`() = runTest {
+    qaris = listOf(qaris[0], qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+    recentQariManager.recordQari(1, 18)
+
+    for (query in listOf(
+      "Al-Baqarah by Minshawi",
+      "  Surah al baqarah BY MÍNSHĀWI  ",
+      "سُورَة البَقَرَة بصَوْت المِنشاوي",
+    )) {
+      val items = builder.search(query)
+
+      assertThat(items.map { it.mediaId }).containsExactly("sura_2_3")
+      assertThat(items.single().mediaMetadata.subtitle.toString()).isEqualTo("Minshawi Murattal")
+      assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_2_3")
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `combined searches match current locale names`() = runTest {
+    qaris = listOf(qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+
+    val query = "Бакара by Миншави"
+    assertThat(builder.search(query).map { it.mediaId }).containsExactly("sura_2_3")
+    assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_2_3")
+  }
+
+  @Test
+  fun `combined voice searches prefer exact suras while browsing keeps partial matches`() = runTest {
+    for ((query, exactSura, firstPartialSura) in listOf(
+      Triple("Qaf by cut", 50, 46),
+      Triple("An-Nas by cut", 114, 110),
+      Triple("سورة ق بصوت cut", 50, 2),
+    )) {
+      assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId)
+        .isEqualTo("sura_${exactSura}_3")
+      assertThat(builder.search(query).first().mediaId).isEqualTo("sura_${firstPartialSura}_3")
+    }
+  }
+
+  @Test
+  fun `combined searches keep catalog order and choose recents only among matching reciters`() = runTest {
+    qaris = listOf(
+      qaris[0].copy(nameResource = AudioR.string.qari_abdulbaset_gapless),
+      qaris[1],
+      qaris[2].copy(nameResource = AudioR.string.qari_abdulbaset_mujawwad_gapless),
+      qaris[3].copy(nameResource = AudioR.string.qari_abdulbaset),
+    )
+    recentQariManager.recordQari(3, 36)
+    recentQariManager.recordQari(2, 18)
+
+    val query = "baqar by abd al basit"
+    assertThat(builder.search(query).map { it.mediaId })
+      .containsExactly("sura_2_1", "sura_2_3").inOrder()
+    assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_2_3")
+  }
+
+  @Test
+  fun `combined requests with an unmatched or missing side never fall back`() = runTest {
+    recentQariManager.recordQari(3, 36)
+    for (query in listOf(
+      "baqarah by nobody", "unknown by cut", "by cut", "baqarah by", "by",
+      "baqarah by !!!", "surah by cut", "البقرة بصوت مجهول",
+    )) {
+      assertThat(builder.search(query)).isEmpty()
+      assertThat(builder.resolveForPlayback(searchRequest(query))).isNull()
+    }
+
+    qaris = listOf(qaris[0], qaris[3].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+    assertThat(builder.search("baqarah by minshawi")).isEmpty()
+    assertThat(builder.resolveForPlayback(searchRequest("baqarah by minshawi"))).isNull()
+  }
+
+  @Test
+  fun `structured title and artist resolve through Media3 metadata and legacy extras`() = runTest {
+    recentQariManager.recordQari(1, 18)
+    val metadataRequest = MediaItem.Builder()
+      .setMediaMetadata(MediaMetadata.Builder().setTitle("Surah Qaf").setArtist("cut").build())
+      .build()
+    val legacyRequest = searchRequest("unparsed voice phrase", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_TITLE, "سورة ق")
+      putString(MediaStore.EXTRA_MEDIA_ARTIST, "cut")
+    })
+
+    for (request in listOf(metadataRequest, legacyRequest)) {
+      assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_50_3")
+    }
+  }
+
+  @Test
+  fun `structured single fields retain sura and reciter playback behavior`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    val titleRequest = MediaItem.Builder()
+      .setMediaMetadata(MediaMetadata.Builder().setTitle("Qaf").build()).build()
+    assertThat(builder.resolveForPlayback(titleRequest)?.mediaId).isEqualTo("sura_50_2")
+
+    recentQariManager.recordQari(3, 36)
+    val artistRequest = searchRequest("", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_ARTIST, "cut")
+    })
+    assertThat(builder.resolveForPlayback(artistRequest)?.mediaId).isEqualTo("sura_36_3")
+  }
+
+  @Test
+  fun `structured fields override parsed fields and fill missing fields from the query`() = runTest {
+    val extras = Bundle().apply { putString(MediaStore.EXTRA_MEDIA_TITLE, "An-Nas") }
+    val request = searchRequest("baqarah by cut", extras).buildUpon()
+      .setMediaMetadata(MediaMetadata.Builder().setTitle("Qaf").build()).build()
+
+    assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_50_3")
+    val explicitId = request.buildUpon().setMediaId("sura_18_2").build()
+    assertThat(builder.resolveForPlayback(explicitId)?.mediaId).isEqualTo("sura_18_2")
+  }
+
+  @Test
+  fun `unmatched structured fields are not replaced by parsed or recent selections`() = runTest {
+    recentQariManager.recordQari(3, 36)
+    for ((title, artist) in listOf("baqarah" to "unknown", "unknown" to "cut", "!!!" to "cut")) {
+      val request = searchRequest("baqarah by copy", Bundle().apply {
+        putString(MediaStore.EXTRA_MEDIA_TITLE, title)
+        putString(MediaStore.EXTRA_MEDIA_ARTIST, artist)
+      })
+      assertThat(builder.resolveForPlayback(request)).isNull()
+    }
+  }
+
+  @Test
+  fun `partial artist metadata preserves the sura in the query`() = runTest {
+    recentQariManager.recordQari(3, 36)
+    for (query in listOf("baqarah", "Surah al baqarah", "سورة البقرة")) {
+      val legacyRequest = searchRequest(query, Bundle().apply {
+        putString(MediaStore.EXTRA_MEDIA_ARTIST, "cut")
+      })
+      val metadataRequest = searchRequest(query).buildUpon()
+        .setMediaMetadata(MediaMetadata.Builder().setArtist("cut").build()).build()
+
+      for (request in listOf(legacyRequest, metadataRequest)) {
+        assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_2_3")
+      }
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `exact sura queries take precedence over repeated artist hints`() = runTest {
+    qaris = listOf(qaris[0], qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+    recentQariManager.recordQari(3, 36)
+    recentQariManager.recordQari(1, 18)
+
+    for (query in listOf("Мухаммад", " МУХАММАД ")) {
+      assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_47_1")
+      for (artist in listOf("Minshawi", "Миншави")) {
+        val legacyRequest = searchRequest(query, Bundle().apply {
+          putString(MediaStore.EXTRA_MEDIA_ARTIST, artist)
+        })
+        val metadataRequest = searchRequest(query).buildUpon()
+          .setMediaMetadata(MediaMetadata.Builder().setArtist(artist).build()).build()
+
+        for (request in listOf(legacyRequest, metadataRequest)) {
+          assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_47_3")
+        }
+      }
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `repeated artist hints remain reciter requests without an exact sura match`() = runTest {
+    qaris = listOf(qaris[0], qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+    recentQariManager.recordQari(3, 36)
+    recentQariManager.recordQari(1, 18)
+
+    for (query in listOf("Мух", "Мухаммад Сиддик аль-Миншави")) {
+      val legacyRequest = searchRequest(query, Bundle().apply {
+        putString(MediaStore.EXTRA_MEDIA_ARTIST, "Minshawi")
+      })
+      val metadataRequest = searchRequest(query).buildUpon()
+        .setMediaMetadata(MediaMetadata.Builder().setArtist("Minshawi").build()).build()
+
+      for (request in listOf(legacyRequest, metadataRequest)) {
+        assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_36_3")
+      }
+    }
+  }
+
+  @Test
+  fun `partial title metadata preserves the reciter in the query`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    val legacyRequest = searchRequest("cut", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_TITLE, "Qaf")
+    })
+    val metadataRequest = searchRequest("cut").buildUpon()
+      .setMediaMetadata(MediaMetadata.Builder().setTitle("Qaf").build()).build()
+
+    for (request in listOf(legacyRequest, metadataRequest)) {
+      assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_50_3")
+    }
+  }
+
+  @Test
+  fun `normalized repetitions of a partial hint remain single field requests`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    val titleRequest = searchRequest(" QĀF ", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_TITLE, "Qaf")
+    })
+    assertThat(builder.resolveForPlayback(titleRequest)?.mediaId).isEqualTo("sura_50_2")
+
+    recentQariManager.recordQari(3, 36)
+    val artistRequest = searchRequest(" CUT ", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_ARTIST, "cut")
+    })
+    assertThat(builder.resolveForPlayback(artistRequest)?.mediaId).isEqualTo("sura_36_3")
+  }
+
+  @Test
+  fun `queries partially repeating title hints remain sura requests`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    for (query in listOf("baqarah", " BĀQAR ")) {
+      val legacyRequest = searchRequest(query, Bundle().apply {
+        putString(MediaStore.EXTRA_MEDIA_TITLE, "Al-Baqarah")
+      })
+      val metadataRequest = searchRequest(query).buildUpon()
+        .setMediaMetadata(MediaMetadata.Builder().setTitle("Al-Baqarah").build()).build()
+
+      for (request in listOf(legacyRequest, metadataRequest)) {
+        assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_2_2")
+      }
+    }
+  }
+
+  @Test
+  fun `queries partially repeating artist hints remain reciter requests`() = runTest {
+    qaris = listOf(qaris[0], qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+    recentQariManager.recordQari(3, 36)
+    recentQariManager.recordQari(1, 18)
+    for (query in listOf("Minshawi", " MÍNSHĀWI ")) {
+      val legacyRequest = searchRequest(query, Bundle().apply {
+        putString(MediaStore.EXTRA_MEDIA_ARTIST, "Minshawi Murattal")
+      })
+      val metadataRequest = searchRequest(query).buildUpon()
+        .setMediaMetadata(MediaMetadata.Builder().setArtist("Minshawi Murattal").build()).build()
+
+      for (request in listOf(legacyRequest, metadataRequest)) {
+        assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_36_3")
+      }
+    }
+  }
+
+  @Test
+  fun `fuller sura queries repeat shorter title hints`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    val legacyRequest = searchRequest("Al-Baqarah", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_TITLE, "Baqarah")
+    })
+    val metadataRequest = searchRequest("Al-Baqarah").buildUpon()
+      .setMediaMetadata(MediaMetadata.Builder().setTitle("Baqarah").build()).build()
+
+    for (request in listOf(legacyRequest, metadataRequest)) {
+      assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_2_2")
+    }
+  }
+
+  @Test
+  fun `fuller reciter queries repeat shorter artist hints`() = runTest {
+    qaris = listOf(qaris[0], qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+    recentQariManager.recordQari(3, 36)
+    recentQariManager.recordQari(1, 18)
+    val legacyRequest = searchRequest("Minshawi Murattal", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_ARTIST, "Minshawi")
+    })
+    val metadataRequest = searchRequest("Minshawi Murattal").buildUpon()
+      .setMediaMetadata(MediaMetadata.Builder().setArtist("Minshawi").build()).build()
+
+    for (request in listOf(legacyRequest, metadataRequest)) {
+      assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_36_3")
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `localized sura names repeat title hints for the same sura`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    for ((query, title) in listOf(
+      "البقرة" to "Al-Baqarah",
+      "Al-Baqarah" to "البقرة",
+      "Бакара" to "Al-Baqarah",
+      "Al-Baqarah" to "Бакара",
+    )) {
+      val legacyRequest = searchRequest(query, Bundle().apply {
+        putString(MediaStore.EXTRA_MEDIA_TITLE, title)
+      })
+      val metadataRequest = searchRequest(query).buildUpon()
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build()
+
+      for (request in listOf(legacyRequest, metadataRequest)) {
+        assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_2_2")
+      }
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `localized reciter names repeat artist hints for the same reciter`() = runTest {
+    qaris = listOf(qaris[0], qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+    recentQariManager.recordQari(3, 36)
+    recentQariManager.recordQari(1, 18)
+    for ((query, artist) in listOf(
+      "المنشاوي" to "Minshawi",
+      "Minshawi" to "المنشاوي",
+      "Миншави" to "Minshawi",
+      "Minshawi" to "Миншави",
+    )) {
+      val legacyRequest = searchRequest(query, Bundle().apply {
+        putString(MediaStore.EXTRA_MEDIA_ARTIST, artist)
+      })
+      val metadataRequest = searchRequest(query).buildUpon()
+        .setMediaMetadata(MediaMetadata.Builder().setArtist(artist).build()).build()
+
+      for (request in listOf(legacyRequest, metadataRequest)) {
+        assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_36_3")
+      }
+    }
+  }
+
+  @Test
+  fun `different exact sura names do not repeat title hints despite overlapping text`() = runTest {
+    recentQariManager.recordQari(3, 36)
+    for ((query, title) in listOf("Al-Ahqaf" to "Qaf", "An-Nasr" to "An-Nas", "Qaf" to "Al-Ahqaf")) {
+      val legacyRequest = searchRequest(query, Bundle().apply {
+        putString(MediaStore.EXTRA_MEDIA_TITLE, title)
+      })
+      val metadataRequest = searchRequest(query).buildUpon()
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build()
+
+      for (request in listOf(legacyRequest, metadataRequest)) {
+        assertThat(builder.resolveForPlayback(request)).isNull()
+      }
+    }
+  }
+
+  @Test
+  fun `unmatched query text with partial metadata does not fall back`() = runTest {
+    recentQariManager.recordQari(3, 36)
+    for (query in listOf("unknown", "!!!")) {
+      for ((key, name) in listOf(MediaStore.EXTRA_MEDIA_TITLE to "Qaf", MediaStore.EXTRA_MEDIA_ARTIST to "cut")) {
+        val request = searchRequest(query, Bundle().apply { putString(key, name) })
+        assertThat(builder.resolveForPlayback(request)).isNull()
+      }
+    }
+  }
+
+  @Test
+  fun `standalone sura prefixes work in browsing and voice with exact voice preference`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    for ((query, name, sura) in listOf(
+      Triple("Surah Qaf", "Qaf", 50),
+      Triple("  SURA QĀF  ", "Qaf", 50),
+      Triple("سورة البقرة", "البقرة", 2),
+      Triple("سُورَة قٓ", "ق", 50),
+    )) {
+      assertThat(builder.search(query).map { it.mediaId })
+        .containsExactlyElementsIn(builder.search(name).filter { it.mediaMetadata.isPlayable == true }.map { it.mediaId })
+        .inOrder()
+      assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_${sura}_2")
+    }
+  }
+
+  @Test
+  fun `empty or unmatched prefixed suras never fall back to reciters or recent playback`() = runTest {
+    recentQariManager.recordQari(3, 36)
+    for (query in listOf("surah", "سورة", "Surah unknown", "Surah cut", "سورة !!!")) {
+      assertThat(builder.search(query)).isEmpty()
+      assertThat(builder.resolveForPlayback(searchRequest(query))).isNull()
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "tr")
+  fun `Turkish Shura searches preserve the localized sura name`() = runTest {
+    fixture.currentQariManager.setCurrentQari(2)
+    for (query in listOf("Şûrâ", "ŞÛRÂ", "Surah Şûrâ")) {
+      assertThat(builder.search(query).map { it.mediaId })
+        .containsExactly("sura_42_1", "sura_42_2", "sura_42_3").inOrder()
+      assertThat(builder.resolveForPlayback(searchRequest(query))?.mediaId).isEqualTo("sura_42_2")
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "tr")
+  fun `Turkish Shura survives combined queries and title hints`() = runTest {
+    val query = "Şûrâ by cut"
+    assertThat(builder.search(query).map { it.mediaId }).containsExactly("sura_42_3")
+
+    val legacyRequest = searchRequest("", Bundle().apply {
+      putString(MediaStore.EXTRA_MEDIA_TITLE, "Şûrâ")
+      putString(MediaStore.EXTRA_MEDIA_ARTIST, "cut")
+    })
+    val metadataRequest = MediaItem.Builder()
+      .setMediaMetadata(MediaMetadata.Builder().setTitle("Şûrâ").setArtist("cut").build()).build()
+    for (request in listOf(searchRequest(query), legacyRequest, metadataRequest)) {
+      assertThat(builder.resolveForPlayback(request)?.mediaId).isEqualTo("sura_42_3")
     }
   }
 }
