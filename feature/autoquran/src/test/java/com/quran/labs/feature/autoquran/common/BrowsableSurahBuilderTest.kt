@@ -169,6 +169,107 @@ class BrowsableSurahBuilderTest {
   }
 
   @Test
+  @Config(qualifiers = "ru")
+  fun `search counts and pages agree across query forms and languages`() = runTest {
+    qaris = listOf(qaris[0], qaris[1], qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless))
+
+    for (query in listOf(
+      " QĀF ", "Surah Qaf", "سُورَة قٓ", "Бакара",
+      "Minshawi", "المِنشاوي", "Миншави",
+      "Surah al baqarah BY MÍNSHĀWI", "سورة البقرة بصوت المنشاوي", "Бакара by Миншави",
+    )) {
+      val allItems = builder.search(query)
+      val count = builder.searchCount(query)
+      assertThat(allItems).isNotEmpty()
+      assertThat(count).isEqualTo(allItems.size)
+
+      for (pageSize in listOf(1, 2, 4)) {
+        val pageCount = (count + pageSize - 1) / pageSize
+        val pages = (0 until pageCount).map { builder.search(query, it, pageSize) }
+        assertThat(pages.flatten()).containsExactlyElementsIn(allItems).inOrder()
+        assertThat(builder.search(query, pageCount, pageSize)).isEmpty()
+      }
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "ru")
+  fun `pages cross from reciter folders to suras in catalog order and build only requested items`() = runTest {
+    qaris = listOf(
+      qaris[2].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless),
+      qaris[0].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless),
+      qaris[1],
+      qaris[3].copy(nameResource = AudioR.string.qari_minshawi_murattal_gapless),
+    )
+    val query = "Мухаммад"
+
+    assertThat(builder.searchCount(query)).isEqualTo(5)
+    assertThat(fixture.artworkUriRequests).isEqualTo(0)
+
+    val firstPage = builder.search(query, 0, 3)
+    assertThat(firstPage.map { it.mediaId })
+      .containsExactly("quran_3", "quran_1", "sura_47_3").inOrder()
+    assertThat(fixture.artworkUriRequests).isEqualTo(3)
+    assertThat(firstPage.first().mediaMetadata.isBrowsable).isTrue()
+    assertThat(firstPage.last().mediaMetadata.isPlayable).isTrue()
+    assertThat(firstPage.last().mediaMetadata.subtitle.toString()).isEqualTo("Мухаммад Сиддик аль-Миншави")
+    assertThat(firstPage.last().localConfiguration?.uri.toString()).isEqualTo("https://example.com/3/047.mp3")
+
+    assertThat(builder.search(query, 1, 3).map { it.mediaId })
+      .containsExactly("sura_47_1", "sura_47_2").inOrder()
+    assertThat(fixture.artworkUriRequests).isEqualTo(5)
+
+    assertThat(builder.search(query, 2, 3)).isEmpty()
+    assertThat(builder.search(query, 1, 5)).isEmpty()
+    assertThat(fixture.artworkUriRequests).isEqualTo(5)
+  }
+
+  @Test
+  fun `counting a large result set builds no items and a small page builds only its items`() = runTest {
+    val template = qaris.first()
+    qaris = (1..128).map { template.copy(id = it) }
+
+    // Exercise both folder and playable results through their actual item builders.
+    for (query in listOf("copy", "baqarah")) {
+      val previousRequests = fixture.artworkUriRequests
+      assertThat(builder.searchCount(query)).isEqualTo(128)
+      assertThat(fixture.artworkUriRequests).isEqualTo(previousRequests)
+
+      val items = builder.search(query, 10, 2)
+      val prefix = if (query == "copy") "quran" else "sura_2"
+      assertThat(items.map { it.mediaId }).containsExactly("${prefix}_21", "${prefix}_22").inOrder()
+      assertThat(fixture.artworkUriRequests).isEqualTo(previousRequests + 2)
+    }
+  }
+
+  @Test
+  fun `empty searches have zero counts and empty pages without constructing items`() = runTest {
+    for (query in listOf("", "  ", "!!!", "َ", "no match", "surah", "Surah cut", "by cut", "baqarah by")) {
+      assertThat(builder.searchCount(query)).isEqualTo(0)
+      assertThat(builder.search(query, 0, 2)).isEmpty()
+      assertThat(builder.search(query, 1, 2)).isEmpty()
+      assertThat(builder.search(query, 0, Int.MAX_VALUE)).isEmpty()
+    }
+    qaris = emptyList()
+    assertThat(builder.searchCount("baqarah")).isEqualTo(0)
+    assertThat(builder.search("baqarah", 0, 2)).isEmpty()
+    assertThat(fixture.artworkUriRequests).isEqualTo(0)
+  }
+
+  @Test
+  fun `search pagination supports unbounded sizes and large offsets without overflow`() = runTest {
+    assertThat(builder.search("baqarah", 1, Int.MAX_VALUE)).isEmpty()
+    assertThat(builder.search("baqarah", 2, Int.MAX_VALUE)).isEmpty()
+    assertThat(builder.search("baqarah", Int.MAX_VALUE, 2)).isEmpty()
+    assertThat(builder.search("baqarah", Int.MAX_VALUE, Int.MAX_VALUE)).isEmpty()
+    assertThat(fixture.artworkUriRequests).isEqualTo(0)
+
+    assertThat(builder.search("baqarah", 0, Int.MAX_VALUE).map { it.mediaId })
+      .containsExactly("sura_2_1", "sura_2_2", "sura_2_3").inOrder()
+    assertThat(fixture.artworkUriRequests).isEqualTo(3)
+  }
+
+  @Test
   fun `sura search results resolve and expand to the reciters full queue`() = runTest {
     val result = builder.search("baqarah").last()
     val resolved = builder.child(result.mediaId)

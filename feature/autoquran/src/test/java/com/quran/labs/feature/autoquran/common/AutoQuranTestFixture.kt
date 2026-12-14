@@ -1,6 +1,7 @@
 package com.quran.labs.feature.autoquran.common
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.os.Bundle
 import androidx.media3.common.MediaItem
 import com.quran.data.model.audio.Qari
@@ -16,6 +17,8 @@ import com.quran.labs.androidquran.common.audio.util.QariUtil
 
 internal class AutoQuranTestFixture(context: Context) {
   var onGetQaris: () -> Unit = {}
+  var artworkUriRequests = 0
+    private set
   var defaultQariId = 1
   var qaris = listOf(
     android.R.string.copy,
@@ -71,7 +74,13 @@ internal class AutoQuranTestFixture(context: Context) {
       override fun allowedAudioExtensions(qariItem: QariItem): List<String> =
         throw NotImplementedError()
     },
-    qariArtworkProvider = QariArtworkProvider(context),
+    qariArtworkProvider = QariArtworkProvider(object : ContextWrapper(context) {
+      // Both folder and sura item builders request one artwork URI, which reads its authority.
+      override fun getPackageName(): String {
+        artworkUriRequests++
+        return super.getPackageName()
+      }
+    }),
     recentQariManager = recentQariManager,
     currentQariManager = currentQariManager,
   )
