@@ -1,0 +1,80 @@
+name: Lokalise
+
+# Pushes the app's strings to Lokalise after each merge that changes them. On weekdays, and when run by
+# hand, it pushes and then pulls Lokalise's translations into one pull request.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/res/values/*.xml"
+      - "**/res/values-*/*.xml"
+  schedule:
+    - cron: "0 5 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      max_deletions:
+        description: Most keys a push may delete; a push that would delete more stops.
+        default: "20"
+
+permissions:
+  # For the lokalise-pushed tag and the pull request's branch.
+  contents: write
+  pull-requests: write
+
+# A group holds one waiting run: a newer one replaces it, so a weekday pull or a manual run can be skipped.
+concurrency:
+  group: lokalise
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'quran/quran_android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout the Code
+        uses: actions/checkout@v7
+        with:
+          # Always main's latest commit: a re-run of an older run must not push older files.
+          ref: main
+          # The push compares translations with the lokalise-pushed commit, however far back it is.
+          fetch-depth: 0
+
+      - name: Test the Lokalise tool
+        run: python3 -m unittest discover -s scripts -p 'lokalise_test.py'
+
+      # lokalise-pushed marks the last commit pushed in full; a failed or cancelled run leaves it behind
+      # so the next run covers those commits too.
+      - name: Push to Lokalise
+        env:
+          LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
+          MAX_DELETIONS: ${{ inputs.max_deletions }}
+        run: |
+          since="$(git rev-parse --quiet --verify 'refs/tags/lokalise-pushed^{commit}' || true)"
+          scripts/lokalise.py push ${since:+--since "$since"} ${MAX_DELETIONS:+--max-deletions "$MAX_DELETIONS"}
+          git tag --force lokalise-pushed HEAD
+          git push --force origin refs/tags/lokalise-pushed
+
+      - name: Pull from Lokalise
+        if: github.event_name != 'push'
+        env:
+          LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
+        run: scripts/lokalise.py pull
+
+      - name: Open or update the pull request
+        if: github.event_name != 'push'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: lokalise/translations
+          delete-branch: true
+          add-paths: "*/res/values-*/*.xml"
+          commit-message: Pull translations from Lokalise
+          title: Pull translations from Lokalise
+          body: |
+            Translations from the [Quran Android Lokalise project](https://app.lokalise.com/project/845038106b19d2b88d0ca6.00924046/), pulled by the Lokalise workflow.
+
+            Fix translations on Lokalise, not here: the next pull overwrites edits made in this pull request.
+
+            Close and reopen this pull request to run CI: one a workflow opens or updates doesn't start it.

@@ -39,6 +39,12 @@ Please set your Android studio kotlin code style based on [Kotlin Coding Convent
 
 May Allah reward all the awesome [Contributors and Translators](https://github.com/quran/quran_android/blob/main/CONTRIBUTORS.md).
 
+### Translations
+
+Translatable strings sync with the Quran Android project on Lokalise through `scripts/lokalise.py`. Add a new string in English and in every language, machine translated if no translator is at hand; reviewers correct translations on Lokalise, not in the repo's translation pull requests.
+
+After a merge to main changes a string, the Lokalise workflow pushes: English replaces Lokalise's, keys English dropped are deleted, and translations the repo added or changed upload, unless Lokalise's changed too and the English didn't. On weekdays it also pulls Lokalise's translations into one pull request. Run the workflow by hand to pull before a release. A push that would delete more than 20 keys stops; once the deletions are intended, run the workflow by hand with a higher `max_deletions`.
+
 
 ## Setup
 

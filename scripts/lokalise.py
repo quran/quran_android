@@ -1,0 +1,486 @@
+#!/usr/bin/env python3
+"""Syncs the app's translatable Android strings with the Quran Android project on Lokalise.
+
+    scripts/lokalise.py push [--since REV]  upload English and translation changes, and delete keys English dropped
+    scripts/lokalise.py pull                write Lokalise's translations into the values-* files
+
+Every tracked res/values/*.xml file with a translatable <string>, <plurals> or <string-array> syncs.
+The repo owns English: a push replaces Lokalise's English, and a pull never writes it. Translations
+merge per string: a push uploads a translation the repo changed since REV while Lokalise still has
+REV's value, or whose English changed too; otherwise a reviewer's edit on Lokalise wins. Without REV,
+a push only adds translations Lokalise lacks. A pull edits translation files string by string and
+leaves everything else in them alone. The Lokalise workflow pushes from main; pushing a local
+checkout needs --force. Reads the API token from LOKALISE_API_TOKEN.
+"""
+
+import argparse
+import base64
+import html
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+import zipfile
+from pathlib import Path
+
+PROJECT_ID = os.environ.get("LOKALISE_PROJECT_ID", "845038106b19d2b88d0ca6.00924046")
+API = f"https://api.lokalise.com/api2/projects/{PROJECT_ID}"
+ROOT = Path(__file__).resolve().parent.parent
+# values-* folder suffix: Lokalise language code. English is the plain values folder.
+LANGUAGES = {
+    "": "en", "ar": "ar", "az": "az", "bg": "bg", "bn": "bn", "bs": "bs", "cs": "cs", "da": "da", "de": "de",
+    "el": "el", "es": "es_US", "et": "et", "fa": "fa", "fi": "fi", "fr": "fr", "hi": "hi", "hr": "hr",
+    "hu": "hu", "in": "id", "it": "it", "ja": "ja", "kk": "kk", "ko": "ko", "ku": "ku_CKB", "lt": "lt",
+    "lv": "lv", "ms": "ms", "nl": "nl", "pl": "pl", "ps": "ps_AF", "pt": "pt", "ro": "ro", "ru": "ru",
+    "sk": "sk", "sl": "sl", "sq": "sq", "sr": "sr_Latn", "sv": "sv", "th": "th", "tr": "tr", "ug": "ug",
+    "uk": "uk", "ur": "ur", "uz": "uz", "vi": "vi", "zh": "zh_CN",
+}
+TRANSLATIONS = [language for language in LANGUAGES if language]
+ELEMENT = re.compile(
+    r"(?:<!--(?P<comment>(?:(?!-->).)*)-->[ \t]*\n[ \t]*)?"
+    r"<(?P<tag>string-array|string|plurals)(?=[\s/>])(?P<attributes>[^>]*?)(?:/>|>(?P<body>.*?)</(?P=tag)\s*>)",
+    re.S,
+)
+ITEM = re.compile(r"<item\b(?P<attributes>[^>]*?)(?:/>|>(?P<body>.*?)</item\s*>)", re.S)
+HEADER = '<?xml version="1.0" encoding="utf-8"?>\n<resources xmlns:tools="http://schemas.android.com/tools">\n'
+
+
+def folder(language):
+    return f"values-{language}" if language else "values"
+
+
+def export_folder(language):
+    return f"lokalise{language or 'en'}"
+
+
+def lokalise_filename(base_file):
+    """res/values/strings.xml is "res/%LANG_ISO%/strings.xml"; the language mapping names each folder."""
+    return str(base_file).replace("/res/values/", "/res/%LANG_ISO%/")
+
+
+def localized_file(base_file, language):
+    return Path(str(base_file).replace("/res/values/", f"/res/{folder(language)}/"))
+
+
+# MARK: - Lokalise API
+
+
+def request(method, path, body=None):
+    token = os.environ.get("LOKALISE_API_TOKEN") or sys.exit("Set LOKALISE_API_TOKEN.")
+    data = None if body is None else json.dumps(body).encode()
+    headers = {"X-Api-Token": token, "Accept": "application/json", "Content-Type": "application/json"}
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(API + path, data, headers, method=method), timeout=120) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as error:
+            # Lokalise allows 6 requests a second and one concurrent request per token.
+            retry = error.code == 429 or error.code >= 500
+            problem = f"HTTP {error.code}: {error.read().decode(errors='replace')}"
+        except (urllib.error.URLError, TimeoutError) as error:
+            retry, problem = True, str(error)
+        if not retry or attempt == 5:
+            sys.exit(f"{method} {path.split('?')[0]}: {problem}")
+        time.sleep(2**attempt)
+
+
+def upload(language, base_file, content, *, tag_new_keys=False):
+    body = {
+        "data": base64.b64encode(content.encode()).decode(),
+        "filename": lokalise_filename(base_file),
+        "lang_iso": LANGUAGES[language],
+        "skip_detect_lang_iso": True,
+        # Keys like app_name exist in several files.
+        "distinguish_by_file": True,
+        "convert_placeholders": False,
+        "detect_icu_plurals": False,
+        "replace_modified": True,
+        # Cleanup mode deletes every key missing from the file, other files' keys included.
+        "cleanup_mode": False,
+        "apply_tm": False,
+        "use_automations": False,
+    }
+    if tag_new_keys:
+        body |= {"tags": ["needs-review"], "tag_inserted_keys": True, "tag_updated_keys": False, "tag_skipped_keys": False}
+    process = finished(request("POST", "/files/upload", body)["process"]["process_id"], f"{folder(language)}: {base_file}: upload")
+    for file in process["details"]["files"]:
+        print(
+            f"{folder(language)}: {base_file}: {file['key_count_inserted']} inserted, "
+            f"{file['key_count_updated']} updated, {file['key_count_skipped']} skipped"
+        )
+
+
+def finished(process_id, what, *, empty_on_message=None):
+    """The finished process; None if it failed with empty_on_message in its message."""
+    deadline = time.monotonic() + 600
+    while time.monotonic() < deadline:
+        process = request("GET", f"/processes/{process_id}")["process"]
+        if process["status"] == "finished":
+            return process
+        if process["status"] in ("failed", "cancelled"):
+            if empty_on_message and empty_on_message in (process.get("message") or ""):
+                return None
+            sys.exit(f"{what} {process['status']}: {process.get('message', '')}")
+        time.sleep(1)
+    sys.exit(f"{what} {process_id} did not finish in 10 minutes.")
+
+
+def download(base_files):
+    """Lokalise's text of each synced file by (base file, language); None where it exported nothing."""
+    body = {
+        "format": "xml",
+        "original_filenames": True,
+        "directory_prefix": "",
+        "filter_filenames": [lokalise_filename(base_file) for base_file in base_files],
+        "filter_langs": list(LANGUAGES.values()),
+        # Lokalise rewrites mapped names with hyphens or underscores, such as values-uz to values-ruz.
+        "language_mapping": [
+            {"original_language_iso": code, "custom_language_iso": export_folder(language)} for language, code in LANGUAGES.items()
+        ],
+        # Skipping untranslated strings would also drop untranslated array items and shift the rest.
+        "export_empty_as": "empty",
+        "export_sort": "first_added",
+        "include_description": False,
+        "indentation": "2sp",
+    }
+    # The project is too big for the synchronous export. An empty project has nothing to export.
+    process_id = request("POST", "/files/async-download", body)["process_id"]
+    exported = finished(process_id, "Export", empty_on_message="No keys")
+    if exported is None:
+        return {(base_file, language): None for base_file in base_files for language in LANGUAGES}
+    with urllib.request.urlopen(exported["details"]["download_url"], timeout=300) as response:
+        bundle = zipfile.ZipFile(io.BytesIO(response.read()))
+    names = set(bundle.namelist())
+    return {
+        (base_file, language): bundle.read(path).decode() if path in names else None
+        for base_file in base_files
+        for language in LANGUAGES
+        for path in [str(base_file).replace("/res/values/", f"/res/{export_folder(language)}/")]
+    }
+
+
+def plural_forms():
+    """The plural categories Lokalise keeps, by values-* folder suffix."""
+    codes = {code: language for language, code in LANGUAGES.items()}
+    languages = request("GET", "/languages?limit=500")["languages"]
+    return {codes[entry["lang_iso"]]: set(entry["plural_forms"]) for entry in languages if entry["lang_iso"] in codes}
+
+
+# MARK: - Resource files
+
+
+def elements(text, *, translatable_only=True):
+    """The file's <string>, <plurals> and <string-array> elements by name: (tag, comment, raw text, span)."""
+    found = {}
+    for match in ELEMENT.finditer(text or ""):
+        attributes = match["attributes"]
+        if translatable_only and re.search(r'\btranslatable\s*=\s*"false"', attributes):
+            continue
+        name = re.search(r'\bname\s*=\s*"([^"]*)"', attributes)
+        if name:
+            start = match.start("tag") - 1
+            found[name[1]] = (match["tag"], (match["comment"] or "").strip(), text[start : match.end()], (start, match.end()))
+    return found
+
+
+def android_text(raw):
+    """What Android shows for a string body, so escaping and line wrapping don't count as changes.
+
+    Like aapt: outside double quotes, whitespace runs become one space and the ends are trimmed.
+    """
+    raw = re.sub(r"<!\[CDATA\[(.*?)\]\]>", lambda match: html.escape(match[1], quote=False), raw, flags=re.S)
+    text, quoted, index = [], False, 0
+    escapes = {"n": "\n", "t": "\t"}
+    source = html.unescape(raw)
+    while index < len(source):
+        character = source[index]
+        if character == "\\" and index + 1 < len(source):
+            following = source[index + 1]
+            if following == "u" and re.fullmatch(r"[0-9a-fA-F]{4}", source[index + 2 : index + 6]):
+                text.append(chr(int(source[index + 2 : index + 6], 16)))
+                index += 6
+                continue
+            text.append(escapes.get(following, following))
+            index += 2
+            continue
+        if character == '"':
+            quoted = not quoted
+        elif character.isspace() and not quoted:
+            # A collapsed run, marked so only these trim at the ends.
+            if text and text[-1] != "\0":
+                text.append("\0")
+        else:
+            text.append(character)
+        index += 1
+    return "".join(text).strip("\0").replace("\0", " ")
+
+
+def escaped(text):
+    """A string body Android reads back as exactly text, with nothing for another parser to misread."""
+    body = text.replace("\\", "\\\\").replace('"', '\\"').replace("'", "\\'").replace("\n", "\\n").replace("\t", "\\t")
+    body = html.escape(body, quote=False)
+    # Android would trim and collapse these spaces.
+    body = re.sub(r"^ | (?= )| $", r"\\u0020", body)
+    return "\\" + body if body[:1] in ("@", "?") else body
+
+
+def element_text(tag, opening, meaning, indent="  "):
+    """An element from its opening tag and meaning, as value() reads it."""
+    if tag == "string":
+        return f"{opening}{escaped(meaning)}</string>"
+    items = "".join(
+        f'\n{indent}  <item quantity="{quantity}">{escaped(text)}</item>' if quantity else f"\n{indent}  <item>{escaped(text)}</item>"
+        for quantity, text in meaning
+    )
+    return f"{opening}{items}\n{indent}</{tag}>"
+
+
+def opening_tag(element):
+    return re.match(r"<[^>]*>", element[2])[0]
+
+
+def value(element, forms=None):
+    """An element's meaning: a string's text, a plural's text per category, an array's items."""
+    tag, _, raw, _ = element
+    body = re.sub(r"^<[^>]*>|</[^>]*>$", "", raw.strip(), flags=re.S) if not raw.rstrip().endswith("/>") else ""
+    if tag == "string":
+        return android_text(body)
+    items = []
+    for item in ITEM.finditer(body):
+        quantity = re.search(r'\bquantity\s*=\s*"([^"]*)"', item["attributes"])
+        if tag == "plurals" and forms is not None and quantity and quantity[1] not in forms:
+            continue
+        text = android_text(item["body"] or "")
+        # An empty plural form is an untranslated one.
+        if tag == "plurals" and not text:
+            continue
+        items.append((quantity[1] if quantity else "", text))
+    return tuple(items)
+
+
+def untranslated(meaning):
+    return meaning == "" or meaning == () or (isinstance(meaning, tuple) and all(not text for _, text in meaning))
+
+
+def values(text, forms=None):
+    """The file's translated elements' meanings by name; Lokalise exports untranslated ones empty."""
+    return {name: meaning for name, element in elements(text).items() if not untranslated(meaning := value(element, forms))}
+
+
+def upload_file(chosen, *, with_comments):
+    lines = []
+    for name, (tag, comment, raw, _) in chosen:
+        if with_comments and comment:
+            lines.append(f"  <!-- {comment} -->")
+        # Lokalise reads quotes and line breaks literally where Android doesn't, so send what Android shows.
+        lines.append("  " + element_text(tag, f'<{tag} name="{name}">', value((tag, comment, raw, None))))
+    return HEADER + "\n".join(lines) + "\n</resources>\n"
+
+
+def merged(current, exported, english_names):
+    """current with its synced strings replaced by exported's: added, changed or removed.
+
+    Strings English doesn't have, untranslatable ones and every other resource stay as they are.
+    """
+    lokalise = {name: element for name, element in elements(exported).items() if not untranslated(value(element))}
+    present = elements(current)
+    text = current
+    # Replace and remove from the end, so earlier spans stay valid.
+    for name, element in sorted(present.items(), key=lambda item: item[1][3][0], reverse=True):
+        if name not in english_names:
+            continue
+        start, end = element[3]
+        if name not in lokalise:
+            line_start = text.rfind("\n", 0, start) + 1
+            line_end = text.find("\n", end)
+            if text[line_start:start].strip() == "" and (line_end == -1 or text[end:line_end].strip() == ""):
+                start, end = line_start, (line_end + 1 if line_end != -1 else end)
+            text = text[:start] + text[end:]
+        elif value(element) != value(lokalise[name]):
+            indent = text[text.rfind("\n", 0, start) + 1 : start]
+            text = text[:start] + element_text(element[0], opening_tag(element), value(lokalise[name]), indent) + text[end:]
+    added = [
+        element_text(lokalise[name][0], f'<{lokalise[name][0]} name="{name}">', value(lokalise[name]))
+        for name in english_names
+        if name in lokalise and name not in present
+    ]
+    if added:
+        closing = text.rfind("</resources>")
+        text = text[:closing].rstrip(" \t") + "".join(f"  {raw}\n" for raw in added) + text[closing:]
+    return text
+
+
+def entries_to_upload(base, lokalise, repo, *, new_keys=frozenset(), english_changed=frozenset()):
+    """The keys whose repo translation Lokalise should take, and the keys both changed since base.
+
+    A key new to Lokalise, or one Lokalise lacks with no base, takes the repo's translation. A key the
+    repo changed since base does too if Lokalise still has base's value or its English changed. A
+    translation a reviewer cleared stays cleared.
+    """
+    upload, conflicts = [], []
+    for key, current in repo.items():
+        if current == lokalise.get(key):
+            continue
+        if key not in lokalise and (base is None or key in new_keys):
+            upload.append(key)
+        elif base is None:
+            conflicts.append(key)
+        elif current == base.get(key):
+            continue
+        elif lokalise.get(key) == base.get(key) or key in english_changed:
+            upload.append(key)
+        else:
+            conflicts.append(key)
+    return upload, conflicts
+
+
+def lokalise_key_names(text):
+    """Lokalise's key names for a file: each string and plural, and "name[i]" for each array item."""
+    names = set()
+    for name, (tag, _, raw, _) in elements(text).items():
+        names.add(name)
+        if tag == "string-array":
+            names |= {f"{name}[{index}]" for index in range(len(ITEM.findall(raw)))}
+    return names
+
+
+def keys_to_delete(keys, english_names):
+    """Lokalise keys of a synced file that its English no longer has; other files' keys never."""
+    by_filename = {lokalise_filename(base_file): names for base_file, names in english_names.items()}
+    return [
+        key
+        for key in keys
+        if key["filenames"].get("android") in by_filename
+        and key["key_name"]["android"] not in by_filename[key["filenames"]["android"]]
+    ]
+
+
+# MARK: - Repository
+
+
+def git(*arguments):
+    return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True)
+
+
+def base_files():
+    """Tracked res/values/*.xml files with a translatable string, plurals or string-array."""
+    tracked = git("ls-files", "*/res/values/*.xml").stdout.split()
+    return sorted(Path(path) for path in tracked if elements((ROOT / path).read_text(encoding="utf-8")))
+
+
+def read(path, revision=None):
+    """The file's text, or None when it doesn't exist."""
+    if revision is None:
+        return (ROOT / path).read_text(encoding="utf-8") if (ROOT / path).exists() else None
+    shown = git("show", f"{revision}:{path}")
+    return shown.stdout if shown.returncode == 0 else None
+
+
+def differing_keys(old, new):
+    return sorted(key for key in old.keys() | new.keys() if old.get(key) != new.get(key))
+
+
+# MARK: - Commands
+
+
+def push(since, max_deletions, force):
+    if os.environ.get("GITHUB_ACTIONS") != "true" and not force:
+        sys.exit("The Lokalise workflow pushes main. Pass --force to push this checkout's files.")
+    if since and git("merge-base", "--is-ancestor", since, "HEAD").returncode != 0:
+        print(f"{since} isn't in this branch's history; only adding translations Lokalise lacks.")
+        since = None
+    files = base_files()
+    forms = plural_forms()
+    lokalise = download(files)
+    for base_file in files:
+        english = elements(read(base_file))
+        english_values = values(read(base_file), forms[""])
+        new_keys = set(english) - set(values(lokalise[base_file, ""], forms[""]))
+        old_english = values(read(base_file, since), forms[""]) if since else None
+        english_changed = {key for key, text in english_values.items() if old_english is not None and old_english.get(key) != text}
+        upload("", base_file, upload_file(english.items(), with_comments=True), tag_new_keys=True)
+        for language in TRANSLATIONS:
+            path = localized_file(base_file, language)
+            current = read(path)
+            if current is None:
+                continue
+            repo = {key: text for key, text in values(current, forms[language]).items() if key in english}
+            keys, conflicts = entries_to_upload(
+                values(read(path, since), forms[language]) if since else None,
+                values(lokalise[base_file, language], forms[language]),
+                repo,
+                new_keys=new_keys,
+                english_changed=english_changed,
+            )
+            for key in sorted(conflicts):
+                print(f"::warning::{path}: kept Lokalise's translation of {key}, changed there and in the repo")
+            if keys:
+                chosen = elements(current)
+                upload(language, base_file, upload_file([(key, chosen[key]) for key in keys], with_comments=False))
+    delete_removed_keys(files, max_deletions)
+
+
+def delete_removed_keys(files, max_deletions):
+    keys = request("GET", "/keys?filter_platforms=android&limit=5000")["keys"]
+    if len(keys) >= 5000:
+        sys.exit("The project has 5000 keys or more; page through them before deleting any.")
+    removed = keys_to_delete(keys, {base_file: lokalise_key_names(read(base_file)) for base_file in files})
+    if not removed:
+        return
+    names = ", ".join(sorted(f"{key['filenames']['android']}:{key['key_name']['android']}" for key in removed))
+    if len(removed) > max_deletions:
+        sys.exit(f"Refusing to delete {len(removed)} keys (limit {max_deletions}): {names}")
+    request("DELETE", "/keys", {"keys": [key["key_id"] for key in removed]})
+    print(f"Deleted {len(removed)} keys English no longer has: {names}")
+
+
+def pull():
+    files = base_files()
+    english_forms = plural_forms()[""]
+    lokalise = download(files)
+    # Lokalise behind the repo would drop the repo's newest strings.
+    for base_file in files:
+        differing = differing_keys(values(read(base_file), english_forms), values(lokalise[base_file, ""], english_forms))
+        if differing:
+            sys.exit(
+                f"Lokalise's English {base_file} differs from the repo's in {', '.join(differing[:10])}. "
+                "Run the Lokalise workflow, which pushes main first."
+            )
+    changed = 0
+    for base_file in files:
+        english_names = list(elements(read(base_file)))
+        for language in TRANSLATIONS:
+            path = localized_file(base_file, language)
+            current, exported = read(path), lokalise[base_file, language]
+            if current is None and not values(exported):
+                continue
+            text = merged(current or HEADER + "</resources>\n", exported, english_names)
+            if text != current:
+                (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
+                (ROOT / path).write_text(text, encoding="utf-8")
+                changed += 1
+    print(f"Updated {changed} translation files from Lokalise.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    push_parser = commands.add_parser("push")
+    push_parser.add_argument("--since", help="the last revision pushed; translations the repo changed after it merge in")
+    push_parser.add_argument("--max-deletions", type=int, default=20)
+    push_parser.add_argument("--force", action="store_true", help="push outside the Lokalise workflow")
+    commands.add_parser("pull")
+    arguments = parser.parse_args()
+    if arguments.command == "push":
+        push(arguments.since, arguments.max_deletions, arguments.force)
+    else:
+        pull()
+
+
+if __name__ == "__main__":
+    main()
