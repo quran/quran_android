@@ -4,7 +4,6 @@ import app.cash.turbine.test
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
-import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.bookmark.RecentPage
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.pages.data.warsh.WarshDataSource
@@ -14,9 +13,8 @@ import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.model.ReadingSession
 import com.quran.shared.persistence.repository.readingsession.repository.ReadingSessionsRepositoryImpl
 import com.quran.shared.persistence.util.toPlatform
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +28,6 @@ class RecentPagesDaoImplTest {
   private lateinit var repository: ReadingSessionsRepositoryImpl
   private lateinit var quranInfo: QuranInfo
   private lateinit var dao: RecentPagesDaoImpl
-  private lateinit var appCoroutineScope: AppCoroutineScope
   private lateinit var settings: FakeSettings
   private lateinit var timestampProvider: FakeMobileSyncTimestampProvider
 
@@ -42,27 +39,34 @@ class RecentPagesDaoImplTest {
     repository = ReadingSessionsRepositoryImpl(mobileSyncDatabase.database.synced)
     quranInfo = QuranInfo(MadaniDataSource())
     settings = FakeSettings()
-    appCoroutineScope = AppCoroutineScope()
     timestampProvider = FakeMobileSyncTimestampProvider()
     dao = RecentPagesDaoImpl(
       quranInfoProvider = { quranInfo },
       settings = settings,
       readingSessionsRepository = repository,
-      timestampProvider = timestampProvider,
-      appCoroutineScope = appCoroutineScope
+      timestampProvider = timestampProvider
     )
-  }
-
-  @After
-  fun tearDown() {
-    if (::appCoroutineScope.isInitialized) {
-      appCoroutineScope.cancel()
-    }
   }
 
   @Test
   fun `recent pages are empty when no reading sessions exist`() = runTest {
     assertThat(dao.recentPages()).isEmpty()
+  }
+
+  @Test
+  fun `new collectors see committed local and synced visits immediately`() = runTest {
+    val pages = dao.recentPagesFlow()
+    assertThat(pages.first()).isEmpty()
+
+    dao.saveRecentPage(null, 50, 50)
+    assertThat(pages.first().map { it.page }).containsExactly(50)
+
+    seedSession(200, timestampProvider.timestampSeconds + 1)
+    seedSession(300, timestampProvider.timestampSeconds - 1)
+    assertThat(pages.first().map { it.page }).containsExactly(200, 50, 300).inOrder()
+
+    dao.removeRecentPages()
+    assertThat(pages.first()).isEmpty()
   }
 
   @Test
@@ -325,10 +329,7 @@ class RecentPagesDaoImplTest {
     dao.saveRecentPage(null, 48, 48)
 
     dao.recentPagesFlow().test {
-      var pages = awaitItem().map { it.page }
-      while (pages != listOf(48)) {
-        pages = awaitItem().map { it.page }
-      }
+      assertThat(awaitItem().map { it.page }).containsExactly(48)
 
       quranInfo = QuranInfo(WarshDataSource())
       settings.setPageType("warsh")

@@ -31,7 +31,6 @@ import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.RecentPageHeader
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.TagHeader
 import com.quran.labs.androidquran.model.translation.ArabicDatabaseUtils
 import com.quran.labs.androidquran.presenter.Presenter
-import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.util.QuranSettings
 import dev.zacsweers.metro.Inject
@@ -40,26 +39,36 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.observers.DisposableSingleObserver
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retry
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
-open class BookmarkPresenter @Inject internal constructor(
+fun interface BookmarkView {
+  fun onNewRawData(rawItems: BookmarkRawResult)
+}
+
+class BookmarkPresenter @Inject internal constructor(
   private val bookmarksDao: BookmarksDao,
   private val recentPagesDao: RecentPagesDao,
   private val readingBookmarksDao: ReadingBookmarksDao,
   private val highlightsDao: HighlightsDao,
   private val quranSettings: QuranSettings,
   private val arabicDatabaseUtils: Provider<ArabicDatabaseUtils>,
-) : Presenter<BookmarksFragment> {
+) : Presenter<BookmarkView> {
   private var sortOrder: Int = quranSettings.bookmarksSortOrder
   var isGroupedByTags: Boolean = quranSettings.bookmarksGroupedByTags
     private set
@@ -73,70 +82,20 @@ open class BookmarkPresenter @Inject internal constructor(
   private var isHighlightsCollapsed: Boolean = quranSettings.isHighlightsCollapsed(true)
 
   private var cachedData: BookmarkRawResult? = null
-  private var fragment: BookmarksFragment? = null
+  private var fragment: BookmarkView? = null
 
-  private var pendingRemoval: DisposableSingleObserver<BookmarkRawResult>? = null
+  private var pendingRemoval: DisposableSingleObserver<Unit>? = null
   private var itemsToRemove: MutableList<QuranRow>? = null
   private val presenterScope = MainScope()
+  private var loadJob: Job? = null
 
-  init {
-    subscribeToChanges()
-  }
-
-  open fun subscribeToChanges() {
-    presenterScope.launch {
-      try {
-        bookmarksDao.changes.collect {
-          onObservedDataChanged()
-        }
-      } catch (throwable: Throwable) {
-        Timber.e(throwable, "Error observing bookmark changes")
-      }
-    }
-
-    presenterScope.launch {
-      try {
-        recentPagesDao.recentPagesFlow()
-          .drop(1)
-          .collect {
-            onObservedDataChanged()
-          }
-      } catch (throwable: Throwable) {
-        Timber.e(throwable, "Error observing recent page changes")
-      }
-    }
-
-    presenterScope.launch {
-      try {
-        readingBookmarksDao.readingBookmarksFlow()
-          .drop(1)
-          .collect {
-            onObservedDataChanged()
-          }
-      } catch (throwable: Throwable) {
-        Timber.e(throwable, "Error observing reading bookmark changes")
-      }
-    }
-
-    presenterScope.launch {
-      try {
-        highlightsDao.highlightsFlow()
-          .drop(1)
-          .collect {
-            onObservedDataChanged()
-          }
-      } catch (throwable: Throwable) {
-        Timber.e(throwable, "Error observing highlight changes")
-      }
-    }
-  }
-
-  private fun onObservedDataChanged() {
-    if (fragment != null) {
-      requestData(false)
-    } else {
-      cachedData = null
-    }
+  // Each source invalidates the list independently, including its first emission after rebind.
+  // A failed observer must not stop the other sources from refreshing the list.
+  private fun Flow<*>.observeChanges(source: String) {
+    retry(1)
+      .catch { Timber.e(it, "Error observing %s changes", source) }
+      .onEach { requestData(false) }
+      .launchIn(presenterScope)
   }
 
   fun getSortOrder(): Int = sortOrder
@@ -198,12 +157,11 @@ open class BookmarkPresenter @Inject internal constructor(
   }
 
   fun requestData(canCache: Boolean) {
+    val fragment = fragment ?: return
     val cachedData = cachedData
     if (canCache && cachedData != null) {
-      fragment?.let {
-        Timber.d("sending cached bookmark data")
-        it.onNewRawData(cachedData)
-      }
+      Timber.d("sending cached bookmark data")
+      fragment.onNewRawData(cachedData)
       return
     }
 
@@ -235,12 +193,11 @@ open class BookmarkPresenter @Inject internal constructor(
       .flatMap { removeItemsObservable() }
       .subscribeOn(Schedulers.io())
       .observeOn(AndroidSchedulers.mainThread())
-      .subscribeWith(object : DisposableSingleObserver<BookmarkRawResult>() {
-        override fun onSuccess(result: BookmarkRawResult) {
+      .subscribeWith(object : DisposableSingleObserver<Unit>() {
+        override fun onSuccess(result: Unit) {
           pendingRemoval = null
           itemsToRemove = null
-          cachedData = result
-          this@BookmarkPresenter.fragment?.onNewRawData(result)
+          requestData(false)
         }
 
         override fun onError(e: Throwable) {
@@ -380,15 +337,12 @@ open class BookmarkPresenter @Inject internal constructor(
     return BookmarkRawResult(previewRows, filteredTagMap)
   }
 
-  private fun removeItemsObservable(): Single<BookmarkRawResult> {
+  private fun removeItemsObservable(): Single<Unit> {
     val items = itemsToRemove?.toList()
       ?: return Single.error(IllegalStateException("No pending items to remove"))
 
     return Single.fromCallable {
-      runBlocking {
-        removeItems(items)
-        getBookmarksList(sortOrder, isGroupedByTags)
-      }
+      runBlocking { removeItems(items) }
     }
       .subscribeOn(Schedulers.io())
   }
@@ -439,26 +393,6 @@ open class BookmarkPresenter @Inject internal constructor(
     }
   }
 
-  private suspend fun getBookmarkData(sortOrder: Int): BookmarkData {
-    return withContext(Dispatchers.IO) {
-      BookmarkData(
-        tags = bookmarksDao.tags(),
-        bookmarks = bookmarksDao.bookmarks(sortOrder)
-      )
-    }
-  }
-
-  private suspend fun getBookmarksWithAyat(sortOrder: Int): BookmarkData {
-    return coroutineScope {
-      val bookmarkData = async { getBookmarkData(sortOrder) }
-      val recentPages = async { getRecentPages() }
-
-      hydrateAyahText(
-        bookmarkData.await().copy(recentPages = recentPages.await())
-      )
-    }
-  }
-
   private suspend fun hydrateHighlightText(rows: List<BookmarkRowData>): List<BookmarkRowData> {
     val highlightedAyat = rows.filterIsInstance<HighlightedAyahItem>()
     return if (highlightedAyat.isEmpty()) {
@@ -496,17 +430,14 @@ open class BookmarkPresenter @Inject internal constructor(
     }
   }
 
-  private suspend fun getRecentPages(): List<RecentPage> {
-    return withContext(Dispatchers.IO) { recentPagesDao.recentPages() }
-  }
-
   @VisibleForTesting
   suspend fun getBookmarksList(sortOrder: Int, groupByTags: Boolean): BookmarkRawResult {
     return coroutineScope {
-      val bookmarkData = async { getBookmarksWithAyat(sortOrder) }
+      val recentPages = async(Dispatchers.IO) { recentPagesDao.recentPages() }
       val readingBookmarks = async { readingBookmarksDao.readingBookmarks() }
-      val highlights = async { highlightsDao.highlightsFlow().first() }
-      val data = bookmarkData.await()
+      val highlights = async(Dispatchers.IO) { highlightsDao.highlights() }
+      val bookmarks = bookmarksDao.bookmarksWithTags(sortOrder)
+      val data = hydrateAyahText(bookmarks.copy(recentPages = recentPages.await()))
       val rows = hydrateHighlightText(
         getBookmarkRowData(
           data, sortOrder, groupByTags, readingBookmarks.await(), highlights.await()
@@ -518,7 +449,9 @@ open class BookmarkPresenter @Inject internal constructor(
   }
 
   private fun getBookmarks(sortOrder: Int, groupByTags: Boolean) {
-    presenterScope.launch {
+    // Coalesce concurrent invalidations and prevent older reads from replacing newer rows.
+    loadJob?.cancel()
+    loadJob = presenterScope.launch {
       try {
         val result = getBookmarksList(sortOrder, groupByTags)
         cachedData = result
@@ -532,6 +465,8 @@ open class BookmarkPresenter @Inject internal constructor(
             fragment.onNewRawData(result)
           }
         }
+      } catch (cancelled: CancellationException) {
+        throw cancelled
       } catch (throwable: Throwable) {
         Timber.e(throwable, "Unable to load bookmarks")
       }
@@ -684,14 +619,23 @@ open class BookmarkPresenter @Inject internal constructor(
     return tags.associateByTo(mutableMapOf()) { it.id }
   }
 
-  override fun bind(fragment: BookmarksFragment) {
+  override fun bind(fragment: BookmarkView) {
+    if (this.fragment === fragment) return
+    this.fragment?.let(::unbind)
     this.fragment = fragment
-    requestData(true)
+    bookmarksDao.changes.observeChanges("bookmark")
+    recentPagesDao.recentPagesFlow().observeChanges("recent page")
+    readingBookmarksDao.readingBookmarksFlow().observeChanges("reading bookmark")
+    highlightsDao.highlightsFlow().observeChanges("highlight")
+    requestData(false)
   }
 
-  override fun unbind(fragment: BookmarksFragment) {
+  override fun unbind(fragment: BookmarkView) {
     if (fragment == this.fragment) {
       this.fragment = null
+      presenterScope.coroutineContext.cancelChildren()
+      loadJob = null
+      cachedData = null
     }
   }
 
