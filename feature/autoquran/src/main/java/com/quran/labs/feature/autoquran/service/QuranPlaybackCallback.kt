@@ -7,10 +7,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
 import com.google.common.util.concurrent.ListenableFuture
-import com.google.common.util.concurrent.SettableFuture
 import com.quran.labs.feature.autoquran.common.BrowsableSurahBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @OptIn(UnstableApi::class)
@@ -24,18 +23,17 @@ internal open class QuranPlaybackCallback(
     controller: MediaSession.ControllerInfo,
     mediaItems: List<MediaItem>
   ): ListenableFuture<List<MediaItem>> {
-    val result = SettableFuture.create<List<MediaItem>>()
-    scope.launch {
+    return scope.callbackFuture {
       runCatching {
         mediaItems.map { request ->
           surahBuilder.resolveForPlayback(request) ?: throw NoMatchingRecordingException()
         }
-      }.onSuccess { result.set(it) }.onFailure { error ->
+      }.getOrElse { error ->
+        if (error is CancellationException) throw error
         logFailure(error, "onAddMediaItems")
-        result.setException(error)
+        throw error
       }
     }
-    return result
   }
 
   override fun onSetMediaItems(
@@ -49,8 +47,7 @@ internal open class QuranPlaybackCallback(
       return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
     }
 
-    val result = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
-    scope.launch {
+    return scope.callbackFuture {
       runCatching {
         val item = surahBuilder.resolveForPlayback(mediaItems.single())
           ?: throw NoMatchingRecordingException()
@@ -59,13 +56,13 @@ internal open class QuranPlaybackCallback(
         check(index >= 0) { "Resolved recording is missing from the queue" }
         val positionMs = if (startIndex == C.INDEX_UNSET) C.TIME_UNSET else startPositionMs
         MediaSession.MediaItemsWithStartPosition(items, index, positionMs)
-      }.onSuccess { result.set(it) }.onFailure { error ->
+      }.getOrElse { error ->
+        if (error is CancellationException) throw error
         logFailure(error, "onSetMediaItems")
         // A failed request must not replace the current queue with an empty one.
-        result.setException(error)
+        throw error
       }
     }
-    return result
   }
 
   private fun logFailure(error: Throwable, operation: String) {

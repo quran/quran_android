@@ -15,6 +15,7 @@ import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
 import com.quran.labs.androidquran.common.audio.util.QariUtil
 
 internal class AutoQuranTestFixture(context: Context) {
+  var onGetQaris: () -> Unit = {}
   var defaultQariId = 1
   var qaris = listOf(
     android.R.string.copy,
@@ -51,7 +52,10 @@ internal class AutoQuranTestFixture(context: Context) {
     override fun getImagesDirectoryName(): String = throw NotImplementedError()
     override fun getPreviewTitle(): Int = throw NotImplementedError()
     override fun getPreviewDescription(): Int = throw NotImplementedError()
-    override fun getQaris(): List<Qari> = qaris
+    override fun getQaris(): List<Qari> {
+      onGetQaris()
+      return qaris
+    }
     override fun getDefaultQariId(): Int = defaultQariId
   }
 
