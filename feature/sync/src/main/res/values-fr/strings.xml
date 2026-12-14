@@ -108,18 +108,22 @@
   <string name="quran_sync_sign_out_held_waiting">%1$s, et %2$s</string>
   <plurals name="quran_sync_sign_out_pending">
     <item quantity="one">%1$s modification attend encore d’être synchronisée avec Quran.com.</item>
+    <item quantity="many">%1$s modifications attendent encore d’être synchronisées avec Quran.com.</item>
     <item quantity="other">%1$s modifications attendent encore d’être synchronisées avec Quran.com.</item>
   </plurals>
   <plurals name="quran_sync_sign_out_held">
     <item quantity="one">%1$s élément ne peut pas être synchronisé tant que vous ne l’avez pas corrigé.</item>
+    <item quantity="many">%1$s éléments ne peuvent pas être synchronisés tant que vous ne les avez pas corrigés.</item>
     <item quantity="other">%1$s éléments ne peuvent pas être synchronisés tant que vous ne les avez pas corrigés.</item>
   </plurals>
   <plurals name="quran_sync_sign_out_held_parent">
     <item quantity="one">%1$s élément ne peut pas être synchronisé tant que vous ne l’avez pas corrigé</item>
+    <item quantity="many">%1$s éléments ne peuvent pas être synchronisés tant que vous ne les avez pas corrigés</item>
     <item quantity="other">%1$s éléments ne peuvent pas être synchronisés tant que vous ne les avez pas corrigés</item>
   </plurals>
   <plurals name="quran_sync_sign_out_waiting">
     <item quantity="one">%1$s autre attendra jusque-là.</item>
+    <item quantity="many">%1$s autres attendront jusque-là.</item>
     <item quantity="other">%1$s autres attendront jusque-là.</item>
   </plurals>
   <string name="quran_sync_held_edit">Modifier</string>

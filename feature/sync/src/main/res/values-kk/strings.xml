@@ -86,7 +86,7 @@
   <string name="quran_sync_run_trigger_sign_in">Кіру</string>
   <string name="quran_sync_run_sent">Жіберілді: %s</string>
   <string name="quran_sync_run_received">Алынды: %s</string>
-  <string name="quran_sync_run_held">Ұсталды: %s</string>
+  <string name="quran_sync_run_held">Синхрондалмады: %s</string>
   <string name="quran_sync_run_sending_paused">Жіберу кідіртілді</string>
   <string name="quran_sync_run_stopped">Тоқтатылды</string>
   <string name="quran_sync_run_up_to_date">Бәрі жаңартылған</string>

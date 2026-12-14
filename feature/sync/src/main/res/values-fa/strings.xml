@@ -86,7 +86,7 @@
   <string name="quran_sync_run_trigger_sign_in">ورود</string>
   <string name="quran_sync_run_sent">%s ارسال شد</string>
   <string name="quran_sync_run_received">%s دریافت شد</string>
-  <string name="quran_sync_run_held">%s نگه داشته شد</string>
+  <string name="quran_sync_run_held">%s مورد همگام‌سازی نشد</string>
   <string name="quran_sync_run_sending_paused">ارسال متوقف شده</string>
   <string name="quran_sync_run_stopped">متوقف شد</string>
   <string name="quran_sync_run_up_to_date">به‌روز است</string>

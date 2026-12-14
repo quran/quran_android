@@ -83,7 +83,7 @@
   <string name="quran_sync_run_trigger_sign_in">登录</string>
   <string name="quran_sync_run_sent">已发送 %s</string>
   <string name="quran_sync_run_received">已接收 %s</string>
-  <string name="quran_sync_run_held">已暂留 %s</string>
+  <string name="quran_sync_run_held">%s 项未同步</string>
   <string name="quran_sync_run_sending_paused">已暂停发送</string>
   <string name="quran_sync_run_stopped">已停止</string>
   <string name="quran_sync_run_up_to_date">已是最新</string>
