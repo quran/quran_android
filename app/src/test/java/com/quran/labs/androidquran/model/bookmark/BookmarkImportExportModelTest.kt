@@ -445,8 +445,6 @@ class BookmarkImportExportModelTest {
     }
     val readingBookmark = importedData.readingBookmarks.single() as MobileSyncImportReadingBookmark.Page
 
-    assertThat(importedData.bookmarks.single().timestampMillis)
-      .isEqualTo(bookmarkTimestampMillis)
     assertThat(importedData.collectionBookmarks.map { link -> link.timestampMillis })
       .containsExactly(bookmarkTimestampMillis, bookmarkTimestampMillis)
     assertThat(oldPageCollection.timestampMillis).isEqualTo(bookmarkTimestampMillis)
@@ -481,10 +479,10 @@ class BookmarkImportExportModelTest {
 
     val pageBounds = quranInfo.getPageBounds(page)
     val importedData = importedData()
-    val importedBookmark = importedData.bookmarks.single()
 
-    assertThat(importedBookmark.sura).isEqualTo(pageBounds[0])
-    assertThat(importedBookmark.ayah).isEqualTo(pageBounds[1])
+    assertThat(importedData.bookmarks).isEmpty()
+    assertThat(importedData.collectionBookmarks.map { link -> link.sura to link.ayah }.distinct())
+      .containsExactly(pageBounds[0] to pageBounds[1])
     assertThat(importedData.collections.map { collection -> collection.name })
       .containsExactly(originalTagName, oldPageBookmarksTagName)
       .inOrder()

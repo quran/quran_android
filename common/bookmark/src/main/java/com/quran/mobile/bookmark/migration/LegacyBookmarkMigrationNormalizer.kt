@@ -31,32 +31,29 @@ class LegacyBookmarkMigrationNormalizer(
       } else {
         tagNames
       }
-      bookmarkState.addOrMerge(normalizedBookmark, collectionNames)
-    }
-
-    val migrationBookmarks = bookmarkState.values.map { bookmark ->
-      MobileSyncImportBookmark(
-        sura = bookmark.suraAyah.sura,
-        ayah = bookmark.suraAyah.ayah,
-        timestampMillis = bookmark.timestamp
-      )
-    }
-
-    val collectionBookmarks = bookmarkState.values.flatMap { bookmark ->
-      bookmark.collectionTimestamps.map { (collectionName, timestamp) ->
-        MobileSyncImportCollectionBookmark(
-          collectionName = collectionName,
-          sura = bookmark.suraAyah.sura,
-          ayah = bookmark.suraAyah.ayah,
-          timestampMillis = timestamp
-        )
+      val state = bookmarkState.getOrPut(normalizedBookmark.suraAyah) { BookmarkState() }
+      // a bookmarked page isn't a Favorite
+      if (!normalizedBookmark.fromPageBookmark) {
+        state.addFavorite(normalizedBookmark.timestamp)
       }
+      collectionNames.forEach { name -> state.addCollection(name, normalizedBookmark.timestamp) }
     }
 
     return MobileSyncImportData(
-      bookmarks = migrationBookmarks,
+      bookmarks = bookmarkState.mapNotNull { (suraAyah, state) ->
+        state.favoriteTimestamp?.let { MobileSyncImportBookmark(suraAyah.sura, suraAyah.ayah, it) }
+      },
       collections = collectionState.collections.values.toList(),
-      collectionBookmarks = collectionBookmarks,
+      collectionBookmarks = bookmarkState.flatMap { (suraAyah, state) ->
+        state.collectionTimestamps.map { (collectionName, timestamp) ->
+          MobileSyncImportCollectionBookmark(
+            collectionName = collectionName,
+            sura = suraAyah.sura,
+            ayah = suraAyah.ayah,
+            timestampMillis = timestamp
+          )
+        }
+      },
       readingSessions = normalizeRecentPages(snapshot.recentPages)
     )
   }
@@ -102,26 +99,6 @@ class LegacyBookmarkMigrationNormalizer(
     return sessions.values.toList()
   }
 
-  private fun MutableMap<SuraAyah, BookmarkState>.addOrMerge(
-    normalizedBookmark: NormalizedBookmark,
-    collectionNames: List<String>
-  ) {
-    val bookmark = getOrPut(normalizedBookmark.suraAyah) {
-      BookmarkState(
-        suraAyah = normalizedBookmark.suraAyah,
-        timestamp = normalizedBookmark.timestamp,
-        fromPageBookmark = normalizedBookmark.fromPageBookmark
-      )
-    }
-    collectionNames.forEach { collectionName ->
-      val timestamp = bookmark.collectionTimestamps[collectionName]
-      if (timestamp == null || normalizedBookmark.timestamp > timestamp) {
-        bookmark.collectionTimestamps[collectionName] = normalizedBookmark.timestamp
-      }
-    }
-    bookmark.mergeTimestamp(normalizedBookmark)
-  }
-
   private fun validPageForSuraAyah(sura: Int, ayah: Int): Int? {
     val numberOfAyahs = quranInfo.getNumberOfAyahs(sura)
     if (ayah !in 1..numberOfAyahs) return null
@@ -135,19 +112,17 @@ class LegacyBookmarkMigrationNormalizer(
     val fromPageBookmark: Boolean
   )
 
-  private data class BookmarkState(
-    val suraAyah: SuraAyah,
-    var timestamp: Long,
-    var fromPageBookmark: Boolean,
-    val collectionTimestamps: LinkedHashMap<String, Long> = linkedMapOf()
-  ) {
-    fun mergeTimestamp(bookmark: NormalizedBookmark) {
-      if (fromPageBookmark && !bookmark.fromPageBookmark) {
-        timestamp = bookmark.timestamp
-        fromPageBookmark = false
-      } else if (fromPageBookmark == bookmark.fromPageBookmark && bookmark.timestamp > timestamp) {
-        timestamp = bookmark.timestamp
-      }
+  private class BookmarkState {
+    var favoriteTimestamp: Long? = null
+      private set
+    val collectionTimestamps = linkedMapOf<String, Long>()
+
+    fun addFavorite(timestamp: Long) {
+      favoriteTimestamp = maxOf(timestamp, favoriteTimestamp ?: timestamp)
+    }
+
+    fun addCollection(name: String, timestamp: Long) {
+      collectionTimestamps[name] = maxOf(timestamp, collectionTimestamps[name] ?: timestamp)
     }
   }
 

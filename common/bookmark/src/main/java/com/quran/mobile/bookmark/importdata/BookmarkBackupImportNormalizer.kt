@@ -37,20 +37,16 @@ class BookmarkBackupImportNormalizer(
         tagNames
       }
       val state = bookmarkState.getOrPut(normalizedBookmark.suraAyah) { BookmarkState() }
-      if (bookmark.isFavorite != false) {
-        state.addFavorite(normalizedBookmark)
+      // a bookmarked page isn't a Favorite
+      if (!normalizedBookmark.fromPageBookmark && bookmark.isFavorite != false) {
+        state.addFavorite(normalizedBookmark.timestamp)
       }
       collectionNames.forEach { name -> state.addCollection(name, normalizedBookmark.timestamp) }
     }
 
     return MobileSyncImportData(
-      bookmarks = bookmarkState.values.mapNotNull { state ->
-        val bookmark = state.favorite ?: return@mapNotNull null
-        MobileSyncImportBookmark(
-          sura = bookmark.suraAyah.sura,
-          ayah = bookmark.suraAyah.ayah,
-          timestampMillis = bookmark.timestamp
-        )
+      bookmarks = bookmarkState.mapNotNull { (suraAyah, state) ->
+        state.favoriteTimestamp?.let { MobileSyncImportBookmark(suraAyah.sura, suraAyah.ayah, it) }
       },
       collections = collectionState.collections.values.toList(),
       collectionBookmarks = bookmarkState.flatMap { (suraAyah, state) ->
@@ -168,26 +164,16 @@ class BookmarkBackupImportNormalizer(
   )
 
   private class BookmarkState {
-    var favorite: NormalizedBookmark? = null
+    var favoriteTimestamp: Long? = null
       private set
     val collectionTimestamps = linkedMapOf<String, Long>()
 
-    fun addFavorite(bookmark: NormalizedBookmark) {
-      // A direct ayah bookmark takes precedence over a converted legacy page bookmark.
-      val current = favorite
-      if (current == null ||
-        (current.fromPageBookmark && !bookmark.fromPageBookmark) ||
-        (current.fromPageBookmark == bookmark.fromPageBookmark && bookmark.timestamp > current.timestamp)
-      ) {
-        favorite = bookmark
-      }
+    fun addFavorite(timestamp: Long) {
+      favoriteTimestamp = maxOf(timestamp, favoriteTimestamp ?: timestamp)
     }
 
     fun addCollection(name: String, timestamp: Long) {
-      val current = collectionTimestamps[name]
-      if (current == null || timestamp > current) {
-        collectionTimestamps[name] = timestamp
-      }
+      collectionTimestamps[name] = maxOf(timestamp, collectionTimestamps[name] ?: timestamp)
     }
   }
 
