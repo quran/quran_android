@@ -9,6 +9,9 @@
   <string name="quran_sync_entry_title">Bawa Al-Qur\'an Anda ke mana pun Anda pergi</string>
   <string name="quran_sync_entry_subtitle">Sinkronkan perjalanan Anda di aplikasi Al-Qur\'an, Quran.com, dan aplikasi terhubung lainnya.</string>
   <string name="quran_sync_footnote">Akun gratis dari Quran Foundation, organisasi nirlaba di balik Quran.com</string>
+  <string name="quran_sync_reminder_collection_created">Koleksi dibuat</string>
+  <string name="quran_sync_reminder_subtitle">Masuk untuk melihatnya di Quran.com dan semua perangkat Anda.</string>
+  <string name="quran_sync_reminder_sign_in">Masuk</string>
   <string name="quran_sync_action_error">Tidak dapat memperbarui sinkronisasi saat ini.</string>
   <string name="quran_sync_account_title">Akun &amp; Sinkronisasi</string>
   <string name="quran_sync_activity_title">Aktivitas sinkronisasi</string>

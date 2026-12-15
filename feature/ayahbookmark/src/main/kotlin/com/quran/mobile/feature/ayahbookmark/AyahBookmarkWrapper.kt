@@ -46,6 +46,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class AyahBookmarkWrapper(
   context: Context,
   private val currentAyah: SuraAyah,
+  private val onCollectionCreated: () -> Unit,
   private val onDismissed: (isBookmarked: Boolean) -> Unit
 ) : FrameLayout(context) {
 
@@ -80,7 +81,8 @@ class AyahBookmarkWrapper(
         readingBookmarkUpdater.placeReadingBookmark(action.slot, action.target)
 
       is ReadingBookmarkAction.Clear -> readingBookmarkUpdater.clearReadingBookmark(action.slot)
-      null -> Unit
+      // the reading bookmark's own toast, with Undo, wins otherwise
+      null -> if (state.hasCreatedCollection) onCollectionCreated()
     }
     pendingReadingBookmarkAction = null
   }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -35,7 +36,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -99,6 +102,39 @@ internal fun QuranIdButton(
         text = stringResource(R.string.quran_sync_sign_in),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Medium
+      )
+    }
+  }
+}
+
+/** The partner kit's small button, for the inverse surface of a toast. */
+@Composable
+internal fun QuranIdCompactButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+  val isOnDark = MaterialTheme.colorScheme.inverseSurface.luminance() < 0.5f
+  val fullLabel = stringResource(R.string.quran_sync_sign_in)
+  Surface(
+    onClick = onClick,
+    shape = RoundedCornerShape(20.dp),
+    color = if (isOnDark) QuranIdGreen else QuranIdDark,
+    contentColor = if (isOnDark) QuranIdDark else QuranIdGreen,
+    modifier = modifier.semantics { role = Role.Button }
+  ) {
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+      modifier = Modifier
+        .heightIn(min = 36.dp)
+        .padding(start = 5.dp, end = 14.dp)
+    ) {
+      Image(
+        painter = painterResource(if (isOnDark) R.drawable.quran_id_mark else R.drawable.quran_id_mark_on_dark),
+        contentDescription = null,
+        modifier = Modifier.size(26.dp)
+      )
+      Text(
+        text = stringResource(R.string.quran_sync_reminder_sign_in),
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.semantics { contentDescription = fullLabel }
       )
     }
   }

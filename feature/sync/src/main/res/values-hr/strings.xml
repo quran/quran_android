@@ -9,6 +9,9 @@
   <string name="quran_sync_entry_title">Ponesite svoj Kur\'an kamo god idete</string>
   <string name="quran_sync_entry_subtitle">Sinkronizirajte svoje putovanje u aplikaciji Kur\'an, na Quran.com i u drugim povezanim aplikacijama.</string>
   <string name="quran_sync_footnote">Besplatan račun od Quran Foundation, neprofitne organizacije koja stoji iza Quran.com</string>
+  <string name="quran_sync_reminder_collection_created">Zbirka je stvorena</string>
+  <string name="quran_sync_reminder_subtitle">Prijavite se da biste je vidjeli na Quran.com i na svim svojim uređajima.</string>
+  <string name="quran_sync_reminder_sign_in">Prijavite se</string>
   <string name="quran_sync_action_error">Trenutačno nije moguće ažurirati sinkronizaciju.</string>
   <string name="quran_sync_account_title">Račun i sinkronizacija</string>
   <string name="quran_sync_activity_title">Aktivnost sinkronizacije</string>

@@ -1,0 +1,128 @@
+package com.quran.mobile.feature.sync
+
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import kotlinx.coroutines.delay
+
+private const val TimeoutMillis = 6_000L
+private val MinSideBySideWidth = 260.dp
+
+/** [onDismiss] is for the user dismissing it, and [onTimeout] for it going away by itself. */
+@Composable
+internal fun SignInReminderToast(
+  onSignIn: () -> Unit,
+  onDismiss: () -> Unit,
+  onTimeout: () -> Unit,
+  modifier: Modifier = Modifier
+) {
+  val timeoutMillis = LocalAccessibilityManager.current
+    ?.calculateRecommendedTimeoutMillis(TimeoutMillis, containsText = true, containsControls = true)
+    ?: TimeoutMillis
+  val currentOnTimeout by rememberUpdatedState(onTimeout)
+  LaunchedEffect(timeoutMillis) {
+    delay(timeoutMillis)
+    currentOnTimeout()
+  }
+
+  SwipeToDismissBox(
+    state = rememberSwipeToDismissBoxState(),
+    backgroundContent = {},
+    onDismiss = { onDismiss() },
+    modifier = modifier.semantics {
+      liveRegion = LiveRegionMode.Polite
+      dismiss {
+        onDismiss()
+        true
+      }
+    }
+  ) {
+    Surface(
+      shape = RoundedCornerShape(13.dp),
+      color = MaterialTheme.colorScheme.inverseSurface,
+      contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(14.dp)
+    ) {
+      BoxWithConstraints(
+        modifier = Modifier.padding(start = 15.dp, top = 13.dp, end = 12.dp, bottom = 13.dp)
+      ) {
+        if (maxWidth < MinSideBySideWidth * LocalDensity.current.fontScale) {
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // weighted so that a short window cuts the message off rather than the button
+            ReminderMessage(modifier = Modifier.weight(1f, fill = false))
+            QuranIdCompactButton(onClick = onSignIn, modifier = Modifier.align(Alignment.End))
+          }
+        } else {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+          ) {
+            ReminderMessage(modifier = Modifier.weight(1f))
+            QuranIdCompactButton(onClick = onSignIn)
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun ReminderMessage(modifier: Modifier = Modifier) {
+  Column(modifier = modifier) {
+    Text(
+      text = stringResource(R.string.quran_sync_reminder_collection_created),
+      style = MaterialTheme.typography.bodyMedium,
+      fontWeight = FontWeight.Bold
+    )
+    Text(
+      text = stringResource(R.string.quran_sync_reminder_subtitle),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.7f),
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.padding(top = 3.dp)
+    )
+  }
+}
+
+@Preview
+@Preview("dark theme", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview("arabic", locale = "ar")
+@Preview("large text", locale = "fr", widthDp = 360, fontScale = 2f)
+@Composable
+private fun SignInReminderToastPreview() {
+  QuranTheme {
+    Surface {
+      SignInReminderToast(onSignIn = {}, onDismiss = {}, onTimeout = {})
+    }
+  }
+}
