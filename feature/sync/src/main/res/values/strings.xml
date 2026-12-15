@@ -9,6 +9,10 @@
   <string name="quran_sync_entry_title">Take your Quran everywhere you go</string>
   <string name="quran_sync_entry_subtitle">Sync your journey across the Quran app, Quran.com, and other connected apps.</string>
   <string name="quran_sync_footnote">A free account from Quran Foundation, the non-profit behind Quran.com</string>
+  <string name="quran_sync_reminder_collection_created">Collection created</string>
+  <!-- "it" is the new collection -->
+  <string name="quran_sync_reminder_subtitle">Sign in to see it on Quran.com and all your devices.</string>
+  <string name="quran_sync_reminder_sign_in">Sign in</string>
   <string name="quran_sync_action_error">Unable to update sync right now.</string>
   <string name="quran_sync_account_title">Account &amp; Sync</string>
   <string name="quran_sync_activity_title">Sync activity</string>

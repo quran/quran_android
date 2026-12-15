@@ -9,6 +9,9 @@
   <string name="quran_sync_entry_title">Merreni Kuranin tuaj kudo që të shkoni</string>
   <string name="quran_sync_entry_subtitle">Sinkronizoni rrugëtimin tuaj në aplikacionin Kurani, në Quran.com dhe në aplikacione të tjera të lidhura.</string>
   <string name="quran_sync_footnote">Një llogari falas nga Quran Foundation, organizata jofitimprurëse pas Quran.com</string>
+  <string name="quran_sync_reminder_collection_created">Koleksioni u krijua</string>
+  <string name="quran_sync_reminder_subtitle">Identifikohu për ta parë në Quran.com dhe në të gjitha pajisjet e tua.</string>
+  <string name="quran_sync_reminder_sign_in">Identifikohu</string>
   <string name="quran_sync_action_error">Sinkronizimi nuk mund të përditësohet tani.</string>
   <string name="quran_sync_account_title">Llogaria dhe sinkronizimi</string>
   <string name="quran_sync_activity_title">Aktiviteti i sinkronizimit</string>

@@ -9,6 +9,7 @@ dependencies {
   implementation project(':common:search')
 
   implementation libs.androidx.annotation
+  implementation libs.androidx.core.ktx
   implementation libs.compose.foundation
   implementation libs.compose.material
   implementation libs.compose.material3

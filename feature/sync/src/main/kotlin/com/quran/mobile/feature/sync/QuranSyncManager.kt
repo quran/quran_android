@@ -71,7 +71,7 @@ class QuranSyncManager(
   // The pending-logout marker is only recovery state for a later process. Same-process OIDC
   // redirect Activities are expected during a normal logout and must not consume the marker.
   private val logoutRecoveryProcessId = UUID.randomUUID().toString()
-  private val syncPreferences = context.getSharedPreferences(
+  internal val syncPreferences = context.getSharedPreferences(
     SYNC_PREFERENCES_NAME,
     Context.MODE_PRIVATE
   )
@@ -98,6 +98,9 @@ class QuranSyncManager(
     authActionScope,
     syncPreferences.getInt(KEY_AUTH_SESSION, 0)
   ) { session -> syncPreferences.edit { putInt(KEY_AUTH_SESSION, session) } }
+
+  internal val hasSignedInBefore: Boolean
+    get() = syncPreferences.getInt(KEY_AUTH_SESSION, 0) > 0
 
   internal val profileUrl: String
     get() = if (config.appEnvironment == AppEnvironment.PRELIVE) PRELIVE_PROFILE_URL else PROFILE_URL

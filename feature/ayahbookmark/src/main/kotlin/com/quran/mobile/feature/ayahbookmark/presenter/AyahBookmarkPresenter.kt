@@ -98,6 +98,8 @@ class AyahBookmarkPresenter(
       mutableStateOf<AyahBookmarkCollectionCreationState>(AyahBookmarkCollectionCreationState.Inactive)
     }
 
+    val hasCreatedCollection = remember { mutableStateOf(false) }
+
     val didSeedCollectionIds = remember { mutableStateOf(false) }
     val checkedCollectionIds = remember { mutableStateOf<Set<String>>(emptySet()) }
 
@@ -194,6 +196,7 @@ class AyahBookmarkPresenter(
             try {
               val collection = bookmarksDao.addCollection(event.name)
               checkedCollectionIds.value += collection.id
+              hasCreatedCollection.value = true
               collectionCreationState.value = AyahBookmarkCollectionCreationState.Inactive
             } catch (exception: CancellationException) {
               throw exception
@@ -260,6 +263,7 @@ class AyahBookmarkPresenter(
       readingBookmarkSelection = readingBookmarkSelection,
       collections = collections,
       collectionCreation = collectionCreationState.value,
+      hasCreatedCollection = hasCreatedCollection.value,
       highlight = currentHighlight.value,
       isDismissed = isDismissed.value,
       suraAyahNameResolver = { context, ayah -> quranNaming.getSuraAyahString(context, ayah.sura, ayah.ayah) },
