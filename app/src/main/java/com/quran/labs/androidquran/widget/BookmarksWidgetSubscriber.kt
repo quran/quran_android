@@ -39,7 +39,7 @@ class BookmarksWidgetSubscriber @Inject constructor(
 
     isSubscribed = true
     scope = MainScope()
-    // A tracked replay can clear the warning without inserting a new row.
+    // the note can go away without a bookmark change
     merge(bookmarksDao.changes, migrator().failure.drop(1))
       .onEach { bookmarksWidgetUpdater.updateBookmarksWidget() }
       .launchIn(scope)

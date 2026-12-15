@@ -2,7 +2,6 @@ package com.quran.mobile.bookmark.migration
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
@@ -37,8 +36,7 @@ class LegacyBookmarksDataSourceImpl(
   override fun snapshot(): LegacyBookmarksSnapshot {
     if (!hasLegacyDatabase()) return LegacyBookmarksSnapshot(emptyList(), emptyList(), emptyList())
 
-    // Only SQLite's working copy may be upgraded or recovered. Cache eviction could lose
-    // committed rows by removing just the WAL. Access is serialized by the migrator.
+    // upgrades and corruption handling only touch this copy; not in cacheDir, where losing just the WAL drops rows
     val copy = File(context.noBackupFilesDir, "legacy-bookmarks.db")
     SQLiteDatabase.deleteDatabase(copy)
     try {
@@ -84,7 +82,7 @@ class LegacyBookmarksDataSourceImpl(
     }
   ) {
     override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
-      // Otherwise 3.sqm substitutes the time of this attempt for every unreadable date.
+      // 3.sqm would otherwise stamp unreadable dates with the current time
       if (oldVersion == 3) {
         val date = "datetime(${state.fallbackTimestamp()}, 'unixepoch')"
         db.execSQL("UPDATE last_pages SET added_date = $date WHERE strftime('%s', added_date) IS NULL")
@@ -92,8 +90,8 @@ class LegacyBookmarksDataSourceImpl(
       super.onUpgrade(db, oldVersion, newVersion)
     }
 
-    // A corrupt or missing copy must never be replaced by an empty, successful import.
-    override fun onCorruption(db: SupportSQLiteDatabase) = throw SQLiteDatabaseCorruptException()
-    override fun onCreate(db: SupportSQLiteDatabase) = throw SQLiteDatabaseCorruptException()
+    // a corrupt or missing copy must fail, not import nothing
+    override fun onCorruption(db: SupportSQLiteDatabase) = throw LegacyBookmarksDamagedException()
+    override fun onCreate(db: SupportSQLiteDatabase) = throw LegacyBookmarksDamagedException()
   }
 }

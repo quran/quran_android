@@ -301,6 +301,16 @@
   </plurals>
   <string name="undo">Hoàn tác</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Không thể tải dấu trang của bạn</string>
+  <string name="bookmark_migration_storage_title">Không đủ dung lượng</string>
+  <string name="bookmark_migration_message">Không thể tải dấu trang, thẻ và lịch sử đọc từ trước bản cập nhật này, và chúng sẽ không được đồng bộ cho đến khi tải xong. Dữ liệu gốc của bạn vẫn còn trên thiết bị này.</string>
+  <string name="bookmark_migration_storage">Hãy giải phóng một ít dung lượng để tải dấu trang, thẻ và lịch sử đọc của bạn. Dữ liệu gốc của bạn vẫn còn trên thiết bị này.</string>
+  <string name="bookmark_migration_damaged">Không thể đọc dấu trang, thẻ và lịch sử đọc từ phiên bản trước của ứng dụng. Tệp gốc vẫn còn trên thiết bị này.</string>
+  <string name="bookmark_migration_on_restart">Chúng tôi sẽ thử lại khi ứng dụng khởi động lại.</string>
+  <string name="bookmark_migration_done">Dấu trang của bạn đã trở lại</string>
+  <string name="bookmark_migration_still_failing">Vẫn không thể tải dấu trang của bạn</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Chưa có dấu trang nào</string>
   <string name="bookmarks_empty_subtitle">Nhấn vào biểu tượng dấu trang để lưu một trang, hoặc nhấn giữ một Ayah để đánh dấu.</string>

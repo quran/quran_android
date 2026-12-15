@@ -358,12 +358,17 @@
   </plurals>
   <string name="undo">Undo</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmark_migration_title">Couldn’t transfer your bookmarks</string>
-  <string name="bookmark_migration_message">Your original data is still on this device. Some bookmarks, tags and reading history may be missing and won’t sync until transferred. You can keep reading. We’ll try again when the app restarts.</string>
-  <string name="bookmark_migration_storage">Free up storage to transfer your bookmarks, tags and reading history. Your original data is still on this device. You can keep reading. We’ll try again when the app restarts.</string>
-  <string name="bookmark_migration_pending">Some earlier bookmarks, tags and reading history may be missing. They won’t sync until transferred. We’ll try again when the app restarts.</string>
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Couldn’t load your bookmarks</string>
+  <string name="bookmark_migration_storage_title">Not enough storage</string>
+  <string name="bookmark_migration_message">Bookmarks, tags and reading history from before this update couldn’t be loaded, and won’t sync until they are. Your original data is still on this device.</string>
+  <string name="bookmark_migration_storage">Free up some space to load your bookmarks, tags and reading history. Your original data is still on this device.</string>
+  <string name="bookmark_migration_damaged">Bookmarks, tags and reading history from an earlier version of the app couldn’t be read. The original file is still on this device.</string>
+  <string name="bookmark_migration_on_restart">We’ll try again when the app restarts.</string>
+  <string name="bookmark_migration_done">Your bookmarks are back</string>
+  <string name="bookmark_migration_still_failing">Still couldn’t load your bookmarks</string>
 
+  <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">No bookmarks yet</string>
   <string name="bookmarks_empty_subtitle">Tap the bookmark icon to save a page, or long press an ayah to bookmark it.</string>
 

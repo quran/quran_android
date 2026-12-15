@@ -75,7 +75,7 @@ class LegacyBookmarkMigrationReplayTest {
 
   @Test
   @Config(application = TestApplication::class)
-  fun `widget failure stays silent and Continue survives home recreation`() {
+  fun `widget failure stays silent and a damaged file is reported once`() {
     val app = ApplicationProvider.getApplicationContext<TestApplication>()
     val original = app.getDatabasePath("bookmarks.db")
     original.writeText("unreadable")
@@ -86,13 +86,17 @@ class LegacyBookmarkMigrationReplayTest {
     Robolectric.buildActivity(QuranActivity::class.java).use { controller ->
       controller.setup()
       val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-      dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+      assertThat(dialog.getButton(DialogInterface.BUTTON_NEGATIVE).isShown).isFalse()
+      dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
       shadowOf(Looper.getMainLooper()).idle()
       controller.recreate()
       assertThat(ShadowDialog.getLatestDialog()).isSameInstanceAs(dialog)
       assertThat(dialog.isShowing).isFalse()
       assertThat(controller.get().isFinishing).isFalse()
-      assertThat(widget.legacyBookmarksMigrator.failure.value).isNotNull()
+      assertThat(widget.legacyBookmarksMigrator.failure.value).isNull()
+      widget.onDataSetChanged()
+      assertThat(widget.count).isEqualTo(0)
+      assertThat(app.quranSettings.sawDamagedLegacyBookmarksNotice()).isTrue()
       assertThat(app.quranSettings.haveMigratedLegacyBookmarksToMobileSync()).isFalse()
       assertThat(original.readText()).isEqualTo("unreadable")
     }

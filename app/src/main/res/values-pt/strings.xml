@@ -273,6 +273,16 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="starting_page_label">Início da página</string>
   <string name="undo">Desfazer</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Não foi possível carregar seus marcadores</string>
+  <string name="bookmark_migration_storage_title">Armazenamento insuficiente</string>
+  <string name="bookmark_migration_message">Não foi possível carregar os marcadores, etiquetas e histórico de leitura de antes desta atualização, e eles não serão sincronizados até serem carregados. Seus dados originais continuam neste dispositivo.</string>
+  <string name="bookmark_migration_storage">Libere um pouco de espaço para carregar seus marcadores, etiquetas e histórico de leitura. Seus dados originais continuam neste dispositivo.</string>
+  <string name="bookmark_migration_damaged">Não foi possível ler os marcadores, etiquetas e histórico de leitura de uma versão anterior do app. O arquivo original continua neste dispositivo.</string>
+  <string name="bookmark_migration_on_restart">Tentaremos novamente quando o app for reiniciado.</string>
+  <string name="bookmark_migration_done">Seus marcadores estão de volta</string>
+  <string name="bookmark_migration_still_failing">Ainda não foi possível carregar seus marcadores</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Ainda não há marcadores</string>
   <string name="bookmarks_empty_subtitle">Toque no ícone de marcador para guardar uma página, ou mantenha pressionado um Ayah para marcá-lo.</string>

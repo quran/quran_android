@@ -327,6 +327,16 @@
   </plurals>
   <string name="undo">@string/cancel</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Не удалось загрузить закладки</string>
+  <string name="bookmark_migration_storage_title">Недостаточно места</string>
+  <string name="bookmark_migration_message">Закладки, теги и историю чтения, сохранённые до этого обновления, не удалось загрузить. Они не будут синхронизироваться, пока не загрузятся. Исходные данные по-прежнему на этом устройстве.</string>
+  <string name="bookmark_migration_storage">Освободите немного места, чтобы загрузить закладки, теги и историю чтения. Исходные данные по-прежнему на этом устройстве.</string>
+  <string name="bookmark_migration_damaged">Не удалось прочитать закладки, теги и историю чтения из предыдущей версии приложения. Исходный файл по-прежнему на этом устройстве.</string>
+  <string name="bookmark_migration_on_restart">Мы попробуем ещё раз после перезапуска приложения.</string>
+  <string name="bookmark_migration_done">Закладки снова на месте</string>
+  <string name="bookmark_migration_still_failing">По-прежнему не удалось загрузить закладки</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Пока нет закладок</string>
   <string name="bookmarks_empty_subtitle">Нажмите на значок закладки, чтобы сохранить страницу, или удерживайте аят, чтобы добавить его в закладки.</string>

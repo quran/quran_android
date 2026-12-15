@@ -228,6 +228,16 @@
   <string name="starting_page_label">Inicio de página</string>
   <string name="undo">Deshacer</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">No se pudieron cargar tus favoritos</string>
+  <string name="bookmark_migration_storage_title">Almacenamiento insuficiente</string>
+  <string name="bookmark_migration_message">No se pudieron cargar los favoritos, etiquetas e historial de lectura de antes de esta actualización, y no se sincronizarán hasta que se carguen. Tus datos originales siguen en este dispositivo.</string>
+  <string name="bookmark_migration_storage">Libera algo de espacio para cargar tus favoritos, etiquetas e historial de lectura. Tus datos originales siguen en este dispositivo.</string>
+  <string name="bookmark_migration_damaged">No se pudieron leer los favoritos, etiquetas e historial de lectura de una versión anterior de la app. El archivo original sigue en este dispositivo.</string>
+  <string name="bookmark_migration_on_restart">Lo volveremos a intentar cuando se reinicie la app.</string>
+  <string name="bookmark_migration_done">Tus favoritos están de vuelta</string>
+  <string name="bookmark_migration_still_failing">Aún no se pudieron cargar tus favoritos</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Aún no hay favoritos</string>
   <string name="bookmarks_empty_subtitle">Toca el icono de marcador para guardar una página, o mantén pulsado un versículo para añadirlo a favoritos.</string>

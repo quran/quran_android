@@ -277,6 +277,16 @@
   </plurals>
   <string name="undo">Ångra</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Det gick inte att läsa in dina bokmärken</string>
+  <string name="bookmark_migration_storage_title">Inte tillräckligt med lagringsutrymme</string>
+  <string name="bookmark_migration_message">Bokmärken, taggar och läshistorik från före den här uppdateringen kunde inte läsas in och synkas inte förrän de har lästs in. Dina ursprungliga data finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_storage">Frigör lite utrymme för att läsa in dina bokmärken, taggar och din läshistorik. Dina ursprungliga data finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_damaged">Bokmärken, taggar och läshistorik från en tidigare version av appen kunde inte läsas. Originalfilen finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_on_restart">Vi försöker igen när appen startas om.</string>
+  <string name="bookmark_migration_done">Dina bokmärken är tillbaka</string>
+  <string name="bookmark_migration_still_failing">Det gick fortfarande inte att läsa in dina bokmärken</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Inga bokmärken än</string>
   <string name="bookmarks_empty_subtitle">Tryck på bokmärkesikonen för att spara en sida, eller tryck länge på en ayah för att bokmärka den.</string>

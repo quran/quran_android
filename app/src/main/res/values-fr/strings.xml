@@ -258,6 +258,16 @@
   </plurals>
   <string name="undo">Annuler</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Impossible de charger vos favoris</string>
+  <string name="bookmark_migration_storage_title">Stockage insuffisant</string>
+  <string name="bookmark_migration_message">Les favoris, étiquettes et l’historique de lecture d’avant cette mise à jour n’ont pas pu être chargés et ne seront pas synchronisés tant qu’ils ne le seront pas. Vos données d’origine se trouvent toujours sur cet appareil.</string>
+  <string name="bookmark_migration_storage">Libérez de l’espace pour charger vos favoris, vos étiquettes et votre historique de lecture. Vos données d’origine se trouvent toujours sur cet appareil.</string>
+  <string name="bookmark_migration_damaged">Les favoris, étiquettes et l’historique de lecture d’une version précédente de l’application n’ont pas pu être lus. Le fichier d’origine se trouve toujours sur cet appareil.</string>
+  <string name="bookmark_migration_on_restart">Nous réessaierons au redémarrage de l’application.</string>
+  <string name="bookmark_migration_done">Vos favoris sont de retour</string>
+  <string name="bookmark_migration_still_failing">Toujours impossible de charger vos favoris</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Aucun favori pour le moment</string>
   <string name="bookmarks_empty_subtitle">Appuyez sur l\'icône de signet pour enregistrer une page, ou appuyez longuement sur une aya pour l\'ajouter aux favoris.</string>

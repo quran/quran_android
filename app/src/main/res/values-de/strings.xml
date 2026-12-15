@@ -359,6 +359,16 @@
   <string name="starting_page_label">Anfang der Seite</string>
   <string name="undo">Rückgängig machen</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Lesezeichen konnten nicht geladen werden</string>
+  <string name="bookmark_migration_storage_title">Nicht genügend Speicherplatz</string>
+  <string name="bookmark_migration_message">Lesezeichen, Tags und Leseverlauf von vor diesem Update konnten nicht geladen werden und werden erst synchronisiert, wenn sie geladen sind. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_storage">Geben Sie etwas Speicherplatz frei, um Ihre Lesezeichen, Tags und Ihren Leseverlauf zu laden. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_damaged">Lesezeichen, Tags und Leseverlauf aus einer früheren Version der App konnten nicht gelesen werden. Die ursprüngliche Datei befindet sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_on_restart">Wir versuchen es erneut, wenn die App neu gestartet wird.</string>
+  <string name="bookmark_migration_done">Ihre Lesezeichen sind wieder da</string>
+  <string name="bookmark_migration_still_failing">Lesezeichen konnten weiterhin nicht geladen werden</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Noch keine Lesezeichen</string>
   <string name="bookmarks_empty_subtitle">Tippe auf das Lesezeichen-Symbol, um eine Seite zu speichern, oder halte einen Vers gedrückt, um ihn als Lesezeichen zu markieren.</string>

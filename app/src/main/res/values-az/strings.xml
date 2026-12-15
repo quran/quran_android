@@ -269,6 +269,16 @@
   </plurals>
   <string name="undo">Geri alma</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Əlfəcinlərinizi yükləmək mümkün olmadı</string>
+  <string name="bookmark_migration_storage_title">Kifayət qədər yaddaş yoxdur</string>
+  <string name="bookmark_migration_message">Bu yeniləmədən əvvəlki əlfəcinlər, etiketlər və oxu tarixçəsi yüklənə bilmədi və yüklənənə qədər sinxronlaşdırılmayacaq. Orijinal məlumatlarınız hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_storage">Əlfəcinlərinizi, etiketlərinizi və oxu tarixçənizi yükləmək üçün bir az yer boşaldın. Orijinal məlumatlarınız hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_damaged">Tətbiqin əvvəlki versiyasından qalan əlfəcinlər, etiketlər və oxu tarixçəsi oxuna bilmədi. Orijinal fayl hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_on_restart">Tətbiq yenidən başladıqda yenidən cəhd edəcəyik.</string>
+  <string name="bookmark_migration_done">Əlfəcinləriniz geri qayıtdı</string>
+  <string name="bookmark_migration_still_failing">Əlfəcinlərinizi hələ də yükləmək mümkün olmadı</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Hələ əlfəcin yoxdur</string>
   <string name="bookmarks_empty_subtitle">Səhifəni yadda saxlamaq üçün əlfəcin nişanına toxunun, və ya ayəyə uzun basaraq onu əlfəcinləyin.</string>

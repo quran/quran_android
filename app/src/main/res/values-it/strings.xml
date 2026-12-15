@@ -34,6 +34,16 @@
   <string name="next">Prossimo</string>
   <string name="undo">Undo</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Impossibile caricare i tuoi segnalibri</string>
+  <string name="bookmark_migration_storage_title">Spazio di archiviazione insufficiente</string>
+  <string name="bookmark_migration_message">I segnalibri, i tag e la cronologia di lettura precedenti a questo aggiornamento non sono stati caricati e non verranno sincronizzati finché non lo saranno. I tuoi dati originali sono ancora su questo dispositivo.</string>
+  <string name="bookmark_migration_storage">Libera un po’ di spazio per caricare segnalibri, tag e cronologia di lettura. I tuoi dati originali sono ancora su questo dispositivo.</string>
+  <string name="bookmark_migration_damaged">Non è stato possibile leggere i segnalibri, i tag e la cronologia di lettura di una versione precedente dell’app. Il file originale è ancora su questo dispositivo.</string>
+  <string name="bookmark_migration_on_restart">Riproveremo al riavvio dell’app.</string>
+  <string name="bookmark_migration_done">I tuoi segnalibri sono tornati</string>
+  <string name="bookmark_migration_still_failing">Ancora impossibile caricare i tuoi segnalibri</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Nessun segnalibro ancora</string>
   <string name="bookmarks_empty_subtitle">Tocca l\'icona del segnalibro per salvare una pagina, oppure tieni premuto un ayah per aggiungerlo ai segnalibri.</string>

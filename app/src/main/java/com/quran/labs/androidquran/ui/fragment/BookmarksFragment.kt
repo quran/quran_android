@@ -12,6 +12,8 @@ import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
@@ -96,10 +98,26 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     recyclerView.setItemAnimator(DefaultItemAnimator())
     this.recyclerView = recyclerView
 
-    val reminder = SingleViewAdapter { parent ->
-      inflater.inflate(R.layout.bookmark_migration_pending, parent, false)
+    val migrationNotice = SingleViewAdapter { parent ->
+      ComposeView(parent.context).apply {
+        layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+        setContent {
+          QuranTheme {
+            val failure by legacyBookmarksMigrator.failure.collectAsState()
+            val retrying by legacyBookmarksMigrator.isRetrying.collectAsState()
+            failure?.let {
+              BookmarkMigrationNotice(
+                failure = it,
+                retrying = retrying,
+                onRetry = { (activity as? QuranActivity)?.retryBookmarkMigration(it) },
+                onDismiss = { legacyBookmarksMigrator.dismiss(it) }
+              )
+            }
+          }
+        }
+      }
     }
-    reminder.isShown = legacyBookmarksMigrator.failure.value != null
+    migrationNotice.isShown = legacyBookmarksMigrator.failure.value != null
 
     val oldPageBookmarksAdapter = SingleViewAdapter { parent ->
       ComposeView(parent.context).apply {
@@ -135,7 +153,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     }
     emptyStateAdapter.isShown = false
     this.emptyStateAdapter = emptyStateAdapter
-    recyclerView.setAdapter(ConcatAdapter(reminder, oldPageBookmarksAdapter, bookmarksAdapter, emptyStateAdapter))
+    recyclerView.setAdapter(ConcatAdapter(migrationNotice, oldPageBookmarksAdapter, bookmarksAdapter, emptyStateAdapter))
 
     ViewCompat.setOnApplyWindowInsetsListener(
       recyclerView
@@ -157,8 +175,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         launch {
           legacyBookmarksMigrator.failure.collect { failure ->
-            if (reminder.isShown != (failure != null)) {
-              reminder.isShown = failure != null
+            if (migrationNotice.isShown != (failure != null)) {
+              migrationNotice.isShown = failure != null
               emptyStateAdapter.isShown = failure == null && bookmarksAdapter.itemCount == 0
             }
           }
