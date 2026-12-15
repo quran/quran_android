@@ -2,9 +2,14 @@ package com.quran.labs.feature.autoquran.common
 
 import android.content.Context
 import android.content.res.Configuration
+import android.net.Uri
+import android.os.Bundle
+import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaConstants
 import com.google.common.collect.ImmutableList
 import com.quran.common.search.normalizeNameForSearch
 import com.quran.data.model.audio.Qari
@@ -24,6 +29,7 @@ class BrowsableSurahBuilder @Inject constructor(
   @param:ApplicationContext private val appContext: Context,
   private val pageProvider: PageProvider,
   private val audioExtensionDecider: AudioExtensionDecider,
+  private val downloadedAudioProvider: DownloadedAudioProvider,
   private val qariArtworkProvider: QariArtworkProvider,
   private val recentQariManager: RecentQariManager,
   private val currentQariManager: CurrentQariManager,
@@ -310,6 +316,7 @@ class BrowsableSurahBuilder @Inject constructor(
   /**
    * Make a [MediaItem] representing a sura for a [Qari]
    */
+  @OptIn(UnstableApi::class)
   private fun makeSuraMediaItem(
     qari: Qari,
     sura: Int,
@@ -317,12 +324,15 @@ class BrowsableSurahBuilder @Inject constructor(
     qariName: String = appContext.getString(qari.nameResource)
   ): MediaItem {
     val suraName = getSuraName(appContext, sura, wantPrefix = true, wantTranslation = false)
-    val extension = audioExtensionDecider.audioExtensionForQari(qari)
+    val localFile = downloadedAudioProvider.fileFor(qari, sura)
+    val extension = localFile?.extension ?: audioExtensionDecider.audioExtensionForQari(qari)
     val (baseUrl, mimeType) = if (extension == "opus" && qari.opusUrl != null) {
       qari.opusUrl to MimeTypes.AUDIO_OPUS
     } else {
       qari.url to MimeTypes.AUDIO_MPEG
     }
+    val uri = localFile?.let(Uri::fromFile)
+      ?: Uri.parse(baseUrl + makeThreeDigit(sura) + ".$extension")
     val artworkUri = qariArtworkProvider.suraArtworkUriFor(qari, sura)
 
     return MediaItem.Builder()
@@ -336,6 +346,13 @@ class BrowsableSurahBuilder @Inject constructor(
           .setTrackNumber(sura)
           .setTotalTrackCount(114)
           .setArtist(qariName)
+          .setExtras(Bundle().apply {
+            putLong(
+              MediaConstants.EXTRAS_KEY_DOWNLOAD_STATUS,
+              if (localFile != null) MediaConstants.EXTRAS_VALUE_STATUS_DOWNLOADED
+              else MediaConstants.EXTRAS_VALUE_STATUS_NOT_DOWNLOADED,
+            )
+          })
           .apply {
             if (showQariSubtitle) setSubtitle(qariName)
             setArtworkUri(artworkUri)
@@ -343,7 +360,7 @@ class BrowsableSurahBuilder @Inject constructor(
           .build()
       )
       .setMimeType(mimeType)
-      .setUri(baseUrl + makeThreeDigit(sura) + ".$extension")
+      .setUri(uri)
       .build()
   }
 

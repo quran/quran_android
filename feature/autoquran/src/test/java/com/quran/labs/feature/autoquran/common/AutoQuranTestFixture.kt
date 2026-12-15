@@ -10,16 +10,21 @@ import com.quran.data.source.MushafType
 import com.quran.data.source.PageProvider
 import com.quran.data.source.PageSizeCalculator
 import com.quran.data.source.QuranDataSource
-import com.quran.labs.androidquran.common.audio.model.QariItem
 import com.quran.labs.androidquran.common.audio.repository.CurrentQariManager
-import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
+import com.quran.labs.androidquran.common.audio.util.AudioDecoderCapabilities
 import com.quran.labs.androidquran.common.audio.util.QariUtil
+import com.quran.labs.androidquran.common.audio.util.QuranAudioExtensionDecider
+import java.io.File
 
 internal class AutoQuranTestFixture(context: Context) {
   var onGetQaris: () -> Unit = {}
   var artworkUriRequests = 0
     private set
   var defaultQariId = 1
+  var audioDirectory: File? = null
+  var audioDirectoryRequests = 0
+    private set
+  var supportsOpus = true
   var qaris = listOf(
     android.R.string.copy,
     android.R.string.paste,
@@ -64,16 +69,20 @@ internal class AutoQuranTestFixture(context: Context) {
 
   val recentQariManager = RecentQariManager(context)
   val currentQariManager = CurrentQariManager(context, QariUtil(pageProvider))
+  private val audioExtensionDecider = QuranAudioExtensionDecider(object : AudioDecoderCapabilities {
+    override fun isOpusSupported(): Boolean = supportsOpus
+  })
   val builder = BrowsableSurahBuilder(
     appContext = context,
     pageProvider = pageProvider,
-    audioExtensionDecider = object : AudioExtensionDecider {
-      override fun audioExtensionForQari(qari: Qari): String = "mp3"
-      override fun audioExtensionForQari(qariItem: QariItem): String = throw NotImplementedError()
-      override fun allowedAudioExtensions(qari: Qari): List<String> = throw NotImplementedError()
-      override fun allowedAudioExtensions(qariItem: QariItem): List<String> =
-        throw NotImplementedError()
-    },
+    audioExtensionDecider = audioExtensionDecider,
+    downloadedAudioProvider = DownloadedAudioProvider(
+      audioDirectory = {
+        audioDirectoryRequests++
+        audioDirectory?.absolutePath
+      },
+      audioExtensionDecider = audioExtensionDecider,
+    ),
     qariArtworkProvider = QariArtworkProvider(object : ContextWrapper(context) {
       // Both folder and sura item builders request one artwork URI, which reads its authority.
       override fun getPackageName(): String {
