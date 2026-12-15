@@ -252,6 +252,10 @@
 
   <string name="recent_pages">Muka surat terkini</string>
   <string name="old_page_bookmarks">Penanda halaman lama</string>
+  <string name="old_page_bookmarks_card_title">Penanda halaman anda ada di sini</string>
+  <string name="old_page_bookmarks_card_text">Setiap halaman yang anda tandai kini menjadi ayat pertamanya, dalam %1$s. Untuk menyimpan tempat anda semasa membaca, gunakan penanda bacaan.</string>
+  <string name="old_page_bookmarks_card_open">Buka %1$s</string>
+  <string name="old_page_bookmarks_explanation">Disimpan daripada penanda halaman anda. Setiap halaman kini menjadi ayat pertamanya.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Label</string>

@@ -290,6 +290,10 @@
 
   <string name="recent_pages">Останні сторінки</string>
   <string name="old_page_bookmarks">Старі закладки сторінок</string>
+  <string name="old_page_bookmarks_card_title">Ваші закладки сторінок тут</string>
+  <string name="old_page_bookmarks_card_text">Кожна сторінка, яку ви додали до закладок, тепер представлена своїм першим аятом у колекції «%1$s». Щоб не губити місце під час читання, користуйтеся закладками читання.</string>
+  <string name="old_page_bookmarks_card_open">Відкрити «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Збережено з ваших закладок сторінок. Тепер кожна сторінка представлена своїм першим аятом.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Тег</string>

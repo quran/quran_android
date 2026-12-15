@@ -15,6 +15,7 @@ import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.RecentPage
 import com.quran.data.model.bookmark.Tag
+import com.quran.data.model.collection.OldPageBookmarksCollection
 import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.common.ui.core.HighlightColors
@@ -141,6 +142,23 @@ class BookmarkPresenter @Inject internal constructor(
   }
 
   fun shouldShowInlineTags(): Boolean = !isGroupedByTags
+
+  /** The collection the old page bookmarks card opens, or null when there is no card to show. */
+  fun oldPageBookmarksToExplain(data: BookmarkRawResult): Tag? {
+    if (!quranSettings.shouldShowOldPageBookmarksCard()) return null
+    val tag = data.tagMap.values
+      .firstOrNull { !it.isSystem && OldPageBookmarksCollection.matches(it.name) } ?: return null
+    val hasAyahs = data.rows.any { row ->
+      when (row) {
+        is TagHeader -> row.tag.id == tag.id && row.count > 0
+        is BookmarkItem -> tag.id in row.bookmark.tags
+        else -> false
+      }
+    }
+    return tag.takeIf { hasAyahs }
+  }
+
+  fun dismissOldPageBookmarksCard() = quranSettings.dismissOldPageBookmarksCard()
 
   fun getContextualOperationsForItems(rows: List<QuranRow>): BooleanArray {
     val headers = rows.count { row -> row.isEditableCollectionHeader }

@@ -305,6 +305,10 @@
 
   <string name="recent_pages">Halaman Terakhir</string>
   <string name="old_page_bookmarks">Penanda Halaman Lama</string>
+  <string name="old_page_bookmarks_card_title">Penanda halaman Anda ada di sini</string>
+  <string name="old_page_bookmarks_card_text">Setiap halaman yang Anda tandai kini menjadi ayat pertamanya, di %1$s. Untuk menyimpan posisi Anda saat membaca, gunakan penanda baca.</string>
+  <string name="old_page_bookmarks_card_open">Buka %1$s</string>
+  <string name="old_page_bookmarks_explanation">Disimpan dari penanda halaman Anda. Setiap halaman kini menjadi ayat pertamanya.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Label</string>

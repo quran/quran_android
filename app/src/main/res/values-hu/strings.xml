@@ -294,6 +294,10 @@
   <string name="reading_bookmark_dismiss_education">Elvetés</string>
   <string name="recent_pages">Legutóbbi oldalak</string>
   <string name="old_page_bookmarks">Régi oldal-könyvjelzők</string>
+  <string name="old_page_bookmarks_card_title">Itt vannak az oldal-könyvjelzőid</string>
+  <string name="old_page_bookmarks_card_text">Minden könyvjelzőzött oldal mostantól az első ájájaként szerepel itt: „%1$s”. Hogy olvasás közben megmaradjon a helyed, használj olvasási könyvjelzőket.</string>
+  <string name="old_page_bookmarks_card_open">„%1$s” megnyitása</string>
+  <string name="old_page_bookmarks_explanation">Az oldal-könyvjelzőidből mentve. Minden oldal mostantól az első ájája.</string>
   <string name="tag_blank_tag_error">A címkék neve nem lehet üres!</string>
   <string name="tag_duplicate_tag_error">A címke neve már létezik!</string>
   <string name="audio_updated_title">Korán hangfájlok frissítése</string>

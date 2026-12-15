@@ -275,6 +275,10 @@
 
   <string name="recent_pages">หน้าล่าสุด</string>
   <string name="old_page_bookmarks">บุ๊กมาร์กหน้าเก่า</string>
+  <string name="old_page_bookmarks_card_title">บุ๊กมาร์กหน้าของคุณอยู่ที่นี่</string>
+  <string name="old_page_bookmarks_card_text">ตอนนี้แต่ละหน้าที่คุณคั่นไว้ถูกเก็บเป็นอายะห์แรกของหน้านั้นใน “%1$s” หากต้องการจำตำแหน่งขณะอ่าน ให้ใช้ที่คั่นหน้าการอ่าน</string>
+  <string name="old_page_bookmarks_card_open">เปิด “%1$s”</string>
+  <string name="old_page_bookmarks_explanation">บันทึกจากบุ๊กมาร์กหน้าของคุณ ตอนนี้แต่ละหน้าคืออายะห์แรกของหน้านั้น</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">ฉลาก</string>

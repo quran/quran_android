@@ -368,6 +368,10 @@
   <string name="reading_bookmark_dismiss_education">Schließen</string>
   <string name="recent_pages">Neueste Seiten</string>
   <string name="old_page_bookmarks">Alte Seitenlesezeichen</string>
+  <string name="old_page_bookmarks_card_title">Deine Seitenlesezeichen sind hier</string>
+  <string name="old_page_bookmarks_card_text">Jede Seite mit Lesezeichen ist jetzt als ihr erster Vers in „%1$s“ gespeichert. Um beim Lesen deine Stelle zu behalten, nutze die verschiebbaren Lesezeichen.</string>
+  <string name="old_page_bookmarks_card_open">„%1$s“ öffnen</string>
+  <string name="old_page_bookmarks_explanation">Aus deinen Seitenlesezeichen übernommen. Jede Seite ist jetzt ihr erster Vers.</string>
   <string name="tag_blank_tag_error">Tag-Namen dürfen nicht leer sein!</string>
   <string name="tag_duplicate_tag_error">Der Tag-Name existiert bereits!</string>
   <string name="audio_updated_title">Quran Audio Dateien Update</string>

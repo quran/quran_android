@@ -298,6 +298,10 @@
 
   <string name="recent_pages">Nedavno otvarane stranice</string>
   <string name="old_page_bookmarks">Stare bilješke stranica</string>
+  <string name="old_page_bookmarks_card_title">Vaše bilješke stranica su ovdje</string>
+  <string name="old_page_bookmarks_card_text">Svaka stranica koju ste zabilježili sada je njen prvi ajet, u kolekciji „%1$s“. Da sačuvate mjesto dok čitate, koristite čitalačke oznake.</string>
+  <string name="old_page_bookmarks_card_open">Otvori „%1$s“</string>
+  <string name="old_page_bookmarks_explanation">Sačuvano iz vaših bilješki stranica. Svaka stranica je sada njen prvi ajet.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Oznaka</string>

@@ -271,6 +271,10 @@
   <string name="reading_bookmark_dismiss_education">داخستن</string>
   <string name="recent_pages">پەڕەکانی ئەم دواییە</string>
   <string name="old_page_bookmarks">نیشانەکانی پەڕەی کۆن</string>
+  <string name="old_page_bookmarks_card_title">نیشانەکانی پەڕەکانت لێرەن</string>
+  <string name="old_page_bookmarks_card_text">هەر پەڕەیەک کە نیشانەت کردبوو، ئێستا یەکەم ئایەتی ئەو پەڕەیەیە، لە «%1$s». بۆ پاراستنی شوێنەکەت لە کاتی خوێندنەوەدا، نیشانەکانی خوێندنەوە بەکاربهێنە.</string>
+  <string name="old_page_bookmarks_card_open">کردنەوەی «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">لە نیشانەکانی پەڕەکانتەوە هەڵگیراون. هەر پەڕەیەک ئێستا یەکەم ئایەتییەتی.</string>
   <string name="tag_blank_tag_error">ناتوانرێت ناوی تاگ بەتاڵ بێت!</string>
   <string name="tag_duplicate_tag_error">ناوی تاگ پێشتر بوونی هەیە!</string>
   <string name="audio_updated_title">بەڕۆژکردنەوەی فایلەکانی دەنگی قورئان</string>

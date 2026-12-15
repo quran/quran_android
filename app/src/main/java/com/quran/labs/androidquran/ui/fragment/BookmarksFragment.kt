@@ -10,7 +10,11 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -26,6 +30,8 @@ import com.google.android.material.snackbar.Snackbar
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
 import com.quran.data.dao.BookmarkSortOrder
+import com.quran.data.model.bookmark.Tag
+import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
 import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
@@ -49,6 +55,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private var recyclerView: RecyclerView? = null
   private var bookmarksAdapter: QuranListAdapter? = null
   private var emptyStateAdapter: SingleViewAdapter? = null
+  private var oldPageBookmarksAdapter: SingleViewAdapter? = null
+  private var oldPageBookmarks: Tag? = null
 
   @Inject
   lateinit var bookmarkPresenter: BookmarkPresenter
@@ -93,6 +101,23 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     }
     reminder.isShown = legacyBookmarksMigrator.failure.value != null
 
+    val oldPageBookmarksAdapter = SingleViewAdapter { parent ->
+      ComposeView(parent.context).apply {
+        layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+        setContent {
+          QuranTheme {
+            OldPageBookmarksCard(
+              onOpen = ::openOldPageBookmarks,
+              onDismiss = ::dismissOldPageBookmarksCard,
+              modifier = Modifier.padding(12.dp)
+            )
+          }
+        }
+      }
+    }
+    oldPageBookmarksAdapter.isShown = false
+    this.oldPageBookmarksAdapter = oldPageBookmarksAdapter
+
     val bookmarksAdapter =
       QuranListAdapter(context, recyclerView, emptyArray(), true)
     bookmarksAdapter.setQuranTouchListener(this)
@@ -110,7 +135,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     }
     emptyStateAdapter.isShown = false
     this.emptyStateAdapter = emptyStateAdapter
-    recyclerView.setAdapter(ConcatAdapter(reminder, bookmarksAdapter, emptyStateAdapter))
+    recyclerView.setAdapter(ConcatAdapter(reminder, oldPageBookmarksAdapter, bookmarksAdapter, emptyStateAdapter))
 
     ViewCompat.setOnApplyWindowInsetsListener(
       recyclerView
@@ -168,6 +193,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     recyclerView = null
     bookmarksAdapter = null
     emptyStateAdapter = null
+    oldPageBookmarksAdapter = null
     super.onDestroyView()
   }
 
@@ -263,6 +289,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       if (bookmarksContextualModePresenter.isInActionMode()) {
         bookmarksContextualModePresenter.finishActionMode()
       }
+      oldPageBookmarks = bookmarkPresenter.oldPageBookmarksToExplain(rawItems)
+      oldPageBookmarksAdapter?.isShown = oldPageBookmarks != null
       bookmarksAdapter.setShowTags(bookmarkPresenter.shouldShowInlineTags())
       bookmarksAdapter.setShowDate(bookmarkPresenter.isDateShowing)
       bookmarksAdapter.setElements(
@@ -272,6 +300,20 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
 
       emptyStateAdapter?.isShown = items.rows.isEmpty() && legacyBookmarksMigrator.failure.value == null
     }
+  }
+
+  private fun openOldPageBookmarks() {
+    val tag = oldPageBookmarks ?: return
+    dismissOldPageBookmarksCard()
+    val context = requireContext()
+    val name = CollectionNames.displayName(context, tag)
+    startActivity(BookmarkListActivity.collectionIntent(context, tag.id, name))
+  }
+
+  private fun dismissOldPageBookmarksCard() {
+    bookmarkPresenter.dismissOldPageBookmarksCard()
+    oldPageBookmarks = null
+    oldPageBookmarksAdapter?.isShown = false
   }
 
   override fun onClick(row: QuranRow, position: Int) {

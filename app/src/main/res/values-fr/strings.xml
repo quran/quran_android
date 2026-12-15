@@ -283,6 +283,10 @@
   <string name="starting_page_label">Début de la page</string>
   <string name="recent_pages">Pages récente</string>
   <string name="old_page_bookmarks">Anciens favoris de pages</string>
+  <string name="old_page_bookmarks_card_title">Vos favoris de pages sont ici</string>
+  <string name="old_page_bookmarks_card_text">Chaque page ajoutée aux favoris correspond désormais à sa première aya, dans «&#160;%1$s&#160;». Pour garder votre place pendant la lecture, utilisez les signets de lecture.</string>
+  <string name="old_page_bookmarks_card_open">Ouvrir «&#160;%1$s&#160;»</string>
+  <string name="old_page_bookmarks_explanation">Enregistrées depuis vos favoris de pages. Chaque page correspond désormais à sa première aya.</string>
   <string name="tag_blank_tag_error">Le nom du tag ne peux pas être vide</string>
   <string name="tag_duplicate_tag_error">Le nom du tag existe déjà!</string>
   <string name="audio_updated_title">Mise à jour des fichiers audio du Coran</string>

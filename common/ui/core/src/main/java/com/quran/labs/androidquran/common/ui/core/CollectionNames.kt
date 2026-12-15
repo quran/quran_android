@@ -30,7 +30,7 @@ object CollectionNames {
   @StringRes
   private fun localizedNameResource(name: String, isDefault: Boolean): Int? = when {
     isDefault -> R.string.default_collection
-    name.trim().equals(OldPageBookmarksCollection.NAME, ignoreCase = true) -> R.string.old_page_bookmarks
+    OldPageBookmarksCollection.matches(name) -> R.string.old_page_bookmarks
     else -> null
   }
 }

@@ -97,6 +97,7 @@ object Constants {
   const val PREF_MOBILE_SYNC_LEGACY_BOOKMARKS_MIGRATED = "mobileSyncLegacyBookmarksMigrated"
   const val PREF_HAS_SEEN_MOVABLE_BOOKMARK_EDUCATION = "hasSeenMovableBookmarkEducation"
   const val PREF_LAST_SEEN_ANNOUNCEMENT = "lastSeenAnnouncement"
+  const val PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD = "showOldPageBookmarksCard"
 
   // Themes
   const val THEME_LIGHT = "light"

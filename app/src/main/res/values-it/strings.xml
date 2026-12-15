@@ -129,6 +129,10 @@
   </plurals>
   <string name="recent_pages">Pagine recenti</string>
   <string name="old_page_bookmarks">Vecchi segnalibri di pagina</string>
+  <string name="old_page_bookmarks_card_title">I tuoi segnalibri di pagina sono qui</string>
+  <string name="old_page_bookmarks_card_text">Ogni pagina che avevi aggiunto ai segnalibri ora corrisponde al suo primo ayah, in «%1$s». Per tenere il segno durante la lettura, usa i segnalibri di lettura.</string>
+  <string name="old_page_bookmarks_card_open">Apri «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Salvati dai tuoi segnalibri di pagina. Ogni pagina ora corrisponde al suo primo ayah.</string>
   <string name="tag_blank_tag_error">I nomi dei tag non possono essere vuoti!</string>
   <string name="tag_duplicate_tag_error">Il nome del tag esiste già!</string>
   <string name="bookmarks_list_empty">Nessun segnalibro</string>

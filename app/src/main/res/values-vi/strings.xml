@@ -311,6 +311,10 @@
 
   <string name="recent_pages">Vừa Đọc</string>
   <string name="old_page_bookmarks">Đánh dấu trang cũ</string>
+  <string name="old_page_bookmarks_card_title">Các trang bạn đã đánh dấu ở đây</string>
+  <string name="old_page_bookmarks_card_text">Mỗi trang bạn đã đánh dấu giờ là Ayah đầu tiên của trang đó, trong “%1$s”. Để giữ vị trí khi đọc, hãy dùng dấu trang đọc.</string>
+  <string name="old_page_bookmarks_card_open">Mở “%1$s”</string>
+  <string name="old_page_bookmarks_explanation">Được lưu từ các trang bạn đã đánh dấu. Mỗi trang giờ là Ayah đầu tiên của trang đó.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Thẻ</string>

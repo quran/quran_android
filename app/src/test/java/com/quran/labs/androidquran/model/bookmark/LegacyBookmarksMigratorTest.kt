@@ -92,6 +92,32 @@ class LegacyBookmarksMigratorTest {
   }
 
   @Test
+  fun `only migrated page bookmarks offer the old page bookmarks card`() = runTest {
+    dataSource.snapshot = snapshotWithBookmark()
+    assertThat(migrator.migrateIfNeeded()).isTrue()
+    assertThat(quranSettings.shouldShowOldPageBookmarksCard()).isFalse()
+  }
+
+  @Test
+  fun `a replayed migration does not bring back a dismissed old page bookmarks card`() = runTest {
+    dataSource.snapshot = snapshotWithPageBookmark()
+    importer.exception = IllegalStateException("interrupted")
+    assertThat(migrator.migrateIfNeeded()).isFalse()
+    assertThat(quranSettings.shouldShowOldPageBookmarksCard()).isFalse()
+
+    importer.exception = null
+    assertThat(newMigrator().migrateIfNeeded()).isTrue()
+    assertThat(quranSettings.shouldShowOldPageBookmarksCard()).isTrue()
+
+    quranSettings.dismissOldPageBookmarksCard()
+    resetMigrationFlag()
+    QuranDatabase(driver).key_value_storeQueries.removeValue("android.legacyBookmarksMigration")
+    assertThat(newMigrator().migrateIfNeeded()).isTrue()
+    assertThat(importer.importCount).isEqualTo(3)
+    assertThat(quranSettings.shouldShowOldPageBookmarksCard()).isFalse()
+  }
+
+  @Test
   fun `destination remembers a completed migration after restore`() = runTest {
     dataSource.snapshot = snapshotWithBookmark()
     assertThat(migrator.migrateIfNeeded()).isTrue()
@@ -254,6 +280,11 @@ class LegacyBookmarksMigratorTest {
       bookmarks = listOf(Bookmark(legacyBookmarkId(1L), 2, 255, page = 50, timestamp = 1000L)),
       recentPages = emptyList()
     )
+  }
+
+  private fun snapshotWithPageBookmark(): LegacyBookmarksSnapshot {
+    return snapshotWithBookmark()
+      .copy(bookmarks = listOf(Bookmark(legacyBookmarkId(1L), null, null, page = 50, timestamp = 1000L)))
   }
 
   private fun legacyBookmarkId(id: Long): String = id.toString()
