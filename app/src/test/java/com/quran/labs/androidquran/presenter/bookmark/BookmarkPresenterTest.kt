@@ -739,6 +739,42 @@ class BookmarkPresenterTest {
   }
 
   @Test
+  fun `old page bookmarks are explained until dismissed, however the list is grouped`() {
+    fakeBookmarksDao.setTags(TAGS + OLD_PAGE_BOOKMARKS)
+    fakeBookmarksDao.setBookmarks(listOf(AYAH_BOOKMARKS[0].copy(tags = listOf(OLD_PAGE_BOOKMARKS.id))))
+    val presenter = makeBookmarkPresenter()
+    presenter.toggleCollectionCollapsed(OLD_PAGE_BOOKMARKS.id)
+    val results = listOf(false, true).map { grouped ->
+      getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_DATE_ADDED, grouped)
+    }
+
+    // the collection can also come from another device
+    assertThat(results.map(presenter::oldPageBookmarksToExplain)).containsExactly(null, null)
+
+    quranSettings.offerOldPageBookmarksCard()
+    assertThat(results.map(presenter::oldPageBookmarksToExplain))
+      .containsExactly(OLD_PAGE_BOOKMARKS, OLD_PAGE_BOOKMARKS)
+
+    presenter.dismissOldPageBookmarksCard()
+    assertThat(results.map(presenter::oldPageBookmarksToExplain)).containsExactly(null, null)
+  }
+
+  @Test
+  fun `an empty or missing old page bookmarks collection is not explained`() {
+    quranSettings.offerOldPageBookmarksCard()
+    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
+    val presenter = makeBookmarkPresenter()
+
+    for (tags in listOf(TAGS, TAGS + OLD_PAGE_BOOKMARKS)) {
+      fakeBookmarksDao.setTags(tags)
+      for (grouped in listOf(false, true)) {
+        val result = getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_DATE_ADDED, grouped)
+        assertThat(presenter.oldPageBookmarksToExplain(result)).isNull()
+      }
+    }
+  }
+
+  @Test
   fun `group by tags toggles setting`() {
     quranSettings.bookmarksGroupedByTags = true
     val presenter = makeBookmarkPresenter()
@@ -872,6 +908,7 @@ class BookmarkPresenterTest {
       Tag("tag-1", "Review"),
       Tag("tag-2", "Important")
     )
+    private val OLD_PAGE_BOOKMARKS = Tag("tag-3", "Old Page Bookmarks")
     private val AYAH_BOOKMARKS = listOf(
       Bookmark("bookmark-42", 46, 1, 502, 200, listOf("tag-1", "tag-2")),
       Bookmark("bookmark-2", 2, 4, 2, 100)

@@ -287,6 +287,10 @@
 
   <string name="recent_pages">Senaste sidorna</string>
   <string name="old_page_bookmarks">Gamla sidbokmärken</string>
+  <string name="old_page_bookmarks_card_title">Dina sidbokmärken finns här</string>
+  <string name="old_page_bookmarks_card_text">Varje sida du har bokmärkt är nu sidans första ayah, i ”%1$s”. Använd läsbokmärken för att hålla reda på var du är när du läser.</string>
+  <string name="old_page_bookmarks_card_open">Öppna ”%1$s”</string>
+  <string name="old_page_bookmarks_explanation">Sparade från dina sidbokmärken. Varje sida är nu sidans första ayah.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Tag</string>

@@ -241,6 +241,10 @@
 
   <string name="recent_pages">يېقىنقى بەتلەر</string>
   <string name="old_page_bookmarks">كونا بەت خەتكۈچلىرى</string>
+  <string name="old_page_bookmarks_card_title">بەت خەتكۈچلىرىڭىز بۇ يەردە</string>
+  <string name="old_page_bookmarks_card_text">خەتكۈچلىگەن ھەر بىر بەت ئەمدى «%1$s» ئىچىدە شۇ بەتنىڭ تۇنجى ئايىتى بولۇپ تۇرىدۇ. ئوقۇۋاتقاندا ئورنىڭىزنى ساقلاش ئۈچۈن ئوقۇش خەتكۈچلىرىنى ئىشلىتىڭ.</string>
+  <string name="old_page_bookmarks_card_open">«%1$s»نى ئېچىش</string>
+  <string name="old_page_bookmarks_explanation">بەت خەتكۈچلىرىڭىزدىن ساقلانغان. ھەر بىر بەت ئەمدى ئۇنىڭ تۇنجى ئايىتى بولدى.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">بەلگە</string>

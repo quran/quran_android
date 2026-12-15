@@ -405,6 +405,23 @@ public class QuranSettings implements PageThemeSettings {
         .apply();
   }
 
+  public boolean shouldShowOldPageBookmarksCard() {
+    return perInstallationPrefs.getBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, false);
+  }
+
+  /** Does nothing once the card has been dismissed, since a migration can be replayed. */
+  public void offerOldPageBookmarksCard() {
+    if (!perInstallationPrefs.contains(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD)) {
+      perInstallationPrefs.edit()
+          .putBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, true).apply();
+    }
+  }
+
+  public void dismissOldPageBookmarksCard() {
+    perInstallationPrefs.edit()
+        .putBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, false).apply();
+  }
+
   public boolean didPresentSdcardPermissionsDialog() {
     return perInstallationPrefs.getBoolean(Constants.PREF_DID_PRESENT_PERMISSIONS_DIALOG, false);
   }

@@ -390,6 +390,10 @@
 
   <string name="recent_pages">Recente pagina\'s</string>
   <string name="old_page_bookmarks">Oude paginabladwijzers</string>
+  <string name="old_page_bookmarks_card_title">Je paginabladwijzers staan hier</string>
+  <string name="old_page_bookmarks_card_text">Elke pagina met een bladwijzer is nu de eerste ayah van die pagina, in ‘%1$s’. Gebruik leesbladwijzers om tijdens het lezen je plek te bewaren.</string>
+  <string name="old_page_bookmarks_card_open">‘%1$s’ openen</string>
+  <string name="old_page_bookmarks_explanation">Overgenomen uit je paginabladwijzers. Elke pagina is nu de eerste ayah ervan.</string>
   <plurals name="plural_recent_pages" translatable="false">
     <item quantity="one">@string/menu_jump_last_page</item>
     <item quantity="other">@string/recent_pages</item>

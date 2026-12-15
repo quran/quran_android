@@ -253,6 +253,10 @@
 
   <string name="recent_pages">آخر المتصفحات</string>
   <string name="old_page_bookmarks">مرجعيات الصفحات القديمة</string>
+  <string name="old_page_bookmarks_card_title">مرجعيات صفحاتك هنا</string>
+  <string name="old_page_bookmarks_card_text">كل صفحة أضفتها إلى المرجعيات أصبحت الآن أول آية فيها، ضمن «%1$s». لتحتفظ بموضعك أثناء القراءة، استخدم علامات موضع القراءة.</string>
+  <string name="old_page_bookmarks_card_open">فتح %1$s</string>
+  <string name="old_page_bookmarks_explanation">حُفظت من مرجعيات صفحاتك. أصبحت كل صفحة الآن أول آية فيها.</string>
 
   <plurals name="bookmark_tag_deleted">
     <item quantity="zero">لم يتم حذف عناصر</item>

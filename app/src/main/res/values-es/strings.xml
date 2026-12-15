@@ -237,6 +237,10 @@
   <string name="reading_bookmark_dismiss_education">Descartar</string>
   <string name="recent_pages">Páginas recientes</string>
   <string name="old_page_bookmarks">Marcadores de páginas antiguos</string>
+  <string name="old_page_bookmarks_card_title">Tus marcadores de páginas están aquí</string>
+  <string name="old_page_bookmarks_card_text">Cada página que marcaste es ahora su primer versículo, en «%1$s». Para no perder tu lugar mientras lees, usa los marcadores de lectura.</string>
+  <string name="old_page_bookmarks_card_open">Abrir «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Guardado a partir de tus marcadores de páginas. Cada página es ahora su primer versículo.</string>
   <string name="tag_blank_tag_error">Los nombres de las etiquetas no pueden estar en blanco.</string>
   <string name="tag_duplicate_tag_error">El nombre de la etiqueta ya existe.</string>
   <string name="audio_updated_title">Actualización de los archivos de audio del Corán</string>

@@ -320,6 +320,10 @@
 
   <string name="recent_pages">Soʻnggi sahifalar</string>
   <string name="old_page_bookmarks">Eski sahifa xatchoʻplari</string>
+  <string name="old_page_bookmarks_card_title">Sahifa xatchoʻplaringiz shu yerda</string>
+  <string name="old_page_bookmarks_card_text">Xatchoʻp qoʻygan har bir sahifangiz endi “%1$s” ichida oʻsha sahifaning birinchi oyati sifatida turibdi. Oʻqish paytida joyingizni saqlash uchun oʻqish xatchoʻplaridan foydalaning.</string>
+  <string name="old_page_bookmarks_card_open">“%1$s”ni ochish</string>
+  <string name="old_page_bookmarks_explanation">Sahifa xatchoʻplaringizdan saqlangan. Endi har bir sahifa uning birinchi oyatiga aylandi.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Teg</string>

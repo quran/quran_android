@@ -114,5 +114,8 @@ class LegacyBookmarksMigrator @Inject constructor(
       currentCoroutineContext().ensureActive()
       mobileSyncImporter.importData(data, deleteExisting = false, trackHistory = true)
     }
+    if (snapshot.bookmarks.any { it.isPageBookmark() }) {
+      quranSettings.offerOldPageBookmarksCard()
+    }
   }
 }

@@ -12,6 +12,10 @@
   <string name="menu_jump_last_page">آخرین صفحه</string>
   <string name="recent_pages">آخرین صفحات</string>
   <string name="old_page_bookmarks">نشانک‌های قدیمی صفحات</string>
+  <string name="old_page_bookmarks_card_title">نشانک‌های صفحات شما اینجا هستند</string>
+  <string name="old_page_bookmarks_card_text">هر صفحه‌ای که نشانک‌گذاری کرده بودید، اکنون به‌صورت نخستین آیه آن در «%1$s» است. برای حفظ جای خود هنگام مطالعه، از نشانک‌های مطالعه استفاده کنید.</string>
+  <string name="old_page_bookmarks_card_open">باز کردن «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">از نشانک‌های صفحات شما ذخیره شده است. هر صفحه اکنون نخستین آیه آن است.</string>
   <string name="menu_bookmarks">نشانک‌ها</string>
   <string name="menu_bookmarks_page">نشانک‌های صفحه</string>
   <string name="menu_sort">مرتب‌سازی</string>

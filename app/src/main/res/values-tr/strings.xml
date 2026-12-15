@@ -279,6 +279,10 @@
 
   <string name="recent_pages">Son sayfalar</string>
   <string name="old_page_bookmarks">Eski sayfa işaretleri</string>
+  <string name="old_page_bookmarks_card_title">Sayfa işaretleriniz burada</string>
+  <string name="old_page_bookmarks_card_text">İşaretlediğiniz her sayfa artık “%1$s” içinde o sayfanın ilk âyeti olarak duruyor. Okurken yerinizi korumak için okuma işaretlerini kullanın.</string>
+  <string name="old_page_bookmarks_card_open">“%1$s” koleksiyonunu aç</string>
+  <string name="old_page_bookmarks_explanation">Sayfa işaretlerinizden kaydedildi. Her sayfa artık o sayfanın ilk âyeti.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Etiket</string>
