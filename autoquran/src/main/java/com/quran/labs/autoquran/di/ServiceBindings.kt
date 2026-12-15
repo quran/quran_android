@@ -8,6 +8,7 @@ import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
 import com.quran.labs.androidquran.common.audio.util.MediaCodecAudioDecoderCapabilities
 import com.quran.labs.androidquran.common.audio.util.QuranAudioExtensionDecider
 import com.quran.labs.androidquran.pages.common.madani.MadaniPageProvider
+import com.quran.labs.feature.autoquran.common.DownloadedAudioProvider
 import com.quran.mobile.di.qualifier.ApplicationContext
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -35,4 +36,11 @@ class ServiceBindings(private val appContext: Context) {
   fun provideAudioDecoderCapabilities(
     mediaCodecAudioDecoderCapabilities: MediaCodecAudioDecoderCapabilities
   ): AudioDecoderCapabilities = mediaCodecAudioDecoderCapabilities
+
+  @Provides
+  fun provideDownloadedAudioProvider(audioExtensionDecider: AudioExtensionDecider): DownloadedAudioProvider {
+    // This Automotive APK has no download directory configured. The phone app supplies
+    // its configured audio directory through its own binding.
+    return DownloadedAudioProvider(audioDirectory = { null }, audioExtensionDecider)
+  }
 }
