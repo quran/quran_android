@@ -262,6 +262,16 @@
   <string name="starting_page_label">سەرەتای لاپەڕە</string>
   <string name="undo">پاشگەزبەوە</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">نەتوانرا نیشانەکانت بار بکرێن</string>
+  <string name="bookmark_migration_storage_title">شوێنی پاشەکەوتکردن بەس نییە</string>
+  <string name="bookmark_migration_message">نیشانەکان، تاگەکان و مێژووی خوێندنەوەی پێش ئەم نوێکردنەوەیە بار نەکران و تا بار نەکرێن هاوکات ناکرێن. داتا ڕەسەنەکانت هێشتا لەسەر ئەم ئامێرەن.</string>
+  <string name="bookmark_migration_storage">هەندێک شوێن بەتاڵ بکەرەوە بۆ بارکردنی نیشانەکان، تاگەکان و مێژووی خوێندنەوە. داتا ڕەسەنەکانت هێشتا لەسەر ئەم ئامێرەن.</string>
+  <string name="bookmark_migration_damaged">نیشانەکان، تاگەکان و مێژووی خوێندنەوەی وەشانێکی پێشووی ئەپەکە نەخوێنرانەوە. فایلە ڕەسەنەکە هێشتا لەسەر ئەم ئامێرەیە.</string>
+  <string name="bookmark_migration_on_restart">کاتێک ئەپەکە دووبارە دەستپێدەکاتەوە، دووبارە هەوڵ دەدەینەوە.</string>
+  <string name="bookmark_migration_done">نیشانەکانت گەڕانەوە</string>
+  <string name="bookmark_migration_still_failing">هێشتا نەتوانرا نیشانەکانت بار بکرێن</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">هێشتا هیچ نیشانەیەک نییە</string>
   <string name="bookmarks_empty_subtitle">دەستنیشانی وێنۆچکەی نیشانە بکە بۆ هەڵگرتنی پەڕەیەک، یان دەست بگرە سەر ئایەتێک بۆ نیشانەکردنی.</string>

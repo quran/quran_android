@@ -240,6 +240,16 @@
   <string name="sdcard_error">کارت حافظه یافت نشد. آن را دوباره در دستگاه قرار داده و بار دیگر امتحان نمایید.</string>
   <string name="undo">واگرد</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">نمایش نشانک‌ها ممکن نشد</string>
+  <string name="bookmark_migration_storage_title">فضای ذخیره‌سازی کافی نیست</string>
+  <string name="bookmark_migration_message">نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندنِ پیش از این به‌روزرسانی نمایش داده نشدند و تا زمانی که نمایش داده نشوند همگام‌سازی نخواهند شد. داده‌های اصلی شما همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_storage">برای نمایش نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندن، مقداری فضا آزاد کنید. داده‌های اصلی شما همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_damaged">نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندنِ نسخهٔ قبلی برنامه خوانده نشدند. فایل اصلی همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_on_restart">پس از راه‌اندازی دوبارهٔ برنامه دوباره تلاش می‌کنیم.</string>
+  <string name="bookmark_migration_done">نشانک‌های شما برگشتند</string>
+  <string name="bookmark_migration_still_failing">نمایش نشانک‌ها همچنان ممکن نشد</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">هنوز نشانکی وجود ندارد</string>
   <string name="bookmarks_empty_subtitle">برای ذخیره صفحه روی نماد نشانک ضربه بزنید، یا برای نشانک‌گذاری یک آیه، روی آن فشار طولانی دهید.</string>

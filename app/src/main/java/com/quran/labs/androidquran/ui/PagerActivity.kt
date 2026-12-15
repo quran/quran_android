@@ -419,7 +419,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     var page = -1
     isActionBarHidden = true
     if (savedInstanceState != null) {
-      // Android can restore the reader without starting the launcher or home activity.
+      // a restored reader skips QuranDataActivity
       lifecycleScope.launch { legacyBookmarksMigrator.migrateIfNeeded() }
       Timber.d("non-null saved instance state!")
       page = savedInstanceState.getInt(LAST_READ_PAGE, -1)

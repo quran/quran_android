@@ -242,6 +242,16 @@
   </plurals>
   <string name="undo">Batalkan</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Tidak dapat memuatkan penanda anda</string>
+  <string name="bookmark_migration_storage_title">Storan tidak mencukupi</string>
+  <string name="bookmark_migration_message">Penanda, tag dan sejarah bacaan dari sebelum kemas kini ini tidak dapat dimuatkan dan tidak akan disegerakkan sehingga ia dimuatkan. Data asal anda masih ada pada peranti ini.</string>
+  <string name="bookmark_migration_storage">Kosongkan sedikit ruang untuk memuatkan penanda, tag dan sejarah bacaan anda. Data asal anda masih ada pada peranti ini.</string>
+  <string name="bookmark_migration_damaged">Penanda, tag dan sejarah bacaan daripada versi aplikasi yang lebih awal tidak dapat dibaca. Fail asal masih ada pada peranti ini.</string>
+  <string name="bookmark_migration_on_restart">Kami akan cuba lagi apabila aplikasi dimulakan semula.</string>
+  <string name="bookmark_migration_done">Penanda anda sudah kembali</string>
+  <string name="bookmark_migration_still_failing">Masih tidak dapat memuatkan penanda anda</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Belum ada penanda</string>
   <string name="bookmarks_empty_subtitle">Ketik ikon penanda untuk menyimpan halaman, atau tekan lama pada ayat untuk menandakannya.</string>

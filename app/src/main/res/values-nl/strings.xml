@@ -380,6 +380,16 @@
   </plurals>
   <string name="undo">Ongedaan maken</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Kan je bladwijzers niet laden</string>
+  <string name="bookmark_migration_storage_title">Onvoldoende opslagruimte</string>
+  <string name="bookmark_migration_message">Bladwijzers, tags en leesgeschiedenis van vóór deze update konden niet worden geladen en worden pas gesynchroniseerd als dat lukt. Je oorspronkelijke gegevens staan nog op dit apparaat.</string>
+  <string name="bookmark_migration_storage">Maak wat ruimte vrij om je bladwijzers, tags en leesgeschiedenis te laden. Je oorspronkelijke gegevens staan nog op dit apparaat.</string>
+  <string name="bookmark_migration_damaged">Bladwijzers, tags en leesgeschiedenis uit een eerdere versie van de app konden niet worden gelezen. Het oorspronkelijke bestand staat nog op dit apparaat.</string>
+  <string name="bookmark_migration_on_restart">We proberen het opnieuw wanneer de app opnieuw wordt gestart.</string>
+  <string name="bookmark_migration_done">Je bladwijzers zijn terug</string>
+  <string name="bookmark_migration_still_failing">Kan je bladwijzers nog steeds niet laden</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Nog geen bladwijzers</string>
   <string name="bookmarks_empty_subtitle">Tik op het bladwijzerpictogram om een pagina op te slaan, of houd een ayah ingedrukt om deze als bladwijzer te markeren.</string>

@@ -231,6 +231,16 @@
   </plurals>
   <string name="undo">يېنىۋال</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">خەتكۈچلىرىڭىزنى يۈكلىگىلى بولمىدى</string>
+  <string name="bookmark_migration_storage_title">ساقلاش بوشلۇقى يېتەرلىك ئەمەس</string>
+  <string name="bookmark_migration_message">بۇ يېڭىلاشتىن ئىلگىرىكى خەتكۈچ، بەلگە ۋە ئوقۇش خاتىرىسىنى يۈكلىگىلى بولمىدى، ئۇلار يۈكلەنمىگۈچە قەدەمداشلانمايدۇ. ئەسلى سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_storage">خەتكۈچ، بەلگە ۋە ئوقۇش خاتىرىسىنى يۈكلەش ئۈچۈن ئازراق بوشلۇق بىكارلاڭ. ئەسلى سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_damaged">ئەپنىڭ ئىلگىرىكى نەشرىدىكى خەتكۈچ، بەلگە ۋە ئوقۇش خاتىرىسىنى ئوقۇغىلى بولمىدى. ئەسلى ھۆججەت يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_on_restart">ئەپ قايتا قوزغالغاندا قايتا سىنايمىز.</string>
+  <string name="bookmark_migration_done">خەتكۈچلىرىڭىز قايتىپ كەلدى</string>
+  <string name="bookmark_migration_still_failing">خەتكۈچلىرىڭىزنى يەنىلا يۈكلىگىلى بولمىدى</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">تېخى خەتكۈچ يوق</string>
   <string name="bookmarks_empty_subtitle">بەتنى ساقلاش ئۈچۈن خەتكۈچ سىنبەلگىسىنى چېكىڭ ياكى ئايەتنى خەتكۈچلەش ئۈچۈن ئۇنى بېسىپ تۇرۇڭ.</string>

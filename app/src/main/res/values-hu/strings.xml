@@ -285,6 +285,16 @@
   <string name="starting_page_label">Az oldal eleje</string>
   <string name="undo">Undo</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Nem sikerült betölteni a könyvjelzőidet</string>
+  <string name="bookmark_migration_storage_title">Nincs elég tárhely</string>
+  <string name="bookmark_migration_message">A frissítés előtti könyvjelzőket, címkéket és olvasási előzményeket nem sikerült betölteni, és a betöltésükig nem szinkronizálódnak. Az eredeti adataid továbbra is ezen az eszközön vannak.</string>
+  <string name="bookmark_migration_storage">Szabadíts fel egy kis helyet a könyvjelzők, címkék és olvasási előzmények betöltéséhez. Az eredeti adataid továbbra is ezen az eszközön vannak.</string>
+  <string name="bookmark_migration_damaged">Az alkalmazás egy korábbi verziójából származó könyvjelzőket, címkéket és olvasási előzményeket nem sikerült beolvasni. Az eredeti fájl továbbra is ezen az eszközön van.</string>
+  <string name="bookmark_migration_on_restart">Az alkalmazás újraindulásakor újra megpróbáljuk.</string>
+  <string name="bookmark_migration_done">A könyvjelzőid visszakerültek</string>
+  <string name="bookmark_migration_still_failing">Továbbra sem sikerült betölteni a könyvjelzőidet</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Még nincs könyvjelző</string>
   <string name="bookmarks_empty_subtitle">Koppints a könyvjelző ikonra egy oldal mentéséhez, vagy tartsd lenyomva az áját a könyvjelzőzéshez.</string>

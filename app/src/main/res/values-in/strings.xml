@@ -295,6 +295,16 @@
   </plurals>
   <string name="undo">Batal</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Tidak dapat memuat penanda Anda</string>
+  <string name="bookmark_migration_storage_title">Penyimpanan tidak cukup</string>
+  <string name="bookmark_migration_message">Penanda, label, dan riwayat baca dari sebelum pembaruan ini tidak dapat dimuat dan tidak akan disinkronkan sampai berhasil dimuat. Data asli Anda masih ada di perangkat ini.</string>
+  <string name="bookmark_migration_storage">Kosongkan sedikit ruang untuk memuat penanda, label, dan riwayat baca Anda. Data asli Anda masih ada di perangkat ini.</string>
+  <string name="bookmark_migration_damaged">Penanda, label, dan riwayat baca dari versi aplikasi sebelumnya tidak dapat dibaca. File aslinya masih ada di perangkat ini.</string>
+  <string name="bookmark_migration_on_restart">Kami akan mencoba lagi saat aplikasi dimulai ulang.</string>
+  <string name="bookmark_migration_done">Penanda Anda sudah kembali</string>
+  <string name="bookmark_migration_still_failing">Masih tidak dapat memuat penanda Anda</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Belum ada penanda</string>
   <string name="bookmarks_empty_subtitle">Ketuk ikon penanda untuk menyimpan halaman, atau tekan lama sebuah ayat untuk menandainya.</string>

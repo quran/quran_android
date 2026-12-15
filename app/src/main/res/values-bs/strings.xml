@@ -288,6 +288,16 @@
   </plurals>
   <string name="undo">Poništi</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Nije moguće učitati vaše bilješke</string>
+  <string name="bookmark_migration_storage_title">Nema dovoljno prostora za pohranu</string>
+  <string name="bookmark_migration_message">Bilješke, oznake i historija čitanja od prije ovog ažuriranja nisu se mogli učitati i neće se sinhronizirati dok se ne učitaju. Vaši originalni podaci su i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_storage">Oslobodite malo prostora da biste učitali svoje bilješke, oznake i historiju čitanja. Vaši originalni podaci su i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_damaged">Bilješke, oznake i historija čitanja iz ranije verzije aplikacije nisu se mogli pročitati. Originalna datoteka je i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_on_restart">Pokušat ćemo ponovo kada se aplikacija ponovo pokrene.</string>
+  <string name="bookmark_migration_done">Vaše bilješke su vraćene</string>
+  <string name="bookmark_migration_still_failing">I dalje nije moguće učitati vaše bilješke</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Još nema bilješki</string>
   <string name="bookmarks_empty_subtitle">Dodirnite ikonu bilješke da sačuvate stranicu, ili dugo pritisnite ajet da ga zabilježite.</string>

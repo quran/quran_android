@@ -258,6 +258,16 @@
   <string name="starting_page_label">页首</string>
   <string name="undo">撤销</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">无法加载你的收藏</string>
+  <string name="bookmark_migration_storage_title">存储空间不足</string>
+  <string name="bookmark_migration_message">无法加载此次更新前的收藏、标签和阅读记录，加载完成前不会同步。你的原始数据仍保存在此设备上。</string>
+  <string name="bookmark_migration_storage">请释放一些空间以加载你的收藏、标签和阅读记录。你的原始数据仍保存在此设备上。</string>
+  <string name="bookmark_migration_damaged">无法读取旧版应用中的收藏、标签和阅读记录。原始文件仍保存在此设备上。</string>
+  <string name="bookmark_migration_on_restart">应用重新启动后我们会再试一次。</string>
+  <string name="bookmark_migration_done">你的收藏已恢复</string>
+  <string name="bookmark_migration_still_failing">仍无法加载你的收藏</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">暂无收藏</string>
   <string name="bookmarks_empty_subtitle">点击书签图标可保存页面，或长按经文将其加入收藏。</string>

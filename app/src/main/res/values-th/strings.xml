@@ -265,6 +265,16 @@
   </plurals>
   <string name="undo">แก้</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">ไม่สามารถโหลดที่คั่นหน้าได้</string>
+  <string name="bookmark_migration_storage_title">พื้นที่เก็บข้อมูลไม่พอ</string>
+  <string name="bookmark_migration_message">ไม่สามารถโหลดที่คั่นหน้า แท็ก และประวัติการอ่านจากก่อนการอัปเดตนี้ได้ และจะไม่ซิงค์จนกว่าจะโหลดสำเร็จ ข้อมูลเดิมของคุณยังอยู่ในอุปกรณ์นี้</string>
+  <string name="bookmark_migration_storage">โปรดเพิ่มพื้นที่ว่างเพื่อโหลดที่คั่นหน้า แท็ก และประวัติการอ่าน ข้อมูลเดิมของคุณยังอยู่ในอุปกรณ์นี้</string>
+  <string name="bookmark_migration_damaged">ไม่สามารถอ่านที่คั่นหน้า แท็ก และประวัติการอ่านจากแอปเวอร์ชันก่อนหน้าได้ ไฟล์เดิมยังอยู่ในอุปกรณ์นี้</string>
+  <string name="bookmark_migration_on_restart">เราจะลองอีกครั้งเมื่อแอปเริ่มทำงานใหม่</string>
+  <string name="bookmark_migration_done">ที่คั่นหน้าของคุณกลับมาแล้ว</string>
+  <string name="bookmark_migration_still_failing">ยังไม่สามารถโหลดที่คั่นหน้าได้</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">ยังไม่มีที่คั่นหน้า</string>
   <string name="bookmarks_empty_subtitle">แตะไอคอนที่คั่นหน้าเพื่อบันทึกหน้า หรือกดค้างที่อายะห์เพื่อคั่นไว้</string>

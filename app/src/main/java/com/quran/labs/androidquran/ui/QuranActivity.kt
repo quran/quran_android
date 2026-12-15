@@ -12,6 +12,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
@@ -91,6 +92,7 @@ class QuranActivity : AppCompatActivity(),
     JumpDestination {
   @Inject lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
   private var migrationDialog: AlertDialog? = null
+  private var migrationToast: Toast? = null
   private var upgradeDialog: AlertDialog? = null
   private var showedTranslationUpgradeDialog = false
   private var isRtl = false
@@ -193,29 +195,61 @@ class QuranActivity : AppCompatActivity(),
     quranIndexEventLogger.logAnalytics()
   }
 
-  // Normal launch already checked during setup. Restoring this task after process death
-  // bypasses setup, so join or start the same process-wide attempt here too.
-  private fun checkBookmarkMigration(retry: LegacyBookmarksMigrator.Failure? = null) {
+  // also covers a restore after process death, which skips QuranDataActivity
+  private fun checkBookmarkMigration() {
     lifecycleScope.launch {
-      legacyBookmarksMigrator.migrateIfNeeded(retry)
+      legacyBookmarksMigrator.migrateIfNeeded()
       val action = intent?.action
       if (action != null) {
-        // A restored shortcut may need the reading history imported by this attempt.
+        // needs the imported reading history
         if (action == ShortcutsActivity.ACTION_JUMP_TO_LATEST) jumpToLastPage()
         return@launch
       }
+      lifecycle.withResumed { showBookmarkMigrationDialog() }
+    }
+  }
+
+  private fun showBookmarkMigrationDialog() {
+    val failure = legacyBookmarksMigrator.failure.value ?: return
+    if (failure.dismissed || isFinishing) return
+    val dismiss = DialogInterface.OnClickListener { _, _ -> legacyBookmarksMigrator.dismiss(failure) }
+    val dialog = Builder(this)
+      .setTitle(failure.titleRes)
+      .setMessage(failure.message(resources))
+      .setOnCancelListener { legacyBookmarksMigrator.dismiss(failure) }
+    if (failure.damaged) {
+      dialog.setPositiveButton(android.R.string.ok, dismiss)
+    } else {
+      dialog.setNegativeButton(R.string.whats_new_continue, dismiss)
+    }
+    if (failure.canRetry) {
+      dialog.setPositiveButton(R.string.download_retry) { _, _ -> retryBookmarkMigration(failure) }
+    }
+    migrationDialog = dialog.show()
+  }
+
+  internal fun retryBookmarkMigration(failure: LegacyBookmarksMigrator.Failure) {
+    migrationToast?.cancel()
+    // prompts again if recreation cancels this
+    failure.dismissed = false
+    lifecycleScope.launch {
+      legacyBookmarksMigrator.migrateIfNeeded(failure)
       lifecycle.withResumed {
-        val failure = legacyBookmarksMigrator.failure.value ?: return@withResumed
-        if (failure.dismissed || isFinishing) return@withResumed
-        val dialog = Builder(this@QuranActivity)
-          .setTitle(R.string.bookmark_migration_title)
-          .setMessage(if (failure.storageFull) R.string.bookmark_migration_storage else R.string.bookmark_migration_message)
-          .setNegativeButton(R.string.whats_new_continue) { _, _ -> failure.dismissed = true }
-          .setOnCancelListener { failure.dismissed = true }
-        if (failure.canRetry) {
-          dialog.setPositiveButton(R.string.download_retry) { _, _ -> checkBookmarkMigration(failure) }
+        // read now, since another screen may have retried meanwhile
+        val next = legacyBookmarksMigrator.failure.value
+        if (next != null && next.message(resources) != failure.message(resources)) {
+          showBookmarkMigrationDialog()
+        } else {
+          next?.dismissed = true
+          // an acknowledged damaged file also ends with nothing to warn about
+          val loaded = next == null && !settings.sawDamagedLegacyBookmarksNotice()
+          // not a snackbar, which would replace a pending deletion's Undo
+          migrationToast = Toast.makeText(
+            this@QuranActivity,
+            if (loaded) R.string.bookmark_migration_done else R.string.bookmark_migration_still_failing,
+            Toast.LENGTH_SHORT
+          ).also { it.show() }
         }
-        migrationDialog = dialog.show()
       }
     }
   }

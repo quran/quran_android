@@ -310,6 +310,16 @@
   </plurals>
   <string name="undo">@string/cancel</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Xatchoʻplaringizni koʻrsatib boʻlmadi</string>
+  <string name="bookmark_migration_storage_title">Xotira yetarli emas</string>
+  <string name="bookmark_migration_message">Bu yangilanishdan oldingi xatchoʻplar, teglar va oʻqish tarixini koʻrsatib boʻlmadi va ular koʻrsatilmaguncha sinxronlanmaydi. Asl maʼlumotlaringiz hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_storage">Xatchoʻplar, teglar va oʻqish tarixini koʻrsatish uchun biroz joy boʻshating. Asl maʼlumotlaringiz hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_damaged">Ilovaning oldingi versiyasidagi xatchoʻplar, teglar va oʻqish tarixini oʻqib boʻlmadi. Asl fayl hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_on_restart">Ilova qayta ishga tushganda yana urinib koʻramiz.</string>
+  <string name="bookmark_migration_done">Xatchoʻplaringiz qaytdi</string>
+  <string name="bookmark_migration_still_failing">Xatchoʻplaringizni hali ham koʻrsatib boʻlmadi</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Hozircha xatchoʻplar yoʻq</string>
   <string name="bookmarks_empty_subtitle">Sahifani saqlash uchun xatchoʻp belgisiga bosing yoki oyatni xatchoʻp qilish uchun uni bosib turing.</string>

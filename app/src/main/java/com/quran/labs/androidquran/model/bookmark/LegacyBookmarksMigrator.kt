@@ -12,6 +12,7 @@ import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.mobile.bookmark.importdata.MobileSyncImporter
 import com.quran.mobile.bookmark.migration.LegacyBookmarkMigrationNormalizer
 import com.quran.mobile.bookmark.migration.LegacyBookmarkMigrationState
+import com.quran.mobile.bookmark.migration.LegacyBookmarksDamagedException
 import com.quran.mobile.bookmark.migration.LegacyBookmarksDataSource
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
@@ -36,45 +37,64 @@ class LegacyBookmarksMigrator @Inject constructor(
   private val pageProviders: Map<@JvmSuppressWildcards String, @JvmSuppressWildcards PageProvider>,
   private val mobileSyncImporter: MobileSyncImporter
 ) {
-  class Failure(val storageFull: Boolean, val canRetry: Boolean) {
-    // Continue dismisses only this prompt. The library still shows the warning.
+  class Failure(val storageFull: Boolean, val canRetry: Boolean, val damaged: Boolean) {
+    // whether this process already prompted
     internal var dismissed = false
   }
 
   private val migrationMutex = Mutex()
   private val lastFailure = MutableStateFlow<Failure?>(null)
   val failure = lastFailure.asStateFlow()
+  private val retrying = MutableStateFlow(false)
+  val isRetrying = retrying.asStateFlow()
   private var checked = false
 
   /**
-   * The widget and restored activities share the launch attempt. Only Retry or a new
-   * launcher entry can supply the previous failure. Concurrent retries share one result.
-   * Returns true when there is no missing data to warn about, even if a marker was deferred.
+   * Runs once per process, or again for [retry] after that failure. Returns true when there is
+   * nothing to warn about.
    */
   suspend fun migrateIfNeeded(retry: Failure? = null): Boolean = migrationMutex.withLock {
     val previous = lastFailure.value
     val retryRequested = retry != null && retry === previous && retry.canRetry
     if (checked && !retryRequested) return previous == null
-    withContext(Dispatchers.IO) {
-      val result = try {
-        migrate()
-        null
-      } catch (e: Exception) {
-        // An independently cancelled importer must not abort launch. Respect caller cancellation.
-        currentCoroutineContext().ensureActive()
-        val causes = generateSequence<Throwable>(e) { it.cause }.take(10).toList()
-        val full = causes.any { it is SQLiteFullException || (it is ErrnoException && it.errno == OsConstants.ENOSPC) }
-        if (previous == null && e !is CancellationException) {
-          // Exception messages can include the user's bookmark or collection data.
-          Timber.e(IllegalStateException("Legacy bookmark migration failed: ${causes.last().javaClass.simpleName}"))
+    retrying.value = retryRequested
+    try {
+      withContext(Dispatchers.IO) {
+        val result = try {
+          migrate()
+          null
+        } catch (e: Exception) {
+          // only the caller's cancellation aborts; an importer's own counts as a failure
+          currentCoroutineContext().ensureActive()
+          val causes = generateSequence<Throwable>(e) { it.cause }.take(10).toList()
+          if (previous == null && e !is CancellationException) {
+            // messages can contain bookmark data
+            Timber.e(IllegalStateException("Legacy bookmark migration failed: ${causes.last().javaClass.simpleName}"))
+          }
+          val damaged = causes.any { it is LegacyBookmarksDamagedException }
+          Failure(
+            storageFull = causes.any { it is SQLiteFullException || (it is ErrnoException && it.errno == OsConstants.ENOSPC) },
+            // SQLDelight can leave a stale transaction on the worker after a SQLite failure
+            canRetry = causes.none { it is SQLiteException },
+            damaged = damaged
+          ).takeUnless { damaged && quranSettings.sawDamagedLegacyBookmarksNotice() }
         }
-        // SQLDelight 2.4.1 can leave a stale transaction on the worker after a SQLite failure.
-        Failure(full, canRetry = causes.none { it is SQLiteException })
+        // inside withContext, so a caller cancelled after a retry commits still records it
+        checked = true
+        lastFailure.value = result
+        result == null
       }
-      // The caller can be cancelled on the way back to Main after a retry has committed.
-      checked = true
-      lastFailure.value = result
-      result == null
+    } finally {
+      retrying.value = false
+    }
+  }
+
+  /** Answers this process's prompt. A damaged file is only reported once. */
+  fun dismiss(failure: Failure) {
+    failure.dismissed = true
+    if (failure.damaged) {
+      quranSettings.setSawDamagedLegacyBookmarksNotice()
+      lastFailure.compareAndSet(failure, null)
     }
   }
 
@@ -98,7 +118,7 @@ class LegacyBookmarksMigrator @Inject constructor(
     if (!adopted) quranSettings.setMigratedLegacyBookmarksToMobileSync()
   }
 
-  // No data is missing. Leave the durable flags untouched for a tracked replay on next launch.
+  // nothing is missing; leaving the flags unset replays the import next launch
   private fun deferMarker(e: Exception) {
     if (e is CancellationException) throw e
     Timber.w("Legacy bookmark marker deferred (%s)", e.javaClass.simpleName)

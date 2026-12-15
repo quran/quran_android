@@ -285,6 +285,16 @@
   </plurals>
   <string name="undo">Cofnij</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Nie udało się wczytać zakładek</string>
+  <string name="bookmark_migration_storage_title">Za mało miejsca na urządzeniu</string>
+  <string name="bookmark_migration_message">Nie udało się wczytać zakładek, tagów i historii czytania sprzed tej aktualizacji. Nie zostaną zsynchronizowane, dopóki nie zostaną wczytane. Twoje oryginalne dane nadal są na tym urządzeniu.</string>
+  <string name="bookmark_migration_storage">Zwolnij trochę miejsca, aby wczytać zakładki, tagi i historię czytania. Twoje oryginalne dane nadal są na tym urządzeniu.</string>
+  <string name="bookmark_migration_damaged">Nie udało się odczytać zakładek, tagów i historii czytania z wcześniejszej wersji aplikacji. Oryginalny plik nadal jest na tym urządzeniu.</string>
+  <string name="bookmark_migration_on_restart">Spróbujemy ponownie po ponownym uruchomieniu aplikacji.</string>
+  <string name="bookmark_migration_done">Zakładki wróciły</string>
+  <string name="bookmark_migration_still_failing">Nadal nie udało się wczytać zakładek</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Brak zakładek</string>
   <string name="bookmarks_empty_subtitle">Dotknij ikony zakładki, aby zapisać stronę, lub przytrzymaj ajat, aby dodać go do zakładek.</string>

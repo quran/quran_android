@@ -280,6 +280,16 @@
   </plurals>
   <string name="undo">Скасувати</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Не вдалося завантажити закладки</string>
+  <string name="bookmark_migration_storage_title">Недостатньо місця</string>
+  <string name="bookmark_migration_message">Закладки, теги та історію читання, збережені до цього оновлення, не вдалося завантажити. Вони не синхронізуватимуться, доки не завантажаться. Ваші початкові дані досі на цьому пристрої.</string>
+  <string name="bookmark_migration_storage">Звільніть трохи місця, щоб завантажити закладки, теги та історію читання. Ваші початкові дані досі на цьому пристрої.</string>
+  <string name="bookmark_migration_damaged">Не вдалося прочитати закладки, теги та історію читання з попередньої версії застосунку. Початковий файл досі на цьому пристрої.</string>
+  <string name="bookmark_migration_on_restart">Ми спробуємо ще раз після перезапуску застосунку.</string>
+  <string name="bookmark_migration_done">Закладки повернулися</string>
+  <string name="bookmark_migration_still_failing">Досі не вдалося завантажити закладки</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Поки немає закладок</string>
   <string name="bookmarks_empty_subtitle">Торкніться значка закладки, щоб зберегти сторінку, або натисніть і утримуйте аят, щоб додати закладку.</string>

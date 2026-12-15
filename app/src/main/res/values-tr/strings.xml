@@ -269,6 +269,16 @@
   </plurals>
   <string name="undo">Geri alma</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Sayfa işaretleriniz yüklenemedi</string>
+  <string name="bookmark_migration_storage_title">Yeterli depolama alanı yok</string>
+  <string name="bookmark_migration_message">Bu güncellemeden önceki sayfa işaretleri, etiketler ve okuma geçmişi yüklenemedi ve yüklenene kadar senkronize edilmez. Orijinal verileriniz hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_storage">Sayfa işaretlerinizi, etiketlerinizi ve okuma geçmişinizi yüklemek için biraz yer açın. Orijinal verileriniz hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_damaged">Uygulamanın önceki bir sürümünden kalan sayfa işaretleri, etiketler ve okuma geçmişi okunamadı. Orijinal dosya hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_on_restart">Uygulama yeniden başlatıldığında tekrar deneyeceğiz.</string>
+  <string name="bookmark_migration_done">Sayfa işaretleriniz geri geldi</string>
+  <string name="bookmark_migration_still_failing">Sayfa işaretleriniz hâlâ yüklenemedi</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Henüz işaret yok</string>
   <string name="bookmarks_empty_subtitle">Bir sayfayı kaydetmek için işaret simgesine dokunun, ya da bir âyete uzun basarak işaretleyin.</string>
