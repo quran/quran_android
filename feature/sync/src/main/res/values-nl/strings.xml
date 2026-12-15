@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Synchroniseer je leesreis in de Koran-app, op Quran.com en in andere gekoppelde apps.</string>
   <string name="quran_sync_footnote">Een gratis account van de Quran Foundation, de non-profitorganisatie achter Quran.com</string>
   <string name="quran_sync_action_error">Synchronisatie kan momenteel niet worden bijgewerkt.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Negeren</string>
   <string name="quran_sync_account_title">Account en synchronisatie</string>
   <string name="quran_sync_activity_title">Synchronisatieactiviteit</string>
   <string name="quran_sync_activity_footer">De laatste %s synchronisaties op dit apparaat.</string>

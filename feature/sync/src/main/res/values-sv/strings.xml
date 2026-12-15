@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Synkronisera din resa i Koranen-appen, på Quran.com och i andra anslutna appar.</string>
   <string name="quran_sync_footnote">Ett gratiskonto från Quran Foundation, den ideella organisationen bakom Quran.com</string>
   <string name="quran_sync_action_error">Det går inte att uppdatera synkroniseringen just nu.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Avvisa</string>
   <string name="quran_sync_account_title">Konto och synkronisering</string>
   <string name="quran_sync_activity_title">Synkroniseringsaktivitet</string>
   <string name="quran_sync_activity_footer">De senaste %s synkroniseringarna på den här enheten.</string>

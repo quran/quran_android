@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Szinkronizáld az utadat a Korán alkalmazásban, a Quran.com-on és más csatlakoztatott alkalmazásokban.</string>
   <string name="quran_sync_footnote">Ingyenes fiók a Quran Foundationtől, a Quran.com mögött álló nonprofit szervezettől</string>
   <string name="quran_sync_action_error">A szinkronizálás jelenleg nem frissíthető.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Elvetés</string>
   <string name="quran_sync_account_title">Fiók és szinkronizálás</string>
   <string name="quran_sync_activity_title">Szinkronizálási tevékenység</string>
   <string name="quran_sync_activity_footer">Az utolsó %s szinkronizálás ezen az eszközön.</string>

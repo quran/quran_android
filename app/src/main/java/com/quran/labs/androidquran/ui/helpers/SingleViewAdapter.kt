@@ -6,8 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 
 /** One full-width item for a ConcatAdapter, such as a header, that the list shows while [isShown]. */
 class SingleViewAdapter(
-  private val createView: (parent: ViewGroup) -> View,
-  private val bindView: (View) -> Unit = {}
+  private val createView: (parent: ViewGroup) -> View
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
   var isShown = true
@@ -22,5 +21,5 @@ class SingleViewAdapter(
   override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
     object : RecyclerView.ViewHolder(createView(parent)) {}
 
-  override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = bindView(holder.itemView)
+  override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
 }
