@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">قرآن ایپ، Quran.com اور دیگر منسلک ایپس میں اپنا سفر ہم آہنگ کریں۔</string>
   <string name="quran_sync_footnote">Quran.com کے پیچھے غیر منافع بخش ادارے Quran Foundation کی جانب سے ایک مفت اکاؤنٹ</string>
   <string name="quran_sync_action_error">اس وقت ہم آہنگی کو اپ ڈیٹ نہیں کیا جا سکتا۔</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">مسترد کریں</string>
   <string name="quran_sync_account_title">اکاؤنٹ اور سنک</string>
   <string name="quran_sync_activity_title">سنک کی سرگرمی</string>
   <string name="quran_sync_activity_footer">اس ڈیوائس پر آخری %s سنک۔</string>

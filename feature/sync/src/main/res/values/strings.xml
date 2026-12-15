@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Sync your journey across the Quran app, Quran.com, and other connected apps.</string>
   <string name="quran_sync_footnote">A free account from Quran Foundation, the non-profit behind Quran.com</string>
   <string name="quran_sync_action_error">Unable to update sync right now.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Dismiss</string>
   <string name="quran_sync_account_title">Account &amp; Sync</string>
   <string name="quran_sync_activity_title">Sync activity</string>
   <string name="quran_sync_activity_footer">The last %s syncs on this device.</string>

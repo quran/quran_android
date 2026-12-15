@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Синхронизујте своје путовање у апликацији Куран, на Quran.com и у другим повезаним апликацијама.</string>
   <string name="quran_sync_footnote">Бесплатан налог од Quran Foundation, непрофитне организације која стоји иза Quran.com</string>
   <string name="quran_sync_action_error">Тренутно није могуће ажурирати синхронизацију.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Одбаци</string>
   <string name="quran_sync_account_title">Налог и синхронизација</string>
   <string name="quran_sync_activity_title">Активност синхронизације</string>
   <string name="quran_sync_activity_footer">Последњих %s синхронизација на овом уређају.</string>

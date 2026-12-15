@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Συγχρονίστε το ταξίδι σας στην εφαρμογή Κοράνι, στο Quran.com και σε άλλες συνδεδεμένες εφαρμογές.</string>
   <string name="quran_sync_footnote">Ένας δωρεάν λογαριασμός από το Quran Foundation, τον μη κερδοσκοπικό οργανισμό πίσω από το Quran.com</string>
   <string name="quran_sync_action_error">Δεν είναι δυνατή η ενημέρωση του συγχρονισμού αυτήν τη στιγμή.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Απόρριψη</string>
   <string name="quran_sync_account_title">Λογαριασμός και συγχρονισμός</string>
   <string name="quran_sync_activity_title">Δραστηριότητα συγχρονισμού</string>
   <string name="quran_sync_activity_footer">Οι τελευταίοι %s συγχρονισμοί σε αυτή τη συσκευή.</string>

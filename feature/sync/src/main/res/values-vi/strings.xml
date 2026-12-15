@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Đồng bộ hành trình của bạn trên ứng dụng Kinh Quran, Quran.com và các ứng dụng đã kết nối khác.</string>
   <string name="quran_sync_footnote">Tài khoản miễn phí từ Quran Foundation, tổ chức phi lợi nhuận đứng sau Quran.com</string>
   <string name="quran_sync_action_error">Hiện không thể cập nhật đồng bộ hóa.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Bỏ qua</string>
   <string name="quran_sync_account_title">Tài khoản và đồng bộ</string>
   <string name="quran_sync_activity_title">Hoạt động đồng bộ</string>
   <string name="quran_sync_activity_footer">%s lần đồng bộ gần nhất trên thiết bị này.</string>

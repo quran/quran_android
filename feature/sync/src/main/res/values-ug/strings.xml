@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">قۇرئان ئەپى، Quran.com ۋە باشقا ئۇلانغان ئەپلەردىكى سەپىرىڭىزنى ماسقەدەملەڭ.</string>
   <string name="quran_sync_footnote">Quran.com نىڭ ئارقىسىدىكى پايدا ئالمايدىغان تەشكىلات Quran Foundation تەمىنلىگەن ھەقسىز ھېسابات</string>
   <string name="quran_sync_action_error">ھازىر قەدەمداشلىقنى يېڭىلىغىلى بولمايدۇ.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">تاقاش</string>
   <string name="quran_sync_account_title">ھېسابات ۋە ماسقەدەملەش</string>
   <string name="quran_sync_activity_title">ماسقەدەملەش پائالىيىتى</string>
   <string name="quran_sync_activity_footer">بۇ ئۈسكۈنىدىكى ئاخىرقى %s قېتىملىق ماسقەدەملەش.</string>

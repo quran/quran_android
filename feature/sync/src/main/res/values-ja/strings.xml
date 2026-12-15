@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">クルアーンアプリ、Quran.com、その他の連携アプリの間であなたの歩みを同期できます。</string>
   <string name="quran_sync_footnote">Quran.com を運営する非営利団体 Quran Foundation の無料アカウント</string>
   <string name="quran_sync_action_error">現在、同期を更新できません。</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">閉じる</string>
   <string name="quran_sync_account_title">アカウントと同期</string>
   <string name="quran_sync_activity_title">同期のアクティビティ</string>
   <string name="quran_sync_activity_footer">このデバイスでの直近 %s 回の同期です。</string>

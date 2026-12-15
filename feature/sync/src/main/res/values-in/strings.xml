@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Sinkronkan perjalanan Anda di aplikasi Al-Qur\'an, Quran.com, dan aplikasi terhubung lainnya.</string>
   <string name="quran_sync_footnote">Akun gratis dari Quran Foundation, organisasi nirlaba di balik Quran.com</string>
   <string name="quran_sync_action_error">Tidak dapat memperbarui sinkronisasi saat ini.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Tutup</string>
   <string name="quran_sync_account_title">Akun &amp; Sinkronisasi</string>
   <string name="quran_sync_activity_title">Aktivitas sinkronisasi</string>
   <string name="quran_sync_activity_footer">%s sinkronisasi terakhir di perangkat ini.</string>

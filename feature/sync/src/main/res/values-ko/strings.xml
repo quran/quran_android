@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">꾸란 앱, Quran.com 및 기타 연결된 앱에서 나의 여정을 동기화하세요.</string>
   <string name="quran_sync_footnote">Quran.com을 운영하는 비영리 단체 Quran Foundation의 무료 계정</string>
   <string name="quran_sync_action_error">지금은 동기화를 업데이트할 수 없습니다.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">닫기</string>
   <string name="quran_sync_account_title">계정 및 동기화</string>
   <string name="quran_sync_activity_title">동기화 활동</string>
   <string name="quran_sync_activity_footer">이 기기의 최근 동기화 %s회입니다.</string>

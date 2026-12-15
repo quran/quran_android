@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Synchronizujte svou cestu v aplikaci Korán, na Quran.com a v dalších propojených aplikacích.</string>
   <string name="quran_sync_footnote">Bezplatný účet od Quran Foundation, neziskové organizace, která stojí za Quran.com</string>
   <string name="quran_sync_action_error">Nyní není možné aktualizovat synchronizaci.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Zavřít</string>
   <string name="quran_sync_account_title">Účet a synchronizace</string>
   <string name="quran_sync_activity_title">Aktivita synchronizace</string>
   <string name="quran_sync_activity_footer">Posledních %s synchronizací v tomto zařízení.</string>

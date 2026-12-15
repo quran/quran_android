@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">কুরআন অ্যাপ, Quran.com এবং অন্যান্য সংযুক্ত অ্যাপে আপনার যাত্রা সিঙ্ক করুন।</string>
   <string name="quran_sync_footnote">Quran.com-এর পেছনের অলাভজনক প্রতিষ্ঠান Quran Foundation-এর একটি বিনামূল্যের অ্যাকাউন্ট</string>
   <string name="quran_sync_action_error">এই মুহূর্তে সিঙ্ক আপডেট করা যাচ্ছে না।</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">বাতিল</string>
   <string name="quran_sync_account_title">অ্যাকাউন্ট ও সিঙ্ক</string>
   <string name="quran_sync_activity_title">সিঙ্ক কার্যকলাপ</string>
   <string name="quran_sync_activity_footer">এই ডিভাইসে শেষ %sটি সিঙ্ক।</string>

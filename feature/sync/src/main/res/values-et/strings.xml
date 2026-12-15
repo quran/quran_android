@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">Sünkroonige oma teekond Koraani rakenduses, Quran.com-is ja teistes ühendatud rakendustes.</string>
   <string name="quran_sync_footnote">Tasuta konto Quran Foundationilt, Quran.com-i taga olevalt mittetulundusühingult</string>
   <string name="quran_sync_action_error">Sünkroonimist ei saa praegu värskendada.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Loobu</string>
   <string name="quran_sync_account_title">Konto ja sünkroonimine</string>
   <string name="quran_sync_activity_title">Sünkroonimise tegevus</string>
   <string name="quran_sync_activity_footer">Viimased %s sünkroonimist selles seadmes.</string>

@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">زامن رحلتك عبر تطبيق قرآن وموقع Quran.com والتطبيقات المرتبطة الأخرى.</string>
   <string name="quran_sync_footnote">حساب مجاني من مؤسسة قرآن، الجهة غير الربحية التي تقف وراء Quran.com</string>
   <string name="quran_sync_action_error">تعذر تحديث المزامنة الآن.</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">إغلاق</string>
   <string name="quran_sync_account_title">الحساب والمزامنة</string>
   <string name="quran_sync_activity_title">نشاط المزامنة</string>
   <string name="quran_sync_activity_footer">آخر %s عملية مزامنة على هذا الجهاز.</string>

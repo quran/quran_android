@@ -10,7 +10,6 @@
   <string name="quran_sync_entry_subtitle">क़ुरआन ऐप, Quran.com और अन्य जुड़े हुए ऐप्स पर अपनी यात्रा सिंक करें।</string>
   <string name="quran_sync_footnote">Quran.com के पीछे की गैर-लाभकारी संस्था Quran Foundation की ओर से एक मुफ़्त खाता</string>
   <string name="quran_sync_action_error">अभी सिंक अपडेट नहीं किया जा सकता।</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">खारिज करें</string>
   <string name="quran_sync_account_title">खाता और सिंक</string>
   <string name="quran_sync_activity_title">सिंक गतिविधि</string>
   <string name="quran_sync_activity_footer">इस डिवाइस पर पिछले %s सिंक।</string>
