@@ -198,7 +198,8 @@ class LegacyBookmarkMigrationReplayTest {
     if (logout) PersistenceResetRepositoryImpl(database.synced).deleteAllData()
     assertThat(migrator("shemerly").migrateIfNeeded()).isTrue()
     assertThat(original.readBytes()).isEqualTo(before)
-    assertThat(imports.map { it.collectionBookmarksImported }).containsExactly(2, 0).inOrder()
+    // Old Page Bookmarks only, not Favorites
+    assertThat(imports.map { it.collectionBookmarksImported }).containsExactly(1, 0).inOrder()
     assertThat(imports.map { it.readingSessionsImported }).containsExactly(1, 0).inOrder()
   }
 }

@@ -58,12 +58,28 @@ class BookmarkBackupImportNormalizerTest {
       )
     )
 
-    // The direct Favorite wins over the legacy page bookmark, even when a custom save is newer.
+    // only the Favorite's own date counts, even when the page or a custom save is newer
     assertThat(data.bookmarks).containsExactly(MobileSyncImportBookmark(2, 1, 1_000_000L))
     assertThat(data.collectionBookmarks).containsExactly(
       MobileSyncImportCollectionBookmark("Old Page Bookmarks", 2, 1, 2_000_000L),
       MobileSyncImportCollectionBookmark("Study", 2, 1, 3_000_000L)
     )
+  }
+
+  @Test
+  fun `older backups restore ayahs to Favorites and pages to Old Page Bookmarks`() = runTest {
+    val data = normalizer.normalize(
+      BookmarkData(
+        bookmarks = listOf(
+          Bookmark("1", null, null, 2, 2_000L),
+          Bookmark("2", 2, 255, 42, 1_000L)
+        )
+      )
+    )
+
+    assertThat(data.bookmarks).containsExactly(MobileSyncImportBookmark(2, 255, 1_000_000L))
+    assertThat(data.collectionBookmarks)
+      .containsExactly(MobileSyncImportCollectionBookmark("Old Page Bookmarks", 2, 1, 2_000_000L))
   }
 
   @Test
