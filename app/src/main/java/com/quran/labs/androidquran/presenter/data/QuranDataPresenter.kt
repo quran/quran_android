@@ -1,7 +1,6 @@
 package com.quran.labs.androidquran.presenter.data
 
 import android.content.Context
-import android.content.Intent
 import androidx.annotation.UiThread
 import androidx.annotation.WorkerThread
 import androidx.work.Constraints
@@ -97,7 +96,7 @@ class QuranDataPresenter @Inject internal constructor(
   private fun migrateLegacyBookmarks(): Completable {
     // only a new launcher entry retries a failure the user already saw
     val retry = legacyBookmarksMigrator.failure.value?.takeIf {
-      it.dismissed && activity?.intent?.action == Intent.ACTION_MAIN
+      it.dismissed && activity?.isLauncherStart == true
     }
     return Completable.fromAction { runBlocking { legacyBookmarksMigrator.migrateIfNeeded(retry) } }
   }
