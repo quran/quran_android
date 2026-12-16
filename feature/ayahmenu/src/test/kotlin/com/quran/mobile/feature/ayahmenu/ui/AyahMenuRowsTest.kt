@@ -41,6 +41,7 @@ class AyahMenuRowsTest {
 
   private val timestamp = Instant.fromEpochMilliseconds(0)
   private val placed = AyahReadingBookmark(ReadingBookmarkType.ORANGE, 2, 255, timestamp)
+  private val location = "Surah Al-Baqarah, Ayah 255"
   private val events = mutableListOf<AyahMenuEvent>()
 
   @Test
@@ -59,6 +60,7 @@ class AyahMenuRowsTest {
     showBookmarks(placed.copy(name = "Morning"))
 
     compose.onNodeWithText("Morning").assertExists()
+    compose.onNodeWithText(location, useUnmergedTree = true).assertExists()
     compose.onNodeWithText("Move here").performClick()
     compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.PlaceReadingBookmark) }
   }
@@ -71,6 +73,7 @@ class AyahMenuRowsTest {
       .assertHasNoClickAction()
       .performTouchInput { click() }
     compose.runOnIdle { assertThat(events).isEmpty() }
+    compose.onNodeWithText(location).assertDoesNotExist()
 
     val clear = compose.onNodeWithText("Clear")
     val bounds = clear.getUnclippedBoundsInRoot()
@@ -128,7 +131,10 @@ class AyahMenuRowsTest {
         Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
           AyahMenuReadingBookmarkRows(
             bookmarks = AyahMenuReadingBookmarks(suggested, isHere, persistentListOf()),
-            eventSink = { events += it }
+            locationResolver = { _, _ -> location },
+            onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
+            onClear = { events += AyahMenuEvent.ClearReadingBookmark },
+            onShowOthers = { events += AyahMenuEvent.ShowOtherReadingBookmarks }
           )
         }
       }
