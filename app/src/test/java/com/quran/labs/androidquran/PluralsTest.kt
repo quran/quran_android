@@ -36,7 +36,7 @@ class PluralsTest {
     val declared = File("..").canonicalFile.walkTopDown()
       .onEnter { it.name != "build" && !it.name.startsWith(".") }
       .filter { it.path.contains("/src/main/res/values/") && it.extension == "xml" }
-      .flatMap { Regex("""<plurals\s+name="(\w+)"""").findAll(it.readText()).map { match -> match.groupValues[1] } }
+      .flatMap { Regex("""<plurals\b[^>]*\bname="(\w+)"""").findAll(it.readText()).map { match -> match.groupValues[1] } }
       .toSet()
 
     assertThat(declared).isNotEmpty()
