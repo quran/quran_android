@@ -52,23 +52,37 @@ jobs:
         run: python3 -B -m unittest discover -s scripts -p 'lokalise_test.py'
 
       # lokalise-pushed marks the last commit pushed in full; a failed or cancelled run leaves it behind
-      # so the next run covers those commits too.
+      # so the next run covers those commits too. Its message names the run that pushed it, then lists
+      # the conflicts whose Lokalise side the pull hasn't brought into main yet.
       - name: Push to Lokalise
         env:
           LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
           MAX_DELETIONS: ${{ inputs.max_deletions }}
           SINCE_INPUT: ${{ inputs.since }}
         run: |
-          since="${SINCE_INPUT:-$(git rev-parse --quiet --verify 'refs/tags/lokalise-pushed^{commit}' || true)}"
-          scripts/lokalise.py push ${since:+--since "$since"} ${MAX_DELETIONS:+--max-deletions "$MAX_DELETIONS"}
-          git tag --force lokalise-pushed HEAD
-          git push --force origin refs/tags/lokalise-pushed
+          # A re-run keeps the since input, which an earlier attempt or a later run may have pushed past.
+          if [ -n "$SINCE_INPUT" ] && [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+            echo "::error::A re-run reuses since, which may be stale now. Run the workflow again instead."
+            exit 1
+          fi
+          tag=refs/tags/lokalise-pushed
+          conflicts="$RUNNER_TEMP/lokalise-conflicts.tsv"
+          : > "$conflicts"
+          if [ "$(git for-each-ref --format='%(objecttype)' "$tag")" = tag ]; then
+            git for-each-ref --format='%(contents:body)' "$tag" > "$conflicts"
+          fi
+          since="${SINCE_INPUT:-$(git rev-parse --quiet --verify "$tag^{commit}" || true)}"
+          scripts/lokalise.py push ${since:+--since "$since"} ${MAX_DELETIONS:+--max-deletions "$MAX_DELETIONS"} --conflicts "$conflicts"
+          { echo "Pushed by run $GITHUB_RUN_ID"; echo; cat "$conflicts"; } |
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              tag --force --annotate --cleanup=whitespace --file=- lokalise-pushed HEAD
+          git push --force origin "$tag"
 
       - name: Pull from Lokalise
         if: github.event_name != 'push'
         env:
           LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
-        run: scripts/lokalise.py pull
+        run: scripts/lokalise.py pull --conflicts "$RUNNER_TEMP/lokalise-conflicts.tsv"
 
       - name: Write the pull request body
         if: github.event_name != 'push'
