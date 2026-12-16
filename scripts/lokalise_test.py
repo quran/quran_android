@@ -169,6 +169,23 @@ class LokaliseTests(unittest.TestCase):
         lokalise.require_base(None, [])
         lokalise.require_base("abc123", ["values-fa/strings.xml: held"])
 
+    def test_conflicts_stay_until_the_repo_and_lokalise_agree(self):
+        repo = {"kept": "R", "agreed": "A", "uploaded": "U2", "old": "O"}
+        lokalise_values = {"kept": "L", "agreed": "A", "uploaded": "U"}
+        conflicts = {"kept", "agreed", "uploaded", "old", "deleted"}
+        self.assertEqual(lokalise.unresolved(conflicts, ["uploaded"], repo, lokalise_values), ["kept", "old"])
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "conflicts.tsv")
+            self.assertEqual(lokalise.read_conflicts(path), {})
+            lokalise.write_conflicts(path, [("values-fr/strings.xml", "wait"), ("values-fr/strings.xml", "suras[0]")])
+            self.assertEqual(lokalise.read_conflicts(path), {"values-fr/strings.xml": {"wait", "suras[0]"}})
+
+    def test_pull_names_the_conflicts_it_replaces(self):
+        text = FILE.replace("Please wait", "Lokalise's wait").replace("Al-Fātihah", "Al-Fatiha")
+        self.assertEqual(lokalise.replaced({"wait", "gone", "suras[0]", "items"}, FILE, text, None), ["suras[0]", "wait"])
+        self.assertEqual(lokalise.replaced({"wait"}, None, FILE, None), ["wait"])
+
     def test_keys_to_delete_spares_other_files_and_names_array_items(self):
         self.assertEqual(lokalise.lokalise_key_names(FILE), {"wait", "gone", "items", "suras", "suras[0]", "orphan"})
 
