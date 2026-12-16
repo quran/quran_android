@@ -358,6 +358,47 @@ class BookmarkPresenterTest {
   }
 
   @Test
+  fun `grouped rows sort by when each ayah joined that collection`() {
+    fakeBookmarksDao.setTags(listOf(TAGS[0]))
+    fakeBookmarksDao.setBookmarks(
+      listOf(
+        Bookmark("bookmark-1", 2, 4, 2, 100, listOf("tag-1")),
+        Bookmark("bookmark-2", 46, 1, 502, 200, listOf("tag-1"))
+      )
+    )
+    fakeBookmarksDao.setAddedDate("bookmark-1", "tag-1", timestamp = 300)
+
+    val rows = getBookmarkResultAndValidate(
+      makeBookmarkPresenter(), BookmarkSortOrder.SORT_DATE_ADDED, groupByTags = true
+    ).rows.filterIsInstance<BookmarkRowData.BookmarkItem>()
+
+    assertThat(rows.filter { it.tagId == "tag-1" }.map { it.bookmark.id })
+      .containsExactly("bookmark-1", "bookmark-2").inOrder()
+    assertThat(rows.filter { it.tagId == "fake-default" }.map { it.bookmark.id })
+      .containsExactly("bookmark-2", "bookmark-1").inOrder()
+  }
+
+  @Test
+  fun `a sort order changed on another screen applies when the tab returns`() = runTest {
+    quranSettings.bookmarksGroupedByTags = false
+    fakeBookmarksDao.setBookmarks(
+      listOf(Bookmark("first", 2, 4, 2, 100), Bookmark("second", 46, 1, 502, 200))
+    )
+    val presenter = makeBookmarkPresenter()
+    suspend fun boundIds(): List<String> {
+      presenter.bind(view)
+      val rows = updates.receive().rows
+      presenter.unbind(view)
+      return rows.filterIsInstance<BookmarkRowData.BookmarkItem>().map { it.bookmark.id }
+    }
+
+    assertThat(boundIds()).containsExactly("second", "first").inOrder()
+    quranSettings.bookmarksSortOrder = BookmarkSortOrder.SORT_LOCATION
+    assertThat(boundIds()).containsExactly("first", "second").inOrder()
+    assertThat(presenter.getSortOrder()).isEqualTo(BookmarkSortOrder.SORT_LOCATION)
+  }
+
+  @Test
   fun `default collection is an ordinary header, listed above the named collections`() {
     fakeBookmarksDao.setTags(TAGS)
     fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)

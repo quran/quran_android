@@ -57,6 +57,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private var recyclerView: RecyclerView? = null
   private var bookmarksAdapter: QuranListAdapter? = null
   private var emptyStateAdapter: SingleViewAdapter? = null
+  private var optionsMenu: Menu? = null
   private var oldPageBookmarksAdapter: SingleViewAdapter? = null
   private var oldPageBookmarks: Tag? = null
 
@@ -197,6 +198,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     super.onStart()
     bookmarkPresenter.bind(this)
     bookmarksContextualModePresenter.bind(this)
+    // a collection or highlight page can change the sort order
+    updateCheckedSortOrder()
   }
 
   override fun onStop() {
@@ -237,13 +240,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       sortItem.isEnabled = true
 
       val bookmarkPresenter = bookmarkPresenter
-      if (BookmarkSortOrder.SORT_DATE_ADDED == bookmarkPresenter.getSortOrder()) {
-        val sortByDate = menu.findItem(R.id.sort_date)
-        sortByDate.isChecked = true
-      } else {
-        val sortByLocation = menu.findItem(R.id.sort_location)
-        sortByLocation.isChecked = true
-      }
+      optionsMenu = menu
+      updateCheckedSortOrder()
 
       val groupByTags = menu.findItem(R.id.group_by_tags)
       groupByTags.isVisible = true
@@ -256,6 +254,16 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       val showDates = menu.findItem(R.id.show_date)
       showDates.isChecked = bookmarkPresenter.isDateShowing
     }
+  }
+
+  override fun onDestroyOptionsMenu() {
+    optionsMenu = null
+    super.onDestroyOptionsMenu()
+  }
+
+  private fun updateCheckedSortOrder() {
+    val isSortedByDate = bookmarkPresenter.getSortOrder() == BookmarkSortOrder.SORT_DATE_ADDED
+    optionsMenu?.findItem(if (isSortedByDate) R.id.sort_date else R.id.sort_location)?.isChecked = true
   }
 
   override fun onOptionsItemSelected(item: MenuItem): Boolean {

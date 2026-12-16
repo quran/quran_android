@@ -27,21 +27,20 @@ class BookmarkBackupImportNormalizer(
 
     data.bookmarks.forEach { bookmark ->
       val normalizedBookmark = normalizeBookmark(bookmark, sourcePageType) ?: return@forEach
-      val tagNames = bookmark.tags.mapNotNull { tagId ->
-        collectionState.nameForBackupTagId[tagId]
-      }
-      val collectionNames = if (normalizedBookmark.fromPageBookmark) {
-        collectionState.addIfAbsent(OldPageBookmarksCollection.NAME, normalizedBookmark.timestamp)
-        tagNames + OldPageBookmarksCollection.NAME
-      } else {
-        tagNames
-      }
       val state = bookmarkState.getOrPut(normalizedBookmark.suraAyah) { BookmarkState() }
-      // a bookmarked page isn't a Favorite
-      if (!normalizedBookmark.fromPageBookmark && bookmark.isFavorite != false) {
-        state.addFavorite(normalizedBookmark.timestamp)
+      bookmark.tags.forEach { tagId ->
+        val name = collectionState.nameForBackupTagId[tagId] ?: return@forEach
+        val addedAt = bookmark.tagTimestamps?.get(tagId)?.legacyTimestampMillis()
+        state.addCollection(name, addedAt ?: normalizedBookmark.timestamp)
       }
-      collectionNames.forEach { name -> state.addCollection(name, normalizedBookmark.timestamp) }
+      if (normalizedBookmark.fromPageBookmark) {
+        // a bookmarked page isn't a Favorite
+        collectionState.addIfAbsent(OldPageBookmarksCollection.NAME, normalizedBookmark.timestamp)
+        state.addCollection(OldPageBookmarksCollection.NAME, normalizedBookmark.timestamp)
+      } else if (bookmark.isFavorite != false) {
+        val addedAt = bookmark.favoriteTimestamp?.legacyTimestampMillis()
+        state.addFavorite(addedAt ?: normalizedBookmark.timestamp)
+      }
     }
 
     return MobileSyncImportData(

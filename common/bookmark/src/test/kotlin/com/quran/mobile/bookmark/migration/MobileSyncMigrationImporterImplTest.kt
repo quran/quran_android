@@ -27,6 +27,7 @@ import com.quran.shared.persistence.repository.collectionbookmark.repository.Col
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepositoryImpl
 import com.quran.shared.persistence.repository.readingsession.repository.ReadingSessionsRepositoryImpl
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -125,6 +126,22 @@ class MobileSyncImporterImplTest {
     assertThat(bookmarksDao.getBookmarkTagIds(bookmarks.single().id))
       .containsExactly(favorites.id, tags.single().id)
     assertThat(readingSessions.map { session -> session.sura to session.ayah }).containsExactly(18 to 1)
+  }
+
+  @Test
+  fun `each imported collection keeps its own date for an ayah`() = runTest {
+    importer.importData(
+      MobileSyncImportData(
+        bookmarks = listOf(MobileSyncImportBookmark(2, 201, 1_000_000L)),
+        collections = listOf(MobileSyncImportCollection("Duas", 1_000_000L)),
+        collectionBookmarks = listOf(MobileSyncImportCollectionBookmark("Duas", 2, 201, 2_000_000L))
+      )
+    )
+
+    val addedDates = bookmarksDao.collectionsWithBookmarksFlow()
+      .first { collections -> collections.size == 2 && collections.all { it.bookmarks.isNotEmpty() } }
+      .associate { it.readingCollection.name to it.bookmarks.single().addedDate.epochSeconds }
+    assertThat(addedDates).containsExactly("Favorites", 1_000L, "Duas", 2_000L)
   }
 
   @Test

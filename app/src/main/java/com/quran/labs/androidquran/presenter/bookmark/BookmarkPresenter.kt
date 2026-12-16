@@ -70,7 +70,6 @@ class BookmarkPresenter @Inject internal constructor(
   private val quranSettings: QuranSettings,
   private val arabicDatabaseUtils: Provider<ArabicDatabaseUtils>,
 ) : Presenter<BookmarkView> {
-  private var sortOrder: Int = quranSettings.bookmarksSortOrder
   var isGroupedByTags: Boolean = quranSettings.bookmarksGroupedByTags
     private set
   var isShowingRecents: Boolean = quranSettings.showRecents
@@ -99,10 +98,9 @@ class BookmarkPresenter @Inject internal constructor(
       .launchIn(presenterScope)
   }
 
-  fun getSortOrder(): Int = sortOrder
+  fun getSortOrder(): Int = quranSettings.bookmarksSortOrder
 
   fun setSortOrder(sortOrder: Int) {
-    this.sortOrder = sortOrder
     quranSettings.bookmarksSortOrder = sortOrder
     requestData(false)
   }
@@ -184,7 +182,7 @@ class BookmarkPresenter @Inject internal constructor(
     }
 
     Timber.d("requesting bookmark data from the database")
-    getBookmarks(sortOrder, isGroupedByTags)
+    getBookmarks(getSortOrder(), isGroupedByTags)
   }
 
   fun deleteAfterSomeTime(selectedRows: List<QuranRow>) {
@@ -520,7 +518,7 @@ class BookmarkPresenter @Inject internal constructor(
     }
 
     val bookmarkRows = if (groupByTags) {
-      getRowDataSortedByTags(data.tags, data.bookmarks)
+      getRowDataSortedByTags(data.tags, data.bookmarks, sortOrder)
     } else {
       getSortedRowData(data.bookmarks, highlights, sortOrder)
     }
@@ -551,15 +549,14 @@ class BookmarkPresenter @Inject internal constructor(
 
   private fun getRowDataSortedByTags(
     tags: List<Tag>,
-    bookmarks: List<Bookmark>
+    bookmarks: List<Bookmark>,
+    sortOrder: Int
   ): MutableList<BookmarkRowData> {
     val rows = mutableListOf<BookmarkRowData>()
-    val ayahBookmarks = bookmarks.filterNot { bookmark -> bookmark.isPageBookmark() }
-    val bookmarksByTagId = bookmarksByCollection(tags, ayahBookmarks)
 
     val (systemCollections, userCollections) = tags.partition { tag -> tag.isSystem }
     for (tag in systemCollections + userCollections) {
-      val tagBookmarks = bookmarksByTagId[tag.id].orEmpty()
+      val tagBookmarks = bookmarks.inCollection(tag.id, sortOrder)
       val isCollapsed = tag.id in collapsedCollections
       rows.add(TagHeader(tag, tagBookmarks.size, isCollapsed))
       if (!isCollapsed) {
@@ -623,15 +620,6 @@ class BookmarkPresenter @Inject internal constructor(
     val suraAyah: SuraAyah,
     val timestamp: Long
   )
-
-  private fun bookmarksByCollection(
-    tags: List<Tag>,
-    bookmarks: List<Bookmark>
-  ): Map<String, List<Bookmark>> {
-    return tags.associate { tag ->
-      tag.id to bookmarks.filter { bookmark -> bookmark.tags.contains(tag.id) }
-    }
-  }
 
   private fun generateTagMap(tags: List<Tag>): Map<String, Tag> {
     return tags.associateByTo(mutableMapOf()) { it.id }

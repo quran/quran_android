@@ -13,7 +13,11 @@ data class Bookmark @JvmOverloads constructor(
   val tags: List<String> = emptyList(),
   val ayahText: String? = null,
   /** Backup-only membership. Live bookmarks use [tags]. Ayahs from older backups omit this and restore as Favorites. */
-  val isFavorite: Boolean? = null
+  val isFavorite: Boolean? = null,
+  /** Backup-only, like [isFavorite]: when the ayah joined Favorites, if that isn't [timestamp]. */
+  val favoriteTimestamp: Long? = null,
+  /** When the ayah joined each of its [tags]. Backups leave out those that match [timestamp]. */
+  val tagTimestamps: Map<String, Long>? = null
 ) {
 
   fun isPageBookmark() = sura == null && ayah == null
