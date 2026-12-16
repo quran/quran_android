@@ -45,6 +45,9 @@ jobs:
           # The push compares translations with the lokalise-pushed commit, however far back it is.
           fetch-depth: 0
 
+      - name: Collect warnings
+        run: echo "LOKALISE_WARNINGS=$RUNNER_TEMP/lokalise-warnings.txt" >> "$GITHUB_ENV"
+
       - name: Test the Lokalise tool
         run: python3 -B -m unittest discover -s scripts -p 'lokalise_test.py'
 
@@ -67,6 +70,25 @@ jobs:
           LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
         run: scripts/lokalise.py pull
 
+      - name: Write the pull request body
+        if: github.event_name != 'push'
+        env:
+          PROJECT_URL: https://app.lokalise.com/project/845038106b19d2b88d0ca6.00924046/
+        run: |
+          {
+            echo "Translations from the [Quran Android Lokalise project]($PROJECT_URL), pulled by the Lokalise workflow."
+            echo
+            echo "Fix translations on Lokalise, not here: the next pull overwrites edits made in this pull request."
+            echo
+            echo "Close and reopen this pull request to run CI: one a workflow opens or updates doesn't start it."
+            if [ -s "$LOKALISE_WARNINGS" ]; then
+              echo
+              echo "## Warnings"
+              echo
+              sed 's/^/- /' "$LOKALISE_WARNINGS"
+            fi
+          } > "$RUNNER_TEMP/pull-request-body.md"
+
       - name: Open or update the pull request
         if: github.event_name != 'push'
         uses: peter-evans/create-pull-request@v8
@@ -76,9 +98,14 @@ jobs:
           add-paths: "*/res/values-*/*.xml"
           commit-message: Pull translations from Lokalise
           title: Pull translations from Lokalise
-          body: |
-            Translations from the [Quran Android Lokalise project](https://app.lokalise.com/project/845038106b19d2b88d0ca6.00924046/), pulled by the Lokalise workflow.
+          body-path: ${{ runner.temp }}/pull-request-body.md
 
-            Fix translations on Lokalise, not here: the next pull overwrites edits made in this pull request.
-
-            Close and reopen this pull request to run CI: one a workflow opens or updates doesn't start it.
+      # A warning means a translation needs a person. Failing at the end, after the sync, turns the run red
+      # and gets GitHub to email about it without holding up any other translation.
+      - name: Fail on warnings
+        if: always()
+        run: |
+          [ -s "${LOKALISE_WARNINGS:-}" ] || exit 0
+          { echo "## Lokalise warnings"; echo; sed 's/^/- /' "$LOKALISE_WARNINGS"; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::$(wc -l < "$LOKALISE_WARNINGS" | tr -d ' ') Lokalise warnings; the run's summary lists them."
+          exit 1
