@@ -6,6 +6,7 @@ Meanings follow aapt: what Android shows for a string, so escaping and wrapping 
 import html
 import re
 
+# An element with the comment right above it, or any other comment, so commented-out elements never match.
 ELEMENT = re.compile(
     r"(?:<!--(?P<comment>(?:(?!-->).)*)-->[ \t]*\n[ \t]*)?"
     r"<(?P<tag>string-array|string|plurals)(?=[\s/>])(?P<attributes>[^>]*?)(?:/>|>(?P<body>.*?)</(?P=tag)\s*>)"

@@ -17,7 +17,7 @@ on:
         description: Most keys a push may delete; a push that would delete more stops.
         default: "20"
       since:
-        description: Commit Lokalise was last synced with, used when the lokalise-pushed tag is missing.
+        description: Commit to merge from instead of the lokalise-pushed tag; set it when the tag is missing or wrong.
         default: ""
 
 permissions:
