@@ -53,14 +53,7 @@ class QuranForwarderActivity : Activity() {
         }
 
         if (sura != null) {
-          val page = quranInfo.getPageFromSuraAyah(sura, ayah)
-          val showSuraIntent = QuranDataActivity.openPageIntent(
-            context = this,
-            page = page,
-            sura = sura,
-            ayah = ayah
-          )
-          startActivity(showSuraIntent.addFlags(OPEN_PAGE_FLAGS))
+          startActivity(ayahIntent(sura, ayah))
         }
       }
     }
@@ -73,15 +66,25 @@ class QuranForwarderActivity : Activity() {
     val target = if (verse == null) {
       // not an ayah, so open the app the way its icon does
       packageManager.getLaunchIntentForPackage(packageName)
+        ?.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
     } else {
-      QuranDataActivity.openPageIntent(
-        context = this,
-        page = quranInfo.getPageFromSuraAyah(verse.sura, verse.ayah),
-        sura = verse.sura,
-        ayah = verse.ayah
-      ).addFlags(OPEN_PAGE_FLAGS)
+      ayahIntent(verse.sura, verse.ayah)
     }
     target?.let { startActivity(it) }
+  }
+
+  private fun ayahIntent(sura: Int, ayah: Int): Intent {
+    val page = quranInfo.getPageFromSuraAyah(sura, ayah)
+    return QuranDataActivity.openPageIntent(this, page, sura, ayah).apply {
+      // Match the launcher so tapping the icon resumes a task started by a link.
+      // The page extra distinguishes the link from a normal launcher start.
+      action = Intent.ACTION_MAIN
+      addCategory(Intent.CATEGORY_LAUNCHER)
+
+      // NEW_TASK keeps the reader out of the caller's task. CLEAR_TOP delivers later
+      // links even after QuranDataActivity has finished.
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    }
   }
 
   private fun verseFromAppLink(uri: Uri): SuraAyah? {
@@ -92,12 +95,5 @@ class QuranForwarderActivity : Activity() {
     // links use Kufi counting, like Quran.com, so map them to this mushaf's counting
     val verse = ayahMapper.reverseMapAyah(SuraAyah(sura, ayah)).firstOrNull() ?: return null
     return verse.takeIf { it.ayah in 1..quranInfo.getNumberOfAyahs(it.sura) }
-  }
-
-  private companion object {
-    // This activity runs in its own task (see the manifest), so a page needs NEW_TASK to open in
-    // the app's task. QuranDataActivity finishes itself, so without CLEAR_TOP a task that an earlier
-    // link started matches the intent and is only brought to the front.
-    const val OPEN_PAGE_FLAGS = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
   }
 }

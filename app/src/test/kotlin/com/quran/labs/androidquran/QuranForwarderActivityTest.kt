@@ -1,5 +1,6 @@
 package com.quran.labs.androidquran
 
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
@@ -9,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
@@ -17,12 +19,28 @@ import org.robolectric.annotation.Config
 class QuranForwarderActivityTest {
 
   @Test
-  fun `app link opens the ayah in the app's task`() {
+  fun `app link keeps the launcher identity and opens the ayah after setup`() {
     val launched = forward("https://mobile.quran.app/2/255")!!
 
     assertOpensAyah(launched, page = 42, sura = 2, ayah = 255)
-    assertThat(launched.flags and Intent.FLAG_ACTIVITY_NEW_TASK).isNotEqualTo(0)
-    assertThat(launched.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP).isNotEqualTo(0)
+    val reader = finishSetup(launched)
+    assertThat(reader.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_SURA, -1)).isEqualTo(2)
+    assertThat(reader.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_AYAH, -1)).isEqualTo(255)
+  }
+
+  @Test
+  fun `existing open page action still opens a page without a deep link`() {
+    val launched = QuranDataActivity.openPageIntent(RuntimeEnvironment.getApplication(), page = 42)
+
+    assertThat(launched.action).isEqualTo(QuranDataActivity.ACTION_OPEN_PAGE)
+    assertThat(finishSetup(launched).getIntExtra("page", -1)).isEqualTo(42)
+  }
+
+  @Test
+  fun `plain launcher start can still retry bookmark migration`() {
+    Robolectric.buildActivity(QuranDataActivity::class.java, launcherIntent()).use { controller ->
+      assertThat(controller.create().get().isLauncherStart).isTrue()
+    }
   }
 
   @Test
@@ -37,6 +55,7 @@ class QuranForwarderActivityTest {
 
       assertThat(launched.action).isEqualTo(Intent.ACTION_MAIN)
       assertThat(launched.categories).contains(Intent.CATEGORY_LAUNCHER)
+      assertThat(launched.hasExtra("page")).isFalse()
       assertThat(launched.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP).isEqualTo(0)
     }
   }
@@ -52,13 +71,28 @@ class QuranForwarderActivityTest {
     assertThat(forward("quran://sura")).isNull()
   }
 
+  private fun launcherIntent() = Intent.makeMainActivity(
+    ComponentName(RuntimeEnvironment.getApplication(), QuranDataActivity::class.java)
+  )
+
   private fun assertOpensAyah(intent: Intent, page: Int, sura: Int, ayah: Int) {
-    assertThat(intent.component?.className).isEqualTo(QuranDataActivity::class.java.name)
-    assertThat(intent.action).isEqualTo(QuranDataActivity.ACTION_OPEN_PAGE)
+    assertThat(intent.filterEquals(launcherIntent())).isTrue()
+    assertThat(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK).isNotEqualTo(0)
+    assertThat(intent.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP).isNotEqualTo(0)
     assertThat(intent.getIntExtra("page", -1)).isEqualTo(page)
     assertThat(intent.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_SURA, -1)).isEqualTo(sura)
     assertThat(intent.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_AYAH, -1)).isEqualTo(ayah)
   }
+
+  private fun finishSetup(intent: Intent): Intent =
+    Robolectric.buildActivity(QuranDataActivity::class.java, intent).use { controller ->
+      val activity = controller.create().get()
+      assertThat(activity.isLauncherStart).isFalse()
+      activity.handleDownloadSuccess()
+      val reader = shadowOf(activity).nextStartedActivity
+      assertThat(reader.component?.className).isEqualTo(PagerActivity::class.java.name)
+      reader
+    }
 
   private fun forward(url: String): Intent? =
     Robolectric.buildActivity(

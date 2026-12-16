@@ -101,6 +101,16 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
 
   private val scope = MainScope()
 
+  private val isPageRequest: Boolean
+    get() = when (intent?.action) {
+      ACTION_OPEN_PAGE -> true
+      Intent.ACTION_MAIN -> intent.hasExtra(EXTRA_PAGE)
+      else -> false
+    }
+
+  internal val isLauncherStart: Boolean
+    get() = intent?.action == Intent.ACTION_MAIN && !isPageRequest
+
   public override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     val quranApp = application as QuranApplication
@@ -502,11 +512,11 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   private fun runListView() {
     if (!isFinishing && !isDestroyed && launchJob == null) {
       quranDataPresenter.onReaderReady()
-      if (intent?.action == ACTION_OPEN_PAGE) {
+      if (isPageRequest) {
         jumpToRequestedPage(intent)
         finish()
       } else {
-        val isNormalLaunch = intent?.action == null || intent?.action == Intent.ACTION_MAIN
+        val isNormalLaunch = intent?.action == null || isLauncherStart
         val destination = targetIntent()
         launchJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
           val announcement = if (isNormalLaunch && quranDataPresenter.awaitBookmarkMigration()) {
@@ -529,7 +539,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     val location = if (sura > 0 && ayah > 0) {
       SuraAyah(sura, ayah)
     } else {
-      Page(sourceIntent.getIntExtra("page", Constants.PAGES_FIRST))
+      Page(sourceIntent.getIntExtra(EXTRA_PAGE, Constants.PAGES_FIRST))
     }
     val showTranslation = if (sourceIntent.hasExtra(PagerActivity.EXTRA_JUMP_TO_TRANSLATION)) {
       sourceIntent.getBooleanExtra(PagerActivity.EXTRA_JUMP_TO_TRANSLATION, false)
@@ -572,6 +582,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   companion object {
     const val ACTION_OPEN_PAGE = "com.quran.labs.androidquran.open_page"
     const val PAGES_DOWNLOAD_KEY = "PAGES_DOWNLOAD_KEY"
+    private const val EXTRA_PAGE = "page"
     private const val REQUEST_POST_NOTIFICATION_PERMISSIONS = 1
 
     fun openPageIntent(
@@ -583,7 +594,7 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     ): Intent {
       return Intent(context, QuranDataActivity::class.java).apply {
         action = ACTION_OPEN_PAGE
-        putExtra("page", page)
+        putExtra(EXTRA_PAGE, page)
         if (sura != null) {
           putExtra(PagerActivity.EXTRA_HIGHLIGHT_SURA, sura)
         }
