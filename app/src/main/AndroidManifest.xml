@@ -128,7 +128,7 @@
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="https"/>
-        <data android:host="mobile.quran.foundation"/>
+        <data android:host="mobile.quran.app"/>
       </intent-filter>
     </activity>
 
