@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+import contextlib
+import io
+import os
+import tempfile
 import unittest
 
 import lokalise
@@ -149,6 +153,16 @@ class LokaliseTests(unittest.TestCase):
         values = [lokalise_files.values(array.format(extra)) for extra in ["", "<item></item>", "<item>Y</item>"]]
         self.assertEqual(lokalise.entries_to_upload(*values), (["a"], []))
 
+    def test_warn_keeps_warnings_for_the_workflow(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "warnings.txt")
+            with mock_environment(LOKALISE_WARNINGS=path), contextlib.redirect_stdout(io.StringIO()) as output:
+                lokalise.warn("fa: held")
+                lokalise.warn("ku: title")
+            self.assertEqual(output.getvalue(), "::warning::fa: held\n::warning::ku: title\n")
+            with open(path, encoding="utf-8") as file:
+                self.assertEqual(file.read(), "fa: held\nku: title\n")
+
     def test_push_without_a_base_stops_when_translations_differ(self):
         with self.assertRaises(SystemExit):
             lokalise.require_base(None, ["values-fa/strings.xml: held"])
@@ -168,6 +182,20 @@ class LokaliseTests(unittest.TestCase):
             key("dropped", "feature/sync/src/main/res/%LANG_ISO%/strings.xml"),
         ]
         self.assertEqual(lokalise.keys_to_delete(keys, english), [keys[1]])
+
+
+@contextlib.contextmanager
+def mock_environment(**values):
+    saved = {key: os.environ.get(key) for key in values}
+    os.environ.update(values)
+    try:
+        yield
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 if __name__ == "__main__":
