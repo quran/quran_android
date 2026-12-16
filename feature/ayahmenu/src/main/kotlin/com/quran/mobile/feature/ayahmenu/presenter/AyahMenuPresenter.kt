@@ -7,16 +7,14 @@ import androidx.compose.runtime.remember
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkUpdater
 import com.quran.data.core.SuggestedReadingBookmark
-import com.quran.data.core.suggestedBookmarkForAyah
+import com.quran.data.core.suggestedBookmarkFor
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
-import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.isAt
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.AyahSelection
@@ -26,18 +24,18 @@ import com.quran.data.model.selection.selectionIndicator
 import com.quran.data.model.selection.startSuraAyah
 import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
-import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
+import com.quran.mobile.feature.ayahmenu.state.readingBookmarksFor
+import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.readingBookmarkLocation
 import com.quran.reading.common.ReadingEventPresenter
 import com.quran.recitation.presenter.RecitationPresenter
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.time.Instant
 
 @AssistedInject
 class AyahMenuPresenter(
@@ -51,6 +49,7 @@ class AyahMenuPresenter(
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val recitationPresenter: RecitationPresenter,
   private val quranInfo: QuranInfo,
+  quranNaming: QuranNaming,
   private val appCoroutineScope: AppCoroutineScope
 ) {
   @AssistedFactory
@@ -59,6 +58,7 @@ class AyahMenuPresenter(
   }
 
   private val highlightWrites = Mutex()
+  private val locationResolver = quranNaming::readingBookmarkLocation
 
   @Composable
   fun present(): AyahMenuState {
@@ -95,6 +95,7 @@ class AyahMenuPresenter(
       hasMixedHighlights = colors.size > 1,
       isSharingEnabled = isSharingEnabled,
       isRecitationEnabled = isRecitationReady && isRecitationEnabled,
+      locationResolver = locationResolver,
       eventSink = eventSink
     )
     if (start != end) return visible
@@ -103,7 +104,7 @@ class AyahMenuPresenter(
     val loadedCollections = collections.value ?: return AyahMenuState.Hidden
     return visible.copy(
       readingBookmarks = remember(start, loadedBookmarks, suggestedType) {
-        readingBookmarksFor(start, loadedBookmarks, suggestedType)
+        readingBookmarksFor(ReadingBookmarkTarget.Ayah(start), loadedBookmarks, suggestedType)
       },
       collectionCount = remember(start, loadedCollections) {
         loadedCollections.count { collection ->
@@ -111,20 +112,6 @@ class AyahMenuPresenter(
         }
       }
     )
-  }
-
-  private fun readingBookmarksFor(
-    ayah: SuraAyah,
-    bookmarks: List<ReadingBookmark>,
-    suggestedType: ReadingBookmarkType
-  ): AyahMenuReadingBookmarks {
-    val suggested = suggestedBookmarkForAyah(ayah, bookmarks, suggestedType)
-    val placed = bookmarks.filterNot { it is EmptyReadingBookmark }.associateBy { it.slot }
-    val others = ReadingBookmarkType.entries
-      .filterNot { it == suggested.slot }
-      .map { placed[it] ?: EmptyReadingBookmark(it, Instant.DISTANT_PAST) }
-      .toImmutableList()
-    return AyahMenuReadingBookmarks(suggested, suggested.isAt(ReadingBookmarkTarget.Ayah(ayah)), others)
   }
 
   private fun handleEvent(event: AyahMenuEvent, bookmarks: List<ReadingBookmark>?) {
@@ -156,7 +143,7 @@ class AyahMenuPresenter(
       AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark -> {
         if (ayah == null || bookmarks == null) return
         val target = ReadingBookmarkTarget.Ayah(ayah)
-        val suggested = suggestedBookmarkForAyah(ayah, bookmarks, suggestedReadingBookmark.bookmarkType.value)
+        val suggested = suggestedBookmarkFor(target, bookmarks, suggestedReadingBookmark.bookmarkType.value)
         if (event == AyahMenuEvent.PlaceReadingBookmark) {
           readingBookmarkUpdater.placeReadingBookmark(suggested.slot, target)
         } else {

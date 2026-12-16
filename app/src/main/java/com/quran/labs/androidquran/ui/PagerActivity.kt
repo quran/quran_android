@@ -133,6 +133,7 @@ import com.quran.mobile.feature.ayahbookmark.readingbookmark.ReadingBookmarkShee
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.di.ReadingBookmarkSheetWrapperInjector
 import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.AyahMenuWrapper
+import com.quran.mobile.feature.ayahmenu.PageBookmarkWrapper
 import com.quran.mobile.feature.pagetheme.PageThemeSheetWrapper
 import com.quran.mobile.feature.qarilist.QariListWrapper
 import com.quran.mobile.feature.qarilist.di.QariListWrapperInjector
@@ -195,8 +196,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private var promptedForExtraDownload = false
   private var isFoldableDeviceOpenAndVertical = false
 
-  private var bookmarksMenuItem: MenuItem? = null
-  private var isCurrentPageReadingBookmarked = false
   private var readingBookmarkToastView: View? = null
   private val bottomToastHost by lazy { BottomToastHost(this, audioStatusBar) }
 
@@ -388,6 +387,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
       val pageIndex = quranInfo.getPositionFromPage(curPage, isDualPageVisible)
       viewPager.setCurrentItem(pageIndex)
+      supportInvalidateOptionsMenu()
     }
   }
 
@@ -860,7 +860,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
     audioPresenter.bind(this)
     recentPagePresenter.bind(currentPageFlow)
-    readingBookmarkPresenter.bind(currentPageFlow, this)
+    readingBookmarkPresenter.bind(this)
 
     if (shouldReconnect) {
       foregroundDisposable.add(
@@ -1129,20 +1129,18 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       )
     )
 
-    // cache because invalidateOptionsMenu in a toolbar world always calls both
-    // onCreateOptionsMenu and onPrepareOptionsMenu, which can be expensive both
-    // due to inflation plus due to the search view specific setup work. we can
-    // directly modify the bookmark item using a reference to this instead.
-    bookmarksMenuItem = menu.findItem(R.id.favorite_item)
+    val bookmarkItem = menu.findItem(R.id.favorite_item)
+    (bookmarkItem.actionView as PageBookmarkWrapper).bind(
+      provider = this,
+      label = bookmarkItem.title.toString(),
+      targets = currentPageFlow.map { currentPageTarget() },
+      onShowOthers = ::showReadingBookmarkSheet
+    )
     return true
   }
 
   override fun onPrepareOptionsMenu(menu: Menu): Boolean {
     super.onPrepareOptionsMenu(menu)
-
-    if (bookmarksMenuItem != null) {
-      refreshBookmarksMenu()
-    }
 
     val quran = menu.findItem(R.id.goto_quran)
     val translation = menu.findItem(R.id.goto_translation)
@@ -1160,10 +1158,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   override fun onOptionsItemSelected(item: MenuItem): Boolean {
     val itemId = item.itemId
-    if (itemId == R.id.favorite_item) {
-      showReadingBookmarkSheet(ReadingBookmarkTarget.Page(currentPage))
-      return true
-    } else if (itemId == R.id.goto_quran) {
+    if (itemId == R.id.goto_quran) {
       switchToQuran()
       return true
     } else if (itemId == R.id.goto_translation) {
@@ -1213,8 +1208,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       endAyahMode()
     }
     val page = currentPage
-    pagerAdapter.setQuranMode()
+    // set first, since shrinking the adapter can select another position
     showingTranslation = false
+    pagerAdapter.setQuranMode()
     onShowingTranslationBackCallback.isEnabled = false
     if (shouldUpdatePageNumber()) {
       val position = quranInfo.getPositionFromPage(page, true)
@@ -1410,24 +1406,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
           updateActionBarSpinner()
         }
       }
-  }
-
-  private fun refreshBookmarksMenu() {
-    refreshBookmarksMenu(isCurrentPageReadingBookmarked)
-  }
-
-  private fun refreshBookmarksMenu(isBookmarked: Boolean) {
-    val menuItem = bookmarksMenuItem
-    if (menuItem != null) {
-      menuItem.setIcon(if (isBookmarked) R.drawable.ic_favorite else R.drawable.ic_not_favorite)
-    } else {
-      supportInvalidateOptionsMenu()
-    }
-  }
-
-  override fun setPageReadingBookmarkSelected(isBookmarked: Boolean) {
-    isCurrentPageReadingBookmarked = isBookmarked
-    refreshBookmarksMenu(isBookmarked)
   }
 
   override fun showReadingBookmarkChangedToast(
@@ -1646,6 +1624,12 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     )
     overlay.visibility = View.VISIBLE
     toggleActionBarVisibility(false)
+  }
+
+  private fun currentPageTarget(): ReadingBookmarkTarget.Page {
+    val page = currentPage
+    val otherPage = (page + 1).takeIf { isDualPageVisible && quranInfo.isValidPage(it) }
+    return ReadingBookmarkTarget.Page(page, otherPage)
   }
 
   private fun showReadingBookmarkSheet(target: ReadingBookmarkTarget) {

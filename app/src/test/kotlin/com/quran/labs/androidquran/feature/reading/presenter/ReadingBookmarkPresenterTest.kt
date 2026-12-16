@@ -14,7 +14,6 @@ import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.util.QuranSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -68,63 +67,12 @@ class ReadingBookmarkPresenterTest {
   private fun waitForRealDispatch() = runBlocking { delay(100) }
 
   @Test
-  fun `page icon is selected for exact page reading bookmark`() = runTest {
-    val readingBookmarksDao = FakeReadingBookmarksDao(pageBookmark(42))
-    val screen = RecordingScreen()
-    val presenter = presenter(readingBookmarksDao)
-
-    presenter.bind(flowOf(42), screen)
-    testDispatcher.scheduler.advanceUntilIdle()
-
-    assertThat(screen.pageBookmarkStates).containsExactly(true)
-  }
-
-  @Test
-  fun `page icon is not selected for a different page reading bookmark`() = runTest {
-    val readingBookmarksDao = FakeReadingBookmarksDao(pageBookmark(43))
-    val screen = RecordingScreen()
-    val presenter = presenter(readingBookmarksDao)
-
-    presenter.bind(flowOf(42), screen)
-    testDispatcher.scheduler.advanceUntilIdle()
-
-    assertThat(screen.pageBookmarkStates).containsExactly(false)
-  }
-
-  @Test
-  fun `page icon is not selected for ayah reading bookmark on current page`() = runTest {
-    val readingBookmarksDao = FakeReadingBookmarksDao(ayahBookmark(2, 255))
-    val screen = RecordingScreen()
-    val presenter = presenter(readingBookmarksDao)
-
-    presenter.bind(flowOf(42), screen)
-    testDispatcher.scheduler.advanceUntilIdle()
-
-    assertThat(screen.pageBookmarkStates).containsExactly(false)
-  }
-
-  @Test
-  fun `page icon is selected when any of the three pins is on this page`() = runTest {
-    val readingBookmarksDao = FakeReadingBookmarksDao(
-      pageBookmark(10, ReadingBookmarkType.ORANGE),
-      pageBookmark(42, ReadingBookmarkType.RED)
-    )
-    val screen = RecordingScreen()
-    val presenter = presenter(readingBookmarksDao)
-
-    presenter.bind(flowOf(42), screen)
-    testDispatcher.scheduler.advanceUntilIdle()
-
-    assertThat(screen.pageBookmarkStates).containsExactly(true)
-  }
-
-  @Test
   fun `placing a pin on a page writes it immediately`() = runTest {
     val readingBookmarksDao = FakeReadingBookmarksDao(pageBookmark(10, ReadingBookmarkType.TEAL))
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
@@ -139,7 +87,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(
       ReadingBookmarkType.RED,
@@ -157,7 +105,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
@@ -173,7 +121,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
 
@@ -191,7 +139,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
@@ -207,7 +155,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE)
     waitForRealDispatch()
@@ -229,7 +177,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE)
     waitForRealDispatch()
@@ -243,7 +191,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
@@ -262,7 +210,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
@@ -279,7 +227,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE)
     waitForRealDispatch()
@@ -297,7 +245,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
@@ -314,12 +262,50 @@ class ReadingBookmarkPresenterTest {
   }
 
   @Test
+  fun `a pin moved right after the screen returns can still be put back`() = runTest {
+    val original = pageBookmark(10)
+    val readingBookmarksDao = FakeReadingBookmarksDao(original)
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.unbind(screen)
+    // the bookmarks haven't loaded again yet
+    presenter.bind(screen)
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
+
+    assertThat(screen.changes.single().previous).isEqualTo(original)
+  }
+
+  @Test
+  fun `undo leaves a pin that was since moved to the other page on screen`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao(pageBookmark(10))
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(
+      ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(41, otherPage = 42)
+    )
+    waitForRealDispatch()
+    val newerBookmark = pageBookmark(42)
+    readingBookmarksDao.setReadingBookmark(newerBookmark)
+
+    screen.undoActions.last().invoke()
+    waitForRealDispatch()
+
+    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(newerBookmark)
+  }
+
+  @Test
   fun `moving a second pin leaves the first one alone`() = runTest {
     val readingBookmarksDao = FakeReadingBookmarksDao()
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
@@ -341,7 +327,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
 
@@ -356,7 +342,7 @@ class ReadingBookmarkPresenterTest {
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
-    presenter.bind(flowOf(42), screen)
+    presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.RED, ReadingBookmarkTarget.Page(42))
 
@@ -367,16 +353,11 @@ class ReadingBookmarkPresenterTest {
   }
 
   private class RecordingScreen : ReadingBookmarkPresenter.Screen {
-    val pageBookmarkStates = mutableListOf<Boolean>()
     val changes = mutableListOf<ReadingBookmarkChange>()
     val isEducation = mutableListOf<Boolean>()
     val undoActions = mutableListOf<() -> Unit>()
     val dismissActions = mutableListOf<() -> Unit>()
     var dismissCount = 0
-
-    override fun setPageReadingBookmarkSelected(isBookmarked: Boolean) {
-      pageBookmarkStates += isBookmarked
-    }
 
     override fun showReadingBookmarkChangedToast(
       change: ReadingBookmarkChange,

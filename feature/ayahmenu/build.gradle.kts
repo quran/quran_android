@@ -9,6 +9,7 @@ android.testOptions.unitTests.isIncludeAndroidResources = true
 dependencies {
   implementation(project(":common:data"))
   implementation(project(":common:di"))
+  implementation(project(":common:pages"))
   implementation(project(":common:reading"))
   implementation(project(":common:recitation"))
   implementation(project(":common:ui:core"))
@@ -29,6 +30,7 @@ dependencies {
   implementation(libs.molecule)
 
   testImplementation(project(":common:test-utils"))
+  testImplementation(libs.androidx.appcompat)
   testImplementation(libs.compose.ui.test.junit4)
   testImplementation(libs.compose.ui.test.manifest)
 }

@@ -7,17 +7,19 @@ import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.data.model.bookmark.isAt
 import dev.zacsweers.metro.Inject
 import kotlin.time.Instant
 
-fun suggestedBookmarkForAyah(
-  ayah: SuraAyah,
+/** The bookmark to offer at [target]: one that's already there, or else the suggested one. */
+fun suggestedBookmarkFor(
+  target: ReadingBookmarkTarget,
   bookmarks: List<ReadingBookmark>,
   suggestedType: ReadingBookmarkType
 ): ReadingBookmark {
-  val bookmarksHere = bookmarks.filterIsInstance<AyahReadingBookmark>()
-    .filter { it.asSuraAyah() == ayah }
+  val bookmarksHere = bookmarks.filter { it.isAt(target) }
   return bookmarksHere.firstOrNull { it.slot == suggestedType }
     ?: bookmarksHere.maxByOrNull { it.timestamp }
     ?: bookmarks.firstOrNull { it.slot == suggestedType }

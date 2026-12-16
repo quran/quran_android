@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.ayahmenu.ui
 
+import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,7 +37,6 @@ import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkStack
 import com.quran.labs.androidquran.common.ui.core.icons.BookmarkIcon
 import com.quran.labs.androidquran.common.ui.core.icons.BookmarkOutlineIcon
 import com.quran.mobile.feature.ayahmenu.R
-import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import java.text.NumberFormat
 import kotlin.time.Instant
@@ -44,16 +45,26 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 internal fun AyahMenuReadingBookmarkRows(
   bookmarks: AyahMenuReadingBookmarks,
-  eventSink: (AyahMenuEvent) -> Unit,
+  locationResolver: (Context, ReadingBookmark) -> String?,
+  onPlace: () -> Unit,
+  onClear: () -> Unit,
+  onShowOthers: () -> Unit,
   modifier: Modifier = Modifier
 ) {
+  val context = LocalContext.current
   Column(modifier = modifier) {
-    SuggestedReadingBookmarkRow(bookmarks.suggested, bookmarks.isSuggestedHere, eventSink)
+    SuggestedReadingBookmarkRow(
+      suggested = bookmarks.suggested,
+      isHere = bookmarks.isSuggestedHere,
+      location = remember(context, bookmarks.suggested) { locationResolver(context, bookmarks.suggested) },
+      onPlace = onPlace,
+      onClear = onClear
+    )
     AyahMenuRow(
       leading = { ReadingBookmarkStack(bookmarks.others) },
       modifier = Modifier
         .clip(AyahMenuItemShape)
-        .clickable(role = Role.Button) { eventSink(AyahMenuEvent.ShowOtherReadingBookmarks) }
+        .clickable(role = Role.Button, onClick = onShowOthers)
     ) {
       Text(
         text = stringResource(R.string.ayahmenu_other_reading_bookmarks),
@@ -73,13 +84,15 @@ internal fun AyahMenuReadingBookmarkRows(
 private fun SuggestedReadingBookmarkRow(
   suggested: ReadingBookmark,
   isHere: Boolean,
-  eventSink: (AyahMenuEvent) -> Unit
+  location: String?,
+  onPlace: () -> Unit,
+  onClear: () -> Unit
 ) {
   val name = ReadingBookmarkSlots.displayName(suggested.slot, suggested.name)
   val isPlaced = suggested !is EmptyReadingBookmark
   val place = Modifier
     .clip(AyahMenuItemShape)
-    .clickable(role = Role.Button) { eventSink(AyahMenuEvent.PlaceReadingBookmark) }
+    .clickable(role = Role.Button, onClick = onPlace)
 
   AyahMenuRow(
     leading = {
@@ -96,17 +109,25 @@ private fun SuggestedReadingBookmarkRow(
       itemVerticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.weight(1f).padding(vertical = if (isHere) 0.dp else 6.dp)
     ) {
-      Text(
-        text = if (isHere) stringResource(R.string.ayahmenu_reading_bookmark_here, name) else name,
-        style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier.padding(end = 12.dp)
-      )
+      Column(modifier = Modifier.padding(end = 12.dp)) {
+        Text(
+          text = if (isHere) stringResource(R.string.ayahmenu_reading_bookmark_here, name) else name,
+          style = MaterialTheme.typography.labelLarge
+        )
+        if (!isHere && location != null) {
+          Text(
+            text = location,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+        }
+      }
       if (isHere) {
         Box(
           contentAlignment = Alignment.CenterEnd,
           modifier = Modifier
             .clip(AyahMenuItemShape)
-            .clickable(role = Role.Button) { eventSink(AyahMenuEvent.ClearReadingBookmark) }
+            .clickable(role = Role.Button, onClick = onClear)
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
         ) {
           ActionText(R.string.ayahmenu_reading_bookmark_clear)
@@ -187,7 +208,13 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
   QuranTheme {
     Surface {
       Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
-        AyahMenuReadingBookmarkRows(AyahMenuReadingBookmarks(suggested, isHere, others), eventSink = {})
+        AyahMenuReadingBookmarkRows(
+          bookmarks = AyahMenuReadingBookmarks(suggested, isHere, others),
+          locationResolver = { _, _ -> "Surah Al-Baqarah, Ayah 255" },
+          onPlace = {},
+          onClear = {},
+          onShowOthers = {}
+        )
         AyahMenuCollectionsRow(count = 3, onClick = {})
       }
     }

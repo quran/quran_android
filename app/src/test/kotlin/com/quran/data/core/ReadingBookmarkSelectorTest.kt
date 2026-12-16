@@ -6,6 +6,8 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkTarget
+import com.quran.data.model.bookmark.ReadingBookmarkTarget.Ayah
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.ReadingBookmarkType.RED
 import com.quran.data.model.bookmark.ReadingBookmarkType.TEAL
@@ -114,7 +116,7 @@ class ReadingBookmarkSelectorTest {
     val here = ayah(RED, SuraAyah(1, 5))
     val elsewhere = ayah(TEAL, SuraAyah(1, 3), 10)
 
-    assertThat(suggestedBookmarkForAyah(SuraAyah(1, 5), listOf(here, elsewhere), TEAL))
+    assertThat(suggestedBookmarkFor(Ayah(SuraAyah(1, 5)), listOf(here, elsewhere), TEAL))
       .isEqualTo(here)
   }
 
@@ -123,7 +125,7 @@ class ReadingBookmarkSelectorTest {
     val suggested = ayah(TEAL, destination)
     val newer = ayah(RED, destination, 10)
 
-    assertThat(suggestedBookmarkForAyah(destination, listOf(newer, suggested), TEAL))
+    assertThat(suggestedBookmarkFor(Ayah(destination), listOf(newer, suggested), TEAL))
       .isEqualTo(suggested)
   }
 
@@ -133,7 +135,7 @@ class ReadingBookmarkSelectorTest {
     val newer = ayah(RED, destination, 10)
     val elsewhere = ayah(ORANGE, SuraAyah(2, 256), 20)
 
-    assertThat(suggestedBookmarkForAyah(destination, listOf(newer, older, elsewhere), ORANGE))
+    assertThat(suggestedBookmarkFor(Ayah(destination), listOf(newer, older, elsewhere), ORANGE))
       .isEqualTo(newer)
   }
 
@@ -142,7 +144,7 @@ class ReadingBookmarkSelectorTest {
     val suggested = ayah(TEAL, SuraAyah(1, 5))
     val newer = ayah(RED, SuraAyah(2, 3), 10)
 
-    assertThat(suggestedBookmarkForAyah(SuraAyah(2, 5), listOf(suggested, newer), TEAL))
+    assertThat(suggestedBookmarkFor(Ayah(SuraAyah(2, 5)), listOf(suggested, newer), TEAL))
       .isEqualTo(suggested)
   }
 
@@ -151,7 +153,7 @@ class ReadingBookmarkSelectorTest {
     val samePage = page(RED, destinationPage, 10)
     val suggested = page(TEAL, 1)
 
-    assertThat(suggestedBookmarkForAyah(destination, listOf(samePage, suggested), TEAL))
+    assertThat(suggestedBookmarkFor(Ayah(destination), listOf(samePage, suggested), TEAL))
       .isEqualTo(suggested)
   }
 
@@ -159,9 +161,39 @@ class ReadingBookmarkSelectorTest {
   fun `ayah suggestion preserves an empty suggested slot and its name`() {
     val empty = EmptyReadingBookmark(TEAL, time(10), name = "Daily reading")
 
-    assertThat(suggestedBookmarkForAyah(destination, listOf(empty), TEAL)).isEqualTo(empty)
-    assertThat(suggestedBookmarkForAyah(destination, emptyList(), ORANGE))
+    assertThat(suggestedBookmarkFor(Ayah(destination), listOf(empty), TEAL)).isEqualTo(empty)
+    assertThat(suggestedBookmarkFor(Ayah(destination), emptyList(), ORANGE))
       .isEqualTo(EmptyReadingBookmark(ORANGE, Instant.DISTANT_PAST))
+  }
+
+  @Test
+  fun `page suggestion prefers a bookmark on the page over the suggested color elsewhere`() {
+    val here = page(ORANGE, 50)
+    val elsewhere = page(TEAL, 42, 10)
+
+    assertThat(suggestedBookmarkFor(ReadingBookmarkTarget.Page(50), listOf(elsewhere, here), TEAL))
+      .isEqualTo(here)
+    assertThat(suggestedBookmarkFor(ReadingBookmarkTarget.Page(51), listOf(elsewhere, here), TEAL))
+      .isEqualTo(elsewhere)
+  }
+
+  @Test
+  fun `page suggestion counts either page on screen`() {
+    val here = page(RED, 4)
+    val elsewhere = page(TEAL, 42, 10)
+
+    assertThat(suggestedBookmarkFor(ReadingBookmarkTarget.Page(3, 4), listOf(elsewhere, here), TEAL))
+      .isEqualTo(here)
+  }
+
+  @Test
+  fun `page suggestion does not treat an ayah bookmark on the page as a page bookmark`() {
+    val samePage = ayah(RED, destination, 10)
+    val suggested = page(TEAL, 1)
+
+    assertThat(
+      suggestedBookmarkFor(ReadingBookmarkTarget.Page(destinationPage), listOf(samePage, suggested), TEAL)
+    ).isEqualTo(suggested)
   }
 
   private fun page(slot: ReadingBookmarkType, page: Int, timestamp: Long = 1) =

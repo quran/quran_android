@@ -382,7 +382,7 @@ class AyahMenuPresenterTest {
 
   private fun states(isSharingEnabled: Boolean = true) = AyahMenuPresenter(
     isSharingEnabled, { actions += it }, selection, highlights, readingBookmarks, collections,
-    suggestion, updater, recitation, quranInfo, appScope
+    suggestion, updater, recitation, quranInfo, FakeQuranNaming, appScope
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }
