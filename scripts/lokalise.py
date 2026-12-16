@@ -26,7 +26,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from lokalise_files import HEADER, ITEM, by_item, element_text, elements, incomplete_plural, merged, untranslated, upload_file, value, values
+from lokalise_files import HEADER, ITEM, by_item, element_text, elements, incomplete_plural, merged, upload_file, value, values
 
 PROJECT_ID = os.environ.get("LOKALISE_PROJECT_ID", "845038106b19d2b88d0ca6.00924046")
 API = f"https://api.lokalise.com/api2/projects/{PROJECT_ID}"
@@ -41,7 +41,6 @@ LANGUAGES = {
     "uk": "uk", "ur": "ur", "uz": "uz", "vi": "vi", "zh": "zh_CN",
 }
 TRANSLATIONS = [language for language in LANGUAGES if language]
-# An element with the comment right above it, or any other comment, so commented-out elements never match.
 
 
 def folder(language):
