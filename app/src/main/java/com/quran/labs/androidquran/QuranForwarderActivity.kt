@@ -67,7 +67,7 @@ class QuranForwarderActivity : Activity() {
     finish()
   }
 
-  // handle urls of type https://mobile.quran.foundation/sura/ayah
+  // handle urls of type https://mobile.quran.app/sura/ayah
   private fun openAppLink(uri: Uri) {
     val verse = verseFromAppLink(uri)
     val target = if (verse == null) {

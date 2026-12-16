@@ -18,7 +18,7 @@ class QuranForwarderActivityTest {
 
   @Test
   fun `app link opens the ayah in the app's task`() {
-    val launched = forward("https://mobile.quran.foundation/2/255")!!
+    val launched = forward("https://mobile.quran.app/2/255")!!
 
     assertOpensAyah(launched, page = 42, sura = 2, ayah = 255)
     assertThat(launched.flags and Intent.FLAG_ACTIVITY_NEW_TASK).isNotEqualTo(0)
@@ -27,13 +27,13 @@ class QuranForwarderActivityTest {
 
   @Test
   fun `app link ignores a trailing slash and query`() {
-    assertOpensAyah(forward("https://mobile.quran.foundation/114/6/?utm_source=x")!!, 604, 114, 6)
+    assertOpensAyah(forward("https://mobile.quran.app/114/6/?utm_source=x")!!, 604, 114, 6)
   }
 
   @Test
   fun `app link that is not an ayah opens the app like its launcher icon`() {
     listOf("/", "/2", "/1/8", "/115/1", "/2/0", "/2/255/1", "/2/a").forEach { path ->
-      val launched = forward("https://mobile.quran.foundation$path")!!
+      val launched = forward("https://mobile.quran.app$path")!!
 
       assertThat(launched.action).isEqualTo(Intent.ACTION_MAIN)
       assertThat(launched.categories).contains(Intent.CATEGORY_LAUNCHER)
