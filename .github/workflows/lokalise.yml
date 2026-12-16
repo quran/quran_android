@@ -16,6 +16,9 @@ on:
       max_deletions:
         description: Most keys a push may delete; a push that would delete more stops.
         default: "20"
+      since:
+        description: Commit Lokalise was last synced with, used when the lokalise-pushed tag is missing.
+        default: ""
 
 permissions:
   # For the lokalise-pushed tag and the pull request's branch.
@@ -51,8 +54,9 @@ jobs:
         env:
           LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
           MAX_DELETIONS: ${{ inputs.max_deletions }}
+          SINCE_INPUT: ${{ inputs.since }}
         run: |
-          since="$(git rev-parse --quiet --verify 'refs/tags/lokalise-pushed^{commit}' || true)"
+          since="${SINCE_INPUT:-$(git rev-parse --quiet --verify 'refs/tags/lokalise-pushed^{commit}' || true)}"
           scripts/lokalise.py push ${since:+--since "$since"} ${MAX_DELETIONS:+--max-deletions "$MAX_DELETIONS"}
           git tag --force lokalise-pushed HEAD
           git push --force origin refs/tags/lokalise-pushed
