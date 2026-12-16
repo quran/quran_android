@@ -323,7 +323,7 @@ class BookmarksDaoImplTest {
     dao.updateBookmarkTags(arrayOf(bookmark.id), setOf(secondTagId), deleteNonTagged = true)
 
     assertThat(dao.bookmarks().single().tags).containsExactly(secondTagId)
-    assertThat(dao.bookmarks().single().timestamp).isEqualTo(1_000)
+    assertThat(dao.bookmarks().single().timestamp).isEqualTo(2_000)
   }
 
   @Test
@@ -337,6 +337,21 @@ class BookmarksDaoImplTest {
     collectionBookmarksRepository.addAyahBookmarkToCollection(earlierTagId, 2, 255, timestampProvider.now())
 
     assertThat(dao.bookmarks().single().timestamp).isEqualTo(3_000)
+  }
+
+  @Test
+  fun `each collection dates an ayah by when it was added there`() = runTest {
+    val duas = dao.addTag("Duas")
+    val ayah = SuraAyah(2, 201)
+    addDefaultBookmark(ayah)
+    val favorites = dao.bookmarks().single().tags.single()
+    timestampProvider.timestampSeconds = 2_000
+
+    assertThat(dao.replaceAyahBookmarkCollections(ayah, setOf(favorites, duas))).isTrue()
+
+    val bookmark = dao.bookmarks().single()
+    assertThat(bookmark.tagTimestamps).containsExactly(favorites, 1_000L, duas, 2_000L)
+    assertThat(bookmark.timestamp).isEqualTo(1_000)
   }
 
   @Test

@@ -107,10 +107,14 @@ class BookmarkImportExportModel @Inject internal constructor(
             // mobile-sync ids are "sura:ayah", but older app versions restore a backup's bookmark
             // ids as numeric keys (this version ignores them), so the backup numbers its bookmarks
             .mapIndexed { index, bookmark ->
+              val otherDates = bookmark.tagTimestamps.orEmpty()
+                .filterValues { it != bookmark.timestamp }
               bookmark.copy(
                 id = (index + 1).toString(),
                 tags = bookmark.tags - systemTagIds,
-                isFavorite = favoritesId != null && favoritesId in bookmark.tags
+                isFavorite = favoritesId != null && favoritesId in bookmark.tags,
+                favoriteTimestamp = otherDates[favoritesId],
+                tagTimestamps = (otherDates - systemTagIds).ifEmpty { null }
               )
             },
           recentPages = recentPagesDao.recentPages(),

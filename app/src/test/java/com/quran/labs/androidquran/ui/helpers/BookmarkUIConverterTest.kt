@@ -25,6 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 @Config(application = Application::class, sdk = [33])
@@ -69,6 +70,23 @@ class BookmarkUIConverterTest {
         1_700_000_000_000L,
         1_700_000_000_000L
       )
+  }
+
+  @Test
+  fun `rows show a relative date only when asked`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
+    val addedAt = Instant.fromEpochMilliseconds(System.currentTimeMillis()) - 5.minutes
+    val bookmark = Bookmark("1", 2, 255, 42, addedAt.epochSeconds)
+    val highlight = Highlight(SuraAyah(2, 255), HighlightColor.BLUE, addedAt)
+
+    assertThat(factory.fromBookmark(context, bookmark, showRelativeDate = true).metadata)
+      .endsWith(" · 5 minutes ago")
+    assertThat(factory.fromHighlight(context, highlight, showRelativeDate = true).metadata)
+      .endsWith(" · 5 minutes ago")
+    assertThat(factory.fromBookmark(context, bookmark).metadata).doesNotContain("ago")
+    assertThat(factory.fromHighlight(context, highlight).metadata).doesNotContain("ago")
   }
 
   @Test

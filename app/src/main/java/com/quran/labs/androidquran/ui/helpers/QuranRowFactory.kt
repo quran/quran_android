@@ -116,17 +116,13 @@ class QuranRowFactory @Inject constructor(
       }
     }
 
-    val placedAt = readingBookmark.timestamp.toEpochMilliseconds()
-    val placed = DateUtils.getRelativeTimeSpanString(
-      placedAt,
-      maxOf(System.currentTimeMillis(), placedAt + DateUtils.MINUTE_IN_MILLIS),
-      DateUtils.MINUTE_IN_MILLIS
-    )
     val juzDescription =
       context.getString(R.string.juz2_description, QuranUtils.getLocalizedNumber(juz))
     return builder
       .withReadingBookmarkType(readingBookmark.slot)
-      .withMetadata(context.getString(R.string.reading_bookmark_details, juzDescription, placed))
+      .withMetadata(
+        withRelativeDate(context, juzDescription, readingBookmark.timestamp.toEpochMilliseconds())
+      )
       .withDate(readingBookmark.timestamp.epochSeconds)
       .withImageResource(R.drawable.ic_bookmark_filled_24)
       .withImageOverlayColorResource(ReadingBookmarkSlots[readingBookmark.slot].colorResourceId)
@@ -139,7 +135,8 @@ class QuranRowFactory @Inject constructor(
     context: Context,
     bookmark: Bookmark,
     tagId: String? = null,
-    mark: AyahMark = AyahMark.Bookmark
+    mark: AyahMark = AyahMark.Bookmark,
+    showRelativeDate: Boolean = false
   ): QuranRow {
     val builder = QuranRow.Builder()
 
@@ -170,7 +167,13 @@ class QuranRowFactory @Inject constructor(
       }
 
       builder.withText(title)
-        .withMetadata(metadata)
+        .withMetadata(
+          if (showRelativeDate) {
+            withRelativeDate(context, metadata, bookmark.timestamp * DateUtils.SECOND_IN_MILLIS)
+          } else {
+            metadata
+          }
+        )
         .withType(QuranRow.AYAH_BOOKMARK)
         .withBookmark(bookmark)
         .withDate(bookmark.timestamp)
@@ -227,7 +230,8 @@ class QuranRowFactory @Inject constructor(
   fun fromHighlight(
     context: Context,
     highlight: Highlight,
-    ayahText: String? = null
+    ayahText: String? = null,
+    showRelativeDate: Boolean = false
   ): QuranRow {
     val sura = highlight.suraAyah.sura
     val ayah = highlight.suraAyah.ayah
@@ -248,7 +252,13 @@ class QuranRowFactory @Inject constructor(
     return QuranRow.Builder()
       .withType(QuranRow.HIGHLIGHTED_AYAH)
       .withText(title)
-      .withMetadata(metadata)
+      .withMetadata(
+        if (showRelativeDate) {
+          withRelativeDate(context, metadata, highlight.timestamp.toEpochMilliseconds())
+        } else {
+          metadata
+        }
+      )
       .withSura(sura)
       .withAyah(ayah)
       .withPage(page)
@@ -257,6 +267,15 @@ class QuranRowFactory @Inject constructor(
       .withImageResource(ribbonFor(AyahMark.Highlighted(highlight.color)))
       .withImageOverlayColorResource(ribbonColorFor(AyahMark.Highlighted(highlight.color)))
       .build()
+  }
+
+  private fun withRelativeDate(context: Context, details: String, timeInMillis: Long): String {
+    val date = DateUtils.getRelativeTimeSpanString(
+      timeInMillis,
+      maxOf(System.currentTimeMillis(), timeInMillis + DateUtils.MINUTE_IN_MILLIS),
+      DateUtils.MINUTE_IN_MILLIS
+    )
+    return context.getString(R.string.reading_bookmark_details, details, date)
   }
 
   @DrawableRes

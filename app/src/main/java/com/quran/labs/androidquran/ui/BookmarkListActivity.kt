@@ -211,10 +211,10 @@ class BookmarkListActivity : AppCompatActivity(),
       when (row) {
         is BookmarkListRowData.SuraHeader -> quranRowFactory.fromSuraHeader(this, row.sura)
         is BookmarkListRowData.BookmarkItem ->
-          quranRowFactory.fromBookmark(this, row.bookmark, row.collectionId)
+          quranRowFactory.fromBookmark(this, row.bookmark, row.collectionId, showRelativeDate = true)
 
         is BookmarkListRowData.HighlightItem ->
-          quranRowFactory.fromHighlight(this, row.highlight, row.ayahText)
+          quranRowFactory.fromHighlight(this, row.highlight, row.ayahText, showRelativeDate = true)
       }
     }
 

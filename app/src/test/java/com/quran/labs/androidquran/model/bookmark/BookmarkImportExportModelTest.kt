@@ -137,7 +137,7 @@ class BookmarkImportExportModelTest {
 
   @Test
   fun testExportBookmarksWithDataProducesUri() {
-    val ayahBookmark = Bookmark("1", 2, 255, 50, System.currentTimeMillis())
+    val ayahBookmark = Bookmark("1", 2, 255, 50, System.currentTimeMillis() / 1000)
     bookmarksDao.setTags(
       listOf(
         Tag("1", "Export Tag"),
@@ -213,6 +213,42 @@ class BookmarkImportExportModelTest {
   }
 
   @Test
+  fun jsonRoundTripKeepsWhenAnAyahJoinedEachCollection() = runTest {
+    val favorites = bookmarksDao.tags().single { it.isDefault }.id
+    bookmarksDao.setTags(listOf(Tag("7", "Duas"), Tag("8", "Study")))
+    bookmarksDao.setBookmarks(
+      listOf(
+        Bookmark("2:201", 2, 201, 31, 1_000L, listOf("7", "8")),
+        Bookmark("2:255", 2, 255, 42, 5_000L, listOf("7"))
+      )
+    )
+    bookmarksDao.setAddedDate("2:201", "7", 2_000L)
+    bookmarksDao.setAddedDate("2:201", favorites, 3_000L)
+
+    bookmarkImportExportModel.exportBookmarksObservable().blockingGet()
+    val backup = backupFile().source().buffer().use { source ->
+      bookmarkImportExportModel.readBookmarks(source).blockingGet()
+    }
+    val exported = backup.bookmarks.associateBy { it.ayah }
+    assertThat(exported.getValue(201).tagTimestamps).containsExactly("7", 2_000L)
+    assertThat(exported.getValue(201).favoriteTimestamp).isEqualTo(3_000L)
+    assertThat(exported.getValue(255).tagTimestamps).isNull()
+    assertThat(exported.getValue(255).favoriteTimestamp).isNull()
+
+    importData(backup)
+
+    val memberships = importedData().toPersistenceImportData(context).collectionBookmarks
+    assertThat(memberships.map { Triple(it.ayah, it.collectionName, it.lastUpdated.epochSeconds) })
+      .containsExactly(
+        Triple(201, "Favorites", 3_000L),
+        Triple(201, "Duas", 2_000L),
+        Triple(201, "Study", 1_000L),
+        Triple(255, "Favorites", 5_000L),
+        Triple(255, "Duas", 5_000L)
+      )
+  }
+
+  @Test
   fun legacyJsonRestoresTaggedAndUntaggedAyahsToFavorites() {
     // v3.6.5 exports used numeric IDs and had no collection metadata or Favorites flag.
     val json = """
@@ -230,8 +266,12 @@ class BookmarkImportExportModelTest {
     importData(backup)
 
     val memberships = importedData().toPersistenceImportData(context).collectionBookmarks
-    assertThat(memberships.map { it.ayah to it.collectionName })
-      .containsExactly(1 to "Favorites", 1 to "Study", 2 to "Favorites")
+    assertThat(memberships.map { Triple(it.ayah, it.collectionName, it.lastUpdated.epochSeconds) })
+      .containsExactly(
+        Triple(1, "Favorites", 1_700_000_000L),
+        Triple(1, "Study", 1_700_000_000L),
+        Triple(2, "Favorites", 1_700_000_001L)
+      )
   }
 
   @Test
