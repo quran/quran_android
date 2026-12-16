@@ -287,9 +287,9 @@ def push(since, max_deletions, force):
         upload("", base_file, upload_file(english.items(), with_comments=True), tag_new_keys=True)
         for language, path, current, repo, keys, conflicts in translations:
             for key in sorted(conflicts):
-                warn(f"{path}: kept Lokalise's translation of {key}, changed there and in the repo")
+                warn(f"{path}: kept Lokalise's translation of `{key}`, changed there and in the repo")
             for key in sorted(key for key, meaning in repo.items() if incomplete_plural(meaning, language)):
-                warn(f"{path}: {key} lacks a plural form Android needs for some whole numbers, so it throws")
+                warn(f"{path}: `{key}` lacks a plural form Android needs for some whole numbers, so it throws")
             if keys:
                 chosen = upload_elements(keys, elements(current), elements(lokalise[base_file, language]))
                 upload(language, base_file, upload_file(chosen, with_comments=False))
@@ -362,7 +362,7 @@ def pull():
                 continue
             shadowed = set(values(exported)) & set(elements(current, translatable_only=False)) - set(elements(current))
             for name in sorted(shadowed & set(english_names)):
-                warn(f"{path}: kept {name}, which this file sets as a reference or untranslatable, over Lokalise's")
+                warn(f"{path}: kept `{name}`, which this file sets as a reference or untranslatable, over Lokalise's")
             empty = HEADER + "</resources>\n"
             text = merged(current or empty, exported, english_names, language)
             if text != current and not (current is None and text == empty):
