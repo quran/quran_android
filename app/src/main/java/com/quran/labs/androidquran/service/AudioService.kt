@@ -668,7 +668,7 @@ class AudioService : Service(), Player.Listener {
     if (State.Playing == state || State.Paused == state) {
       setState(PlaybackStateCompat.STATE_REWINDING)
       if (playingIsti3athaIntro) {
-        playAudio()
+        playAudio(playIsti3athaIntro = true)
         return
       }
       val localPlayer = player ?: return
