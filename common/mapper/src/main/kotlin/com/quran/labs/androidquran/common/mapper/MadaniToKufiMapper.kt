@@ -24,6 +24,8 @@ class MadaniToKufiMapper @Inject constructor(private val quranInfo: QuranInfo): 
   }
 
   override fun reverseMapAyah(suraAyah: SuraAyah): List<SuraAyah> {
+    // an ayah past the end of the sura in kufi counting has no madani ayah
+    if (suraAyah.ayah > kufiHafsMushafMap[suraAyah.sura - 1]) return emptyList()
     val suraMappings = map[suraAyah.sura] ?: error("Sura mapping not found for ${suraAyah.sura}")
     val reversedMappings = suraMappings.map { reverseOperation(it) }
     return mapInternal(suraAyah, reversedMappings)

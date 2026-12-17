@@ -282,6 +282,13 @@ class MadaniToKufiMapperTest {
     }
   }
 
+  @Test
+  fun testReverseMappingRejectsAyahsPastTheKufiCount() {
+    MadaniDataSource().numberOfAyahsForSuraArray.forEachIndexed { index, count ->
+      assertThat(mapper.reverseMapAyah(SuraAyah(index + 1, count + 1))).isEmpty()
+    }
+  }
+
   private fun generateSuraAyah(sura: Int, startAyah: Int, endAyah: Int): List<SuraAyah> {
     return (startAyah..endAyah).map {
       SuraAyah(sura, it)
