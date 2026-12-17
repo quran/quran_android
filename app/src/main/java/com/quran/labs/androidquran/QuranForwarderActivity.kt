@@ -2,6 +2,7 @@ package com.quran.labs.androidquran
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager.SIGNATURE_MATCH
 import android.net.Uri
 import android.os.Bundle
 import com.quran.data.core.QuranConstants.NUMBER_OF_SURAS
@@ -68,9 +69,24 @@ class QuranForwarderActivity : Activity() {
       packageManager.getLaunchIntentForPackage(packageName)
         ?.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
     } else {
-      ayahIntent(verse.sura, verse.ayah)
+      riwayaChooser(uri) ?: ayahIntent(verse.sura, verse.ayah)
     }
     target?.let { startActivity(it) }
+  }
+
+  // lets the user pick when another of our apps (same signing key) also opens this link
+  private fun riwayaChooser(uri: Uri): Intent? {
+    if (intent.hasExtra(EXTRA_PICKED)) return null
+    val link = Intent(Intent.ACTION_VIEW, uri).putExtra(EXTRA_PICKED, true)
+    val otherApps = packageManager.queryIntentActivities(link, 0)
+      .map { it.activityInfo }
+      .filter { it.packageName != packageName }
+      .filter { packageManager.checkSignatures(packageName, it.packageName) == SIGNATURE_MATCH }
+      .map { Intent(link).setClassName(it.packageName, it.name) }
+    if (otherApps.isEmpty()) return null
+    val thisApp = Intent(link).setClass(this, QuranForwarderActivity::class.java)
+    return Intent.createChooser(thisApp, null)
+      .putExtra(Intent.EXTRA_ALTERNATE_INTENTS, otherApps.toTypedArray())
   }
 
   private fun ayahIntent(sura: Int, ayah: Int): Intent {
@@ -95,5 +111,10 @@ class QuranForwarderActivity : Activity() {
     // links use Kufi counting, like Quran.com, so map them to this mushaf's counting
     val verse = ayahMapper.reverseMapAyah(SuraAyah(sura, ayah)).firstOrNull() ?: return null
     return verse.takeIf { it.ayah in 1..quranInfo.getNumberOfAyahs(it.sura) }
+  }
+
+  companion object {
+    // tells the app the user picked to open the link without asking again
+    private const val EXTRA_PICKED = "com.quran.labs.androidquran.APP_LINK_PICKED"
   }
 }

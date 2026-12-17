@@ -26,6 +26,14 @@
   <!-- support android tv -->
   <uses-feature android:name="android.software.leanback" android:required="false" />
 
+  <!-- lets QuranForwarderActivity find our other apps that open ayah links -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="https" android:host="mobile.quran.app"/>
+    </intent>
+  </queries>
+
   <application
       android:banner="@mipmap/tv_banner"
       android:icon="@mipmap/ic_launcher"
