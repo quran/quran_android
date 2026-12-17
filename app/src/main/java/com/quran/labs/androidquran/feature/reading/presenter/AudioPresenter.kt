@@ -40,7 +40,8 @@ constructor(
     rangeRepeat: Int,
     enforceRange: Boolean,
     playbackSpeed: Float,
-    shouldStream: Boolean
+    shouldStream: Boolean,
+    playIsti3athaIntro: Boolean = false
   ) {
     val audioPathInfo = getLocalAudioPathInfo(qari)
     if (audioPathInfo != null) {
@@ -84,7 +85,8 @@ constructor(
         enforceRange,
         playbackSpeed,
         stream,
-        audioPath
+        audioPath,
+        playIsti3athaIntro = playIsti3athaIntro && actualStart.ayah > 1
       )
       play(audioRequest)
     }

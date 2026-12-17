@@ -201,7 +201,7 @@ class AyahPlaybackFragment : AyahActionFragment() {
         updatedRange = true
         context.playFromAyah(
           currentStart, currentEnding, page, verseRepeat,
-          rangeRepeat, enforceRange, speed
+          rangeRepeat, enforceRange, speed, playIsti3athaIntro = true
         )
       } else if (shouldEnforce != enforceRange || rangeRepeatCount != rangeRepeat || verseRepeatCount != verseRepeat || currentSpeed != speed) {
         // can just update repeat settings
@@ -209,7 +209,8 @@ class AyahPlaybackFragment : AyahActionFragment() {
         ) {
           // audio stopped in the process, let's start it
           context.playFromAyah(
-            currentStart, currentEnding, page, verseRepeat, rangeRepeat, enforceRange, speed
+            currentStart, currentEnding, page, verseRepeat, rangeRepeat, enforceRange, speed,
+            playIsti3athaIntro = true
           )
         }
       }
