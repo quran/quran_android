@@ -92,7 +92,10 @@ class QuranForwarderActivity : Activity() {
     if (segments.size != 2) return null
     val (sura, ayah) = segments.map { it.toIntOrNull() ?: return null }
     if (sura !in 1..NUMBER_OF_SURAS || ayah < 1) return null
-    // links use Kufi counting, like Quran.com, so map them to this mushaf's counting
+    // links use Kufi counting, like Quran.com, so check the ayah exists in Kufi counting
+    val lastAyah = SuraAyah(sura, quranInfo.getNumberOfAyahs(sura))
+    if (ayah > ayahMapper.mapAyah(lastAyah).maxOf { it.ayah }) return null
+    // then map it to this mushaf's counting
     val verse = ayahMapper.reverseMapAyah(SuraAyah(sura, ayah)).firstOrNull() ?: return null
     return verse.takeIf { it.ayah in 1..quranInfo.getNumberOfAyahs(it.sura) }
   }

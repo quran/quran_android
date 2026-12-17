@@ -282,6 +282,17 @@ class MadaniToKufiMapperTest {
     }
   }
 
+  @Test
+  fun testLastAyahMapsToLastKufiAyah() {
+    // ayah links use this to find how many ayahs a sura has in kufi counting
+    val madaniAyahCounts = WarshDataSource().numberOfAyahsForSuraArray
+    val kufiAyahCounts = MadaniDataSource().numberOfAyahsForSuraArray
+    (1..114).forEach { sura ->
+      val lastAyah = SuraAyah(sura, madaniAyahCounts[sura - 1])
+      assertThat(mapper.mapAyah(lastAyah).maxOf { it.ayah }).isEqualTo(kufiAyahCounts[sura - 1])
+    }
+  }
+
   private fun generateSuraAyah(sura: Int, startAyah: Int, endAyah: Int): List<SuraAyah> {
     return (startAyah..endAyah).map {
       SuraAyah(sura, it)
