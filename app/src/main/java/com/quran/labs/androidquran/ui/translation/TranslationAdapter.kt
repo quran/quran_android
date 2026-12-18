@@ -443,6 +443,7 @@ internal class TranslationAdapter(
       )
     }
 
+    val neutralColor = ColorUtils.setAlphaComponent(textColor, 0xB3)
     val collections = indicators.collections
     val collectionLabel = when (collections.size) {
       0 -> null
@@ -452,14 +453,18 @@ internal class TranslationAdapter(
       )
     }
     val collection = collectionLabel?.let {
-      AyahNumberView.Indicator(
-        R.drawable.ic_star_24,
-        ColorUtils.setAlphaComponent(textColor, 0xB3),
-        it,
-        isReadingBookmark = false
-      )
+      AyahNumberView.Indicator(R.drawable.ic_star_24, neutralColor, it, isReadingBookmark = false)
     }
-    return readingBookmarks + listOfNotNull(collection)
+
+    val noteLabel = when (val count = indicators.noteCount) {
+      0 -> null
+      1 -> context.getString(UiCoreR.string.ayah_note)
+      else -> context.resources.getQuantityString(UiCoreR.plurals.ayah_notes, count, count)
+    }
+    val note = noteLabel?.let {
+      AyahNumberView.Indicator(R.drawable.ic_chat_24, neutralColor, it, isReadingBookmark = false)
+    }
+    return readingBookmarks + listOfNotNull(collection, note)
   }
 
   private fun collapsedFootnoteSpan(number: Int): SpannableString {

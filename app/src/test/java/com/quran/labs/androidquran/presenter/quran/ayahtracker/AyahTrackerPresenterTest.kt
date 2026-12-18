@@ -3,14 +3,22 @@ package com.quran.labs.androidquran.presenter.quran.ayahtracker
 import android.app.Activity
 import android.app.Application
 import android.view.MotionEvent
+import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
+import com.quran.data.dao.NotesDao
 import com.quran.data.model.SuraAyah
+import com.quran.data.model.bookmark.AyahReadingBookmark
+import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.highlight.HighlightType
+import com.quran.data.model.note.Note
+import com.quran.data.model.note.NoteRange
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.data.model.selection.SelectionRectangle
+import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.common.audio.repository.AudioStatusRepository
 import com.quran.labs.androidquran.data.QuranDisplayData
@@ -21,7 +29,10 @@ import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes
+import com.quran.labs.androidquran.ui.translation.TranslationView
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.labs.androidquran.view.AyahNumberView
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.reading.common.ReadingEventPresenter
 import com.quran.recitation.events.RecitationEventPresenter
 import com.quran.recitation.presenter.RecitationHighlightsPresenter
@@ -29,6 +40,7 @@ import com.quran.recitation.presenter.RecitationPopupPresenter
 import com.quran.recitation.presenter.RecitationPresenter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -39,6 +51,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Instant
 
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
@@ -46,6 +59,9 @@ class AyahTrackerPresenterTest {
   private val quranInfo = QuranInfo(MadaniDataSource())
   private val readingEventPresenter = ReadingEventPresenter(quranInfo)
   private val page = FakePage()
+  private val bookmarks = FakeBookmarksDao()
+  private val readingBookmarks = FakeReadingBookmarksDao()
+  private val notes = MutableStateFlow<List<Note>?>(null)
   private lateinit var activity: Activity
   private lateinit var presenter: AyahTrackerPresenter
 
@@ -61,9 +77,15 @@ class AyahTrackerPresenterTest {
       QuranDisplayData(quranInfo),
       QuranSettings.getInstance(context),
       readingEventPresenter,
-      FakeBookmarksDao(),
+      bookmarks,
       FakeHighlightsDao(),
-      FakeReadingBookmarksDao(),
+      readingBookmarks,
+      object : NotesDao {
+        override fun notesFlow() = notes.filterNotNull()
+        override suspend fun addNote(body: String, start: SuraAyah, end: SuraAyah) = error("Unexpected add")
+        override suspend fun updateNote(id: String, body: String) = error("Unexpected update")
+        override suspend fun deleteNote(id: String) = error("Unexpected delete")
+      },
       AudioStatusRepository(),
       NoRecitation,
       RecitationEventPresenter(),
@@ -78,6 +100,55 @@ class AyahTrackerPresenterTest {
     presenter.unbind(page)
     QuranSettings.setInstance(null)
     Dispatchers.resetMain()
+  }
+
+  @Test
+  @Config(qualifiers = "mdpi")
+  fun `both translation pages update the full ayah description as notes change`() {
+    val timestamp = Instant.fromEpochSeconds(1)
+    val first = translationView(1, 7)
+    val second = translationView(2, 1)
+    bookmarks.setBookmarks(listOf(Bookmark("bookmark", 1, 7, 1)))
+    readingBookmarks.setReadingBookmark(AyahReadingBookmark(ReadingBookmarkType.TEAL, 1, 7, timestamp, "Reading"))
+    presenter.unbind(page)
+    page.items = arrayOf(
+      AyahTranslationTrackerItem(1, quranInfo, first),
+      AyahTranslationTrackerItem(2, quranInfo, second)
+    )
+    presenter.bind(page)
+    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading, Favorites")
+
+    val range = NoteRange(SuraAyah(1, 7), SuraAyah(2, 1))
+    val note = Note("a", "Text", listOf(range), timestamp)
+    notes.value = listOf(note)
+    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading, Favorites, Note")
+    assertThat(second.ayahDescription()).isEqualTo("2:1, Note")
+
+    notes.value = listOf(note, note.copy(id = "b"))
+    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading, Favorites, 2 notes")
+
+    notes.value = listOf(note.copy(body = "Edited", ranges = listOf(NoteRange(range.end, range.end))))
+    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading, Favorites")
+    assertThat(second.ayahDescription()).isEqualTo("2:1, Note")
+
+    notes.value = emptyList()
+    assertThat(second.ayahDescription()).isEqualTo("2:1")
+  }
+
+  private fun translationView(sura: Int, ayah: Int): TranslationView {
+    val verse = QuranAyahInfo(sura, ayah, null, emptyList(), quranInfo.getAyahId(sura, ayah))
+    return TranslationView(activity).apply {
+      setVerses(QuranDisplayData(quranInfo), emptyList(), listOf(verse))
+    }
+  }
+
+  private fun TranslationView.ayahDescription(): CharSequence {
+    measure(
+      View.MeasureSpec.makeMeasureSpec(180, View.MeasureSpec.EXACTLY),
+      View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY)
+    )
+    layout(0, 0, 180, 320)
+    return findViewById<AyahNumberView>(R.id.ayah_number).contentDescription
   }
 
   @Test
@@ -152,8 +223,9 @@ class AyahTrackerPresenterTest {
 
   private class FakePage : AyahTrackerItem(1), AyahTrackerPresenter.AyahInteractionHandler {
     val selected = mutableSetOf<String>()
+    var items = arrayOf<AyahTrackerItem>(this)
 
-    override fun getAyahTrackerItems(): Array<AyahTrackerItem> = arrayOf(this)
+    override fun getAyahTrackerItems(): Array<AyahTrackerItem> = items
 
     override fun getAyahForPosition(page: Int, x: Float, y: Float) = SuraAyah(1, y.toInt())
 
