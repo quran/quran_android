@@ -65,7 +65,7 @@ molecule = "2.3.0"
 # recitations
 grpcOkhttpVersion = "1.86.0"
 googleAuthVersion = "1.60.0"
-googleCloudSpeechVersion = "4.100.0"
+googleCloudSpeechVersion = "4.101.0"
 
 # testing
 junitVersion = "4.13.2"
