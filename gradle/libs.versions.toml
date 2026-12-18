@@ -60,6 +60,8 @@ insetterVersion = "0.6.1"
 materialComponentsVersion = "1.14.0"
 numberPickerVersion = "2.4.13"
 reorderableComposeVersion = "0.9.6"
+richEditorVersion = "1.3.0"
+markdownVersion = "0.7.16"
 molecule = "2.3.0"
 
 # recitations
@@ -171,6 +173,9 @@ insetter = { module = "dev.chrisbanes.insetter:insetter", version.ref = "insette
 accompanist-flowlayout = { module = "com.google.accompanist:accompanist-flowlayout", version.ref = "accompanistVersion" }
 tooltip-compose = { module = "com.github.skgmn:composetooltip", version.ref = "tooltipComposeVersion" }
 reorderable-compose = { module = "org.burnoutcrew.composereorderable:reorderable", version.ref = "reorderableComposeVersion" }
+richeditor-compose = { module = "com.mohamedrejeb.richeditor:richeditor-compose", version.ref = "richEditorVersion" }
+richeditor-compose-json = { module = "com.mohamedrejeb.richeditor:richeditor-compose-json", version.ref = "richEditorVersion" }
+markdown = { module = "org.jetbrains:markdown", version.ref = "markdownVersion" }
 
 # utils
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanaryAndroidVersion" }
