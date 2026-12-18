@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">ऑडियो विकल्प</string>
+  <string name="audio_play">चलाएं</string>
+  <string name="audio_pause">रोकें</string>
+  <string name="audio_stop">बंद करें</string>
+  <string name="audio_previous_ayah">पिछली आयत</string>
+  <string name="audio_next_ayah">अगली आयत</string>
+  <string name="audio_repeat">दोहराएं</string>
+  <string name="audio_playback_speed">प्लेबैक गति</string>
+  <string name="audio_recite">तिलावत करें</string>
+  <string name="audio_stop_reciting">तिलावत रोकें</string>
+  <string name="audio_toggle_verses">आयतें दिखाएं या छिपाएं</string>
+  <string name="audio_end_recitation">तिलावत सत्र समाप्त करें</string>
+  <string name="audio_recitation_transcript">ट्रांसक्रिप्ट</string>
+</resources>

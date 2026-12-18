@@ -168,6 +168,7 @@
   <string name="import_data_error">Жарамсыз резервтік файл (немесе резервтік файл оқылмайды).</string>
   <string name="import_data">Импорт</string>
   <string name="import_data_and_merge">Бұл файлды импорттасаңыз, ағымдағы деректеріңізге %1$d бетбелгі және %2$d белгі қосылады. Импорттау керек пе?</string>
+  <string name="import_data_with_reading_bookmarks">Осы сақтық көшірмедегі әр оқу бетбелгісі түсі бірдей бетбелгінің сақталған орны мен атауын ауыстырады.\n\n%1$d бетбелгі мен %2$d белгі ағымдағы деректеріңізбен біріктіріледі.\n\nЕсептік жазбаңызға кірген болсаңыз, бұл өзгерістер басқа құрылғыларыңызбен синхрондалады.</string>
   <string name="import_successful">Деректер импортталды</string>
   <string name="export_data_error">Экспорт қателігі</string>
   <string name="exported_data">Деректер %1$s жеріне экспортталды</string>
@@ -197,7 +198,6 @@
   <string name="quran_ayah_details">%1$s %2$s-аят, %3$s-пара</string>
   <string name="quran_sura_title">%1$s сүресі</string>
   <string name="sura_ayah_notification_str">%1$s сүресі, %2$d-аят</string>
-  <string name="sura_ayah_sharing_str">%1$s сүресі: %2$d</string>
 
   <string name="juz2_description">%1$s-пара</string>
   <string name="page_description">%1$s-бет, %2$s-пара</string>
@@ -262,9 +262,6 @@
     <item>шексіз</item>
   </string-array>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Аят көшірілді</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Бетбелгіні белгілеу</string>
   <string name="delete_tag">Белгіні жою</string>
@@ -276,6 +273,16 @@
     <item quantity="other">%d элемент өшірілді</item>
   </plurals>
   <string name="undo">@string/cancel</string>
+
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Бетбелгілерді көрсету мүмкін болмады</string>
+  <string name="bookmark_migration_storage_title">Құрылғыда орын жеткіліксіз</string>
+  <string name="bookmark_migration_message">Осы жаңартуға дейінгі бетбелгілер, тегтер мен оқу тарихы көрсетілмеді және олар көрсетілгенше синхрондалмайды. Бастапқы деректеріңіз әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_storage">Бетбелгілерді, тегтерді және оқу тарихын көрсету үшін біраз орын босатыңыз. Бастапқы деректеріңіз әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_damaged">Қолданбаның алдыңғы нұсқасындағы бетбелгілер, тегтер мен оқу тарихы оқылмады. Бастапқы файл әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_on_restart">Қолданба қайта іске қосылғанда қайта әрекет етеміз.</string>
+  <string name="bookmark_migration_done">Бетбелгілеріңіз қайта оралды</string>
+  <string name="bookmark_migration_still_failing">Бетбелгілерді әлі де көрсету мүмкін болмады</string>
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Әлі бетбелгілер жоқ</string>
@@ -318,6 +325,10 @@
   <string name="starting_page_label">Беттің басы</string>
   <string name="recent_pages">Соңғы беттер</string>
   <string name="old_page_bookmarks">Ескі бет бетбелгілері</string>
+  <string name="old_page_bookmarks_card_title">Бет бетбелгілеріңіз осында</string>
+  <string name="old_page_bookmarks_card_text">Бетбелгі қойған әр бет енді «%1$s» ішінде сол беттің алғашқы аяты ретінде тұр. Оқу кезінде орныңызды сақтау үшін оқу бетбелгілерін пайдаланыңыз.</string>
+  <string name="old_page_bookmarks_card_open">«%1$s» ашу</string>
+  <string name="old_page_bookmarks_explanation">Бет бетбелгілеріңізден сақталды. Әр бет енді оның алғашқы аяты болды.</string>
   <string name="tag_blank_tag_error">Тег атаулары бос бола алмайды!</string>
   <string name="tag_duplicate_tag_error">Тег атауы бұрыннан бар!</string>
   <string name="audio_updated_title">Құран дыбыс файлдарын жаңарту</string>
@@ -327,4 +338,5 @@
   <string name="prefs_split_page_and_translation_summary">Аудармалары бар қосарлы бет режимінде Құран беті мен аудармасы көрсетілген</string>
   <string name="notification_channel_download">Құран жүктеулері</string>
   <string name="notification_channel_audio">Құранды қайталау</string>
+  <string name="search_key">Сүрені табу үшін іздеу батырмасын басыңыз</string>
 </resources>

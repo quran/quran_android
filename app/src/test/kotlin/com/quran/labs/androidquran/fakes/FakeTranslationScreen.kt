@@ -1,8 +1,8 @@
 package com.quran.labs.androidquran.fakes
 
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.presenter.translation.TranslationPresenter
 import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 
 /**
  * Fake implementation of TranslationPresenter.TranslationScreen for testing.
@@ -15,7 +15,7 @@ class FakeTranslationScreen : TranslationPresenter.TranslationScreen {
 
   override fun setVerses(
     page: Int,
-    translations: Array<LocalTranslation>,
+    translations: List<LocalTranslation>,
     verses: List<QuranAyahInfo>
   ) {
     shownPages.add(page)

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">قويۇش</string>
+  <string name="ayahmenu_translation">تەرجىمە</string>
+  <string name="ayahmenu_copy">كۆچۈرۈش</string>
+  <string name="ayahmenu_share">ھەمبەھىرلەش</string>
+  <string name="ayahmenu_share_link">ئۇلانمىنى ھەمبەھىرلەش</string>
+  <string name="ayahmenu_share_text">تېكىستنى ھەمبەھىرلەش</string>
+  <string name="ayahmenu_recite">بۇ يەردىن ئوقۇڭ</string>
+  <string name="ayahmenu_back">قايتىش</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s بۇ يەردە</string>
+  <string name="ayahmenu_reading_bookmark_move">بۇ يەرگە يۆتكەش</string>
+  <string name="ayahmenu_reading_bookmark_set">بۇ يەرگە قويۇش</string>
+  <string name="ayahmenu_reading_bookmark_clear">تازىلاش</string>
+  <string name="ayahmenu_other_reading_bookmarks">باشقا ئوقۇش خەتكۈچلىرى</string>
+  <string name="ayahmenu_collections">يىغقۇچلار</string>
+</resources>

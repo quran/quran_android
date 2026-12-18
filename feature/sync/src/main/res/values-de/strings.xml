@@ -2,16 +2,17 @@
 <resources>
   <string name="quran_sync_title">Quran.com-Synchronisierung</string>
   <string name="quran_sync_settings_category">Konto</string>
-  <string name="quran_sync_settings_summary">Lesezeichen, Sammlungen und Leseverlauf</string>
   <string name="quran_sync_not_signed_in">Nicht angemeldet</string>
   <string name="quran_sync_signed_in">Angemeldet</string>
   <string name="quran_sync_loading">Anmeldung läuft</string>
-  <string name="quran_sync_login">Anmelden</string>
+  <string name="quran_sync_sign_in">Mit Quran ID anmelden</string>
+  <string name="quran_sync_entry_title">Nimm deinen Koran überallhin mit</string>
+  <string name="quran_sync_entry_subtitle">Synchronisiere deinen Leseweg in der Quran-App, auf Quran.com und in anderen verbundenen Apps.</string>
+  <string name="quran_sync_footnote">Ein kostenloses Konto von der Quran Foundation, der gemeinnützigen Organisation hinter Quran.com</string>
+  <string name="quran_sync_reminder_collection_created">Sammlung erstellt</string>
+  <string name="quran_sync_reminder_subtitle">Melde dich an, um sie auf Quran.com und allen deinen Geräten zu sehen.</string>
+  <string name="quran_sync_reminder_sign_in">Anmelden</string>
   <string name="quran_sync_action_error">Synchronisierung kann derzeit nicht aktualisiert werden.</string>
-  <string name="quran_sync_bookmarks_cta_title">Synchronisiere deine Lesezeichen überall</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Greife jederzeit von jedem Gerät darauf zu</string>
-  <string name="quran_sync_bookmarks_cta_button">Mit Quran.com anmelden</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Schließen</string>
   <string name="quran_sync_account_title">Konto &amp; Synchronisierung</string>
   <string name="quran_sync_activity_title">Synchronisierungsverlauf</string>
   <string name="quran_sync_activity_footer">Die letzten %s Synchronisierungen auf diesem Gerät.</string>
@@ -123,4 +124,12 @@
   <string name="quran_sync_held_edit_accessibility">Bearbeiten, %1$s</string>
   <string name="quran_sync_rename">Umbenennen</string>
   <string name="quran_sync_bookmark_name">Name des Lesezeichens %1$s</string>
+  <string name="quran_welcome_title">Dein Koran, überall verbunden</string>
+  <string name="quran_welcome_every_device_title">Deine Stelle auf jedem Gerät</string>
+  <string name="quran_welcome_every_device_subtitle">Sieh deine Lesezeichen und deinen Lesefortschritt auf deinem Smartphone, Tablet und Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">Vom Lesen zum Verstehen</string>
+  <string name="quran_welcome_go_deeper_subtitle">Öffne denselben Vers auf Quran.com und lies Tafsir, Reflexionen, Lektionen und mehr</string>
+  <string name="quran_welcome_not_now">Nicht jetzt</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
 </resources>

@@ -13,12 +13,17 @@ import com.quran.data.model.collection.CollectionNameException
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.presenter.bookmark.AddTagDialogPresenter
+import com.quran.mobile.feature.sync.SignInReminder
 import dev.zacsweers.metro.Inject
 
 class AddTagDialog : DialogFragment() {
 
   @Inject
   internal lateinit var addTagDialogPresenter: AddTagDialogPresenter
+
+  @Inject
+  internal lateinit var signInReminder: SignInReminder
+
   private var textInputEditText: TextInputEditText? = null
 
   override fun onAttach(context: Context) {
@@ -48,7 +53,7 @@ class AddTagDialog : DialogFragment() {
               if (id != null) {
                 addTagDialogPresenter.updateTag(Tag(id, name), ::dismissAfterPersistence)
               } else {
-                addTagDialogPresenter.addTag(name, ::dismissAfterPersistence)
+                addTagDialogPresenter.addTag(name, ::onTagAdded)
               }
             }
           }
@@ -105,6 +110,18 @@ class AddTagDialog : DialogFragment() {
 
   fun onSaveError() {
     textInputEditText?.error = activity?.getString(R.string.tag_save_error)
+  }
+
+  private fun onTagAdded() {
+    val activity = requireActivity()
+    val tagBookmarkDialog =
+      parentFragmentManager.findFragmentByTag(TagBookmarkDialog.TAG) as? TagBookmarkDialog
+    dismissAfterPersistence()
+    if (tagBookmarkDialog != null) {
+      tagBookmarkDialog.hasCreatedTag = true
+    } else {
+      signInReminder.showAfterCreatingCollection(activity)
+    }
   }
 
   private fun dismissAfterPersistence() {

@@ -6,16 +6,20 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.QuranText
 import com.quran.labs.androidquran.base.TestApplication
-import com.quran.labs.androidquran.common.TranslationMetadata
-import com.quran.labs.androidquran.fakes.FakeTranslationListPresenter
 import com.quran.labs.androidquran.fakes.FakeTranslationModel
 import com.quran.labs.androidquran.fakes.FakeTranslationScreen
 import com.quran.labs.androidquran.fakes.FakeTranslationsDBAdapter
+import com.quran.labs.androidquran.model.translation.TranslationVerseLoader
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.androidquran.presenter.translationlist.TranslationListCallback
+import com.quran.labs.androidquran.presenter.translationlist.TranslationListPresenter
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.TranslationUtil
 import com.quran.mobile.translation.model.LocalTranslation
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -35,6 +39,11 @@ class TranslationPresenterTest {
   private val page = 2
   private val pageVerses = quranInfo.getVerseRangeForPage(page)
 
+  private val translationListPresenter = object : TranslationListPresenter {
+    override fun translations(): Flow<List<LocalTranslation>> = emptyFlow()
+    override fun registerForTranslations(callback: TranslationListCallback): Job = Job()
+  }
+
   private lateinit var translationModel: FakeTranslationModel
   private lateinit var presenter: TranslationPresenter
   private lateinit var screen: FakeTranslationScreen
@@ -49,15 +58,9 @@ class TranslationPresenterTest {
     translationsAdapter.setTranslations(listOf(LocalTranslation(id = 1, filename = TRANSLATION)))
     translationModel = FakeTranslationModel()
     presenter = TranslationPresenter(
-      translationModel,
+      TranslationVerseLoader(translationModel, translationsAdapter, TranslationUtil(quranInfo), quranInfo),
       QuranSettings.getInstance(context),
-      translationsAdapter,
-      object : TranslationUtil(quranInfo) {
-        override fun parseTranslationText(quranText: QuranText, translationId: Int): TranslationMetadata {
-          return TranslationMetadata(quranText.sura, quranText.ayah, quranText.text, translationId)
-        }
-      },
-      FakeTranslationListPresenter(),
+      translationListPresenter,
       quranInfo,
       intArrayOf(page)
     )

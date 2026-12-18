@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Spela upp</string>
+  <string name="ayahmenu_translation">Översättning</string>
+  <string name="ayahmenu_copy">Kopiera</string>
+  <string name="ayahmenu_share">Dela</string>
+  <string name="ayahmenu_share_link">Dela länk</string>
+  <string name="ayahmenu_share_text">Dela text</string>
+  <string name="ayahmenu_recite">Recitera härifrån</string>
+  <string name="ayahmenu_back">Tillbaka</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s är här</string>
+  <string name="ayahmenu_reading_bookmark_move">Flytta hit</string>
+  <string name="ayahmenu_reading_bookmark_set">Placera här</string>
+  <string name="ayahmenu_reading_bookmark_clear">Rensa</string>
+  <string name="ayahmenu_other_reading_bookmarks">Andra läsbokmärken</string>
+  <string name="ayahmenu_collections">Samlingar</string>
+</resources>

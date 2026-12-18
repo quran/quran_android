@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Abspielen</string>
+  <string name="ayahmenu_translation">Übersetzung</string>
+  <string name="ayahmenu_copy">Kopieren</string>
+  <string name="ayahmenu_share">Teilen</string>
+  <string name="ayahmenu_share_link">Vers Link teilen</string>
+  <string name="ayahmenu_share_text">Versinhalt teilen</string>
+  <string name="ayahmenu_recite">Ab hier rezitieren</string>
+  <string name="ayahmenu_back">Zurück</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s ist hier</string>
+  <string name="ayahmenu_reading_bookmark_move">Hierher verschieben</string>
+  <string name="ayahmenu_reading_bookmark_set">Hier setzen</string>
+  <string name="ayahmenu_reading_bookmark_clear">Entfernen</string>
+  <string name="ayahmenu_other_reading_bookmarks">Andere Lesezeichen</string>
+  <string name="ayahmenu_collections">Sammlungen</string>
+</resources>

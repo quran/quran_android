@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Lejátszás</string>
+  <string name="ayahmenu_translation">Fordítás</string>
+  <string name="ayahmenu_copy">Másolás</string>
+  <string name="ayahmenu_share">Megosztás</string>
+  <string name="ayahmenu_share_link">Ája hivatkozás megosztása</string>
+  <string name="ayahmenu_share_text">Ája szöveg megosztása</string>
+  <string name="ayahmenu_recite">Szavalni innen</string>
+  <string name="ayahmenu_back">Vissza</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s itt van</string>
+  <string name="ayahmenu_reading_bookmark_move">Áthelyezés ide</string>
+  <string name="ayahmenu_reading_bookmark_set">Ide helyezés</string>
+  <string name="ayahmenu_reading_bookmark_clear">Törlés</string>
+  <string name="ayahmenu_other_reading_bookmarks">További olvasójelzők</string>
+  <string name="ayahmenu_collections">Gyűjtemények</string>
+</resources>

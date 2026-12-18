@@ -136,6 +136,7 @@
   <string name="import_data_error">ئىناۋەتسىز زاپاس ھۆججەت (ياكى زاپاس ھۆججەتنى ئوقۇيالمىدى).</string>
   <string name="import_data">سانلىق مەلۇمات ئەكىر</string>
   <string name="import_data_and_merge">ئەگەر بۇ ھۆججەتنى ئەكىرسىڭىز، ھازىرقى سانلىق مەلۇماتىڭىزغا %1$d خەتكۈچ ۋە %2$d بەلگە قوشۇلىدۇ. ئەكىرەمدۇ؟</string>
+  <string name="import_data_with_reading_bookmarks">بۇ زاپاس نۇسخىدىكى ھەر بىر ئوقۇش خەتكۈچى ئوخشاش رەڭدىكى خەتكۈچنىڭ ساقلانغان ئورنى ۋە نامىنى ئالماشتۇرىدۇ.\n\n%1$d خەتكۈچ ۋە %2$d بەلگە ھازىرقى سانلىق مەلۇماتلىرىڭىز بىلەن بىرلەشتۈرۈلىدۇ.\n\nھېساباتىڭىزغا كىرگەن بولسىڭىز، بۇ ئۆزگىرىشلەر باشقا ئۈسكۈنىلىرىڭىز بىلەنمۇ ماسقەدەملىنىدۇ.</string>
   <string name="import_successful">مۇۋەپپەقىيەتلىك ئەكىرىلدى</string>
   <string name="export_data_error">سانلىق مەلۇمات چىقارغاندا خاتالىق كۆرۈلدى</string>
   <string name="exported_data">سانلىق مەلۇماتنى %1$s غا چىقاردى</string>
@@ -171,7 +172,6 @@
   <string name="quran_ayah_details">%1$s-ئايەت %2$s، %3$s-پارە</string>
   <string name="quran_sura_title">سۈرە %1$s</string>
   <string name="sura_ayah_notification_str">سۈرە %1$s، %2$d-ئايەت</string>
-  <string name="sura_ayah_sharing_str">سۈرە %1$s: %2$d</string>
 
   <string name="juz2_description">%1$s -پارە</string>
   <string name="manzil_description">مەنزىل  %1$s</string>
@@ -219,9 +219,6 @@
     <item quantity="other">%s سۈرە</item>
   </plurals>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">ئايەت كۆچۈرۈلدى</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">خەتكۈچكە بەلگە قوش</string>
   <string name="delete_tag">بەلگە ئۆچۈر</string>
@@ -234,6 +231,16 @@
   </plurals>
   <string name="undo">يېنىۋال</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">خەتكۈچلىرىڭىزنى يۈكلىگىلى بولمىدى</string>
+  <string name="bookmark_migration_storage_title">ساقلاش بوشلۇقى يېتەرلىك ئەمەس</string>
+  <string name="bookmark_migration_message">بۇ يېڭىلاشتىن ئىلگىرىكى خەتكۈچ، بەلگە ۋە ئوقۇش خاتىرىسىنى يۈكلىگىلى بولمىدى، ئۇلار يۈكلەنمىگۈچە قەدەمداشلانمايدۇ. ئەسلى سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_storage">خەتكۈچ، بەلگە ۋە ئوقۇش خاتىرىسىنى يۈكلەش ئۈچۈن ئازراق بوشلۇق بىكارلاڭ. ئەسلى سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_damaged">ئەپنىڭ ئىلگىرىكى نەشرىدىكى خەتكۈچ، بەلگە ۋە ئوقۇش خاتىرىسىنى ئوقۇغىلى بولمىدى. ئەسلى ھۆججەت يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_on_restart">ئەپ قايتا قوزغالغاندا قايتا سىنايمىز.</string>
+  <string name="bookmark_migration_done">خەتكۈچلىرىڭىز قايتىپ كەلدى</string>
+  <string name="bookmark_migration_still_failing">خەتكۈچلىرىڭىزنى يەنىلا يۈكلىگىلى بولمىدى</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">تېخى خەتكۈچ يوق</string>
   <string name="bookmarks_empty_subtitle">بەتنى ساقلاش ئۈچۈن خەتكۈچ سىنبەلگىسىنى چېكىڭ ياكى ئايەتنى خەتكۈچلەش ئۈچۈن ئۇنى بېسىپ تۇرۇڭ.</string>
@@ -244,6 +251,10 @@
 
   <string name="recent_pages">يېقىنقى بەتلەر</string>
   <string name="old_page_bookmarks">كونا بەت خەتكۈچلىرى</string>
+  <string name="old_page_bookmarks_card_title">بەت خەتكۈچلىرىڭىز بۇ يەردە</string>
+  <string name="old_page_bookmarks_card_text">خەتكۈچلىگەن ھەر بىر بەت ئەمدى «%1$s» ئىچىدە شۇ بەتنىڭ تۇنجى ئايىتى بولۇپ تۇرىدۇ. ئوقۇۋاتقاندا ئورنىڭىزنى ساقلاش ئۈچۈن ئوقۇش خەتكۈچلىرىنى ئىشلىتىڭ.</string>
+  <string name="old_page_bookmarks_card_open">«%1$s»نى ئېچىش</string>
+  <string name="old_page_bookmarks_explanation">بەت خەتكۈچلىرىڭىزدىن ساقلانغان. ھەر بىر بەت ئەمدى ئۇنىڭ تۇنجى ئايىتى بولدى.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">بەلگە</string>
@@ -286,4 +297,5 @@
   <string name="play_restrict_range">پەقەت يۇقىرىدىكى ئايەتلەرنىلا ئاڭلاڭ</string>
   <string name="play_verses_range">بىر يۈرۈش ئايەتلەرنى ئاڭلاڭ:</string>
   <string name="play_each_verse">ھەر بىر ئايەتنى ئاڭلاڭ:</string>
+  <string name="search_key">ئىزدە كۇنۇپكىسى بېسىلسا سۈرە ئىزدەيدۇ</string>
 </resources>

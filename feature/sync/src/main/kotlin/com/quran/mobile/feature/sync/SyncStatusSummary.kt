@@ -32,7 +32,7 @@ internal data class SyncStatusSummary(
 
 @Composable
 internal fun cardSyncStatusSummary(activity: SyncActivityState, now: Instant): SyncStatusSummary {
-  val heldCount = activity.blockingItems.size
+  val heldCount = activity.shownBlockingItemCount
   val held = if (heldCount > 0) {
     pluralStringResource(R.plurals.quran_sync_held_count, heldCount, heldCount)
   } else {
@@ -88,8 +88,7 @@ internal fun cardSyncStatusSummary(activity: SyncActivityState, now: Instant): S
 }
 
 @Composable
-internal fun screenSyncStatusSummary(activity: SyncActivityState, now: Instant): SyncStatusSummary {
-  val heldCount = activity.blockingItems.size
+internal fun screenSyncStatusSummary(activity: SyncActivityState, now: Instant, heldCount: Int): SyncStatusSummary {
   val held = if (heldCount > 0) {
     pluralStringResource(R.plurals.quran_sync_held_count, heldCount, heldCount)
   } else {

@@ -77,7 +77,6 @@ class QuranDataPresenter @Inject internal constructor(
                   // done, though the cached data suggests otherwise.
                   cachedPageType = pageType
                   this.lastCachedResult = it
-                  readerReadinessTracker.markReady(pageType)
                 }
                 activity?.onPagesChecked(it)
                 checkPagesDisposable = null
@@ -86,12 +85,20 @@ class QuranDataPresenter @Inject internal constructor(
     }
   }
 
+  // downloads and on-demand pages also finish setup
+  fun onReaderReady() {
+    quranSettings.pageType?.let(readerReadinessTracker::markReady)
+  }
+
+  // a finished download can skip the page check
+  suspend fun awaitBookmarkMigration() = legacyBookmarksMigrator.migrateIfNeeded()
+
   private fun migrateLegacyBookmarks(): Completable {
-    return Completable.fromAction {
-      runBlocking {
-        legacyBookmarksMigrator.migrateIfNeeded()
-      }
+    // only a new launcher entry retries a failure the user already saw
+    val retry = legacyBookmarksMigrator.failure.value?.takeIf {
+      it.dismissed && activity?.isLauncherStart == true
     }
+    return Completable.fromAction { runBlocking { legacyBookmarksMigrator.migrateIfNeeded(retry) } }
   }
 
   private fun pageCheckResult(pages: Int): Single<QuranDataStatus> {

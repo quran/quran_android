@@ -199,7 +199,6 @@
   <string name="quran_ayah">Vers %1$d</string>
   <string name="quran_sura_title">Sure %1$s</string>
   <string name="sura_ayah_notification_str">Sure %1$s, Vers %2$d</string>
-  <string name="sura_ayah_sharing_str">Sure %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Seite %1$s, Juz\' %2$s</string>
@@ -281,9 +280,6 @@
     <item>unendlich</item>
   </string-array>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Vers kopiert</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Ein Schlagwort zum Lesezeichen hinzufügen</string>
   <string name="delete_tag">Schlagwort löschen</string>
@@ -344,6 +340,7 @@
   <string name="import_data_error">Ungültige Sicherungsdatei (oder Sicherungsdatei kann nicht gelesen werden).</string>
   <string name="import_data">Daten importieren</string>
   <string name="import_data_and_merge">Wenn Sie diese Datei importieren, werden %1$d Lesezeichen und %2$d Tags zu Ihren aktuellen Daten hinzugefügt. Importieren?</string>
+  <string name="import_data_with_reading_bookmarks">Jedes verschiebbare Lesezeichen in dieser Sicherung ersetzt die gespeicherte Position und den Namen des gleichfarbigen Lesezeichens.\n\nLesezeichen (%1$d) und Tags (%2$d) werden mit Ihren vorhandenen Daten zusammengeführt.\n\nWenn Sie angemeldet sind, werden diese Änderungen mit Ihren anderen Geräten synchronisiert.</string>
   <string name="import_successful">Import erfolgreich</string>
   <string name="export_data_error">Fehler beim Exportieren von Daten</string>
   <string name="exported_data">In %1$s exportierte Daten</string>
@@ -362,6 +359,16 @@
   <string name="starting_page_label">Anfang der Seite</string>
   <string name="undo">Rückgängig machen</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Lesezeichen konnten nicht geladen werden</string>
+  <string name="bookmark_migration_storage_title">Nicht genügend Speicherplatz</string>
+  <string name="bookmark_migration_message">Lesezeichen, Tags und Leseverlauf von vor diesem Update konnten nicht geladen werden und werden erst synchronisiert, wenn sie geladen sind. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_storage">Geben Sie etwas Speicherplatz frei, um Ihre Lesezeichen, Tags und Ihren Leseverlauf zu laden. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_damaged">Lesezeichen, Tags und Leseverlauf aus einer früheren Version der App konnten nicht gelesen werden. Die ursprüngliche Datei befindet sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_on_restart">Wir versuchen es erneut, wenn die App neu gestartet wird.</string>
+  <string name="bookmark_migration_done">Ihre Lesezeichen sind wieder da</string>
+  <string name="bookmark_migration_still_failing">Lesezeichen konnten weiterhin nicht geladen werden</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Noch keine Lesezeichen</string>
   <string name="bookmarks_empty_subtitle">Tippe auf das Lesezeichen-Symbol, um eine Seite zu speichern, oder halte einen Vers gedrückt, um ihn als Lesezeichen zu markieren.</string>
@@ -371,6 +378,10 @@
   <string name="reading_bookmark_dismiss_education">Schließen</string>
   <string name="recent_pages">Neueste Seiten</string>
   <string name="old_page_bookmarks">Alte Seitenlesezeichen</string>
+  <string name="old_page_bookmarks_card_title">Deine Seitenlesezeichen sind hier</string>
+  <string name="old_page_bookmarks_card_text">Jede Seite mit Lesezeichen ist jetzt als ihr erster Vers in „%1$s“ gespeichert. Um beim Lesen deine Stelle zu behalten, nutze die verschiebbaren Lesezeichen.</string>
+  <string name="old_page_bookmarks_card_open">„%1$s“ öffnen</string>
+  <string name="old_page_bookmarks_explanation">Aus deinen Seitenlesezeichen übernommen. Jede Seite ist jetzt ihr erster Vers.</string>
   <string name="tag_blank_tag_error">Tag-Namen dürfen nicht leer sein!</string>
   <string name="tag_duplicate_tag_error">Der Tag-Name existiert bereits!</string>
   <string name="audio_updated_title">Quran Audio Dateien Update</string>
@@ -381,4 +392,5 @@
   <string name="notification_channel_download">Koran Downloads</string>
   <string name="notification_channel_audio">Koran-Rezitation</string>
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Ğuzʾ %3$s</string>
+  <string name="search_key">Drücken Sie die Suchtaste zum Nachschlagen eines Verses</string>
 </resources>

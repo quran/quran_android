@@ -2,16 +2,17 @@
 <resources>
   <string name="quran_sync_title">Quran.com 同步</string>
   <string name="quran_sync_settings_category">账户</string>
-  <string name="quran_sync_settings_summary">书签、收藏集和阅读历史</string>
   <string name="quran_sync_not_signed_in">未登录</string>
   <string name="quran_sync_signed_in">已登录</string>
   <string name="quran_sync_loading">正在登录</string>
-  <string name="quran_sync_login">登录</string>
+  <string name="quran_sync_sign_in">使用 Quran ID 登录</string>
+  <string name="quran_sync_entry_title">无论走到哪里，古兰经都与你同行</string>
+  <string name="quran_sync_entry_subtitle">在古兰经应用、Quran.com 和其他已连接的应用中同步你的阅读历程。</string>
+  <string name="quran_sync_footnote">由 Quran.com 背后的非营利组织 Quran Foundation 提供的免费账户</string>
+  <string name="quran_sync_reminder_collection_created">收藏集已创建</string>
+  <string name="quran_sync_reminder_subtitle">登录即可在 Quran.com 和你的所有设备上查看它。</string>
+  <string name="quran_sync_reminder_sign_in">登录</string>
   <string name="quran_sync_action_error">暂时无法更新同步。</string>
-  <string name="quran_sync_bookmarks_cta_title">随时随地同步您的书签</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">从任何设备、任何时间访问它们</string>
-  <string name="quran_sync_bookmarks_cta_button">使用 Quran.com 登录</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">关闭</string>
   <string name="quran_sync_account_title">账户与同步</string>
   <string name="quran_sync_activity_title">同步记录</string>
   <string name="quran_sync_activity_footer">此设备上最近 %s 次同步。</string>
@@ -84,7 +85,7 @@
   <string name="quran_sync_run_trigger_sign_in">登录</string>
   <string name="quran_sync_run_sent">已发送 %s</string>
   <string name="quran_sync_run_received">已接收 %s</string>
-  <string name="quran_sync_run_held">已暂留 %s</string>
+  <string name="quran_sync_run_held">%s 项未同步</string>
   <string name="quran_sync_run_sending_paused">已暂停发送</string>
   <string name="quran_sync_run_stopped">已停止</string>
   <string name="quran_sync_run_up_to_date">已是最新</string>
@@ -115,4 +116,12 @@
   <string name="quran_sync_held_edit_accessibility">编辑，%1$s</string>
   <string name="quran_sync_rename">重命名</string>
   <string name="quran_sync_bookmark_name">%1$s书签名称</string>
+  <string name="quran_welcome_title">你的古兰经，处处相连</string>
+  <string name="quran_welcome_every_device_title">每台设备都记得你读到哪里</string>
+  <string name="quran_welcome_every_device_subtitle">在手机、平板电脑和 Quran.com 上查看你的书签和阅读进度</string>
+  <string name="quran_welcome_go_deeper_title">从阅读到理解</string>
+  <string name="quran_welcome_go_deeper_subtitle">在 Quran.com 上打开同一节经文，阅读它的注释、感悟、课程等内容</string>
+  <string name="quran_welcome_not_now">以后再说</string>
+  <string name="quran_welcome_orbit_phone">手机</string>
+  <string name="quran_welcome_orbit_tablet">平板</string>
 </resources>

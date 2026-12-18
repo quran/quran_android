@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Пускане</string>
+  <string name="ayahmenu_translation">Превод</string>
+  <string name="ayahmenu_copy">Копиране</string>
+  <string name="ayahmenu_share">Споделяне</string>
+  <string name="ayahmenu_share_link">Споделяне на връзка</string>
+  <string name="ayahmenu_share_text">Споделяне на текст</string>
+  <string name="ayahmenu_recite">Рецитиране оттук</string>
+  <string name="ayahmenu_back">Назад</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s е тук</string>
+  <string name="ayahmenu_reading_bookmark_move">Премести тук</string>
+  <string name="ayahmenu_reading_bookmark_set">Постави тук</string>
+  <string name="ayahmenu_reading_bookmark_clear">Изчисти</string>
+  <string name="ayahmenu_other_reading_bookmarks">Други маркери за четене</string>
+  <string name="ayahmenu_collections">Колекции</string>
+</resources>

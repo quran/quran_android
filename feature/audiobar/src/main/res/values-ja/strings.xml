@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">オーディオオプション</string>
+  <string name="audio_play">再生</string>
+  <string name="audio_pause">一時停止</string>
+  <string name="audio_stop">停止</string>
+  <string name="audio_previous_ayah">前のアーヤ</string>
+  <string name="audio_next_ayah">次のアーヤ</string>
+  <string name="audio_repeat">リピート</string>
+  <string name="audio_playback_speed">再生速度</string>
+  <string name="audio_recite">読誦</string>
+  <string name="audio_stop_reciting">読誦を停止</string>
+  <string name="audio_toggle_verses">節の表示/非表示</string>
+  <string name="audio_end_recitation">読誦セッションを終了</string>
+  <string name="audio_recitation_transcript">文字起こし</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">অডিও বিকল্প</string>
+  <string name="audio_play">চালান</string>
+  <string name="audio_pause">বিরতি</string>
+  <string name="audio_stop">থামান</string>
+  <string name="audio_previous_ayah">আগের আয়াত</string>
+  <string name="audio_next_ayah">পরের আয়াত</string>
+  <string name="audio_repeat">পুনরাবৃত্তি</string>
+  <string name="audio_playback_speed">প্লেব্যাক গতি</string>
+  <string name="audio_recite">তিলাওয়াত করুন</string>
+  <string name="audio_stop_reciting">তিলাওয়াত থামান</string>
+  <string name="audio_toggle_verses">আয়াত দেখান বা লুকান</string>
+  <string name="audio_end_recitation">তিলাওয়াত সেশন শেষ করুন</string>
+  <string name="audio_recitation_transcript">ট্রান্সক্রিপ্ট</string>
+</resources>

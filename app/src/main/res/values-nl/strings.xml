@@ -249,6 +249,7 @@
   <string name="import_data_error">Ongeldig back-upbestand (of kan back-upbestand niet lezen).</string>
   <string name="import_data">Gegevens importeren</string>
   <string name="import_data_and_merge">Als je dit bestand importeert, worden %1$d bladwijzers en %2$d tags aan je huidige gegevens toegevoegd. Importeren?</string>
+  <string name="import_data_with_reading_bookmarks">Elke leesbladwijzer in deze back-up vervangt de opgeslagen positie en naam van de bladwijzer met dezelfde kleur.\n\nBladwijzers (%1$d) en tags (%2$d) worden samengevoegd met je bestaande gegevens.\n\nAls je bent ingelogd, worden deze wijzigingen gesynchroniseerd met je andere apparaten.</string>
   <string name="import_successful">Importeren voltooid</string>
   <string name="export_data_error">Fout bij exporteren van gegevens</string>
   <string name="exported_data">Gegevens geëxporteerd naar %1$s</string>
@@ -294,7 +295,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Soera %1$s</string>
   <string name="sura_ayah_notification_str">Soera %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Soera %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Pagina %1$s, Juz\' %2$s</string>
@@ -368,9 +368,6 @@
   <string name="playback_prompt_title">Begin met afspelen vanaf:</string>
   <string name="starting_page_label">Begin van Pagina</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Gekopieerd</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Bladwijzer</string>
   <string name="delete_tag">Verwijder Tag</string>
@@ -383,6 +380,16 @@
   </plurals>
   <string name="undo">Ongedaan maken</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Kan je bladwijzers niet laden</string>
+  <string name="bookmark_migration_storage_title">Onvoldoende opslagruimte</string>
+  <string name="bookmark_migration_message">Bladwijzers, tags en leesgeschiedenis van vóór deze update konden niet worden geladen en worden pas gesynchroniseerd als dat lukt. Je oorspronkelijke gegevens staan nog op dit apparaat.</string>
+  <string name="bookmark_migration_storage">Maak wat ruimte vrij om je bladwijzers, tags en leesgeschiedenis te laden. Je oorspronkelijke gegevens staan nog op dit apparaat.</string>
+  <string name="bookmark_migration_damaged">Bladwijzers, tags en leesgeschiedenis uit een eerdere versie van de app konden niet worden gelezen. Het oorspronkelijke bestand staat nog op dit apparaat.</string>
+  <string name="bookmark_migration_on_restart">We proberen het opnieuw wanneer de app opnieuw wordt gestart.</string>
+  <string name="bookmark_migration_done">Je bladwijzers zijn terug</string>
+  <string name="bookmark_migration_still_failing">Kan je bladwijzers nog steeds niet laden</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Nog geen bladwijzers</string>
   <string name="bookmarks_empty_subtitle">Tik op het bladwijzerpictogram om een pagina op te slaan, of houd een ayah ingedrukt om deze als bladwijzer te markeren.</string>
@@ -393,6 +400,10 @@
 
   <string name="recent_pages">Recente pagina\'s</string>
   <string name="old_page_bookmarks">Oude paginabladwijzers</string>
+  <string name="old_page_bookmarks_card_title">Je paginabladwijzers staan hier</string>
+  <string name="old_page_bookmarks_card_text">Elke pagina met een bladwijzer is nu de eerste ayah van die pagina, in ‘%1$s’. Gebruik leesbladwijzers om tijdens het lezen je plek te bewaren.</string>
+  <string name="old_page_bookmarks_card_open">‘%1$s’ openen</string>
+  <string name="old_page_bookmarks_explanation">Overgenomen uit je paginabladwijzers. Elke pagina is nu de eerste ayah ervan.</string>
   <plurals name="plural_recent_pages" translatable="false">
     <item quantity="one">@string/menu_jump_last_page</item>
     <item quantity="other">@string/recent_pages</item>
@@ -425,4 +436,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Koran Downloads</string>
   <string name="notification_channel_audio">Koran Recitaties</string>
+  <string name="search_key">Druk op de zoek-toets om een vers te zoeken.</string>
 </resources>

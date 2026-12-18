@@ -72,8 +72,7 @@
 
   <!-- Shown above search results when we receive a search request. -->
   <plurals name="search_results">
-    <item quantity="one">ผลลัพธ์เดียวสําหรับ \"%1$s\": </item>
-    <item quantity="other">%2$d ผลการค้นหาสําหรับ \"%1$s\": </item>
+    <item quantity="other">%2$d ผลการค้นหาสําหรับ \"%1$s\":</item>
   </plurals>
 
   <!-- m permissions stuff -->
@@ -154,6 +153,7 @@
   <string name="import_data_error">แฟ้มสํารองไม่ถูกต้อง (หรือไม่สามารถอ่านแฟ้มสํารองได้)</string>
   <string name="import_data">นําเข้าข้อมูล</string>
   <string name="import_data_and_merge">หากคุณนำเข้าไฟล์นี้ จะเพิ่มบุ๊กมาร์ก %1$d รายการและแท็ก %2$d รายการลงในข้อมูลปัจจุบันของคุณ นำเข้า?</string>
+  <string name="import_data_with_reading_bookmarks">ที่คั่นหน้าการอ่านแต่ละรายการในข้อมูลสำรองนี้จะแทนที่ตำแหน่งและชื่อที่บันทึกไว้ของที่คั่นหน้าสีเดียวกัน\n\nบุ๊กมาร์ก %1$d รายการและแท็ก %2$d รายการจะรวมกับข้อมูลปัจจุบันของคุณ\n\nหากคุณลงชื่อเข้าใช้อยู่ การเปลี่ยนแปลงนี้จะซิงค์กับอุปกรณ์อื่นของคุณ</string>
   <string name="import_successful">การนําเข้าเสร็จสมบูรณ์</string>
   <string name="export_data_error">ข้อผิดพลาดในการส่งออกข้อมูล</string>
   <string name="exported_data">ข้อมูลที่ส่งออกไปยัง %1$s</string>
@@ -189,7 +189,6 @@
   <string name="quran_ayah_details">%1$s - อายะห์ %2$s, ญชอฺที %3$s</string>
   <string name="quran_sura_title">ซูเราะฮฺ %1$s</string>
   <string name="sura_ayah_notification_str">ซูเราะฮฺ %1$s, อายะห์ %2$d</string>
-  <string name="sura_ayah_sharing_str">ซูเราะฮฺ %1$s: %2$d</string>
 
   <string name="juz2_description">ญชอฺที %1$s</string>
   <string name="page_description">หน้า %1$s, ญชอฺที %2$s</string>
@@ -229,7 +228,6 @@
   <string name="makki">มักกียะฮุ</string>
   <string name="madani">มะดะนิยะฮุ</string>
   <plurals name="verses">
-    <item quantity="one">วัน อายะห์</item>
     <item quantity="other">%s อายตนะ</item>
   </plurals>
 
@@ -256,9 +254,6 @@
   <string name="playback_prompt_title">เริ่มเล่นจาก:</string>
   <string name="starting_page_label">จุดเริ่มต้นของเพจ</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">อายะห์ คัดลอก</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">ที่คั่นหน้าแท็ก</string>
   <string name="delete_tag">ลบแท็ก</string>
@@ -266,10 +261,19 @@
   <string name="edit_tag">แก้ไขแท็ก</string>
   <string name="new_tag">สร้างแท็ก</string>
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">ลบไปหนึ่งรายการ</item>
     <item quantity="other">รายการที่ถูกลบ %d</item>
   </plurals>
   <string name="undo">แก้</string>
+
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">ไม่สามารถโหลดที่คั่นหน้าได้</string>
+  <string name="bookmark_migration_storage_title">พื้นที่เก็บข้อมูลไม่พอ</string>
+  <string name="bookmark_migration_message">ไม่สามารถโหลดที่คั่นหน้า แท็ก และประวัติการอ่านจากก่อนการอัปเดตนี้ได้ และจะไม่ซิงค์จนกว่าจะโหลดสำเร็จ ข้อมูลเดิมของคุณยังอยู่ในอุปกรณ์นี้</string>
+  <string name="bookmark_migration_storage">โปรดเพิ่มพื้นที่ว่างเพื่อโหลดที่คั่นหน้า แท็ก และประวัติการอ่าน ข้อมูลเดิมของคุณยังอยู่ในอุปกรณ์นี้</string>
+  <string name="bookmark_migration_damaged">ไม่สามารถอ่านที่คั่นหน้า แท็ก และประวัติการอ่านจากแอปเวอร์ชันก่อนหน้าได้ ไฟล์เดิมยังอยู่ในอุปกรณ์นี้</string>
+  <string name="bookmark_migration_on_restart">เราจะลองอีกครั้งเมื่อแอปเริ่มทำงานใหม่</string>
+  <string name="bookmark_migration_done">ที่คั่นหน้าของคุณกลับมาแล้ว</string>
+  <string name="bookmark_migration_still_failing">ยังไม่สามารถโหลดที่คั่นหน้าได้</string>
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">ยังไม่มีที่คั่นหน้า</string>
@@ -281,6 +285,10 @@
 
   <string name="recent_pages">หน้าล่าสุด</string>
   <string name="old_page_bookmarks">บุ๊กมาร์กหน้าเก่า</string>
+  <string name="old_page_bookmarks_card_title">บุ๊กมาร์กหน้าของคุณอยู่ที่นี่</string>
+  <string name="old_page_bookmarks_card_text">ตอนนี้แต่ละหน้าที่คุณคั่นไว้ถูกเก็บเป็นอายะห์แรกของหน้านั้นใน “%1$s” หากต้องการจำตำแหน่งขณะอ่าน ให้ใช้ที่คั่นหน้าการอ่าน</string>
+  <string name="old_page_bookmarks_card_open">เปิด “%1$s”</string>
+  <string name="old_page_bookmarks_explanation">บันทึกจากบุ๊กมาร์กหน้าของคุณ ตอนนี้แต่ละหน้าคืออายะห์แรกของหน้านั้น</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">ฉลาก</string>

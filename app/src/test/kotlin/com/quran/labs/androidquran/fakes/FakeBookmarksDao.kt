@@ -5,6 +5,7 @@ import com.quran.data.dao.BookmarksDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahBookmark
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.BookmarkData
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.collection.CollectionNameException
 import com.quran.data.model.collection.ReadingCollection
@@ -23,6 +24,7 @@ class FakeBookmarksDao(
   private val bookmarks = MutableStateFlow<List<Bookmark>>(emptyList())
   private val tags = MutableStateFlow<List<Tag>>(emptyList())
   private val defaultBookmarkIds = MutableStateFlow<Set<String>>(emptySet())
+  private val addedDates = mutableMapOf<String, Map<String, Long>>()
   private val defaultCollectionMetadata = ReadingCollection(
     id = "fake-default",
     name = "Favorites",
@@ -49,6 +51,11 @@ class FakeBookmarksDao(
     changesFlow.tryEmit(Unit)
   }
 
+  /** Dates a membership apart from its bookmark's timestamp. Call before the flows are collected. */
+  fun setAddedDate(bookmarkId: String, collectionId: String, timestamp: Long) {
+    addedDates[bookmarkId] = addedDates[bookmarkId].orEmpty() + (collectionId to timestamp)
+  }
+
   fun currentBookmarks(): List<Bookmark> {
     return bookmarks.value
   }
@@ -61,8 +68,11 @@ class FakeBookmarksDao(
     return addedTagNames.toList()
   }
 
-  override suspend fun bookmarks(sortOrder: Int): List<Bookmark> {
-    return sortBookmarks(withDefaultMemberships(bookmarks.value), sortOrder)
+  override suspend fun bookmarksWithTags(sortOrder: Int): BookmarkData {
+    return BookmarkData(
+      tags = tags(),
+      bookmarks = sortBookmarks(withDefaultMemberships(bookmarks.value), sortOrder)
+    )
   }
 
   override fun bookmarksFlow(sortOrder: Int): Flow<List<Bookmark>> {
@@ -81,10 +91,11 @@ class FakeBookmarksDao(
   private fun withDefaultMemberships(bookmarks: List<Bookmark>): List<Bookmark> {
     val defaultIds = defaultBookmarkIds.value
     return bookmarks.map { bookmark ->
+      val dated = bookmark.copy(tagTimestamps = addedDates[bookmark.id])
       if (bookmark.id in defaultIds) {
-        bookmark.withTags(bookmark.tags + defaultCollectionMetadata.id)
+        dated.withTags(bookmark.tags + defaultCollectionMetadata.id)
       } else {
-        bookmark
+        dated
       }
     }
   }

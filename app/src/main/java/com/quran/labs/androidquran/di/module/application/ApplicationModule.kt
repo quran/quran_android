@@ -14,6 +14,7 @@ import com.quran.data.source.PageProvider
 import com.quran.data.source.PageSizeCalculator
 import com.quran.labs.androidquran.common.audio.cache.QariDownloadInfoManager
 import com.quran.labs.androidquran.common.audio.cache.QariDownloadInfoSource
+import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.data.QuranDisplayInterface
 import com.quran.labs.androidquran.presenter.ContentResolverOps
@@ -23,6 +24,7 @@ import com.quran.labs.androidquran.util.AudioUtilsInterface
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.SettingsImpl
+import com.quran.labs.feature.autoquran.common.DownloadedAudioProvider
 import com.quran.mobile.di.ExtraPreferencesProvider
 import com.quran.mobile.di.ExtraScreenProvider
 import com.quran.mobile.di.qualifier.ApplicationContext
@@ -75,22 +77,18 @@ object ApplicationModule {
 
   @Named(DependencyInjectionConstants.CURRENT_PAGE_TYPE)
   @Provides
-  fun provideCurrentPageType(
-    quranSettings: QuranSettings,
-    @Named(DependencyInjectionConstants.FALLBACK_PAGE_TYPE) fallbackPageType: String
-  ): String {
-    val currentKey = quranSettings.pageType
-    val result = currentKey ?: fallbackPageType
-    if (currentKey == null) {
-      quranSettings.pageType = result
-    }
-    return result
-  }
+  fun provideCurrentPageType(settings: SettingsImpl): String = settings.currentPageType()
 
   @Provides
   fun provideQuranFileManager(quranFileUtils: QuranFileUtils): QuranFileManager {
     return quranFileUtils
   }
+
+  @Provides
+  fun provideDownloadedAudioProvider(
+    fileManager: QuranFileManager,
+    audioExtensionDecider: AudioExtensionDecider,
+  ): DownloadedAudioProvider = DownloadedAudioProvider(fileManager::audioFileDirectory, audioExtensionDecider)
 
   @Provides
   @SingleIn(AppScope::class)

@@ -4,9 +4,13 @@ import com.quran.data.dao.Settings
 import com.quran.data.model.PageAppearance
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 
 class FakeSettings : Settings {
   private val data = mutableMapOf<String, Any>()
+  private val pageType = MutableStateFlow("")
+  private val activeTranslations = MutableStateFlow(emptySet<String>())
   val preferencesSharedFlow = MutableSharedFlow<String>()
 
   fun setPageAppearance(value: PageAppearance) { data["pageAppearance"] = value }
@@ -31,14 +35,19 @@ class FakeSettings : Settings {
   override suspend fun dayPageBackgroundColor(): Int? = data["dayPageBackgroundColor"] as? Int
   override suspend fun shouldShowHeaderFooter(): Boolean = data["shouldShowHeaderFooter"] as? Boolean ?: false
   override suspend fun shouldShowBookmarks(): Boolean = false
-  override suspend fun setPageType(pageType: String) {}
-  override suspend fun pageType(): String = ""
+  override suspend fun setPageType(pageType: String) { this.pageType.value = pageType }
+  override suspend fun pageType(): String = pageType.value
+  override fun pageTypeFlow(): Flow<String> = pageType
   override suspend fun showSidelines(): Boolean = data["showSidelines"] as? Boolean ?: false
   override suspend fun setShowSidelines(show: Boolean) { data["showSidelines"] = show }
   override suspend fun showLineDividers(): Boolean = data["showLineDividers"] as? Boolean ?: false
   override suspend fun setShouldShowLineDividers(show: Boolean) { data["showLineDividers"] = show }
   override suspend fun setAyahTextSize(value: Int) {}
+  override fun ayahTextSizeFlow(): Flow<Int> = flowOf(14)
   override suspend fun translationTextSize(): Int = 14
+  override fun translationTextSizeFlow(): Flow<Int> = flowOf(14)
+  override fun activeTranslationsFlow(): Flow<Set<String>> = activeTranslations
+  override fun setActiveTranslations(filenames: Set<String>) { activeTranslations.value = filenames.toSet() }
 
   override fun preferencesFlow(): Flow<String> = preferencesSharedFlow
 }

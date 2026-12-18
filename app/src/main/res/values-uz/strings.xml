@@ -185,6 +185,7 @@
   <string name="import_data_error">Yaroqsiz zaxira fayl (yoxud zaxira faylni oʻqib boʻlmadi).</string>
   <string name="import_data">Import</string>
   <string name="import_data_and_merge">Ushbu fayl import qilinsa, joriy maʼlumotlaringizga %1$d ta xatchoʻp va %2$d ta teg qoʻshiladi. Import qilinsinmi?</string>
+  <string name="import_data_with_reading_bookmarks">Bu zaxira nusxadagi har bir oʻqish xatchoʻpi bir xil rangdagi xatchoʻpning saqlangan joyi va nomini almashtiradi.\n\n%1$d ta xatchoʻp va %2$d ta teg joriy maʼlumotlaringiz bilan birlashtiriladi.\n\nHisobingizga kirgan boʻlsangiz, bu oʻzgarishlar boshqa qurilmalaringiz bilan ham sinxronlanadi.</string>
   <string name="import_successful">Muvaffaqiyatli import qilindi</string>
   <string name="export_data_error">Eksport qilishda xatolik yuz berdi</string>
   <string name="exported_data">Maʼlumotlar \"%1$s\"ga eksport qilindi</string>
@@ -223,7 +224,6 @@
   <string name="quran_ayah_details">%1$s %2$s-oyat, %3$s-juz</string>
   <string name="quran_sura_title">%1$s surasi</string>
   <string name="sura_ayah_notification_str">%1$s surasi %2$d-oyat</string>
-  <string name="sura_ayah_sharing_str">%1$s - %2$d</string>
 
   <string name="juz2_description">%1$s-juz</string>
   <string name="manzil_description">%1$s-manzil</string>
@@ -298,9 +298,6 @@
   <string name="playback_prompt_title">Boshlash joyi:</string>
   <string name="starting_page_label">Sahifa boshlanishi</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Oyat xotiraga koʻchirildi</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Xatchoʻpni teglash</string>
   <string name="delete_tag">Tegni oʻchirish</string>
@@ -313,6 +310,16 @@
   </plurals>
   <string name="undo">@string/cancel</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Xatchoʻplaringizni koʻrsatib boʻlmadi</string>
+  <string name="bookmark_migration_storage_title">Xotira yetarli emas</string>
+  <string name="bookmark_migration_message">Bu yangilanishdan oldingi xatchoʻplar, teglar va oʻqish tarixini koʻrsatib boʻlmadi va ular koʻrsatilmaguncha sinxronlanmaydi. Asl maʼlumotlaringiz hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_storage">Xatchoʻplar, teglar va oʻqish tarixini koʻrsatish uchun biroz joy boʻshating. Asl maʼlumotlaringiz hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_damaged">Ilovaning oldingi versiyasidagi xatchoʻplar, teglar va oʻqish tarixini oʻqib boʻlmadi. Asl fayl hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_on_restart">Ilova qayta ishga tushganda yana urinib koʻramiz.</string>
+  <string name="bookmark_migration_done">Xatchoʻplaringiz qaytdi</string>
+  <string name="bookmark_migration_still_failing">Xatchoʻplaringizni hali ham koʻrsatib boʻlmadi</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Hozircha xatchoʻplar yoʻq</string>
   <string name="bookmarks_empty_subtitle">Sahifani saqlash uchun xatchoʻp belgisiga bosing yoki oyatni xatchoʻp qilish uchun uni bosib turing.</string>
@@ -323,6 +330,10 @@
 
   <string name="recent_pages">Soʻnggi sahifalar</string>
   <string name="old_page_bookmarks">Eski sahifa xatchoʻplari</string>
+  <string name="old_page_bookmarks_card_title">Sahifa xatchoʻplaringiz shu yerda</string>
+  <string name="old_page_bookmarks_card_text">Xatchoʻp qoʻygan har bir sahifangiz endi “%1$s” ichida oʻsha sahifaning birinchi oyati sifatida turibdi. Oʻqish paytida joyingizni saqlash uchun oʻqish xatchoʻplaridan foydalaning.</string>
+  <string name="old_page_bookmarks_card_open">“%1$s”ni ochish</string>
+  <string name="old_page_bookmarks_explanation">Sahifa xatchoʻplaringizdan saqlangan. Endi har bir sahifa uning birinchi oyatiga aylandi.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Teg</string>
@@ -347,4 +358,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Qurʼon yuklamalari</string>
   <string name="notification_channel_audio">Qurʼon qiroati</string>
+  <string name="search_key">Sura topish uchun izlash tugmasiga bosing</string>
 </resources>

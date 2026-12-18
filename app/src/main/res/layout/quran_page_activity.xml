@@ -13,13 +13,6 @@
       android:id="@+id/quran_pager"
       />
 
-  <com.quran.page.common.toolbar.AyahToolBar
-      android:id="@+id/ayah_toolbar"
-      android:layout_width="wrap_content"
-      android:layout_height="@dimen/toolbar_total_height"
-      android:visibility="gone"
-      />
-
   <FrameLayout
       android:id="@+id/toolbar_area"
       android:layout_width="match_parent"
@@ -52,5 +45,12 @@
       android:layout_height="wrap_content"
       android:layout_gravity="bottom"
       android:visibility="gone"
+      />
+
+  <com.quran.mobile.feature.ayahmenu.AyahMenuWrapper
+      android:id="@+id/ayah_menu"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="invisible"
       />
 </FrameLayout>

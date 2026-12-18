@@ -172,6 +172,7 @@
   <string name="import_data_error">Nevalidna backup datoteka (ili nije moguće da se pročita backup datoteka).</string>
   <string name="import_data">Uvezi podatke</string>
   <string name="import_data_and_merge">Ako uvezete ovu datoteku, dodat će %1$d bilješki i %2$d oznaka vašim postojećim podacima. Uvesti?</string>
+  <string name="import_data_with_reading_bookmarks">Svaki čitateljski marker iz ove sigurnosne kopije zamijenit će spremljeno mjesto i naziv markera iste boje.\n\nBilješke (%1$d) i oznake (%2$d) spojit će se s vašim postojećim podacima.\n\nAko ste prijavljeni, ove će se promjene sinkronizirati s vašim drugim uređajima.</string>
   <string name="import_successful">Uvoz uspješno završen</string>
   <string name="export_data_error">Problem izvoza podataka.</string>
   <string name="exported_data">Podaci izvezeni na %1$s.</string>
@@ -205,7 +206,6 @@
   <string name="quran_ayah_details">%1$s - ajet %2$s, džuz %3$s</string>
   <string name="quran_sura_title">Sura %1$s</string>
   <string name="sura_ayah_notification_str">Sura %1$s, %2$d. ajet</string>
-  <string name="sura_ayah_sharing_str">Sura %1$s: %2$d</string>
 
   <string name="juz2_description">Džuz %1$s</string>
   <string name="page_description">Stranica %1$s, Džuz %2$s</string>
@@ -275,9 +275,6 @@
   <string name="playback_prompt_title">Pokrenite reprodukciju od:</string>
   <string name="starting_page_label">Početak stranice</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ajet kopiran</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Označi zabilješku</string>
   <string name="delete_tag">Izbriši oznaku</string>
@@ -291,6 +288,16 @@
   </plurals>
   <string name="undo">Poništi</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Nije moguće učitati vaše bilješke</string>
+  <string name="bookmark_migration_storage_title">Nema dovoljno prostora za pohranu</string>
+  <string name="bookmark_migration_message">Bilješke, oznake i povijest čitanja od prije ovog ažuriranja nisu se mogli učitati i neće se sinkronizirati dok se ne učitaju. Vaši izvorni podaci i dalje su na ovom uređaju.</string>
+  <string name="bookmark_migration_storage">Oslobodite malo prostora kako biste učitali svoje bilješke, oznake i povijest čitanja. Vaši izvorni podaci i dalje su na ovom uređaju.</string>
+  <string name="bookmark_migration_damaged">Bilješke, oznake i povijest čitanja iz ranije verzije aplikacije nisu se mogli pročitati. Izvorna datoteka i dalje je na ovom uređaju.</string>
+  <string name="bookmark_migration_on_restart">Pokušat ćemo ponovno kada se aplikacija ponovno pokrene.</string>
+  <string name="bookmark_migration_done">Vaše bilješke su vraćene</string>
+  <string name="bookmark_migration_still_failing">I dalje nije moguće učitati vaše bilješke</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Još nema oznaka</string>
   <string name="bookmarks_empty_subtitle">Dodirnite ikonu oznake da spremite stranicu, ili dugo pritisnite ajet da ga označite.</string>
@@ -301,6 +308,10 @@
 
   <string name="recent_pages">Nedavno otvarane stranice</string>
   <string name="old_page_bookmarks">Stare bilješke stranica</string>
+  <string name="old_page_bookmarks_card_title">Vaše bilješke stranica su ovdje</string>
+  <string name="old_page_bookmarks_card_text">Svaka stranica koju ste zabilježili sada je njezin prvi ajet, u zbirci „%1$s“. Da sačuvate mjesto dok čitate, koristite čitateljske markere.</string>
+  <string name="old_page_bookmarks_card_open">Otvori „%1$s“</string>
+  <string name="old_page_bookmarks_explanation">Spremljeno iz vaših bilješki stranica. Svaka stranica sada je njezin prvi ajet.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Oznaka</string>
@@ -331,4 +342,5 @@
   <string name="prefs_category_dual_screen">Preference dvostruke stranice</string>
   <string name="prefs_split_page_and_translation_title">Kur\'an i prijevod u dvostrukom načinu rada</string>
   <string name="prefs_split_page_and_translation_summary">U načinu rada s dvije stranice s prijevodima prikazana je kuranska stranica i prijevod</string>
+  <string name="search_key">Pritisnite tipku za pretragu da potražite ajet</string>
 </resources>

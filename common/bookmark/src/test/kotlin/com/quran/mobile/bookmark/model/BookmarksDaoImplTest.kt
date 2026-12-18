@@ -10,6 +10,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.collection.CollectionNameException
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.db.inMemoryMobileSyncDatabase
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.MobileSyncDatabase
@@ -50,6 +51,7 @@ class BookmarksDaoImplTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -218,6 +220,7 @@ class BookmarksDaoImplTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     val dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -245,6 +248,7 @@ class BookmarksDaoImplTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     val dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -271,6 +275,7 @@ class BookmarksDaoImplTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     val dao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,
@@ -318,7 +323,35 @@ class BookmarksDaoImplTest {
     dao.updateBookmarkTags(arrayOf(bookmark.id), setOf(secondTagId), deleteNonTagged = true)
 
     assertThat(dao.bookmarks().single().tags).containsExactly(secondTagId)
-    assertThat(dao.bookmarks().single().timestamp).isEqualTo(1_000)
+    assertThat(dao.bookmarks().single().timestamp).isEqualTo(2_000)
+  }
+
+  @Test
+  fun `a bookmark is dated by its earliest collection`() = runTest {
+    val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
+    val laterTagId = dao.addTag("Later")
+    val earlierTagId = dao.addTag("Earlier")
+    timestampProvider.timestampSeconds = 5_000
+    collectionBookmarksRepository.addAyahBookmarkToCollection(laterTagId, 2, 255, timestampProvider.now())
+    timestampProvider.timestampSeconds = 3_000
+    collectionBookmarksRepository.addAyahBookmarkToCollection(earlierTagId, 2, 255, timestampProvider.now())
+
+    assertThat(dao.bookmarks().single().timestamp).isEqualTo(3_000)
+  }
+
+  @Test
+  fun `each collection dates an ayah by when it was added there`() = runTest {
+    val duas = dao.addTag("Duas")
+    val ayah = SuraAyah(2, 201)
+    addDefaultBookmark(ayah)
+    val favorites = dao.bookmarks().single().tags.single()
+    timestampProvider.timestampSeconds = 2_000
+
+    assertThat(dao.replaceAyahBookmarkCollections(ayah, setOf(favorites, duas))).isTrue()
+
+    val bookmark = dao.bookmarks().single()
+    assertThat(bookmark.tagTimestamps).containsExactly(favorites, 1_000L, duas, 2_000L)
+    assertThat(bookmark.timestamp).isEqualTo(1_000)
   }
 
   @Test
@@ -471,7 +504,7 @@ class BookmarksDaoImplTest {
   }
 
   @Test
-  fun `first saved collection stamps bookmark time and preserves highlight creation time`() = runTest {
+  fun `first saved collection stamps bookmark time and preserves the highlight`() = runTest {
     val collectionBookmarksRepository = CollectionBookmarksRepositoryImpl(database.synced)
     val suraAyah = SuraAyah(2, 255)
     val tagId = dao.addTag("Review")
@@ -490,10 +523,8 @@ class BookmarksDaoImplTest {
     val bookmark = dao.bookmarks().single()
     assertThat(bookmark.id).isEqualTo(managedBookmarkId)
     assertThat(bookmark.timestamp).isEqualTo(2_000)
-    // the added date is the earliest membership, the highlight
-    val storedBookmark = collectionBookmarksRepository.getBookmarksForCollection(tagId).single()
-    assertThat(storedBookmark.bookmarkAddedDate.fromPlatform().toEpochMilliseconds())
-      .isEqualTo(1_000_000L)
+    val membership = collectionBookmarksRepository.getBookmarksForCollection(tagId).single()
+    assertThat(membership.addedDate.fromPlatform().toEpochMilliseconds()).isEqualTo(2_000_000L)
     assertThat(bookmark.tags).containsExactly(tagId)
     assertThat(collectionBookmarksRepository.getHighlightsFlow().first().single().color)
       .isEqualTo(AyahHighlightColor.PINK)
@@ -555,6 +586,7 @@ class BookmarksDaoImplTest {
     }
     val staleDao = BookmarksDaoImpl(
       quranInfoProvider = { quranInfo },
+      settings = FakeSettings(),
       bookmarksRepository = BookmarksRepositoryImpl(database.synced),
       collectionsRepository = collectionsRepository,
       collectionBookmarksRepository = collectionBookmarksRepository,

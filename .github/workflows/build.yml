@@ -18,6 +18,9 @@ jobs:
       - name: Checkout the Code
         uses: actions/checkout@v7
 
+      - name: Test the Lokalise tool
+        run: python3 -B -m unittest discover -s scripts -p 'lokalise_test.py'
+
       - name: Setup JDK
         uses: actions/setup-java@v6
         with:
@@ -116,4 +119,4 @@ jobs:
           retention-days: 1
 
 env:
-  GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx8G -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+  GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx8G -XX:MaxMetaspaceSize=1G -XX:+HeapDumpOnOutOfMemoryError -XX:+UseParallelGC -Dfile.encoding=UTF-8"

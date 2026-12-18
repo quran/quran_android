@@ -136,6 +136,41 @@ class SyncActivityStateTest {
     )
   }
 
+  @Test fun `only unlinked Favorites and its dependents are hidden until a sync succeeds`() {
+    val favorites = HeldSyncItem(
+      SyncResourceType.COLLECTION, "favorites", null, HeldReason.NOT_YET_LINKED, null, null, null
+    )
+    val verse = HeldSyncItem(
+      SyncResourceType.COLLECTION_BOOKMARK, "2:255", favorites.id, HeldReason.WAITING_ON_PARENT, favorites, null, null
+    )
+    val note = HeldSyncItem(SyncResourceType.NOTE, "note", null, HeldReason.TOO_SHORT, null, null, null)
+    val collection = favorites.copy(id = "other", reason = HeldReason.RESERVED_NAME)
+    val otherVerse = verse.copy(collectionId = collection.id, waitingOn = collection)
+    val held = listOf(favorites, note, collection, verse, otherVerse)
+    val beforeSuccess = listOf(
+      syncActivityState(heldItems = held),
+      syncActivityState(status = SyncStatus.Syncing, heldItems = held),
+      syncActivityState(status = retrying(), heldItems = held),
+      syncActivityState(status = failed(100), heldItems = held),
+      syncActivityState(runs = listOf(run(SyncRunResult.PULLED_ONLY, 100)), heldItems = held)
+    )
+    for (activity in beforeSuccess) {
+      assertEquals(listOf(note, collection, otherVerse), activity.shownHeldItems)
+      assertEquals(2, activity.shownBlockingItemCount)
+      assertEquals(held, activity.heldItems)
+      assertEquals(listOf(favorites, note, collection), activity.blockingItems)
+    }
+
+    val afterSuccess = listOf(
+      syncActivityState(status = SyncStatus.Succeeded(time(100)), heldItems = held),
+      syncActivityState(status = failed(200), runs = listOf(run(SyncRunResult.SUCCEEDED, 100)), heldItems = held)
+    )
+    for (activity in afterSuccess) {
+      assertEquals(held, activity.shownHeldItems)
+      assertEquals(3, activity.shownBlockingItemCount)
+    }
+  }
+
   private fun time(seconds: Long) = Instant.fromEpochSeconds(seconds)
 
   private fun error(kind: SyncErrorKind) = SyncError(kind, null, null, "test")

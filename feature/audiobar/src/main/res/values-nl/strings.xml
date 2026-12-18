@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Audio-opties</string>
+  <string name="audio_play">Afspelen</string>
+  <string name="audio_pause">Pauzeren</string>
+  <string name="audio_stop">Stoppen</string>
+  <string name="audio_previous_ayah">Vorige ayah</string>
+  <string name="audio_next_ayah">Volgende ayah</string>
+  <string name="audio_repeat">Herhalen</string>
+  <string name="audio_playback_speed">Afspeelsnelheid</string>
+  <string name="audio_recite">Reciteren</string>
+  <string name="audio_stop_reciting">Stoppen met reciteren</string>
+  <string name="audio_toggle_verses">Verzen tonen of verbergen</string>
+  <string name="audio_end_recitation">Recitatiesessie beëindigen</string>
+  <string name="audio_recitation_transcript">Transcriptie</string>
+</resources>

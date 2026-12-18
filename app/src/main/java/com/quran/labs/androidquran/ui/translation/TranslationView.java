@@ -1,7 +1,6 @@
 package com.quran.labs.androidquran.ui.translation;
 
 import android.content.Context;
-import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -16,19 +15,16 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.quran.data.model.SuraAyah;
 import com.quran.data.model.highlight.HighlightType;
 import com.quran.data.model.selection.SelectionIndicator;
-import com.quran.labs.androidquran.common.LocalTranslationDisplaySort;
-import com.quran.labs.androidquran.common.QuranAyahInfo;
-import com.quran.labs.androidquran.common.TranslationMetadata;
 import com.quran.labs.androidquran.data.QuranDisplayData;
 import com.quran.labs.androidquran.QuranApplication;
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes;
 import com.quran.labs.androidquran.ui.util.PageController;
 import com.quran.labs.androidquran.util.QuranSettings;
 import com.quran.mobile.translation.model.LocalTranslation;
+import com.quran.mobile.translation.verse.AyahTranslation;
+import com.quran.mobile.translation.verse.QuranAyahInfo;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -40,10 +36,10 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
 
   private SuraAyah selectedAyah;
   private int selectedAyahId = -1;
+  private SuraAyah pressedAyah;
   private OnClickListener onClickListener;
   private final LinearLayoutManager layoutManager;
   private PageController pageController;
-  private LocalTranslation[] localTranslations;
   private SpacerDecoration spacerDecoration;
 
   public TranslationView(Context context) {
@@ -64,26 +60,17 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     translationRecycler.setAdapter(translationAdapter);
     addView(translationRecycler, LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
     translationRecycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
-      boolean isDragging = false;
-
-      @Override
-      public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-        super.onScrolled(recyclerView, dx, dy);
-
-        // do not modify the RecyclerView from this method or any method called from
-        // the onScrolled listener, since most modification methods cannot be called
-        // while the RecyclerView is computing layout or scrolling
-        if (selectedAyah != null && isDragging) {
-          updateAyahToolBarPosition();
-        }
-      }
-
       @Override
       public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
         super.onScrollStateChanged(recyclerView, newState);
-        isDragging = newState == RecyclerView.SCROLL_STATE_DRAGGING;
-        if (selectedAyah != null && newState == RecyclerView.SCROLL_STATE_IDLE) {
-          updateAyahToolBarPosition();
+        if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+          pressedAyah = null;
+          pageController.onScrollChanged(0);
+        } else if (newState == RecyclerView.SCROLL_STATE_IDLE && pressedAyah != null) {
+          if (pressedAyah.equals(selectedAyah)) {
+            pageController.handleLongPress(pressedAyah);
+          }
+          pressedAyah = null;
         }
       }
     });
@@ -117,59 +104,53 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
   }
 
   public void setVerses(@NonNull QuranDisplayData quranDisplayData,
-                        @NonNull LocalTranslation[] translations,
+                        @NonNull List<LocalTranslation> translations,
                         @NonNull List<QuranAyahInfo> verses) {
 
     List<TranslationViewRow> rows = new ArrayList<>();
     int currentSura = -1;
-    boolean wantTranslationHeaders = translations.length > 1;
+    boolean wantTranslationHeaders = translations.size() > 1;
     for (int i = 0, size = verses.size(); i < size; i++) {
       QuranAyahInfo verse = verses.get(i);
-      int sura = verse.sura;
+      int sura = verse.getSura();
       if (sura != currentSura) {
         rows.add(new TranslationViewRow(TranslationViewRow.Type.SURA_HEADER, verse,
             quranDisplayData.getSuraName(getContext(), sura, true)));
         currentSura = sura;
       }
 
-      if (verse.ayah == 1 && sura != 1 && sura != 9) {
+      if (verse.getAyah() == 1 && sura != 1 && sura != 9) {
         rows.add(new TranslationViewRow(TranslationViewRow.Type.BASMALLAH, verse));
       }
 
       rows.add(new TranslationViewRow(TranslationViewRow.Type.VERSE_NUMBER, verse));
 
-      if (verse.arabicText != null) {
+      if (verse.getArabicText() != null) {
         rows.add(new TranslationViewRow(TranslationViewRow.Type.QURAN_TEXT, verse));
       }
 
-      final LocalTranslation[] sortedTranslations = Arrays.copyOf(translations, translations.length);
-      Arrays.sort(sortedTranslations, new LocalTranslationDisplaySort());
-
-      for (int j = 0; j < sortedTranslations.length; j++) {
-        final TranslationMetadata metadata = findText(verse.texts, (int) sortedTranslations[j].getId());
-        CharSequence text = metadata != null ? metadata.getText() : "";
-        if (!TextUtils.isEmpty(text)) {
-          if (wantTranslationHeaders) {
-            rows.add(
-                new TranslationViewRow(TranslationViewRow.Type.TRANSLATOR,
-                    verse,
-                    sortedTranslations[j].resolveTranslatorName()));
-          }
-          rows.add(new TranslationViewRow(
-              TranslationViewRow.Type.TRANSLATION_TEXT, verse, text, j,
-              metadata == null ? null : metadata.getLink(),
-              metadata == null ? null : metadata.getLinkPageNumber(),
-              "ar".equals(sortedTranslations[j].getLanguageCode()),
-              metadata == null ? Collections.emptyList() : metadata.getAyat(),
-              metadata == null ? Collections.emptyList() : metadata.getFootnotes()
-              ));
+      List<AyahTranslation> ayahTranslations = verse.getTranslations();
+      for (int j = 0; j < ayahTranslations.size(); j++) {
+        final AyahTranslation ayahTranslation = ayahTranslations.get(j);
+        final LocalTranslation translation = ayahTranslation.getTranslation();
+        if (wantTranslationHeaders) {
+          rows.add(new TranslationViewRow(TranslationViewRow.Type.TRANSLATOR,
+              verse,
+              translation.resolveTranslatorName()));
         }
+        rows.add(new TranslationViewRow(
+            TranslationViewRow.Type.TRANSLATION_TEXT, verse, ayahTranslation.getText(), j,
+            ayahTranslation.getLink(),
+            ayahTranslation.getLinkPageNumber(),
+            "ar".equals(translation.getLanguageCode()),
+            ayahTranslation.getAyat(),
+            ayahTranslation.getFootnotes()
+        ));
       }
 
       rows.add(new TranslationViewRow(TranslationViewRow.Type.SPACER, verse));
     }
 
-    localTranslations = translations;
     translationAdapter.setData(rows);
     translationAdapter.notifyDataSetChanged();
   }
@@ -258,15 +239,6 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     }
   }
 
-  private TranslationMetadata findText(List<TranslationMetadata> texts, Integer translationId) {
-    for (TranslationMetadata text : texts) {
-      if (translationId.equals(text.getLocalTranslationId())) {
-        return text;
-      }
-    }
-    return null;
-  }
-
   @Nullable
   public QuranAyahInfo getQuranAyahInfo(int sura, int ayah) {
     if (selectedAyah != null && selectedAyah.sura == sura && selectedAyah.ayah == ayah) {
@@ -274,11 +246,6 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     } else {
       return null;
     }
-  }
-
-  @Nullable
-  public LocalTranslation[] getLocalTranslations() {
-    return localTranslations;
   }
 
   public SelectionIndicator getToolbarPosition(int sura, int ayah) {
@@ -289,51 +256,20 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     return SelectionIndicator.None.INSTANCE;
   }
 
-  public SelectionIndicator getToolbarPosition() {
-    int[] versePopupPosition = translationAdapter.getSelectedVersePopupPosition();
-    if (versePopupPosition != null) {
-      return getToolbarPosition(versePopupPosition);
-    }
-    return SelectionIndicator.None.INSTANCE;
-  }
-
   private SelectionIndicator getToolbarPosition(int[] versePopupPosition) {
-    // for dual screen tablet mode, we need to add the view's x (so clicks on the
-    // right page properly show on the right page and not on the left one).
-    final int[] positionOnScreen = new int[2];
-    getLocationOnScreen(positionOnScreen);
-    final int xOffset = positionOnScreen[0];
-
+    final int[] location = new int[2];
+    getLocationInWindow(location);
     return new SelectionIndicator.SelectedPointPosition(
-        xOffset + versePopupPosition[0],
-        versePopupPosition[1],
+        location[0] + getPaddingLeft() + versePopupPosition[0],
+        location[1] + versePopupPosition[1],
         0f,
         0f
     );
   }
 
-  /**
-   * This method updates the toolbar position when an ayah is selected
-   * This method is called from the onScroll listener, and as thus must make sure not to ask
-   * the RecyclerView to change anything (otherwise, it will result in a crash, as methods to
-   * update the RecyclerView cannot be called amidst scrolling or computing of a layout).
-   */
-  private void updateAyahToolBarPosition() {
-    final SelectionIndicator position = getToolbarPosition();
-    if (position instanceof SelectionIndicator.SelectedPointPosition) {
-      final SelectionIndicator.SelectedPointPosition selectedPointPosition =
-          (SelectionIndicator.SelectedPointPosition) position;
-      if (selectedPointPosition.getY() > getHeight() || selectedPointPosition.getY() < 0) {
-        hideMenu();
-      } else {
-        pageController.onScrollChanged(0);
-      }
-    }
-  }
-
   @Override
   public void onVerseSelected(@NonNull QuranAyahInfo ayahInfo) {
-    final SuraAyah suraAyah = new SuraAyah(ayahInfo.sura, ayahInfo.ayah);
+    final SuraAyah suraAyah = ayahInfo.asSuraAyah();
     if (selectedAyah != null) {
       final boolean isUnselectingSelectedVerse = selectedAyah.equals(suraAyah);
       hideMenu();
@@ -346,6 +282,7 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
       hideMenu();
     }
 
+    pressedAyah = suraAyah;
     pageController.handleLongPress(suraAyah);
   }
 

@@ -163,6 +163,7 @@
   <string name="import_data_error">Неприпустимий файл резервної копії (або не вдалося прочитати файл резервної копії).</string>
   <string name="import_data">Імпорт даних</string>
   <string name="import_data_and_merge">Якщо ви імпортуєте цей файл, до поточних даних буде додано %1$d закладок і %2$d тегів. Імпортувати?</string>
+  <string name="import_data_with_reading_bookmarks">Кожна закладка для читання з цієї резервної копії замінить збережену позицію та назву закладки того самого кольору.\n\nЗакладки (%1$d) і теги (%2$d) буде об’єднано з вашими поточними даними.\n\nЯкщо ви ввійшли в обліковий запис, ці зміни синхронізуються з іншими вашими пристроями.</string>
   <string name="import_successful">Імпорт успішний</string>
   <string name="export_data_error">Помилка експорту даних</string>
   <string name="exported_data">Дані експортуються до %1$s</string>
@@ -198,7 +199,6 @@
   <string name="quran_ayah_details">%1$s - Ая %2$s, Частина %3$s</string>
   <string name="quran_sura_title">Сура %1$s</string>
   <string name="sura_ayah_notification_str">Сура %1$s, Ая %2$d</string>
-  <string name="sura_ayah_sharing_str">Сура %1$s: %2$d</string>
 
   <string name="juz2_description">Частина %1$s</string>
   <string name="page_description">Сторінка %1$s, Частина %2$s</string>
@@ -267,9 +267,6 @@
   <string name="playback_prompt_title">Почати відтворення з:</string>
   <string name="starting_page_label">Початок сторінки</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ая скопійований</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Закладка тега</string>
   <string name="delete_tag">Видалити тег</string>
@@ -283,6 +280,16 @@
   </plurals>
   <string name="undo">Скасувати</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Не вдалося завантажити закладки</string>
+  <string name="bookmark_migration_storage_title">Недостатньо місця</string>
+  <string name="bookmark_migration_message">Закладки, теги та історію читання, збережені до цього оновлення, не вдалося завантажити. Вони не синхронізуватимуться, доки не завантажаться. Ваші початкові дані досі на цьому пристрої.</string>
+  <string name="bookmark_migration_storage">Звільніть трохи місця, щоб завантажити закладки, теги та історію читання. Ваші початкові дані досі на цьому пристрої.</string>
+  <string name="bookmark_migration_damaged">Не вдалося прочитати закладки, теги та історію читання з попередньої версії застосунку. Початковий файл досі на цьому пристрої.</string>
+  <string name="bookmark_migration_on_restart">Ми спробуємо ще раз після перезапуску застосунку.</string>
+  <string name="bookmark_migration_done">Закладки повернулися</string>
+  <string name="bookmark_migration_still_failing">Досі не вдалося завантажити закладки</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Поки немає закладок</string>
   <string name="bookmarks_empty_subtitle">Торкніться значка закладки, щоб зберегти сторінку, або натисніть і утримуйте аят, щоб додати закладку.</string>
@@ -293,6 +300,10 @@
 
   <string name="recent_pages">Останні сторінки</string>
   <string name="old_page_bookmarks">Старі закладки сторінок</string>
+  <string name="old_page_bookmarks_card_title">Ваші закладки сторінок тут</string>
+  <string name="old_page_bookmarks_card_text">Кожна сторінка, яку ви додали до закладок, тепер представлена своїм першим аятом у колекції «%1$s». Щоб не губити місце під час читання, користуйтеся закладками читання.</string>
+  <string name="old_page_bookmarks_card_open">Відкрити «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Збережено з ваших закладок сторінок. Тепер кожна сторінка представлена своїм першим аятом.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Тег</string>

@@ -16,6 +16,7 @@
     <item quantity="other">%d مجموعة</item>
   </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">بلا</string>
   <string name="highlight_color_yellow">أصفر</string>
   <string name="highlight_color_green">أخضر</string>
   <string name="highlight_color_blue">أزرق</string>

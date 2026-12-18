@@ -143,7 +143,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="quran_ayah">Ayah %1$d</string>
   <string name="quran_sura_title">Sura %1$s</string>
   <string name="sura_ayah_notification_str">Sura %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Sura %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Página %1$s, Juz\' %2$s</string>
@@ -185,9 +184,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
     <item quantity="one">%1$s versículo</item>
     <item quantity="other">versículos</item>
   </plurals>
-
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Copiada</string>
 
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tagear Marcador</string>
@@ -248,6 +244,7 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="import_data_error">Arquivo de backup inválido (ou incapaz de ler o arquivo de backup).</string>
   <string name="import_data">Dados de importação</string>
   <string name="import_data_and_merge">Se você importar este arquivo, ele adicionará %1$d favoritos e %2$d tags aos seus dados atuais. Importar?</string>
+  <string name="import_data_with_reading_bookmarks">Cada marcador de leitura deste backup substituirá a posição e o nome salvos para o marcador da mesma cor.\n\nOs favoritos (%1$d) e as tags (%2$d) serão mesclados com seus dados atuais.\n\nSe você estiver conectado à sua conta, essas alterações serão sincronizadas com seus outros dispositivos.</string>
   <string name="import_successful">Importação bem sucedida</string>
   <string name="export_data_error">Erro ao exportar dados</string>
   <string name="exported_data">Dados exportados para %1$s</string>
@@ -276,6 +273,16 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="starting_page_label">Início da página</string>
   <string name="undo">Desfazer</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Não foi possível carregar seus marcadores</string>
+  <string name="bookmark_migration_storage_title">Armazenamento insuficiente</string>
+  <string name="bookmark_migration_message">Não foi possível carregar os marcadores, etiquetas e histórico de leitura de antes desta atualização, e eles não serão sincronizados até serem carregados. Seus dados originais continuam neste dispositivo.</string>
+  <string name="bookmark_migration_storage">Libere um pouco de espaço para carregar seus marcadores, etiquetas e histórico de leitura. Seus dados originais continuam neste dispositivo.</string>
+  <string name="bookmark_migration_damaged">Não foi possível ler os marcadores, etiquetas e histórico de leitura de uma versão anterior do app. O arquivo original continua neste dispositivo.</string>
+  <string name="bookmark_migration_on_restart">Tentaremos novamente quando o app for reiniciado.</string>
+  <string name="bookmark_migration_done">Seus marcadores estão de volta</string>
+  <string name="bookmark_migration_still_failing">Ainda não foi possível carregar seus marcadores</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Ainda não há marcadores</string>
   <string name="bookmarks_empty_subtitle">Toque no ícone de marcador para guardar uma página, ou mantenha pressionado um Ayah para marcá-lo.</string>
@@ -285,6 +292,10 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="reading_bookmark_dismiss_education">Dispensar</string>
   <string name="recent_pages">Páginas recentes</string>
   <string name="old_page_bookmarks">Favoritos de páginas antigas</string>
+  <string name="old_page_bookmarks_card_title">Seus favoritos de páginas estão aqui</string>
+  <string name="old_page_bookmarks_card_text">Cada página que você marcou agora é o primeiro Ayah dela, em “%1$s”. Para guardar seu lugar durante a leitura, use os marcadores de leitura.</string>
+  <string name="old_page_bookmarks_card_open">Abrir “%1$s”</string>
+  <string name="old_page_bookmarks_explanation">Salvos a partir dos seus favoritos de páginas. Cada página agora é o seu primeiro Ayah.</string>
   <string name="tag_blank_tag_error">Os nomes das etiquetas não podem estar em branco!</string>
   <string name="tag_duplicate_tag_error">O nome da etiqueta já existe!</string>
   <string name="audio_updated_title">Atualização dos arquivos de áudio do Alcorão</string>
@@ -294,4 +305,5 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="prefs_split_page_and_translation_summary">No modo página dupla com traduções, a página do Alcorão e a tradução é mostrada</string>
   <string name="notification_channel_download">Downloads do Alcorão</string>
   <string name="notification_channel_audio">Recitação do Alcorão</string>
+  <string name="search_key">Clique o botão de pesquisa para procurar um versículo</string>
 </resources>

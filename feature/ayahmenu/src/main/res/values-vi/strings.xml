@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Phát</string>
+  <string name="ayahmenu_translation">Bản dịch</string>
+  <string name="ayahmenu_copy">Sao chép</string>
+  <string name="ayahmenu_share">Chia sẻ</string>
+  <string name="ayahmenu_share_link">Chia sẻ liên kết</string>
+  <string name="ayahmenu_share_text">Chia sẻ văn bản</string>
+  <string name="ayahmenu_recite">Đọc từ đây</string>
+  <string name="ayahmenu_back">Quay lại</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s ở đây</string>
+  <string name="ayahmenu_reading_bookmark_move">Chuyển đến đây</string>
+  <string name="ayahmenu_reading_bookmark_set">Đặt tại đây</string>
+  <string name="ayahmenu_reading_bookmark_clear">Xóa</string>
+  <string name="ayahmenu_other_reading_bookmarks">Dấu trang đọc khác</string>
+  <string name="ayahmenu_collections">Bộ sưu tập</string>
+</resources>

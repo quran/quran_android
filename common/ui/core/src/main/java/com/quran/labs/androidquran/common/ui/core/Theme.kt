@@ -89,6 +89,8 @@ object QuranIcons {
   val CheckCircle: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.CheckCircle
   val ChevronRight: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ChevronRight
   val Close: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Close
+  val CollectionsBookmark: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.CollectionsBookmark
+  val ContentCopy: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ContentCopy
   val ErrorOutline: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ErrorOutline
   val ExpandMore: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ExpandMore
   val FastForward: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.FastForward
@@ -105,10 +107,12 @@ object QuranIcons {
   val Repeat: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Repeat
   val Search: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Search
   val Settings: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Settings
+  val Share: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Share
   val Speed: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Speed
   val Star: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Star
   val Stop: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Stop
   val Sync: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Sync
+  val Translate: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Translate
   val Warning: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Warning
 }
 

@@ -22,6 +22,7 @@ import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.presenter.bookmark.TagBookmarkPresenter
+import com.quran.mobile.feature.sync.SignInReminder
 import dev.zacsweers.metro.HasMemberInjections
 import dev.zacsweers.metro.Inject
 
@@ -31,6 +32,11 @@ open class TagBookmarkDialog : DialogFragment() {
 
   @Inject
   lateinit var tagBookmarkPresenter: TagBookmarkPresenter
+
+  @Inject
+  lateinit var signInReminder: SignInReminder
+
+  internal var hasCreatedTag = false
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -112,6 +118,14 @@ open class TagBookmarkDialog : DialogFragment() {
   override fun onStop() {
     tagBookmarkPresenter.unbind(this)
     super.onStop()
+  }
+
+  override fun onDismiss(dialog: DialogInterface) {
+    super.onDismiss(dialog)
+    if (hasCreatedTag) {
+      hasCreatedTag = false
+      activity?.let { signInReminder.showAfterCreatingCollection(it) }
+    }
   }
 
   override fun onCreateView(

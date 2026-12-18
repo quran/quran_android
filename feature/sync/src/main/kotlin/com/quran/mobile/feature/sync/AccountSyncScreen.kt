@@ -30,7 +30,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -72,7 +76,6 @@ import com.quran.shared.pipeline.SyncRun
 import com.quran.shared.pipeline.SyncRunResult
 import com.quran.shared.pipeline.SyncRunTrigger
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -90,7 +93,18 @@ internal fun AccountSyncScreen(
   onEdit: (HeldItemRowState.Edit) -> Unit = {}
 ) {
   val listState = rememberLazyListState()
-  val scope = rememberCoroutineScope()
+  var scrollToHeld by rememberSaveable { mutableStateOf(false) }
+  // Once Review has a snapshot, consume the request even if sync already resolved every hold.
+  val reviewReady = state.reviewingSignOut && state.activity.hasHeldSnapshot
+  LaunchedEffect(scrollToHeld, reviewReady, state.heldRows.isNotEmpty()) {
+    if (scrollToHeld && reviewReady) {
+      try {
+        if (state.heldRows.isNotEmpty()) listState.animateScrollToItem(2)
+      } finally {
+        scrollToHeld = false
+      }
+    }
+  }
 
   Scaffold(
     topBar = {
@@ -133,7 +147,8 @@ internal fun AccountSyncScreen(
         SyncStatusCard(
           summary = screenSyncStatusSummary(
             activity = state.activity,
-            now = rememberNow(lastSynced = state.activity.lastSynced)
+            now = rememberNow(lastSynced = state.activity.lastSynced),
+            heldCount = state.blockingItemCount
           ),
           onSyncNow = { state.eventSink(AccountSyncEvent.SyncNow) }
         )
@@ -168,10 +183,8 @@ internal fun AccountSyncScreen(
       onConfirm = { state.eventSink(AccountSyncEvent.ConfirmSignOut) },
       onDismiss = { state.eventSink(AccountSyncEvent.DismissSignOutConfirmation) },
       onReview = {
-        state.eventSink(AccountSyncEvent.DismissSignOutConfirmation)
-        if (state.blockingItemCount > 0) {
-          scope.launch { listState.animateScrollToItem(2) }
-        }
+        scrollToHeld = state.hasHeldItemsToReview
+        state.eventSink(AccountSyncEvent.ReviewUnsyncedItems)
       }
     )
   }
@@ -506,15 +519,17 @@ private fun previewState(
   val collection = Collection("Morning adhkar", previewNow.toPlatform(), "collection")
   val activity = SyncActivityState(
     status = status,
-    lastSynced = (status as? SyncActivityState.Status.Synced)?.at,
+    lastSynced = (status as? SyncActivityState.Status.Synced)?.at
+      ?: runs.firstOrNull { it.result == SyncRunResult.SUCCEEDED }?.endedAt,
     heldItems = held.toImmutableList(),
     runs = runs.toImmutableList()
   )
   return AccountSyncState.SignedIn(
+    session = 0,
     profile = accountProfile(user),
     activity = activity,
-    heldRows = heldItemRows(held, HeldItemLookup(listOf(note), listOf(collection))),
-    blockingItemCount = activity.blockingItems.size,
+    heldRows = heldItemRows(activity.shownHeldItems, HeldItemLookup(listOf(note), listOf(collection))),
+    reviewingSignOut = false,
     recentRuns = runs.take(3).toImmutableList(),
     signOutWarning = null,
     isSigningOut = false,

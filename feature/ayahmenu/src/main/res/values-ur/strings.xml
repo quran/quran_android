@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">چلائیں</string>
+  <string name="ayahmenu_translation">ترجمہ</string>
+  <string name="ayahmenu_copy">کاپی کریں</string>
+  <string name="ayahmenu_share">اشتراک کریں</string>
+  <string name="ayahmenu_share_link">لنک کا اشتراک کریں</string>
+  <string name="ayahmenu_share_text">متن کا اشتراک کریں</string>
+  <string name="ayahmenu_recite">یہاں سے تلاوت کریں</string>
+  <string name="ayahmenu_back">واپس</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s یہاں ہے</string>
+  <string name="ayahmenu_reading_bookmark_move">یہاں منتقل کریں</string>
+  <string name="ayahmenu_reading_bookmark_set">یہاں لگائیں</string>
+  <string name="ayahmenu_reading_bookmark_clear">ہٹائیں</string>
+  <string name="ayahmenu_other_reading_bookmarks">پڑھنے کے دیگر بُک مارکس</string>
+  <string name="ayahmenu_collections">مجموعے</string>
+</resources>

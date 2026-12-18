@@ -140,6 +140,7 @@
   <string name="import_data_error">Fichier de sauvegarde invalide (ou impossible de lire le fichier de sauvegarde).</string>
   <string name="import_data">Importer des données</string>
   <string name="import_data_and_merge">Si vous importez ce fichier, %1$d favori(s) et %2$d tag(s) seront ajoutés à vos données actuelles. Importer ?</string>
+  <string name="import_data_with_reading_bookmarks">Chaque signet de lecture de cette sauvegarde remplacera la position et le nom enregistrés pour le signet de même couleur.\n\nLes favoris (%1$d) et les tags (%2$d) seront fusionnés avec vos données actuelles.\n\nSi vous êtes connecté, ces changements seront synchronisés avec vos autres appareils.</string>
   <string name="import_successful">Données importées avec succès</string>
   <string name="export_data_error">Erreur lors de l\'export des données.</string>
   <string name="exported_data">Données exportées dans %1$s.</string>
@@ -172,7 +173,6 @@
   <string name="quran_ayah_details">%1$s - Aya %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Sourate %1$s</string>
   <string name="sura_ayah_notification_str">Sourate %1$s, Aya %2$d</string>
-  <string name="sura_ayah_sharing_str">Sourate %1$s: %2$d</string>
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Page %1$s, Juz\' %2$s</string>
   <string name="highlighting_database">Fichiers requis</string>
@@ -236,9 +236,6 @@
     <item>indéfiniment</item>
   </string-array>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Aya copiée</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Étiqueter le favori</string>
   <string name="delete_tag">Supprimez l\'étiquette</string>
@@ -260,6 +257,16 @@
     <item quantity="other">%2$d résultats pour \"%1$s\": </item>
   </plurals>
   <string name="undo">Annuler</string>
+
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Impossible de charger vos favoris</string>
+  <string name="bookmark_migration_storage_title">Stockage insuffisant</string>
+  <string name="bookmark_migration_message">Les favoris, étiquettes et l’historique de lecture d’avant cette mise à jour n’ont pas pu être chargés et ne seront pas synchronisés tant qu’ils ne le seront pas. Vos données d’origine se trouvent toujours sur cet appareil.</string>
+  <string name="bookmark_migration_storage">Libérez de l’espace pour charger vos favoris, vos étiquettes et votre historique de lecture. Vos données d’origine se trouvent toujours sur cet appareil.</string>
+  <string name="bookmark_migration_damaged">Les favoris, étiquettes et l’historique de lecture d’une version précédente de l’application n’ont pas pu être lus. Le fichier d’origine se trouve toujours sur cet appareil.</string>
+  <string name="bookmark_migration_on_restart">Nous réessaierons au redémarrage de l’application.</string>
+  <string name="bookmark_migration_done">Vos favoris sont de retour</string>
+  <string name="bookmark_migration_still_failing">Toujours impossible de charger vos favoris</string>
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Aucun favori pour le moment</string>
@@ -286,6 +293,10 @@
   <string name="starting_page_label">Début de la page</string>
   <string name="recent_pages">Pages récente</string>
   <string name="old_page_bookmarks">Anciens favoris de pages</string>
+  <string name="old_page_bookmarks_card_title">Vos favoris de pages sont ici</string>
+  <string name="old_page_bookmarks_card_text">Chaque page ajoutée aux favoris correspond désormais à sa première aya, dans «&#160;%1$s&#160;». Pour garder votre place pendant la lecture, utilisez les signets de lecture.</string>
+  <string name="old_page_bookmarks_card_open">Ouvrir «&#160;%1$s&#160;»</string>
+  <string name="old_page_bookmarks_explanation">Enregistrées depuis vos favoris de pages. Chaque page correspond désormais à sa première aya.</string>
   <string name="tag_blank_tag_error">Le nom du tag ne peux pas être vide</string>
   <string name="tag_duplicate_tag_error">Le nom du tag existe déjà!</string>
   <string name="audio_updated_title">Mise à jour des fichiers audio du Coran</string>
@@ -308,4 +319,5 @@
   <string name="prefs_split_page_and_translation_title">Coran et traduction en mode dual</string>
   <string name="prefs_split_page_and_translation_summary">En mode double page avec traductions, la page du Coran et la traduction sont affichées.</string>
   <string name="about_quran_enc" translatable="false">Encyclopédie du Noble Coran (QuranEnc.com)</string>
+  <string name="search_key">Appuyez sur la touche de recherche pour rechercher une Aya</string>
 </resources>

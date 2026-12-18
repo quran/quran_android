@@ -8,7 +8,7 @@ import com.quran.mobile.translation.verse.TranslationModel
  * Fake implementation of TranslationModel for testing.
  *
  * Provides configurable responses for Arabic and translation text retrieval.
- * Used by BaseTranslationPresenterTest.
+ * Used by TranslationVerseLoaderTest.
  */
 class FakeTranslationModel : TranslationModel {
 

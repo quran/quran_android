@@ -7,11 +7,15 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarkSortOrder
+import com.quran.data.dao.HighlightsDao
+import com.quran.data.dao.ReadingBookmarksDao
+import com.quran.data.dao.RecentPagesDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.RecentPage
 import com.quran.data.model.bookmark.Tag
@@ -34,19 +38,37 @@ import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.labs.test.RxSchedulerRule
+import com.quran.labs.test.TestDispatcherRule
+import io.reactivex.rxjava3.plugins.RxJavaPlugins
+import io.reactivex.rxjava3.schedulers.TestScheduler
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.concurrent.TimeUnit
 import kotlin.time.Instant
 
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
 class BookmarkPresenterTest {
+  @get:Rule val dispatcherRule = TestDispatcherRule()
+  @get:Rule val rxRule = RxSchedulerRule()
+
+  private val updates = Channel<BookmarkRawResult>(Channel.UNLIMITED)
+  private val view = BookmarkView { updates.trySend(it) }
 
   private lateinit var quranSettings: QuranSettings
   private lateinit var fakeBookmarksDao: FakeBookmarksDao
@@ -67,6 +89,133 @@ class BookmarkPresenterTest {
   @After
   fun teardown() {
     QuranSettings.setInstance(null)
+  }
+
+  @Test
+  fun `first notifications after rebind refresh recents pins and highlights independently`() = runTest {
+    quranSettings.bookmarksGroupedByTags = false
+    val recents = MutableSharedFlow<List<RecentPage>>()
+    val pins = MutableSharedFlow<List<ReadingBookmark>>()
+    val highlights = MutableSharedFlow<List<Highlight>>()
+    val presenter = makeBookmarkPresenter(
+      recentPagesDao = object : RecentPagesDao by fakeRecentPagesDao {
+        override fun recentPagesFlow() = recents
+      },
+      readingBookmarksDao = object : ReadingBookmarksDao by fakeReadingBookmarksDao {
+        override fun readingBookmarksFlow() = pins
+      },
+      highlightsDao = object : HighlightsDao by fakeHighlightsDao {
+        override fun highlightsFlow() = highlights
+      }
+    )
+    repeat(2) {
+      presenter.bind(view)
+      updates.receive()
+      assertThat(recents.subscriptionCount.value).isEqualTo(1)
+      presenter.unbind(view)
+      testScheduler.runCurrent()
+      assertThat(recents.subscriptionCount.value).isEqualTo(0)
+      assertThat(pins.subscriptionCount.value).isEqualTo(0)
+      assertThat(highlights.subscriptionCount.value).isEqualTo(0)
+    }
+    presenter.bind(view)
+    try {
+      updates.receive()
+      // Each save commits after the initial read but before that observer's first notification.
+      fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
+      recents.emit(RECENT_PAGES)
+      assertThat(updates.receive().rows).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
+
+      val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
+      fakeReadingBookmarksDao.setReadingBookmark(pin)
+      pins.emit(listOf(pin))
+      assertThat(updates.receive().rows).contains(BookmarkRowData.ReadingBookmarkItem(pin))
+
+      fakeHighlightsDao.setHighlights(HIGHLIGHTS)
+      highlights.emit(HIGHLIGHTS)
+      assertThat(updates.receive().rows).contains(BookmarkRowData.HighlightedAyahItem(HIGHLIGHTS.first()))
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
+  fun `a delayed pin notification cannot bring a deletion back after the undo window`() = runTest {
+    val timer = TestScheduler()
+    RxJavaPlugins.setComputationSchedulerHandler { timer }
+    val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
+    fakeReadingBookmarksDao.setReadingBookmark(pin)
+    val pins = object : ReadingBookmarksDao by fakeReadingBookmarksDao {
+      override fun readingBookmarksFlow() = flowOf(listOf(pin))
+    }
+    val presenter = makeBookmarkPresenter(readingBookmarksDao = pins)
+    presenter.bind(view)
+    try {
+      val row = BookmarkRowData.ReadingBookmarkItem(pin)
+      assertThat(updates.receive().rows).contains(row)
+      presenter.deleteAfterSomeTime(listOf(readingBookmarkRow(pin.slot)))
+      assertThat(updates.receive().rows).doesNotContain(row)
+      timer.advanceTimeBy(BookmarkPresenter.DELAY_DELETION_DURATION_IN_MS.toLong(), TimeUnit.MILLISECONDS)
+      assertThat(fakeReadingBookmarksDao.readingBookmarks()).isEmpty()
+      assertThat(updates.receive().rows).doesNotContain(row)
+      presenter.toggleShowDate()
+      assertThat(updates.receive().rows).doesNotContain(row)
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
+  fun `a failed pin observer recovers without stopping updates from recents`() = runTest {
+    var attempts = 0
+    val pins = object : ReadingBookmarksDao by fakeReadingBookmarksDao {
+      override fun readingBookmarksFlow() = flow {
+        if (++attempts == 1) {
+          emit(emptyList<ReadingBookmark>())
+          error("observer interrupted")
+        }
+        emitAll(fakeReadingBookmarksDao.readingBookmarksFlow())
+      }
+    }
+    val presenter = makeBookmarkPresenter(readingBookmarksDao = pins)
+    presenter.bind(view)
+    try {
+      updates.receive()
+      assertThat(attempts).isEqualTo(2)
+      fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
+      assertThat(updates.receive().rows).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
+      val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
+      fakeReadingBookmarksDao.setReadingBookmark(pin)
+      assertThat(updates.receive().rows).contains(BookmarkRowData.ReadingBookmarkItem(pin))
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
+  fun `an older in-flight read cannot overwrite a newer synced position`() = runTest {
+    val started = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+    val recents = object : RecentPagesDao by fakeRecentPagesDao {
+      override suspend fun recentPages(): List<RecentPage> {
+        val result = fakeRecentPagesDao.recentPages()
+        if (started.complete(Unit)) release.await()
+        return result
+      }
+    }
+    val presenter = makeBookmarkPresenter(recentPagesDao = recents)
+    presenter.bind(view)
+    try {
+      started.await()
+      fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
+      assertThat(updates.receive().rows).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
+      release.complete(Unit)
+      testScheduler.runCurrent()
+      assertThat(updates.tryReceive().isFailure).isTrue()
+    } finally {
+      release.complete(Unit)
+      presenter.unbind(view)
+    }
   }
 
   @Test
@@ -206,6 +355,47 @@ class BookmarkPresenterTest {
       BookmarkRowData.TagHeader(TAGS[1], 1, false),
       BookmarkRowData.BookmarkItem(taggedBookmark(AYAH_BOOKMARKS[0]), "tag-2"),
     ).inOrder()
+  }
+
+  @Test
+  fun `grouped rows sort by when each ayah joined that collection`() {
+    fakeBookmarksDao.setTags(listOf(TAGS[0]))
+    fakeBookmarksDao.setBookmarks(
+      listOf(
+        Bookmark("bookmark-1", 2, 4, 2, 100, listOf("tag-1")),
+        Bookmark("bookmark-2", 46, 1, 502, 200, listOf("tag-1"))
+      )
+    )
+    fakeBookmarksDao.setAddedDate("bookmark-1", "tag-1", timestamp = 300)
+
+    val rows = getBookmarkResultAndValidate(
+      makeBookmarkPresenter(), BookmarkSortOrder.SORT_DATE_ADDED, groupByTags = true
+    ).rows.filterIsInstance<BookmarkRowData.BookmarkItem>()
+
+    assertThat(rows.filter { it.tagId == "tag-1" }.map { it.bookmark.id })
+      .containsExactly("bookmark-1", "bookmark-2").inOrder()
+    assertThat(rows.filter { it.tagId == "fake-default" }.map { it.bookmark.id })
+      .containsExactly("bookmark-2", "bookmark-1").inOrder()
+  }
+
+  @Test
+  fun `a sort order changed on another screen applies when the tab returns`() = runTest {
+    quranSettings.bookmarksGroupedByTags = false
+    fakeBookmarksDao.setBookmarks(
+      listOf(Bookmark("first", 2, 4, 2, 100), Bookmark("second", 46, 1, 502, 200))
+    )
+    val presenter = makeBookmarkPresenter()
+    suspend fun boundIds(): List<String> {
+      presenter.bind(view)
+      val rows = updates.receive().rows
+      presenter.unbind(view)
+      return rows.filterIsInstance<BookmarkRowData.BookmarkItem>().map { it.bookmark.id }
+    }
+
+    assertThat(boundIds()).containsExactly("second", "first").inOrder()
+    quranSettings.bookmarksSortOrder = BookmarkSortOrder.SORT_LOCATION
+    assertThat(boundIds()).containsExactly("first", "second").inOrder()
+    assertThat(presenter.getSortOrder()).isEqualTo(BookmarkSortOrder.SORT_LOCATION)
   }
 
   @Test
@@ -590,6 +780,42 @@ class BookmarkPresenterTest {
   }
 
   @Test
+  fun `old page bookmarks are explained until dismissed, however the list is grouped`() {
+    fakeBookmarksDao.setTags(TAGS + OLD_PAGE_BOOKMARKS)
+    fakeBookmarksDao.setBookmarks(listOf(AYAH_BOOKMARKS[0].copy(tags = listOf(OLD_PAGE_BOOKMARKS.id))))
+    val presenter = makeBookmarkPresenter()
+    presenter.toggleCollectionCollapsed(OLD_PAGE_BOOKMARKS.id)
+    val results = listOf(false, true).map { grouped ->
+      getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_DATE_ADDED, grouped)
+    }
+
+    // the collection can also come from another device
+    assertThat(results.map(presenter::oldPageBookmarksToExplain)).containsExactly(null, null)
+
+    quranSettings.offerOldPageBookmarksCard()
+    assertThat(results.map(presenter::oldPageBookmarksToExplain))
+      .containsExactly(OLD_PAGE_BOOKMARKS, OLD_PAGE_BOOKMARKS)
+
+    presenter.dismissOldPageBookmarksCard()
+    assertThat(results.map(presenter::oldPageBookmarksToExplain)).containsExactly(null, null)
+  }
+
+  @Test
+  fun `an empty or missing old page bookmarks collection is not explained`() {
+    quranSettings.offerOldPageBookmarksCard()
+    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
+    val presenter = makeBookmarkPresenter()
+
+    for (tags in listOf(TAGS, TAGS + OLD_PAGE_BOOKMARKS)) {
+      fakeBookmarksDao.setTags(tags)
+      for (grouped in listOf(false, true)) {
+        val result = getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_DATE_ADDED, grouped)
+        assertThat(presenter.oldPageBookmarksToExplain(result)).isNull()
+      }
+    }
+  }
+
+  @Test
   fun `group by tags toggles setting`() {
     quranSettings.bookmarksGroupedByTags = true
     val presenter = makeBookmarkPresenter()
@@ -647,22 +873,21 @@ class BookmarkPresenterTest {
   }
 
   private fun makeBookmarkPresenter(
-    arabicDatabaseUtils: ArabicDatabaseUtils? = null
+    arabicDatabaseUtils: ArabicDatabaseUtils? = null,
+    recentPagesDao: RecentPagesDao = fakeRecentPagesDao,
+    readingBookmarksDao: ReadingBookmarksDao = fakeReadingBookmarksDao,
+    highlightsDao: HighlightsDao = fakeHighlightsDao
   ): BookmarkPresenter {
-    return object : BookmarkPresenter(
+    return BookmarkPresenter(
       fakeBookmarksDao,
-      fakeRecentPagesDao,
-      fakeReadingBookmarksDao,
-      fakeHighlightsDao,
+      recentPagesDao,
+      readingBookmarksDao,
+      highlightsDao,
       quranSettings,
       {
         arabicDatabaseUtils ?: throw IllegalStateException("ArabicDatabaseUtils not wired up in test")
       },
-    ) {
-      override fun subscribeToChanges() {
-        // nothing
-      }
-    }
+    )
   }
 
   private fun fakeArabicDatabaseUtils(): ArabicDatabaseUtils {
@@ -724,6 +949,7 @@ class BookmarkPresenterTest {
       Tag("tag-1", "Review"),
       Tag("tag-2", "Important")
     )
+    private val OLD_PAGE_BOOKMARKS = Tag("tag-3", "Old Page Bookmarks")
     private val AYAH_BOOKMARKS = listOf(
       Bookmark("bookmark-42", 46, 1, 502, 200, listOf("tag-1", "tag-2")),
       Bookmark("bookmark-2", 2, 4, 2, 100)

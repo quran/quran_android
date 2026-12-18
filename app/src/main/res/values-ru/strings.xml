@@ -203,6 +203,7 @@
   <string name="import_data_error">Неверный файл резервной копии (или не удалось открыть файл с резервной копией).</string>
   <string name="import_data">Импорт данных</string>
   <string name="import_data_and_merge">Если вы импортируете этот файл, к текущим данным будут добавлены %1$d закладок и %2$d тегов. Импортировать?</string>
+  <string name="import_data_with_reading_bookmarks">Каждая закладка для чтения из этой резервной копии заменит сохранённую позицию и название закладки того же цвета.\n\nЗакладки (%1$d) и теги (%2$d) будут объединены с вашими текущими данными.\n\nЕсли вы вошли в аккаунт, изменения синхронизируются с другими вашими устройствами.</string>
   <string name="import_successful">Данные успешно импортированы</string>
   <string name="export_data_error">Ошибка экспорта данных</string>
   <string name="exported_data">Данные экспортированы в %1$s</string>
@@ -243,7 +244,6 @@
   <string name="quran_ayah_details">%1$s - аят %2$s, джуз %3$s</string>
   <string name="quran_sura_title">Сура %1$s</string>
   <string name="sura_ayah_notification_str">Сура %1$s, аят %2$d</string>
-  <string name="sura_ayah_sharing_str">Сура %1$s: %2$d</string>
 
   <string name="juz2_description">джуз %1$s</string>
   <string name="page_description">стр. %1$s, джуз %2$s</string>
@@ -313,9 +313,6 @@
   <string name="playback_prompt_title">Начать воспроизведение с:</string>
   <string name="starting_page_label">Начало страницы</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Аят скопирован</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Отметить закладку</string>
   <string name="delete_tag">Удалить тег</string>
@@ -330,6 +327,16 @@
   </plurals>
   <string name="undo">@string/cancel</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Не удалось загрузить закладки</string>
+  <string name="bookmark_migration_storage_title">Недостаточно места</string>
+  <string name="bookmark_migration_message">Закладки, теги и историю чтения, сохранённые до этого обновления, не удалось загрузить. Они не будут синхронизироваться, пока не загрузятся. Исходные данные по-прежнему на этом устройстве.</string>
+  <string name="bookmark_migration_storage">Освободите немного места, чтобы загрузить закладки, теги и историю чтения. Исходные данные по-прежнему на этом устройстве.</string>
+  <string name="bookmark_migration_damaged">Не удалось прочитать закладки, теги и историю чтения из предыдущей версии приложения. Исходный файл по-прежнему на этом устройстве.</string>
+  <string name="bookmark_migration_on_restart">Мы попробуем ещё раз после перезапуска приложения.</string>
+  <string name="bookmark_migration_done">Закладки снова на месте</string>
+  <string name="bookmark_migration_still_failing">По-прежнему не удалось загрузить закладки</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Пока нет закладок</string>
   <string name="bookmarks_empty_subtitle">Нажмите на значок закладки, чтобы сохранить страницу, или удерживайте аят, чтобы добавить его в закладки.</string>
@@ -340,6 +347,10 @@
 
   <string name="recent_pages">Недавние страницы</string>
   <string name="old_page_bookmarks">Старые закладки страниц</string>
+  <string name="old_page_bookmarks_card_title">Ваши закладки страниц здесь</string>
+  <string name="old_page_bookmarks_card_text">Каждая страница, которую вы добавили в закладки, теперь представлена своим первым аятом в коллекции «%1$s». Чтобы не терять место при чтении, используйте закладки чтения.</string>
+  <string name="old_page_bookmarks_card_open">Открыть «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Сохранено из ваших закладок страниц. Теперь каждая страница представлена своим первым аятом.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Тег</string>
@@ -364,4 +375,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_audio">Рецитация Корана</string>
   <string name="notification_channel_download">Загрузки Корана</string>
+  <string name="search_key">Нажмите кнопку поиска, чтобы найти стих</string>
 </resources>

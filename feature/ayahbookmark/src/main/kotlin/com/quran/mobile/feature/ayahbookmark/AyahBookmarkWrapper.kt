@@ -2,6 +2,7 @@ package com.quran.mobile.feature.ayahbookmark
 
 import android.content.Context
 import android.widget.FrameLayout
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -45,6 +46,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class AyahBookmarkWrapper(
   context: Context,
   private val currentAyah: SuraAyah,
+  private val onCollectionCreated: () -> Unit,
   private val onDismissed: (isBookmarked: Boolean) -> Unit
 ) : FrameLayout(context) {
 
@@ -79,7 +81,8 @@ class AyahBookmarkWrapper(
         readingBookmarkUpdater.placeReadingBookmark(action.slot, action.target)
 
       is ReadingBookmarkAction.Clear -> readingBookmarkUpdater.clearReadingBookmark(action.slot)
-      null -> Unit
+      // the reading bookmark's own toast, with Undo, wins otherwise
+      null -> if (state.hasCreatedCollection) onCollectionCreated()
     }
     pendingReadingBookmarkAction = null
   }
@@ -119,8 +122,9 @@ class AyahBookmarkWrapper(
     }
 
     // fires once for either dismiss path above, or the user swiping the sheet away directly
-    LaunchedEffect(hasOpened.value, scaffoldState.bottomSheetState.currentValue) {
-      if (hasOpened.value && scaffoldState.bottomSheetState.currentValue == SheetValue.Hidden) {
+    val canClose = hasOpened.value || state.isDismissed
+    LaunchedEffect(canClose, scaffoldState.bottomSheetState.currentValue) {
+      if (canClose && scaffoldState.bottomSheetState.currentValue == SheetValue.Hidden) {
         if (!state.isDismissed) {
           // this is an auto-save sheet - a swipe-to-dismiss still needs to persist
           // pending changes, same as tapping Done would
@@ -129,6 +133,8 @@ class AyahBookmarkWrapper(
         notifyDismissed(state)
       }
     }
+
+    BackHandler(enabled = !state.isDismissed) { state.eventSink(AyahBookmarkEvent.Done) }
 
     Box(
       modifier = Modifier

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Chalish</string>
+  <string name="ayahmenu_translation">Tarjima</string>
+  <string name="ayahmenu_copy">Nusxalash</string>
+  <string name="ayahmenu_share">Ulashish</string>
+  <string name="ayahmenu_share_link">Havolani ulashish</string>
+  <string name="ayahmenu_share_text">Matnni ulashish</string>
+  <string name="ayahmenu_recite">Bu yerdan o\'qing</string>
+  <string name="ayahmenu_back">Orqaga</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s shu yerda</string>
+  <string name="ayahmenu_reading_bookmark_move">Bu yerga ko‘chirish</string>
+  <string name="ayahmenu_reading_bookmark_set">Shu yerga qo‘yish</string>
+  <string name="ayahmenu_reading_bookmark_clear">Tozalash</string>
+  <string name="ayahmenu_other_reading_bookmarks">Boshqa oʻqish xatchoʻplari</string>
+  <string name="ayahmenu_collections">Toʻplamlar</string>
+</resources>

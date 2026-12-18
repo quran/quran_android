@@ -27,6 +27,9 @@ import java.util.Set;
 public class QuranSettings implements PageThemeSettings {
   private static final String PREFS_FILE = "com.quran.labs.androidquran.per_installation";
 
+  private static final String LEGACY_BOOKMARK_PAGE_TYPE = "legacyBookmarkPageType";
+  private static final String LEGACY_BOOKMARKS_DAMAGED_SEEN = "legacyBookmarksDamagedSeen";
+
   private static QuranSettings instance;
 
   private final Context appContext;
@@ -234,7 +237,14 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public void setPageType(String pageType) {
-    prefs.edit().putString(Constants.PREF_PAGE_TYPE, pageType).apply();
+    // the page type that legacy bookmarks were saved under
+    SharedPreferences.Editor editor = prefs.edit();
+    String previous = getPageType();
+    if (previous != null && !previous.equals(pageType) && !haveMigratedLegacyBookmarksToMobileSync()
+        && !prefs.contains(LEGACY_BOOKMARK_PAGE_TYPE)) {
+      editor.putString(LEGACY_BOOKMARK_PAGE_TYPE, previous);
+    }
+    editor.putString(Constants.PREF_PAGE_TYPE, pageType).apply();
     clearDefaultImagesDirectory();
   }
 
@@ -312,6 +322,7 @@ public class QuranSettings implements PageThemeSettings {
     prefs.edit().putString(Constants.PREF_PAGE_APPEARANCE, appearance).apply();
   }
 
+  @NonNull
   @Override
   public String getPageTheme() {
     return PageTheme.fromKey(prefs.getString(Constants.PREF_PAGE_THEME,
@@ -319,7 +330,7 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   @Override
-  public void setPageTheme(String pageTheme) {
+  public void setPageTheme(@NonNull String pageTheme) {
     prefs.edit().putString(Constants.PREF_PAGE_THEME, pageTheme).apply();
   }
 
@@ -377,15 +388,47 @@ public class QuranSettings implements PageThemeSettings {
         .putInt(Constants.PREF_CURRENT_AUDIO_REVISION, version).apply();
   }
 
+  @NonNull
+  public String legacyBookmarkPageType(@NonNull String currentPageType) {
+    return prefs.getString(LEGACY_BOOKMARK_PAGE_TYPE, currentPageType);
+  }
+
   public boolean haveMigratedLegacyBookmarksToMobileSync() {
     return perInstallationPrefs.getBoolean(
         Constants.PREF_MOBILE_SYNC_LEGACY_BOOKMARKS_MIGRATED, false);
   }
 
   public void setMigratedLegacyBookmarksToMobileSync() {
+    prefs.edit().remove(LEGACY_BOOKMARK_PAGE_TYPE).apply();
     perInstallationPrefs.edit()
         .putBoolean(Constants.PREF_MOBILE_SYNC_LEGACY_BOOKMARKS_MIGRATED, true)
+        .remove(LEGACY_BOOKMARKS_DAMAGED_SEEN)
         .apply();
+  }
+
+  public boolean shouldShowOldPageBookmarksCard() {
+    return perInstallationPrefs.getBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, false);
+  }
+
+  /** Does nothing once the card has been dismissed, since a migration can be replayed. */
+  public void offerOldPageBookmarksCard() {
+    if (!perInstallationPrefs.contains(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD)) {
+      perInstallationPrefs.edit()
+          .putBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, true).apply();
+    }
+  }
+
+  public void dismissOldPageBookmarksCard() {
+    perInstallationPrefs.edit()
+        .putBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, false).apply();
+  }
+
+  public boolean sawDamagedLegacyBookmarksNotice() {
+    return perInstallationPrefs.getBoolean(LEGACY_BOOKMARKS_DAMAGED_SEEN, false);
+  }
+
+  public void setSawDamagedLegacyBookmarksNotice() {
+    perInstallationPrefs.edit().putBoolean(LEGACY_BOOKMARKS_DAMAGED_SEEN, true).apply();
   }
 
   public boolean didPresentSdcardPermissionsDialog() {
@@ -440,6 +483,10 @@ public class QuranSettings implements PageThemeSettings {
     }
   }
 
+  SharedPreferences perInstallationPreferences() {
+    return perInstallationPrefs;
+  }
+
   public void setActiveTranslations(Set<String> activeTranslations) {
     perInstallationPrefs.edit()
         .putStringSet(Constants.PREF_ACTIVE_TRANSLATIONS, activeTranslations).apply();
@@ -454,8 +501,8 @@ public class QuranSettings implements PageThemeSettings {
       }
       return active;
     } else {
-      return perInstallationPrefs.getStringSet(
-          Constants.PREF_ACTIVE_TRANSLATIONS, Collections.emptySet());
+      return new HashSet<>(perInstallationPrefs.getStringSet(
+          Constants.PREF_ACTIVE_TRANSLATIONS, Collections.emptySet()));
     }
   }
 

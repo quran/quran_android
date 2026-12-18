@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.SuggestedReadingBookmark
+import com.quran.data.core.suggestedBookmarkFor
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.ReadingBookmarksDao
@@ -77,8 +78,9 @@ class AyahBookmarkPresenter(
 
     val suggestedType = suggestedReadingBookmark.bookmarkType.collectAsState()
     val suggestedReadingBookmark = remember(suggestedType.value, readingBookmarks.value) {
-      readingBookmarks.value.orEmpty().firstOrNull { it.slot == suggestedType.value }
-        ?: EmptyReadingBookmark(suggestedType.value, Instant.DISTANT_PAST)
+      suggestedBookmarkFor(
+        ReadingBookmarkTarget.Ayah(currentAyah), readingBookmarks.value.orEmpty(), suggestedType.value
+      )
     }
 
     val otherReadingBookmarks = remember(readingBookmarks.value, suggestedReadingBookmark.slot) {
@@ -97,6 +99,8 @@ class AyahBookmarkPresenter(
     val collectionCreationState = remember {
       mutableStateOf<AyahBookmarkCollectionCreationState>(AyahBookmarkCollectionCreationState.Inactive)
     }
+
+    val hasCreatedCollection = remember { mutableStateOf(false) }
 
     val didSeedCollectionIds = remember { mutableStateOf(false) }
     val checkedCollectionIds = remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -136,7 +140,9 @@ class AyahBookmarkPresenter(
     val commit: () -> Unit = {
       isDismissed.value = true
       appCoroutineScope.launch {
-        bookmarksDao.replaceAyahBookmarkCollections(currentAyah, checkedCollectionIds.value)
+        if (didSeedCollectionIds.value) {
+          bookmarksDao.replaceAyahBookmarkCollections(currentAyah, checkedCollectionIds.value)
+        }
 
         val pendingHighlight = currentHighlight.value
         if (pendingHighlight?.color != highlight.value?.color) {
@@ -192,6 +198,7 @@ class AyahBookmarkPresenter(
             try {
               val collection = bookmarksDao.addCollection(event.name)
               checkedCollectionIds.value += collection.id
+              hasCreatedCollection.value = true
               collectionCreationState.value = AyahBookmarkCollectionCreationState.Inactive
             } catch (exception: CancellationException) {
               throw exception
@@ -258,6 +265,7 @@ class AyahBookmarkPresenter(
       readingBookmarkSelection = readingBookmarkSelection,
       collections = collections,
       collectionCreation = collectionCreationState.value,
+      hasCreatedCollection = hasCreatedCollection.value,
       highlight = currentHighlight.value,
       isDismissed = isDismissed.value,
       suraAyahNameResolver = { context, ayah -> quranNaming.getSuraAyahString(context, ayah.sura, ayah.ayah) },

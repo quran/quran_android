@@ -13,7 +13,6 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 
 @SingleIn(AppScope::class)
 @Inject
@@ -25,9 +24,8 @@ class ReadingBookmarkPageMapper(
   private val quranInfoCache = mutableMapOf<String, QuranInfo>()
 
   fun pageTypeFlow(): Flow<String> {
-    return settings.preferencesFlow()
-      .map { currentPageType() }
-      .onStart { emit(currentPageType()) }
+    return settings.pageTypeFlow()
+      .map(::resolveCurrentPageType)
       .distinctUntilChanged()
   }
 

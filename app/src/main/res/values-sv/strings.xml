@@ -162,6 +162,7 @@
   <string name="import_data_error">Ogiltig säkerhetskopieringsfil (eller kan inte läsa säkerhetskopieringsfilen).</string>
   <string name="import_data">Importera data</string>
   <string name="import_data_and_merge">Om du importerar den här filen läggs %1$d bokmärken och %2$d taggar till i dina nuvarande data. Importera?</string>
+  <string name="import_data_with_reading_bookmarks">Varje läsbokmärke i säkerhetskopian ersätter den sparade positionen och namnet för bokmärket med samma färg.\n\nBokmärken (%1$d) och taggar (%2$d) slås ihop med dina befintliga data.\n\nOm du är inloggad synkroniseras ändringarna med dina andra enheter.</string>
   <string name="import_successful">Import lyckad</string>
   <string name="export_data_error">Fel vid export av data</string>
   <string name="exported_data">Uppgifter som exporteras till %1$s</string>
@@ -197,7 +198,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Del %3$s</string>
   <string name="quran_sura_title">Surah %1$s</string>
   <string name="sura_ayah_notification_str">Surah %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Surah %1$s: %2$d</string>
 
   <string name="juz2_description">Del %1$s</string>
   <string name="page_description">Sidan %1$s, Del %2$s</string>
@@ -265,9 +265,6 @@
   <string name="playback_prompt_title">Starta uppspelning från:</string>
   <string name="starting_page_label">Början av sidan</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Kopierad</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Bookmark</string>
   <string name="delete_tag">Ta bort tagg</string>
@@ -280,6 +277,16 @@
   </plurals>
   <string name="undo">Ångra</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Det gick inte att läsa in dina bokmärken</string>
+  <string name="bookmark_migration_storage_title">Inte tillräckligt med lagringsutrymme</string>
+  <string name="bookmark_migration_message">Bokmärken, taggar och läshistorik från före den här uppdateringen kunde inte läsas in och synkas inte förrän de har lästs in. Dina ursprungliga data finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_storage">Frigör lite utrymme för att läsa in dina bokmärken, taggar och din läshistorik. Dina ursprungliga data finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_damaged">Bokmärken, taggar och läshistorik från en tidigare version av appen kunde inte läsas. Originalfilen finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_on_restart">Vi försöker igen när appen startas om.</string>
+  <string name="bookmark_migration_done">Dina bokmärken är tillbaka</string>
+  <string name="bookmark_migration_still_failing">Det gick fortfarande inte att läsa in dina bokmärken</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Inga bokmärken än</string>
   <string name="bookmarks_empty_subtitle">Tryck på bokmärkesikonen för att spara en sida, eller tryck länge på en ayah för att bokmärka den.</string>
@@ -290,6 +297,10 @@
 
   <string name="recent_pages">Senaste sidorna</string>
   <string name="old_page_bookmarks">Gamla sidbokmärken</string>
+  <string name="old_page_bookmarks_card_title">Dina sidbokmärken finns här</string>
+  <string name="old_page_bookmarks_card_text">Varje sida du har bokmärkt är nu sidans första ayah, i ”%1$s”. Använd läsbokmärken för att hålla reda på var du är när du läser.</string>
+  <string name="old_page_bookmarks_card_open">Öppna ”%1$s”</string>
+  <string name="old_page_bookmarks_explanation">Sparade från dina sidbokmärken. Varje sida är nu sidans första ayah.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Tag</string>

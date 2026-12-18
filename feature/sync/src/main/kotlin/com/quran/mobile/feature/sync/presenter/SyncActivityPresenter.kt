@@ -38,7 +38,8 @@ internal class SyncActivityPresenter(
   fun present(observing: Flow<Boolean>): SyncActivityState {
     val status = remember { mutableStateOf(syncStatus.value) }
     val runs = remember { mutableStateOf(emptyList<SyncRun>()) }
-    val held = remember { mutableStateOf(emptyList<HeldSyncItem>()) }
+    // The SDK skips failed reads. Only an emitted empty list confirms there are no holds.
+    val held = remember { mutableStateOf<List<HeldSyncItem>?>(null) }
     LaunchedEffect(observing) {
       observing.distinctUntilChanged().collectLatest { isObserving ->
         if (!isObserving) return@collectLatest
@@ -74,7 +75,7 @@ private fun keepsRetry(
 internal fun syncActivityState(
   status: SyncStatus = SyncStatus.Idle,
   runs: List<SyncRun> = emptyList(),
-  heldItems: List<HeldSyncItem> = emptyList()
+  heldItems: List<HeldSyncItem>? = emptyList()
 ): SyncActivityState {
   // the SDK supplies history newest first
   val lastSuccess = runs.firstOrNull { it.result == SyncRunResult.SUCCEEDED }?.endedAt
@@ -101,7 +102,8 @@ internal fun syncActivityState(
   return SyncActivityState(
     status = resolvedStatus,
     lastSynced = lastSynced,
-    heldItems = heldItems.toImmutableList(),
+    heldItems = heldItems.orEmpty().toImmutableList(),
+    hasHeldSnapshot = heldItems != null,
     runs = runs.toImmutableList()
   )
 }

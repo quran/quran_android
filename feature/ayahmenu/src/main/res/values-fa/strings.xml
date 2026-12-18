@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">پخش</string>
+  <string name="ayahmenu_translation">ترجمه</string>
+  <string name="ayahmenu_copy">کپی</string>
+  <string name="ayahmenu_share">اشتراک‌گذاری</string>
+  <string name="ayahmenu_share_link">اشتراک‌گذاری پیوند</string>
+  <string name="ayahmenu_share_text">اشتراک‌گذاری متن</string>
+  <string name="ayahmenu_recite">از اینجا بخوان</string>
+  <string name="ayahmenu_back">بازگشت</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s اینجاست</string>
+  <string name="ayahmenu_reading_bookmark_move">انتقال به اینجا</string>
+  <string name="ayahmenu_reading_bookmark_set">قرار دادن در اینجا</string>
+  <string name="ayahmenu_reading_bookmark_clear">پاک کردن</string>
+  <string name="ayahmenu_other_reading_bookmarks">سایر نشانک‌های مطالعه</string>
+  <string name="ayahmenu_collections">مجموعه‌ها</string>
+</resources>

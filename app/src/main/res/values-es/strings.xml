@@ -106,7 +106,6 @@
   <string name="quran_ayah">Versículo %1$d</string>
   <string name="quran_sura_title">Capítulo %1$s</string>
   <string name="sura_ayah_notification_str">Capítulo %1$s, Versículo %2$d</string>
-  <string name="sura_ayah_sharing_str">Capítulo %1$s: %2$d</string>
   <string name="juz2_description">Yuz %1$s</string>
   <string name="page_description">Página %1$s, Yuz %2$s</string>
   <string name="highlighting_database">Archivos requeridos</string>
@@ -153,7 +152,6 @@
   <string name="playback_speed">Velocidad de reproducción:</string>
 
   <!-- long press -->
-  <string name="ayah_copied_popup">Versículo copiado</string>
   <!--bookmarks & tags contextual action bar-->
   <string name="tag_bookmark">Etiquetar Favorito</string>
   <string name="delete_tag">Borrar Etiqueta</string>
@@ -211,6 +209,7 @@
   <string name="import_data_error">Archivo de copia de seguridad no válido (o no se puede leer el archivo de copia de seguridad).</string>
   <string name="import_data">Importar datos</string>
   <string name="import_data_and_merge">Si importas este archivo, agregará %1$d marcador(es) y %2$d etiqueta(s) a tus datos actuales. ¿Importar?</string>
+  <string name="import_data_with_reading_bookmarks">Cada marcador de lectura de esta copia de seguridad reemplazará la posición y el nombre guardados para el marcador del mismo color.\n\nLos marcadores (%1$d) y las etiquetas (%2$d) se combinarán con tus datos actuales.\n\nSi has iniciado sesión, estos cambios se sincronizarán con tus otros dispositivos.</string>
   <string name="import_successful">Importar con éxito</string>
   <string name="export_data_error">Error en la exportación de datos</string>
   <string name="exported_data">Datos exportados a %1$s</string>
@@ -229,6 +228,16 @@
   <string name="starting_page_label">Inicio de página</string>
   <string name="undo">Deshacer</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">No se pudieron cargar tus favoritos</string>
+  <string name="bookmark_migration_storage_title">Almacenamiento insuficiente</string>
+  <string name="bookmark_migration_message">No se pudieron cargar los favoritos, etiquetas e historial de lectura de antes de esta actualización, y no se sincronizarán hasta que se carguen. Tus datos originales siguen en este dispositivo.</string>
+  <string name="bookmark_migration_storage">Libera algo de espacio para cargar tus favoritos, etiquetas e historial de lectura. Tus datos originales siguen en este dispositivo.</string>
+  <string name="bookmark_migration_damaged">No se pudieron leer los favoritos, etiquetas e historial de lectura de una versión anterior de la app. El archivo original sigue en este dispositivo.</string>
+  <string name="bookmark_migration_on_restart">Lo volveremos a intentar cuando se reinicie la app.</string>
+  <string name="bookmark_migration_done">Tus favoritos están de vuelta</string>
+  <string name="bookmark_migration_still_failing">Aún no se pudieron cargar tus favoritos</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Aún no hay favoritos</string>
   <string name="bookmarks_empty_subtitle">Toca el icono de marcador para guardar una página, o mantén pulsado un versículo para añadirlo a favoritos.</string>
@@ -238,6 +247,10 @@
   <string name="reading_bookmark_dismiss_education">Descartar</string>
   <string name="recent_pages">Páginas recientes</string>
   <string name="old_page_bookmarks">Marcadores de páginas antiguos</string>
+  <string name="old_page_bookmarks_card_title">Tus marcadores de páginas están aquí</string>
+  <string name="old_page_bookmarks_card_text">Cada página que marcaste es ahora su primer versículo, en «%1$s». Para no perder tu lugar mientras lees, usa los marcadores de lectura.</string>
+  <string name="old_page_bookmarks_card_open">Abrir «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Guardado a partir de tus marcadores de páginas. Cada página es ahora su primer versículo.</string>
   <string name="tag_blank_tag_error">Los nombres de las etiquetas no pueden estar en blanco.</string>
   <string name="tag_duplicate_tag_error">El nombre de la etiqueta ya existe.</string>
   <string name="audio_updated_title">Actualización de los archivos de audio del Corán</string>
@@ -248,4 +261,5 @@
   <string name="notification_channel_download">Descargas del Corán</string>
   <string name="notification_channel_audio">Recitación del Corán</string>
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Yuz\' %3$s</string>
+  <string name="search_key">Pulse la tecla de búsqueda para buscar un versículo</string>
 </resources>

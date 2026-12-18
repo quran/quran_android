@@ -153,6 +153,7 @@
   <string name="import_data_error">Geçersiz yedekleme dosyası (veya yedekleme dosyası okunamıyor)</string>
   <string name="import_data">Verileri içe aktar</string>
   <string name="import_data_and_merge">Bu faylı içə aktarsanız, cari məlumatlarınıza %1$d işarə və %2$d etiket əlavə ediləcək. İdxal edilsin?</string>
+  <string name="import_data_with_reading_bookmarks">Bu ehtiyat nüsxədəki hər oxu əlfəcini eyni rəngli əlfəcinin yadda saxlanmış yerini və adını əvəz edəcək.\n\n%1$d işarə və %2$d etiket mövcud məlumatlarınızla birləşdiriləcək.\n\nHesabınıza daxil olmusunuzsa, bu dəyişikliklər digər cihazlarınızla sinxronlaşdırılacaq.</string>
   <string name="import_successful">İçe aktarma başarıyla tamamlandı</string>
   <string name="export_data_error">Veriler dışa aktarılırken hata oluştu</string>
   <string name="exported_data">"Veriler %1$s'e aktarıldı"</string>
@@ -178,7 +179,6 @@
   <string name="quran_ayah_details">%1$s %2$s.âyet, %3$s.cüz</string>
   <string name="quran_sura_title">%1$s suresi</string>
   <string name="sura_ayah_notification_str">Sure %1$s, âyet %2$d</string>
-  <string name="sura_ayah_sharing_str">Sure %1$s: %2$d</string>
 
   <string name="update_available">Güncelleme var</string>
   <string name="translation_updates_available">Meâller için güncelleme mevcut. Meâl indirme sayfasını şimdi gözetmek istermisiniz?</string>
@@ -257,9 +257,6 @@
   <string name="playback_prompt_title">Şuradan başlat:</string>
   <string name="starting_page_label">Sayfa başlangıcı</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Âyet kopyalandı</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Sayfa işareti etiketi</string>
   <string name="delete_tag">Etiketi kaldır</string>
@@ -272,6 +269,16 @@
   </plurals>
   <string name="undo">Geri alma</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Əlfəcinlərinizi yükləmək mümkün olmadı</string>
+  <string name="bookmark_migration_storage_title">Kifayət qədər yaddaş yoxdur</string>
+  <string name="bookmark_migration_message">Bu yeniləmədən əvvəlki əlfəcinlər, etiketlər və oxu tarixçəsi yüklənə bilmədi və yüklənənə qədər sinxronlaşdırılmayacaq. Orijinal məlumatlarınız hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_storage">Əlfəcinlərinizi, etiketlərinizi və oxu tarixçənizi yükləmək üçün bir az yer boşaldın. Orijinal məlumatlarınız hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_damaged">Tətbiqin əvvəlki versiyasından qalan əlfəcinlər, etiketlər və oxu tarixçəsi oxuna bilmədi. Orijinal fayl hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_on_restart">Tətbiq yenidən başladıqda yenidən cəhd edəcəyik.</string>
+  <string name="bookmark_migration_done">Əlfəcinləriniz geri qayıtdı</string>
+  <string name="bookmark_migration_still_failing">Əlfəcinlərinizi hələ də yükləmək mümkün olmadı</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Hələ əlfəcin yoxdur</string>
   <string name="bookmarks_empty_subtitle">Səhifəni yadda saxlamaq üçün əlfəcin nişanına toxunun, və ya ayəyə uzun basaraq onu əlfəcinləyin.</string>
@@ -282,6 +289,10 @@
 
   <string name="recent_pages">Son sayfalar</string>
   <string name="old_page_bookmarks">Köhnə səhifə işarələri</string>
+  <string name="old_page_bookmarks_card_title">Səhifə işarələriniz buradadır</string>
+  <string name="old_page_bookmarks_card_text">İşarələdiyiniz hər səhifə indi «%1$s» bölməsində həmin səhifənin ilk ayəsi kimi saxlanılır. Oxuyarkən yerinizi itirməmək üçün oxu əlfəcinlərindən istifadə edin.</string>
+  <string name="old_page_bookmarks_card_open">«%1$s» bölməsini aç</string>
+  <string name="old_page_bookmarks_explanation">Səhifə işarələrinizdən saxlanılıb. Hər səhifə indi onun ilk ayəsidir.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Etiket</string>

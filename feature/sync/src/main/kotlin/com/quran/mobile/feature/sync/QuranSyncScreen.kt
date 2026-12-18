@@ -2,7 +2,6 @@ package com.quran.mobile.feature.sync
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,8 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,32 +28,26 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.modifier.autoMirror
 import com.quran.shared.auth.model.AuthState
-import kotlinx.coroutines.launch
+import com.quran.mobile.common.ui.core.R as UiCoreR
 
 @Composable
 internal fun QuranSyncScreen(
   syncManager: QuranSyncManager,
+  isSigningIn: Boolean,
+  signInError: String?,
+  onSignIn: () -> Unit,
   onBackPressed: () -> Unit
 ) {
   val authState by syncManager.authState.collectAsState()
-  val scope = rememberCoroutineScope()
-  var isActionRunning by remember { mutableStateOf(false) }
-  var actionError by remember { mutableStateOf<String?>(null) }
 
   Scaffold(
     topBar = {
@@ -89,37 +82,19 @@ internal fun QuranSyncScreen(
             .only(WindowInsetsSides.Horizontal)
         )
         .navigationBarsPadding()
+        .verticalScroll(rememberScrollState())
         .padding(horizontal = 24.dp, vertical = 20.dp),
       verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-      when (val state = authState) {
-        AuthState.Idle -> SignedOutContent(
-          isLoading = isActionRunning,
-          actionError = actionError,
-          onLogin = {
-            scope.launch {
-              isActionRunning = true
-              actionError = null
-              runCatching { syncManager.login() }
-                .onFailure { actionError = it.message ?: "" }
-              isActionRunning = false
-            }
-          }
-        )
-        // the account screen replaces this once signed in
-        AuthState.Restoring, AuthState.Loading, is AuthState.Success -> LoadingContent()
-        is AuthState.Error -> SignedOutContent(
-          isLoading = isActionRunning,
-          actionError = state.message.ifBlank { actionError },
-          onLogin = {
-            scope.launch {
-              isActionRunning = true
-              actionError = null
-              runCatching { syncManager.login() }
-                .onFailure { actionError = it.message ?: "" }
-              isActionRunning = false
-            }
-          }
+      val state = authState
+      when {
+        state == AuthState.Restoring -> SignInLoadingRow()
+        // The account screen replaces this once signed in.
+        isSigningIn || state == AuthState.Loading || state is AuthState.Success ->
+          SignInLoadingRow(label = stringResource(R.string.quran_sync_loading))
+        else -> SignedOutContent(
+          error = if (state is AuthState.Error) state.message.ifBlank { signInError.orEmpty() } else signInError,
+          onSignIn = onSignIn
         )
       }
     }
@@ -127,133 +102,40 @@ internal fun QuranSyncScreen(
 }
 
 @Composable
-private fun SignedOutContent(
-  isLoading: Boolean,
-  actionError: String?,
-  onLogin: () -> Unit
-) {
+private fun SignedOutContent(error: String?, onSignIn: () -> Unit) {
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(16.dp),
     modifier = Modifier.fillMaxWidth()
   ) {
-    Box(
-      modifier = Modifier
-        .size(64.dp)
-        .clip(CircleShape)
-        .background(MaterialTheme.colorScheme.primaryContainer),
-      contentAlignment = Alignment.Center
-    ) {
-      Icon(
-        imageVector = QuranIcons.Sync,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(30.dp)
+    QuranIdEntry(onSignIn = onSignIn, modifier = Modifier.padding(top = 16.dp))
+    QuranIdFootnote()
+    if (error != null) {
+      Text(
+        text = error.ifBlank { stringResource(R.string.quran_sync_action_error) },
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center
       )
     }
-    Text(
-      text = stringResource(R.string.quran_sync_headline),
-      style = MaterialTheme.typography.headlineSmall,
-      fontWeight = FontWeight.Bold,
-      color = MaterialTheme.colorScheme.onSurface,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.padding(top = 20.dp)
-    )
-    Text(
-      text = stringResource(R.string.quran_sync_subtitle),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.padding(top = 8.dp)
-    )
-    Column(
-      verticalArrangement = Arrangement.spacedBy(14.dp),
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(top = 24.dp, bottom = 28.dp)
-    ) {
-      SyncBenefitRow(stringResource(R.string.quran_sync_benefit_bookmarks))
-      SyncBenefitRow(stringResource(R.string.quran_sync_benefit_collections))
-      SyncBenefitRow(stringResource(R.string.quran_sync_benefit_notes))
-    }
-    Button(
-      onClick = onLogin,
-      enabled = !isLoading,
-      modifier = Modifier.fillMaxWidth()
-    ) {
-      ButtonContent(
-        isLoading = isLoading,
-        text = stringResource(R.string.quran_sync_login)
-      )
-    }
-    Text(
-      text = stringResource(R.string.quran_sync_continue_caption),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(top = 10.dp)
-    )
-    ErrorText(actionError)
   }
 }
 
 @Composable
-private fun SyncBenefitRow(text: String) {
-  Row(verticalAlignment = Alignment.CenterVertically) {
-    Box(
-      modifier = Modifier
-        .size(20.dp)
-        .clip(CircleShape)
-        .background(MaterialTheme.colorScheme.primary),
-      contentAlignment = Alignment.Center
-    ) {
-      Icon(
-        imageVector = QuranIcons.Check,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier.size(11.dp)
-      )
-    }
-    Text(
-      text = text,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurface,
-      modifier = Modifier.padding(start = 12.dp)
-    )
-  }
-}
-
-@Composable
-private fun LoadingContent() {
+internal fun SignInLoadingRow(
+  modifier: Modifier = Modifier,
+  label: String = stringResource(UiCoreR.string.loading)
+) {
   Row(
+    modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp)
   ) {
     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
     Text(
-      text = stringResource(R.string.quran_sync_loading),
-      style = MaterialTheme.typography.bodyLarge
-    )
-  }
-}
-
-@Composable
-private fun ButtonContent(isLoading: Boolean, text: String) {
-  if (isLoading) {
-    CircularProgressIndicator(
-      modifier = Modifier.size(18.dp),
-      strokeWidth = 2.dp
-    )
-  } else {
-    Text(text = text)
-  }
-}
-
-@Composable
-private fun ErrorText(message: String?) {
-  if (message != null) {
-    Text(
-      text = message.ifBlank { stringResource(R.string.quran_sync_action_error) },
-      color = MaterialTheme.colorScheme.error,
-      style = MaterialTheme.typography.bodyMedium
+      text = label,
+      style = MaterialTheme.typography.bodyLarge,
+      color = MaterialTheme.colorScheme.onSurface
     )
   }
 }

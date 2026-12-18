@@ -1,6 +1,8 @@
 package com.quran.mobile.feature.sync
 
 import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.compose.BackHandler
@@ -12,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -20,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import com.quran.data.core.QuranConstants
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.ReadingBookmarksDao
@@ -32,11 +36,12 @@ import com.quran.mobile.feature.sync.state.AccountSyncEvent
 import com.quran.mobile.feature.sync.state.AccountSyncState
 import com.quran.mobile.feature.sync.state.HeldItemRowState.Edit
 import com.quran.shared.auth.model.AuthState
+import com.quran.shared.auth.model.AuthenticationCancelledException
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -59,12 +64,14 @@ class QuranSyncActivity : FragmentActivity() {
   lateinit var pageMapper: ReadingBookmarkPageMapper
 
   private var readingBookmarkToRename by mutableStateOf<Edit.ReadingBookmark?>(null)
+  private var isSigningIn by mutableStateOf(false)
+  private var signInError by mutableStateOf<String?>(null)
   private var editError by mutableStateOf(false)
   private var editJob: Job? = null
   private var refreshProfileOnResume = false
   private var profileRefreshJob: Job? = null
   private var authActivityRegistration: QuranSyncManager.AuthActivityRegistration? = null
-  private val accountSyncState = MutableStateFlow<AccountSyncState.SignedIn?>(null)
+  private var accountSyncState: StateFlow<AccountSyncState>? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -89,50 +96,63 @@ class QuranSyncActivity : FragmentActivity() {
     authActivityRegistration = syncManager.registerAuthActivity(this)
     enableEdgeToEdge()
 
-    // the account screen starts with the first sign-in and closes when that session ends
-    lifecycleScope.launch {
-      syncManager.authState.first { it is AuthState.Success }
-      val isStarted = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
-      AccountSyncPresenter(syncManager, pageMapper).launchIn(lifecycleScope, isStarted).collect { state ->
-        when (state) {
-          is AccountSyncState.SignedIn -> accountSyncState.value = state
-          AccountSyncState.SessionEnded -> finish()
-        }
+    signInError = savedInstanceState?.getString("signInError")
+    if (isSignInOnly) {
+      if (savedInstanceState == null) {
+        signIn()
+      } else if (signInError == null) {
+        // takes over the previous instance's login; a new process has none
+        runSignIn { syncManager.awaitPendingLogin() }
       }
+    }
+
+    val savedReviewSession = savedInstanceState?.takeIf { it.containsKey("reviewSession") }?.getInt("reviewSession")
+    val isStarted = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
+    val states = AccountSyncPresenter(syncManager, pageMapper).launchIn(lifecycleScope, isStarted, savedReviewSession)
+    accountSyncState = states
+    lifecycleScope.launch {
+      states.first { it == AccountSyncState.SessionEnded }
+      finish()
     }
 
     val verses = QuranVerses((1..QuranConstants.NUMBER_OF_SURAS).map(quranInfo::getNumberOfAyahs))
     setContent {
       QuranTheme {
-        var showSyncActivity by rememberSaveable { mutableStateOf(false) }
-        val screenState = rememberSaveableStateHolder()
-        val state = accountSyncState.collectAsState().value
-        if (state == null) {
+        val state = states.collectAsState().value
+        if (state is AccountSyncState.WaitingForSession) {
+          val hasPendingLogin by syncManager.hasPendingLogin.collectAsState()
           QuranSyncScreen(
             syncManager = syncManager,
+            isSigningIn = isSigningIn || hasPendingLogin,
+            signInError = signInError,
+            onSignIn = ::signIn,
             onBackPressed = { finish() }
           )
-        } else {
-          BackHandler(enabled = showSyncActivity) { showSyncActivity = false }
-          screenState.SaveableStateProvider(if (showSyncActivity) "activity" else "account") {
-            if (showSyncActivity) {
-              SyncActivityScreen(
-                activity = state.activity,
-                heldRows = state.heldRows,
-                verses = verses,
-                onBackPressed = { showSyncActivity = false },
-                onSyncNow = { state.eventSink(AccountSyncEvent.SyncNow) },
-                onEdit = ::editHeldItem
-              )
-            } else {
-              AccountSyncScreen(
-                state = state,
-                verses = verses,
-                onBackPressed = { finish() },
-                onManageAccount = ::openProfile,
-                onSyncActivity = { showSyncActivity = true },
-                onEdit = ::editHeldItem
-              )
+        } else if (state is AccountSyncState.SignedIn) {
+          key(state.session) {
+            var showSyncActivity by rememberSaveable { mutableStateOf(false) }
+            val screenState = rememberSaveableStateHolder()
+            BackHandler(enabled = showSyncActivity) { showSyncActivity = false }
+            screenState.SaveableStateProvider(if (showSyncActivity) "activity" else "account") {
+              if (showSyncActivity) {
+                SyncActivityScreen(
+                  activity = state.activity,
+                  heldRows = state.heldRows,
+                  verses = verses,
+                  onBackPressed = { showSyncActivity = false },
+                  onSyncNow = { state.eventSink(AccountSyncEvent.SyncNow) },
+                  onEdit = ::editHeldItem
+                )
+              } else {
+                AccountSyncScreen(
+                  state = state,
+                  verses = verses,
+                  onBackPressed = { finish() },
+                  onManageAccount = ::openProfile,
+                  onSyncActivity = { showSyncActivity = true },
+                  onEdit = ::editHeldItem
+                )
+              }
             }
           }
           readingBookmarkToRename?.let { bookmark ->
@@ -156,6 +176,38 @@ class QuranSyncActivity : FragmentActivity() {
               }
             )
           }
+        }
+      }
+    }
+  }
+
+  private val isSignInOnly: Boolean
+    get() = intent.getBooleanExtra(EXTRA_SIGN_IN, false)
+
+  private fun signIn() = runSignIn {
+    // the browser launcher registers with the activity as it's created
+    lifecycle.withStarted {}
+    syncManager.login()
+  }
+
+  private fun runSignIn(login: suspend () -> Unit) {
+    if (!isSigningIn) {
+      isSigningIn = true
+      signInError = null
+      lifecycleScope.launch {
+        try {
+          login()
+          val state =
+            syncManager.authState.first { it != AuthState.Restoring && it != AuthState.Loading }
+          if (isSignInOnly && state !is AuthState.Error) finish()
+        } catch (_: AuthenticationCancelledException) {
+          if (isSignInOnly) finish()
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          signInError = e.message.orEmpty()
+        } finally {
+          isSigningIn = false
         }
       }
     }
@@ -195,6 +247,8 @@ class QuranSyncActivity : FragmentActivity() {
 
   override fun onSaveInstanceState(outState: Bundle) {
     outState.putBoolean("refreshProfileOnResume", refreshProfileOnResume)
+    signInError?.let { outState.putString("signInError", it) }
+    accountSyncState?.value?.reviewSession?.let { outState.putInt("reviewSession", it) }
     readingBookmarkToRename?.let { bookmark ->
       outState.putString("renameBookmarkId", bookmark.id)
       outState.putString("renameBookmarkSlot", bookmark.slot.name)
@@ -218,6 +272,8 @@ class QuranSyncActivity : FragmentActivity() {
   }
 
   override fun onDestroy() {
+    // the browser result comes back to this screen, so a login can't outlive it being closed
+    if (isFinishing) syncManager.cancelPendingLogin(authActivityRegistration)
     syncManager.unregisterAuthActivity(authActivityRegistration)
     authActivityRegistration = null
     super.onDestroy()
@@ -230,8 +286,15 @@ class QuranSyncActivity : FragmentActivity() {
         .build()
         .launchUrl(this, Uri.parse(syncManager.profileUrl))
       refreshProfileOnResume = true
-    } catch (e: ActivityNotFoundException) {
+    } catch (_: ActivityNotFoundException) {
       // no browser to open the profile in
     }
+  }
+
+  companion object {
+    private const val EXTRA_SIGN_IN = "signIn"
+
+    fun signInIntent(context: Context): Intent =
+      Intent(context, QuranSyncActivity::class.java).putExtra(EXTRA_SIGN_IN, true)
   }
 }

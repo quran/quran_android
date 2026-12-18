@@ -11,6 +11,7 @@
     <item quantity="other">%d koleksi</item>
   </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Tiada</string>
   <string name="highlight_color_yellow">Kuning</string>
   <string name="highlight_color_green">Hijau</string>
   <string name="highlight_color_blue">Biru</string>

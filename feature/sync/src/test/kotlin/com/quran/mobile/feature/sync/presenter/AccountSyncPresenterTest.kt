@@ -6,6 +6,7 @@ import com.quran.mobile.feature.sync.state.HeldItemRowState.Title
 import com.quran.mobile.feature.sync.state.HeldItemRowState.Waiting
 import com.quran.mobile.feature.sync.state.SignOutWarning
 import com.quran.mobile.feature.sync.state.SyncActivityState.Status
+import com.quran.mobile.feature.sync.trackSignedInSession
 import com.quran.shared.auth.model.AuthState
 import com.quran.shared.auth.model.UserInfo
 import com.quran.shared.persistence.model.Collection
@@ -26,11 +27,16 @@ import com.quran.shared.pipeline.SyncStatus
 import com.quran.shared.pipeline.UnsyncedItemCounts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -54,18 +60,180 @@ class AccountSyncPresenterTest {
   private val unsynced = MutableStateFlow(UnsyncedItemCounts(0, 0))
   private var syncCalls = 0
 
-  private fun presenter(
+  private fun TestScope.presenter(
     counts: Flow<UnsyncedItemCounts> = unsynced,
+    heldItems: Flow<List<HeldSyncItem>> = held,
+    sessions: StateFlow<Int?> = auth.trackSignedInSession(backgroundScope, 0) {},
     signOut: suspend () -> Unit = {}
   ) = AccountSyncPresenter(
     auth,
-    AccountSettingsPresenter(auth, SyncActivityPresenter(syncStatus, history, held)) { syncCalls++ },
+    sessions,
+    AccountSettingsPresenter(auth, MutableStateFlow(false), SyncActivityPresenter(syncStatus, history, heldItems)) {
+      syncCalls++
+    },
     notes,
     collections,
     bookmarks,
     counts,
     signOut
   )
+
+  @Test fun `first sync hides Favorites and waiting verses but sign-out counts and reviews both`() = runTest {
+    val favorites = heldItem(SyncResourceType.COLLECTION, "favorites").copy(reason = HeldReason.NOT_YET_LINKED)
+    val verse = heldItem(SyncResourceType.COLLECTION_BOOKMARK, "2:255").copy(
+      collectionId = favorites.id,
+      reason = HeldReason.WAITING_ON_PARENT,
+      waitingOn = favorites
+    )
+    held.value = listOf(favorites, verse)
+    unsynced.value = UnsyncedItemCounts(pending = 0, held = 2)
+    syncStatus.value = SyncStatus.Syncing
+    val states = presenter().launchIn(backgroundScope, observing)
+    runCurrent()
+
+    var state = states.value as AccountSyncState.SignedIn
+    assertEquals(0, state.activity.shownBlockingItemCount)
+    assertEquals(0, state.blockingItemCount)
+    assertTrue(state.heldRows.isEmpty())
+    state.eventSink(AccountSyncEvent.RequestSignOut)
+    runCurrent()
+
+    state = states.value as AccountSyncState.SignedIn
+    assertEquals(SignOutWarning.Unsynced(0, 1, 1), state.signOutWarning)
+    state.eventSink(AccountSyncEvent.DismissSignOutConfirmation)
+    runCurrent()
+    assertTrue((states.value as AccountSyncState.SignedIn).heldRows.isEmpty())
+
+    state.eventSink(AccountSyncEvent.RequestSignOut)
+    runCurrent()
+    (states.value as AccountSyncState.SignedIn).eventSink(AccountSyncEvent.ReviewUnsyncedItems)
+    runCurrent()
+    state = states.value as AccountSyncState.SignedIn
+    assertNull(state.signOutWarning)
+    assertTrue(state.reviewingSignOut)
+    assertEquals(1, state.blockingItemCount)
+    assertEquals(favorites, state.heldRows.single().item)
+    assertEquals(Waiting(1, true), state.heldRows.single().waiting)
+    assertEquals(0, state.activity.shownBlockingItemCount)
+
+    // Both the account preview and Show all use the live rows throughout Review.
+    val notes = List(4) { heldItem(SyncResourceType.NOTE, "note-$it") }
+    held.value = notes + favorites + verse
+    runCurrent()
+    assertEquals(notes + favorites, (states.value as AccountSyncState.SignedIn).heldRows.map { it.item })
+    held.value = notes
+    runCurrent()
+    assertEquals(notes, (states.value as AccountSyncState.SignedIn).heldRows.map { it.item })
+  }
+
+  @Test fun `Review scrolls for live holds even when the sign-out warning only counted pending changes`() = runTest {
+    unsynced.value = UnsyncedItemCounts(pending = 1, held = 0)
+    val states = presenter().launchIn(backgroundScope, observing)
+    runCurrent()
+    (states.value as AccountSyncState.SignedIn).eventSink(AccountSyncEvent.RequestSignOut)
+    runCurrent()
+    assertFalse((states.value as AccountSyncState.SignedIn).hasHeldItemsToReview)
+
+    held.value = listOf(heldItem(SyncResourceType.NOTE, "note"))
+    unsynced.value = UnsyncedItemCounts(pending = 0, held = 1)
+    runCurrent()
+    val state = states.value as AccountSyncState.SignedIn
+    assertEquals(SignOutWarning.Unsynced(1, 0, 0), state.signOutWarning)
+    assertTrue(state.hasHeldItemsToReview)
+  }
+
+  @Test fun `restored Review shows late holds and ends with the account session`() = runTest {
+    auth.value = AuthState.Success(null)
+    val states = presenter().launchIn(backgroundScope, observing, savedReviewSession = 0)
+    runCurrent()
+
+    auth.value = AuthState.Success(user)
+    val favorites = heldItem(SyncResourceType.COLLECTION, "favorites").copy(reason = HeldReason.NOT_YET_LINKED)
+    held.value = listOf(favorites)
+    runCurrent()
+    assertEquals(favorites, (states.value as AccountSyncState.SignedIn).heldRows.single().item)
+
+    auth.value = AuthState.Success(UserInfo(id = "2"))
+    runCurrent()
+    assertEquals(AccountSyncState.SessionEnded, states.value)
+    val next = presenter().launchIn(backgroundScope, observing)
+    runCurrent()
+    assertTrue((next.value as AccountSyncState.SignedIn).heldRows.isEmpty())
+  }
+
+  @Test fun `Review restored without a profile closes with its warning when the app detects another account`() = runTest {
+    val sessions = auth.trackSignedInSession(backgroundScope, 7) {}
+    runCurrent()
+    auth.value = AuthState.Success(null)
+    runCurrent()
+
+    var signOutCalls = 0
+    val states = presenter(sessions = sessions) { signOutCalls++ }
+      .launchIn(backgroundScope, observing, savedReviewSession = 7)
+    runCurrent()
+    (states.value as AccountSyncState.SignedIn).eventSink(AccountSyncEvent.RequestSignOut)
+    runCurrent()
+    val previous = states.value as AccountSyncState.SignedIn
+    assertEquals(7, previous.reviewSession)
+    assertEquals(SignOutWarning.Synced, previous.signOutWarning)
+
+    auth.value = AuthState.Success(UserInfo(id = "2"))
+    runCurrent()
+    assertEquals(AccountSyncState.SessionEnded, states.value)
+    assertNull(states.value.reviewSession)
+    previous.eventSink(AccountSyncEvent.ConfirmSignOut)
+    previous.eventSink(AccountSyncEvent.SyncNow)
+    runCurrent()
+    assertEquals(0, signOutCalls)
+    assertEquals(0, syncCalls)
+  }
+
+  @Test fun `recreation while authentication is restoring preserves Review for the matching session only`() = runTest {
+    auth.value = AuthState.Restoring
+    val sessions = auth.trackSignedInSession(backgroundScope, 7) {}
+    val firstActivity = CoroutineScope(backgroundScope.coroutineContext + Job())
+    val first = presenter(sessions = sessions).launchIn(firstActivity, observing, savedReviewSession = 7)
+    runCurrent()
+    assertEquals(AccountSyncState.WaitingForSession(7), first.value)
+    val savedReviewSession = first.value.reviewSession
+    firstActivity.cancel()
+
+    val restored = presenter(sessions = sessions).launchIn(backgroundScope, observing, savedReviewSession)
+    val other = presenter(sessions = sessions).launchIn(backgroundScope, observing, savedReviewSession = 6)
+    runCurrent()
+    assertEquals(7, restored.value.reviewSession)
+    auth.value = AuthState.Success(null)
+    runCurrent()
+    assertTrue((restored.value as AccountSyncState.SignedIn).reviewingSignOut)
+    assertEquals(7, restored.value.reviewSession)
+    assertFalse((other.value as AccountSyncState.SignedIn).reviewingSignOut)
+    assertNull(other.value.reviewSession)
+  }
+
+  @Test fun `Review waits for the first held snapshot but a confirmed empty list overrides the warning`() = runTest {
+    val snapshots = MutableSharedFlow<List<HeldSyncItem>>()
+    unsynced.value = UnsyncedItemCounts(pending = 0, held = 1)
+    val states = presenter(heldItems = snapshots).launchIn(backgroundScope, observing)
+    runCurrent()
+    (states.value as AccountSyncState.SignedIn).eventSink(AccountSyncEvent.RequestSignOut)
+    runCurrent()
+
+    var state = states.value as AccountSyncState.SignedIn
+    assertFalse(state.activity.hasHeldSnapshot)
+    assertTrue(state.hasHeldItemsToReview)
+    snapshots.emit(listOf(heldItem(SyncResourceType.COLLECTION, "favorites").copy(reason = HeldReason.NOT_YET_LINKED)))
+    runCurrent()
+    state = states.value as AccountSyncState.SignedIn
+    assertTrue(state.heldRows.isEmpty())
+    assertTrue(state.hasHeldItemsToReview)
+
+    snapshots.emit(emptyList())
+    runCurrent()
+    state = states.value as AccountSyncState.SignedIn
+    assertTrue(state.activity.hasHeldSnapshot)
+    assertEquals(SignOutWarning.Unsynced(0, 1, 0), state.signOutWarning)
+    assertFalse(state.hasHeldItemsToReview)
+  }
 
   @Test fun `held rows and full activity follow live changes while recent runs stay a preview`() = runTest {
     val range = NoteRange(2, 300, 3, 1)

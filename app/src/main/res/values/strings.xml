@@ -230,6 +230,7 @@
   <string name="import_data_error">Invalid backup file (or unable to read backup file).</string>
   <string name="import_data">Import Data</string>
   <string name="import_data_and_merge">If you import this file, it will add %1$d bookmark(s) and %2$d tag(s) to your current data. Import?</string>
+  <string name="import_data_with_reading_bookmarks">Each reading bookmark in this backup will replace the position and name saved for that color.\n\nBookmarks (%1$d) and tags (%2$d) will be merged with your existing data.\n\nIf you\'re signed in, these changes will sync to your other devices.</string>
   <string name="import_successful">Import Successful</string>
   <string name="export_data_error">Error exporting data</string>
   <string name="exported_data">Data exported to %1$s</string>
@@ -272,7 +273,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Surah %1$s</string>
   <string name="sura_ayah_notification_str">Surah %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Surah %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="manzil_description">Manzil %1$s</string>
@@ -346,9 +346,6 @@
   <string name="playback_prompt_title">Start playback from:</string>
   <string name="starting_page_label">Beginning of Page</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Copied</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Bookmark</string>
   <string name="delete_tag">Delete Tag</string>
@@ -360,6 +357,16 @@
     <item quantity="other">Deleted %d items</item>
   </plurals>
   <string name="undo">Undo</string>
+
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Couldn’t load your bookmarks</string>
+  <string name="bookmark_migration_storage_title">Not enough storage</string>
+  <string name="bookmark_migration_message">Bookmarks, tags and reading history from before this update couldn’t be loaded, and won’t sync until they are. Your original data is still on this device.</string>
+  <string name="bookmark_migration_storage">Free up some space to load your bookmarks, tags and reading history. Your original data is still on this device.</string>
+  <string name="bookmark_migration_damaged">Bookmarks, tags and reading history from an earlier version of the app couldn’t be read. The original file is still on this device.</string>
+  <string name="bookmark_migration_on_restart">We’ll try again when the app restarts.</string>
+  <string name="bookmark_migration_done">Your bookmarks are back</string>
+  <string name="bookmark_migration_still_failing">Still couldn’t load your bookmarks</string>
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">No bookmarks yet</string>
@@ -401,6 +408,11 @@
 
   <string name="recent_pages">Recent pages</string>
   <string name="old_page_bookmarks">Old Page Bookmarks</string>
+  <string name="old_page_bookmarks_card_title">Your page bookmarks are here</string>
+  <!-- %1$s here and below is old_page_bookmarks, the collection's name -->
+  <string name="old_page_bookmarks_card_text">Each page you bookmarked is now its first ayah, in %1$s. To keep your place while reading, use reading bookmarks.</string>
+  <string name="old_page_bookmarks_card_open">Open %1$s</string>
+  <string name="old_page_bookmarks_explanation">Saved from your page bookmarks. Each page is now its first ayah.</string>
   <plurals name="plural_recent_pages" translatable="false">
     <item quantity="one">@string/menu_jump_last_page</item>
     <item quantity="other">@string/recent_pages</item>
@@ -435,4 +447,5 @@
   <string name="notification_channel_download">Quran Downloads</string>
   <string name="notification_channel_audio">Quran Recitation</string>
   <string name="tag_save_error">Unable to rename this collection. It may no longer be available.</string>
+  <string name="search_key">Press the search key to look up a verse</string>
 </resources>

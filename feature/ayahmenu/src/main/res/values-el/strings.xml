@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Αναπαραγωγή</string>
+  <string name="ayahmenu_translation">Μετάφραση</string>
+  <string name="ayahmenu_copy">Αντιγραφή</string>
+  <string name="ayahmenu_share">Κοινοποίηση</string>
+  <string name="ayahmenu_share_link">Κοινοποίηση συνδέσμου</string>
+  <string name="ayahmenu_share_text">Κοινοποίηση κειμένου</string>
+  <string name="ayahmenu_recite">Απαγγελία από εδώ</string>
+  <string name="ayahmenu_back">Πίσω</string>
+  <string name="ayahmenu_reading_bookmark_here">Εδώ: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move">Μετακίνηση εδώ</string>
+  <string name="ayahmenu_reading_bookmark_set">Ορισμός εδώ</string>
+  <string name="ayahmenu_reading_bookmark_clear">Κατάργηση</string>
+  <string name="ayahmenu_other_reading_bookmarks">Άλλοι σελιδοδείκτες ανάγνωσης</string>
+  <string name="ayahmenu_collections">Συλλογές</string>
+</resources>

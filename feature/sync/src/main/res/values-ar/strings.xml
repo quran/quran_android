@@ -2,16 +2,17 @@
 <resources>
   <string name="quran_sync_title">مزامنة Quran.com</string>
   <string name="quran_sync_settings_category">الحساب</string>
-  <string name="quran_sync_settings_summary">الإشارات المرجعية والمجموعات وسجل القراءة</string>
   <string name="quran_sync_not_signed_in">لم يتم تسجيل الدخول</string>
   <string name="quran_sync_signed_in">تم تسجيل الدخول</string>
   <string name="quran_sync_loading">جارٍ تسجيل الدخول</string>
-  <string name="quran_sync_login">تسجيل الدخول</string>
+  <string name="quran_sync_sign_in">سجّل الدخول بحساب قرآن</string>
+  <string name="quran_sync_entry_title">خذ مصحفك معك أينما ذهبت</string>
+  <string name="quran_sync_entry_subtitle">زامن رحلتك عبر تطبيق قرآن وموقع Quran.com والتطبيقات المرتبطة الأخرى.</string>
+  <string name="quran_sync_footnote">حساب مجاني من مؤسسة قرآن، الجهة غير الربحية التي تقف وراء Quran.com</string>
+  <string name="quran_sync_reminder_collection_created">تم إنشاء المجموعة</string>
+  <string name="quran_sync_reminder_subtitle">سجّل الدخول لتجدها على Quran.com وجميع أجهزتك.</string>
+  <string name="quran_sync_reminder_sign_in">سجّل الدخول</string>
   <string name="quran_sync_action_error">تعذر تحديث المزامنة الآن.</string>
-  <string name="quran_sync_bookmarks_cta_title">زامن إشاراتك المرجعية في كل مكان</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">الوصول إليها من أي جهاز وفي أي وقت</string>
-  <string name="quran_sync_bookmarks_cta_button">تسجيل الدخول باستخدام Quran.com</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">إغلاق</string>
   <string name="quran_sync_account_title">الحساب والمزامنة</string>
   <string name="quran_sync_activity_title">نشاط المزامنة</string>
   <string name="quran_sync_activity_footer">آخر %s عملية مزامنة على هذا الجهاز.</string>
@@ -155,4 +156,12 @@
   <string name="quran_sync_held_edit_accessibility">تعديل، %1$s</string>
   <string name="quran_sync_rename">إعادة التسمية</string>
   <string name="quran_sync_bookmark_name">اسم العلامة %1$s</string>
+  <string name="quran_welcome_title">مصحفك متّصل بكل أجهزتك</string>
+  <string name="quran_welcome_every_device_title">موضع قراءتك على كل أجهزتك</string>
+  <string name="quran_welcome_every_device_subtitle">اطّلع على علاماتك المرجعية وتقدّم قراءتك على هاتفك وجهازك اللوحي وQuran.com</string>
+  <string name="quran_welcome_go_deeper_title">من القراءة إلى الفهم</string>
+  <string name="quran_welcome_go_deeper_subtitle">افتح الآية نفسها على Quran.com لتقرأ تفسيرها وتأملاتها ودروسها والمزيد</string>
+  <string name="quran_welcome_not_now">ليس الآن</string>
+  <string name="quran_welcome_orbit_phone">هاتف</string>
+  <string name="quran_welcome_orbit_tablet">جهاز لوحي</string>
 </resources>

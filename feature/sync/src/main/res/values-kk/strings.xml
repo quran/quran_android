@@ -2,16 +2,17 @@
 <resources>
   <string name="quran_sync_title">Quran.com синхрондау</string>
   <string name="quran_sync_settings_category">Тіркелгі</string>
-  <string name="quran_sync_settings_summary">Бетбелгілер, жинақтар және оқу тарихы</string>
   <string name="quran_sync_not_signed_in">Кірмегенсіз</string>
   <string name="quran_sync_signed_in">Кіргенсіз</string>
   <string name="quran_sync_loading">Кіру</string>
-  <string name="quran_sync_login">Кіру</string>
+  <string name="quran_sync_sign_in">Quran ID арқылы кіру</string>
+  <string name="quran_sync_entry_title">Құраныңызды қайда барсаңыз да бірге алып жүріңіз</string>
+  <string name="quran_sync_entry_subtitle">Құран қосымшасы, Quran.com және басқа қосылған қосымшалар арасында жолыңызды синхрондаңыз.</string>
+  <string name="quran_sync_footnote">Quran.com-ның артындағы коммерциялық емес ұйым Quran Foundation ұсынатын тегін есептік жазба</string>
+  <string name="quran_sync_reminder_collection_created">Жинақ жасалды</string>
+  <string name="quran_sync_reminder_subtitle">Оны Quran.com сайтында және барлық құрылғыларыңызда көру үшін кіріңіз.</string>
+  <string name="quran_sync_reminder_sign_in">Кіру</string>
   <string name="quran_sync_action_error">Қазір синхрондауды жаңарту мүмкін емес.</string>
-  <string name="quran_sync_bookmarks_cta_title">Бетбелгілеріңізді барлық жерде синхрондаңыз</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Оларға кез келген құрылғыдан, кез келген уақытта қатынасыңыз</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.com арқылы кіру</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Жабу</string>
   <string name="quran_sync_account_title">Есептік жазба және синхрондау</string>
   <string name="quran_sync_activity_title">Синхрондау әрекеттері</string>
   <string name="quran_sync_activity_footer">Осы құрылғыдағы соңғы %s синхрондау.</string>
@@ -87,7 +88,7 @@
   <string name="quran_sync_run_trigger_sign_in">Кіру</string>
   <string name="quran_sync_run_sent">Жіберілді: %s</string>
   <string name="quran_sync_run_received">Алынды: %s</string>
-  <string name="quran_sync_run_held">Ұсталды: %s</string>
+  <string name="quran_sync_run_held">Синхрондалмады: %s</string>
   <string name="quran_sync_run_sending_paused">Жіберу кідіртілді</string>
   <string name="quran_sync_run_stopped">Тоқтатылды</string>
   <string name="quran_sync_run_up_to_date">Бәрі жаңартылған</string>
@@ -123,4 +124,12 @@
   <string name="quran_sync_held_edit_accessibility">Өңдеу, %1$s</string>
   <string name="quran_sync_rename">Атын өзгерту</string>
   <string name="quran_sync_bookmark_name">%1$s бетбелгісінің атауы</string>
+  <string name="quran_welcome_title">Құраныңыз әрдайым байланыста</string>
+  <string name="quran_welcome_every_device_title">Әр құрылғыда тоқтаған жеріңіз</string>
+  <string name="quran_welcome_every_device_subtitle">Бетбелгілеріңізді және оқу барысыңызды телефоныңызда, планшетіңізде және Quran.com-да көріңіз</string>
+  <string name="quran_welcome_go_deeper_title">Оқудан түсінуге дейін</string>
+  <string name="quran_welcome_go_deeper_subtitle">Тәпсірін, ой-толғауларын, сабақтарын және басқасын оқу үшін сол аятты Quran.com-да ашыңыз</string>
+  <string name="quran_welcome_not_now">Қазір емес</string>
+  <string name="quran_welcome_orbit_phone">Телефон</string>
+  <string name="quran_welcome_orbit_tablet">Планшет</string>
 </resources>

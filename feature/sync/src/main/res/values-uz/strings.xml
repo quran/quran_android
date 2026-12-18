@@ -2,16 +2,17 @@
 <resources>
   <string name="quran_sync_title">Quran.com sinxronlash</string>
   <string name="quran_sync_settings_category">Hisob</string>
-  <string name="quran_sync_settings_summary">Xatchoʻplar, toʻplamlar va oʻqish tarixi</string>
   <string name="quran_sync_not_signed_in">Tizimga kirilmagan</string>
   <string name="quran_sync_signed_in">Tizimga kirilgan</string>
   <string name="quran_sync_loading">Tizimga kirilmoqda</string>
-  <string name="quran_sync_login">Kirish</string>
+  <string name="quran_sync_sign_in">Quran ID bilan kiring</string>
+  <string name="quran_sync_entry_title">Qur’oningizni qayerga borsangiz ham o‘zingiz bilan olib yuring</string>
+  <string name="quran_sync_entry_subtitle">Qur’on ilovasi, Quran.com va boshqa ulangan ilovalardagi yo‘lingizni sinxronlang.</string>
+  <string name="quran_sync_footnote">Quran.com ortidagi notijorat tashkilot Quran Foundation’dan bepul hisob</string>
+  <string name="quran_sync_reminder_collection_created">To‘plam yaratildi</string>
+  <string name="quran_sync_reminder_subtitle">Uni Quran.com va barcha qurilmalaringizda ko‘rish uchun tizimga kiring.</string>
+  <string name="quran_sync_reminder_sign_in">Kirish</string>
   <string name="quran_sync_action_error">Hozircha sinxronlashni yangilab boʻlmaydi.</string>
-  <string name="quran_sync_bookmarks_cta_title">Xatchoʻplaringizni hamma joyda sinxronlang</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Ularga istalgan qurilmadan, istalgan vaqtda kiring</string>
-  <string name="quran_sync_bookmarks_cta_button">Quran.com bilan kiring</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Yopish</string>
   <string name="quran_sync_account_title">Hisob va sinxronlash</string>
   <string name="quran_sync_activity_title">Sinxronlash faoliyati</string>
   <string name="quran_sync_activity_footer">Shu qurilmadagi so‘nggi %s ta sinxronlash.</string>
@@ -123,4 +124,12 @@
   <string name="quran_sync_held_edit_accessibility">Tahrirlash, %1$s</string>
   <string name="quran_sync_rename">Nomini o‘zgartirish</string>
   <string name="quran_sync_bookmark_name">%1$s xatcho‘pi nomi</string>
+  <string name="quran_welcome_title">Qur’oningiz doim bog‘langan</string>
+  <string name="quran_welcome_every_device_title">Har bir qurilmada to‘xtagan joyingiz</string>
+  <string name="quran_welcome_every_device_subtitle">Xatcho‘plar va o‘qish jarayonini telefoningiz, planshetingiz va Quran.com’da ko‘ring</string>
+  <string name="quran_welcome_go_deeper_title">O‘qishdan tushunishgacha</string>
+  <string name="quran_welcome_go_deeper_subtitle">Tafsir, mulohazalar, saboqlar va boshqalarni o‘qish uchun o‘sha oyatni Quran.com’da oching</string>
+  <string name="quran_welcome_not_now">Hozir emas</string>
+  <string name="quran_welcome_orbit_phone">Telefon</string>
+  <string name="quran_welcome_orbit_tablet">Planshet</string>
 </resources>

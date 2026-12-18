@@ -59,11 +59,10 @@ class BookmarkListPresenter @Inject constructor(
       bookmarksDao.bookmarksFlow(sortOrder),
       pendingRemovalKeys
     ) { bookmarks, pending ->
-      bookmarks
-        .filterNot { bookmark -> bookmark.isPageBookmark() }
-        .filter { bookmark -> collectionId in bookmark.tags }
+      bookmarks.inCollection(collectionId, sortOrder)
         .filterNot { bookmark -> bookmark.id in pending }
     }
+      .distinctUntilChanged()
       .map { bookmarks ->
         hydrateAyahText(bookmarks).map { bookmark ->
           BookmarkListRowData.BookmarkItem(bookmark, collectionId)
@@ -84,6 +83,7 @@ class BookmarkListPresenter @Inject constructor(
         .filter { highlight -> highlight.color == mode.color }
         .filterNot { highlight -> highlightKey(highlight.suraAyah) in pending }
     }
+      .distinctUntilChanged()
       .map { highlights -> highlightRowData(highlights, sortOrder) }
       .flowOn(Dispatchers.IO)
   }

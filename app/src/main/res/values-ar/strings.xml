@@ -144,7 +144,6 @@
   <string name="quran_sura_title">سُورَةُ %1$s</string>
 
   <string name="sura_ayah_notification_str">سُورَةُ %1$s، آية %2$d</string>
-  <string name="sura_ayah_sharing_str">سُورَةُ %1$s: %2$d</string>
 
   <string name="juz2_description">الجزء %1$s</string>
   <string name="manzil_description">منزل %1$s</string>
@@ -211,9 +210,6 @@
   <string name="playback_prompt_title">بدء التشغيل من:</string>
   <string name="starting_page_label">أول الصفحة</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">تم نسخ الآية</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">تصنيف المرجعية</string>
   <string name="delete_tag">حذف التصنيف</string>
@@ -250,21 +246,37 @@
 
   <string name="import_data">استيراد البيانات</string>
   <string name="import_data_and_merge">إذا قمت باستيراد هذا الملف، فسيضيف %1$d مرجعيات و %2$d تصنيفات إلى بياناتك الحالية. استيراد؟</string>
+  <string name="import_data_with_reading_bookmarks">ستحلّ كل علامة قراءة في هذه النسخة الاحتياطية محلّ العلامة من اللون نفسه، بما في ذلك موضعها المحفوظ واسمها.\n\nسيتم دمج المرجعيات (%1$d) والتصنيفات (%2$d) مع بياناتك الحالية.\n\nإذا كنت مسجّل الدخول، فستتم مزامنة هذه التغييرات مع أجهزتك الأخرى.</string>
   <string name="import_successful">تم الاستيراد بنجاح</string>
   <string name="export_data_error">خطأ في استيراد البيانات.</string>
   <string name="warning">تحذير</string>
 
   <string name="recent_pages">آخر المتصفحات</string>
   <string name="old_page_bookmarks">مرجعيات الصفحات القديمة</string>
+  <string name="old_page_bookmarks_card_title">مرجعيات صفحاتك هنا</string>
+  <string name="old_page_bookmarks_card_text">كل صفحة أضفتها إلى المرجعيات أصبحت الآن أول آية فيها، ضمن «%1$s». لتحتفظ بموضعك أثناء القراءة، استخدم علامات موضع القراءة.</string>
+  <string name="old_page_bookmarks_card_open">فتح %1$s</string>
+  <string name="old_page_bookmarks_explanation">حُفظت من مرجعيات صفحاتك. أصبحت كل صفحة الآن أول آية فيها.</string>
 
   <plurals name="bookmark_tag_deleted">
     <item quantity="zero">لم يتم حذف عناصر</item>
     <item quantity="one">تم حذف عنصر واحد</item>
     <item quantity="two">تم حذف عنصران</item>
     <item quantity="few">تم حذف %d عناصر</item>
-    <item quantity="many">تم حذف %d عنصر</item>
+    <item quantity="many">تم حذف %d عنصرًا</item>
+    <item quantity="other">تم حذف %d عنصر</item>
   </plurals>
   <string name="undo">تراجع</string>
+
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">تعذّر عرض المرجعيات</string>
+  <string name="bookmark_migration_storage_title">لا توجد مساحة تخزين كافية</string>
+  <string name="bookmark_migration_message">تعذّر عرض المرجعيات والوسوم وسجل القراءة المحفوظة قبل هذا التحديث، ولن تتم مزامنتها حتى تظهر. لا تزال بياناتك الأصلية على هذا الجهاز.</string>
+  <string name="bookmark_migration_storage">وفّر بعض المساحة لعرض المرجعيات والوسوم وسجل القراءة. لا تزال بياناتك الأصلية على هذا الجهاز.</string>
+  <string name="bookmark_migration_damaged">تعذّرت قراءة المرجعيات والوسوم وسجل القراءة المحفوظة من إصدار سابق من التطبيق. لا يزال الملف الأصلي على هذا الجهاز.</string>
+  <string name="bookmark_migration_on_restart">سنحاول مجددًا عند إعادة تشغيل التطبيق.</string>
+  <string name="bookmark_migration_done">عادت المرجعيات</string>
+  <string name="bookmark_migration_still_failing">لا يزال عرض المرجعيات متعذرًا</string>
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">لا توجد مرجعيات بعد</string>
@@ -323,4 +335,5 @@
     القادمة، هل ترغب في نقل البيانات على أية حال؟
   </string>
   <string name="comma">"،"</string>
+  <string name="search_key">للبحث عن آية</string>
 </resources>

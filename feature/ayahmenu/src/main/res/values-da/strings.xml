@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Afspil</string>
+  <string name="ayahmenu_translation">Oversættelse</string>
+  <string name="ayahmenu_copy">Kopiér</string>
+  <string name="ayahmenu_share">Del</string>
+  <string name="ayahmenu_share_link">Del link</string>
+  <string name="ayahmenu_share_text">Del tekst</string>
+  <string name="ayahmenu_recite">Recitér herfra</string>
+  <string name="ayahmenu_back">Tilbage</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s er her</string>
+  <string name="ayahmenu_reading_bookmark_move">Flyt hertil</string>
+  <string name="ayahmenu_reading_bookmark_set">Sæt her</string>
+  <string name="ayahmenu_reading_bookmark_clear">Ryd</string>
+  <string name="ayahmenu_other_reading_bookmarks">Andre læsebogmærker</string>
+  <string name="ayahmenu_collections">Samlinger</string>
+</resources>

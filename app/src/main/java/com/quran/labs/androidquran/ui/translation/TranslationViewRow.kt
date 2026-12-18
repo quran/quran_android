@@ -4,8 +4,8 @@ import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import androidx.annotation.IntDef
 import com.quran.data.model.SuraAyah
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.ui.helpers.TranslationFootnoteHelper
+import com.quran.mobile.translation.verse.QuranAyahInfo
 
 internal class TranslationViewRow @JvmOverloads constructor(
   @field:Type val type: Int,
@@ -26,7 +26,6 @@ internal class TranslationViewRow @JvmOverloads constructor(
     expandedFootnoteSpannableStyler: ((SpannableStringBuilder, Int, Int) -> SpannableStringBuilder)
   ): CharSequence {
     return TranslationFootnoteHelper.footnoteCognizantText(
-      data,
       footnotes,
       spannableStringBuilder,
       expandedFootnotes,

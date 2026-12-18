@@ -15,24 +15,23 @@ import com.quran.labs.androidquran.database.DatabaseHandler.Companion.getDatabas
 import com.quran.labs.androidquran.database.DatabaseUtils.closeCursor
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.mobile.di.qualifier.ApplicationContext
+import com.quran.mobile.feature.share.ArabicShareTextSource
+import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
+@ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)
 open class ArabicDatabaseUtils @Inject internal constructor(
   @param:ApplicationContext private val appContext: Context,
   private val quranInfo: QuranInfo,
-  quranFileUtils: QuranFileUtils
-) {
   private val quranFileUtils: QuranFileUtils
-  private var arabicDatabaseHandler: DatabaseHandler?
-
-  init {
-    arabicDatabaseHandler = getArabicDatabaseHandler()
-    this.quranFileUtils = quranFileUtils
-  }
+) : ArabicShareTextSource {
+  private var arabicDatabaseHandler: DatabaseHandler? = null
 
   // open only for testing
   @VisibleForTesting
@@ -49,40 +48,49 @@ open class ArabicDatabaseUtils @Inject internal constructor(
     return arabicDatabaseHandler
   }
 
-  fun getVerses(start: SuraAyah, end: SuraAyah): Single<List<QuranText>> {
-    return Single.fromCallable<List<QuranText>> {
-      val verses: MutableList<QuranText> = ArrayList()
-      var cursor: Cursor? = null
-      try {
-        val arabicDatabaseHandler = getArabicDatabaseHandler()
-        cursor = arabicDatabaseHandler?.getVerses(
-          start.sura, start.ayah,
-          end.sura, end.ayah, QuranFileConstants.ARABIC_SHARE_TABLE
-        )
-        while (cursor?.moveToNext() == true) {
-          val sura = cursor.getInt(1)
-          val ayah = cursor.getInt(2)
-          val extra =
-            if (!QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH && ayah == 1 && sura != 9 && sura != 1) {
-              AR_BASMALLAH + " "
-            } else {
-              ""
-            }
+  override suspend fun hasArabicSearchDatabase(): Boolean = withContext(Dispatchers.IO) {
+    quranFileUtils.hasArabicSearchDatabase()
+  }
 
-          val verse = QuranText(
-            sura, ayah,
-            extra + cursor.getString(3),
-            null
-          )
-          verses.add(verse)
-        }
-      } catch (e: Exception) {
-        // no op
-      } finally {
-        closeCursor(cursor)
+  override suspend fun readVerses(start: SuraAyah, end: SuraAyah): List<QuranText> = withContext(Dispatchers.IO) {
+    queryVerses(start, end)
+  }
+
+  fun getVerses(start: SuraAyah, end: SuraAyah): Single<List<QuranText>> =
+    Single.fromCallable { queryVerses(start, end) }.subscribeOn(Schedulers.io())
+
+  private fun queryVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
+    val verses: MutableList<QuranText> = ArrayList()
+    var cursor: Cursor? = null
+    try {
+      val arabicDatabaseHandler = getArabicDatabaseHandler()
+      cursor = arabicDatabaseHandler?.getVerses(
+        start.sura, start.ayah,
+        end.sura, end.ayah, QuranFileConstants.ARABIC_SHARE_TABLE
+      )
+      while (cursor?.moveToNext() == true) {
+        val sura = cursor.getInt(1)
+        val ayah = cursor.getInt(2)
+        val extra =
+          if (!QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH && ayah == 1 && sura != 9 && sura != 1) {
+            AR_BASMALLAH + " "
+          } else {
+            ""
+          }
+
+        val verse = QuranText(
+          sura, ayah,
+          extra + cursor.getString(3),
+          null
+        )
+        verses.add(verse)
       }
-      verses
-    }.subscribeOn(Schedulers.io())
+    } catch (e: Exception) {
+      // no op
+    } finally {
+      closeCursor(cursor)
+    }
+    return verses
   }
 
   fun hydrateAyahText(bookmarks: MutableList<Bookmark>): List<Bookmark> {
@@ -162,8 +170,8 @@ open class ArabicDatabaseUtils @Inject internal constructor(
   }
 
   companion object {
-    const val AR_BASMALLAH: String = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
-    const val AR_BASMALLAH_IN_TEXT: String = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَـٰنِ ٱلرَّحِیمِ"
+    const val AR_BASMALLAH: String = com.quran.data.core.AR_BASMALLAH
+    const val AR_BASMALLAH_IN_TEXT: String = com.quran.data.core.AR_BASMALLAH_IN_TEXT
 
     @VisibleForTesting
     const val NUMBER_OF_WORDS: Int = 4
@@ -179,28 +187,7 @@ open class ArabicDatabaseUtils @Inject internal constructor(
       return if (start > 0) ayahText.substring(0, start) else ayahText
     }
 
-    /**
-     * Get the actual ayahText from the given ayahText. This is important because, currently, the
-     * arabic database (quran.ar.db) has the first verse from each sura as "[basmallah] ayah" - this
-     * method just returns ayah without basmallah.
-     *
-     * @param sura     the sura number
-     * @param ayah     the ayah number
-     * @param ayahText the ayah text
-     * @return the ayah without the basmallah
-     */
-    fun getAyahWithoutBasmallah(sura: Int, ayah: Int, ayahText: String): String {
-      // note that ayahText.startsWith check is always true for now - but it's explicitly here so
-      // that if we update quran.ar.db one day to fix this issue and older clients get a new copy of
-      // the database, their code continues to work as before.
-      if (ayah == 1 && sura != 9 && sura != 1) {
-        if (ayahText.startsWith(AR_BASMALLAH_IN_TEXT)) {
-          return ayahText.substring(AR_BASMALLAH_IN_TEXT.length + 1)
-        } else if (ayahText.startsWith(AR_BASMALLAH)) {
-          return ayahText.substring(AR_BASMALLAH.length + 1)
-        }
-      }
-      return ayahText
-    }
+    fun getAyahWithoutBasmallah(sura: Int, ayah: Int, ayahText: String): String =
+      com.quran.data.core.getAyahWithoutBasmallah(sura, ayah, ayahText)
   }
 }

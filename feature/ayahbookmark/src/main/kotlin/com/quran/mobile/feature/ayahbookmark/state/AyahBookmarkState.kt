@@ -20,6 +20,7 @@ data class AyahBookmarkState(
   val readingBookmarkSelection: ReadingBookmarkSheetState? = null,
   val collections: ImmutableList<AyahBookmarkCollectionItem> = persistentListOf(),
   val collectionCreation: AyahBookmarkCollectionCreationState = AyahBookmarkCollectionCreationState.Inactive,
+  val hasCreatedCollection: Boolean = false,
   val highlight: Highlight?,
   val isDismissed: Boolean = false,
   val suraAyahNameResolver: (Context, SuraAyah) -> String,

@@ -4,10 +4,9 @@ import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.highlight.HighlightType
 import com.quran.data.model.selection.SelectionIndicator
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.ui.translation.AyahIndicators
 import com.quran.labs.androidquran.ui.translation.TranslationView
-import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 
 class AyahTranslationTrackerItem(
   page: Int,
@@ -47,10 +46,5 @@ class AyahTranslationTrackerItem(
   override fun getQuranAyahInfo(sura: Int, ayah: Int): QuranAyahInfo? {
     val quranAyahInfo = ayahView.getQuranAyahInfo(sura, ayah)
     return quranAyahInfo ?: super.getQuranAyahInfo(sura, ayah)
-  }
-
-  override fun getLocalTranslations(): Array<LocalTranslation>? {
-    val translations = ayahView.localTranslations
-    return translations ?: super.getLocalTranslations()
   }
 }

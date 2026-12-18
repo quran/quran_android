@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">চালান</string>
+  <string name="ayahmenu_translation">অনুবাদ</string>
+  <string name="ayahmenu_copy">কপি করুন</string>
+  <string name="ayahmenu_share">শেয়ার করুন</string>
+  <string name="ayahmenu_share_link">লিংক শেয়ার করুন</string>
+  <string name="ayahmenu_share_text">টেক্সট শেয়ার করুন</string>
+  <string name="ayahmenu_recite">এখান থেকে তিলাওয়াত করুন</string>
+  <string name="ayahmenu_back">পিছনে</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s এখানে আছে</string>
+  <string name="ayahmenu_reading_bookmark_move">এখানে সরান</string>
+  <string name="ayahmenu_reading_bookmark_set">এখানে রাখুন</string>
+  <string name="ayahmenu_reading_bookmark_clear">মুছুন</string>
+  <string name="ayahmenu_other_reading_bookmarks">অন্যান্য পঠন বুকমার্ক</string>
+  <string name="ayahmenu_collections">সংগ্রহ</string>
+</resources>

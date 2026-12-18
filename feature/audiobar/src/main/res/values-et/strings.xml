@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Heli valikud</string>
+  <string name="audio_play">Esita</string>
+  <string name="audio_pause">Paus</string>
+  <string name="audio_stop">Peata</string>
+  <string name="audio_previous_ayah">Eelmine salm</string>
+  <string name="audio_next_ayah">Järgmine salm</string>
+  <string name="audio_repeat">Korda</string>
+  <string name="audio_playback_speed">Taasesituse kiirus</string>
+  <string name="audio_recite">Retsiteeri</string>
+  <string name="audio_stop_reciting">Lõpeta retsiteerimine</string>
+  <string name="audio_toggle_verses">Näita või peida salmid</string>
+  <string name="audio_end_recitation">Lõpeta retsiteerimise seanss</string>
+  <string name="audio_recitation_transcript">Transkriptsioon</string>
+</resources>

@@ -12,6 +12,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
@@ -29,8 +30,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import androidx.viewpager.widget.ViewPager
-import com.quran.data.dao.RecentPagesDao
 import com.quran.data.model.Page
 import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.AboutUsActivity
@@ -42,6 +43,7 @@ import com.quran.labs.androidquran.SearchActivity
 import com.quran.labs.androidquran.ShortcutsActivity
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.feature.reading.model.LatestPageTracker
+import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
 import com.quran.labs.androidquran.presenter.data.QuranIndexEventLogger
 import com.quran.labs.androidquran.presenter.translation.TranslationManagerPresenter
 import com.quran.labs.androidquran.service.AudioService
@@ -66,10 +68,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import kotlin.math.abs
@@ -91,6 +90,9 @@ import kotlin.math.abs
 class QuranActivity : AppCompatActivity(),
     OnBookmarkTagsUpdateListener,
     JumpDestination {
+  @Inject lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
+  private var migrationDialog: AlertDialog? = null
+  private var migrationToast: Toast? = null
   private var upgradeDialog: AlertDialog? = null
   private var showedTranslationUpgradeDialog = false
   private var isRtl = false
@@ -98,23 +100,8 @@ class QuranActivity : AppCompatActivity(),
   private var searchItem: MenuItem? = null
   private var supportActionMode: ActionMode? = null
   private val compositeDisposable = CompositeDisposable()
-  private val latestPageFlow: Flow<Int> by lazy {
-    combine(
-      recentPagesDao.recentPagesFlow()
-        .map { recentPages -> recentPages.firstOrNull()?.page ?: Constants.NO_PAGE },
-      latestPageTracker.latestPage
-    ) { persistedPage, latestPage ->
-      latestPage
-        ?.takeIf { it.pageType == settings.pageType }
-        ?.page
-        ?: persistedPage
-    }
-      .distinctUntilChanged()
-  }
 
-  suspend fun latestPage(): Int {
-    return latestPageFlow.first()
-  }
+  internal val latestPageFlow: Flow<Int> get() = latestPageTracker.latestPage
 
   private var backStackListener: FragmentManager.OnBackStackChangedListener? = null
   private lateinit var searchItemCollapserCallback: OnBackPressedCallback
@@ -126,8 +113,6 @@ class QuranActivity : AppCompatActivity(),
   lateinit var settings: QuranSettings
   @Inject
   lateinit var audioUtils: AudioUtils
-  @Inject
-  lateinit var recentPagesDao: RecentPagesDao
   @Inject
   lateinit var latestPageTracker: LatestPageTracker
   @Inject
@@ -199,17 +184,74 @@ class QuranActivity : AppCompatActivity(),
       val extras = intent.extras
       if (extras != null) {
         if (extras.getBoolean(EXTRA_SHOW_TRANSLATION_UPGRADE, false)) {
-          if (!showedTranslationUpgradeDialog) {
+          if (!showedTranslationUpgradeDialog && legacyBookmarksMigrator.failure.value == null) {
             showTranslationsUpgradeDialog()
           }
         }
       }
-      if (ShortcutsActivity.ACTION_JUMP_TO_LATEST == intent.action) {
-        jumpToLastPage()
-      }
     }
+    checkBookmarkMigration()
     updateTranslationsListAsNeeded()
     quranIndexEventLogger.logAnalytics()
+  }
+
+  // also covers a restore after process death, which skips QuranDataActivity
+  private fun checkBookmarkMigration() {
+    lifecycleScope.launch {
+      legacyBookmarksMigrator.migrateIfNeeded()
+      val action = intent?.action
+      if (action != null) {
+        // needs the imported reading history
+        if (action == ShortcutsActivity.ACTION_JUMP_TO_LATEST) jumpToLastPage()
+        return@launch
+      }
+      lifecycle.withResumed { showBookmarkMigrationDialog() }
+    }
+  }
+
+  private fun showBookmarkMigrationDialog() {
+    val failure = legacyBookmarksMigrator.failure.value ?: return
+    if (failure.dismissed || isFinishing) return
+    val dismiss = DialogInterface.OnClickListener { _, _ -> legacyBookmarksMigrator.dismiss(failure) }
+    val dialog = Builder(this)
+      .setTitle(failure.titleRes)
+      .setMessage(failure.message(resources))
+      .setOnCancelListener { legacyBookmarksMigrator.dismiss(failure) }
+    if (failure.damaged) {
+      dialog.setPositiveButton(android.R.string.ok, dismiss)
+    } else {
+      dialog.setNegativeButton(R.string.whats_new_continue, dismiss)
+    }
+    if (failure.canRetry) {
+      dialog.setPositiveButton(R.string.download_retry) { _, _ -> retryBookmarkMigration(failure) }
+    }
+    migrationDialog = dialog.show()
+  }
+
+  internal fun retryBookmarkMigration(failure: LegacyBookmarksMigrator.Failure) {
+    migrationToast?.cancel()
+    // prompts again if recreation cancels this
+    failure.dismissed = false
+    lifecycleScope.launch {
+      legacyBookmarksMigrator.migrateIfNeeded(failure)
+      lifecycle.withResumed {
+        // read now, since another screen may have retried meanwhile
+        val next = legacyBookmarksMigrator.failure.value
+        if (next != null && next.message(resources) != failure.message(resources)) {
+          showBookmarkMigrationDialog()
+        } else {
+          next?.dismissed = true
+          // an acknowledged damaged file also ends with nothing to warn about
+          val loaded = next == null && !settings.sawDamagedLegacyBookmarksNotice()
+          // not a snackbar, which would replace a pending deletion's Undo
+          migrationToast = Toast.makeText(
+            this@QuranActivity,
+            if (loaded) R.string.bookmark_migration_done else R.string.bookmark_migration_still_failing,
+            Toast.LENGTH_SHORT
+          ).also { it.show() }
+        }
+      }
+    }
   }
 
   public override fun onResume() {
@@ -251,6 +293,7 @@ class QuranActivity : AppCompatActivity(),
   }
 
   override fun onDestroy() {
+    migrationDialog?.dismiss()
     // only set to handle Android Q memory leaks
     backStackListener?.let {
       supportFragmentManager.removeOnBackStackChangedListener(it)
@@ -416,7 +459,7 @@ class QuranActivity : AppCompatActivity(),
 
   private fun jumpToLastPage() {
     lifecycleScope.launch {
-      val recentPage = latestPage()
+      val recentPage = latestPageFlow.first()
       jumpTo(
         if (recentPage == Constants.NO_PAGE) 1 else recentPage
       )

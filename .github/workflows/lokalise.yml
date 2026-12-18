@@ -1,0 +1,125 @@
+name: Lokalise
+
+# Pushes the app's strings to Lokalise after each merge that changes them. On weekdays and when run by
+# hand, it also pulls Lokalise's translations into one pull request.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/res/values/*.xml"
+      - "**/res/values-*/*.xml"
+  schedule:
+    - cron: "0 5 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      max_deletions:
+        description: Most keys a push may delete; a push that would delete more stops.
+        default: "20"
+      since:
+        description: Commit to merge from instead of the lokalise-pushed tag; set it when the tag is missing or wrong.
+        default: ""
+
+permissions:
+  # For the lokalise-pushed tag and the pull request's branch.
+  contents: write
+  pull-requests: write
+
+# A group holds one waiting run: a newer one replaces it, so a weekday pull or a manual run can be skipped.
+concurrency:
+  group: lokalise
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'quran/quran_android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout the Code
+        uses: actions/checkout@v7
+        with:
+          # Always main's latest commit: a re-run of an older run must not push older files.
+          ref: main
+          # The push compares translations with the lokalise-pushed commit, however far back it is.
+          fetch-depth: 0
+
+      - name: Collect warnings
+        run: echo "LOKALISE_WARNINGS=$RUNNER_TEMP/lokalise-warnings.txt" >> "$GITHUB_ENV"
+
+      - name: Test the Lokalise tool
+        run: python3 -B -m unittest discover -s scripts -p 'lokalise_test.py'
+
+      # lokalise-pushed marks the last commit pushed in full; a failed or cancelled run leaves it behind
+      # so the next run covers those commits too. Its message names the run that pushed it, then lists
+      # the conflicts whose Lokalise side the pull hasn't brought into main yet.
+      - name: Push to Lokalise
+        env:
+          LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
+          MAX_DELETIONS: ${{ inputs.max_deletions }}
+          SINCE_INPUT: ${{ inputs.since }}
+        run: |
+          # A re-run keeps the since input, which an earlier attempt or a later run may have pushed past.
+          if [ -n "$SINCE_INPUT" ] && [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+            echo "::error::A re-run reuses since, which may be stale now. Run the workflow again instead."
+            exit 1
+          fi
+          tag=refs/tags/lokalise-pushed
+          conflicts="$RUNNER_TEMP/lokalise-conflicts.tsv"
+          : > "$conflicts"
+          if [ "$(git for-each-ref --format='%(objecttype)' "$tag")" = tag ]; then
+            git for-each-ref --format='%(contents:body)' "$tag" > "$conflicts"
+          fi
+          since="${SINCE_INPUT:-$(git rev-parse --quiet --verify "$tag^{commit}" || true)}"
+          scripts/lokalise.py push ${since:+--since "$since"} ${MAX_DELETIONS:+--max-deletions "$MAX_DELETIONS"} --conflicts "$conflicts"
+          { echo "Pushed by run $GITHUB_RUN_ID"; echo; cat "$conflicts"; } |
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              tag --force --annotate --cleanup=whitespace --file=- lokalise-pushed HEAD
+          git push --force origin "$tag"
+
+      - name: Pull from Lokalise
+        if: github.event_name != 'push'
+        env:
+          LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
+        run: scripts/lokalise.py pull --conflicts "$RUNNER_TEMP/lokalise-conflicts.tsv"
+
+      - name: Write the pull request body
+        if: github.event_name != 'push'
+        env:
+          PROJECT_URL: https://app.lokalise.com/project/845038106b19d2b88d0ca6.00924046/
+        run: |
+          {
+            echo "Translations from the [Quran Android Lokalise project]($PROJECT_URL), pulled by the Lokalise workflow."
+            echo
+            echo "Fix translations on Lokalise, not here: the next pull overwrites edits made in this pull request."
+            echo
+            echo "Close and reopen this pull request to run CI: one a workflow opens or updates doesn't start it."
+            if [ -s "$LOKALISE_WARNINGS" ]; then
+              echo
+              echo "## Warnings"
+              echo
+              sed 's/^/- /' "$LOKALISE_WARNINGS"
+            fi
+          } > "$RUNNER_TEMP/pull-request-body.md"
+
+      - name: Open or update the pull request
+        if: github.event_name != 'push'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: lokalise/translations
+          delete-branch: true
+          add-paths: "*/res/values-*/*.xml"
+          commit-message: Pull translations from Lokalise
+          title: Pull translations from Lokalise
+          body-path: ${{ runner.temp }}/pull-request-body.md
+
+      # A warning means a translation needs a person. Failing at the end, after the sync, turns the run red
+      # and gets GitHub to email about it without holding up any other translation.
+      - name: Fail on warnings
+        if: always()
+        run: |
+          [ -s "${LOKALISE_WARNINGS:-}" ] || exit 0
+          { echo "## Lokalise warnings"; echo; sed 's/^/- /' "$LOKALISE_WARNINGS"; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::$(wc -l < "$LOKALISE_WARNINGS" | tr -d ' ') Lokalise warnings; the run's summary lists them."
+          exit 1

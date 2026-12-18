@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Reproducir</string>
+  <string name="ayahmenu_translation">Traducción</string>
+  <string name="ayahmenu_copy">Copiar</string>
+  <string name="ayahmenu_share">Compartir</string>
+  <string name="ayahmenu_share_link">Compartir enlace del versículo</string>
+  <string name="ayahmenu_share_text">Compartir texto del versículo</string>
+  <string name="ayahmenu_recite">Recita desde aquí</string>
+  <string name="ayahmenu_back">Atrás</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s está aquí</string>
+  <string name="ayahmenu_reading_bookmark_move">Mover aquí</string>
+  <string name="ayahmenu_reading_bookmark_set">Poner aquí</string>
+  <string name="ayahmenu_reading_bookmark_clear">Quitar</string>
+  <string name="ayahmenu_other_reading_bookmarks">Otros marcadores de lectura</string>
+  <string name="ayahmenu_collections">Colecciones</string>
+</resources>

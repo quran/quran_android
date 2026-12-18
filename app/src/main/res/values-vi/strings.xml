@@ -97,8 +97,7 @@
 
   <!-- Shown above search results when we receive a search request. -->
   <plurals name="search_results">
-    <item quantity="one">Một kết quả cho \"%1$s\": </item>
-    <item quantity="other">%2$d kết quả cho \"%1$s\": </item>
+    <item quantity="other">%2$d kết quả cho \"%1$s\":</item>
   </plurals>
 
   <!-- m permissions stuff -->
@@ -184,6 +183,7 @@
   <string name="import_data_error">Tệp sao lưu không hợp lệ (hoặc không thể đọc tệp sao lưu).</string>
   <string name="import_data">Nhập Data</string>
   <string name="import_data_and_merge">Nếu bạn nhập tệp này, %1$d đánh dấu và %2$d thẻ sẽ được thêm vào dữ liệu hiện tại của bạn. Nhập?</string>
+  <string name="import_data_with_reading_bookmarks">Mỗi dấu trang đọc trong bản sao lưu này sẽ thay thế vị trí và tên đã lưu của dấu trang cùng màu.\n\n%1$d dấu trang và %2$d thẻ sẽ được hợp nhất với dữ liệu hiện có của bạn.\n\nNếu bạn đã đăng nhập, những thay đổi này sẽ được đồng bộ hóa với các thiết bị khác của bạn.</string>
   <string name="import_successful">Nhập thành công</string>
   <string name="export_data_error">Lỗi xuất dữ liệu</string>
   <string name="exported_data">Dữ liệu được xuất sang %1$s</string>
@@ -224,7 +224,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Surah %1$s</string>
   <string name="sura_ayah_notification_str">Surah %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Surah %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Trang %1$s, Juz\' %2$s</string>
@@ -265,7 +264,6 @@
   <string name="makki">Makki</string>
   <string name="madani">Madani</string>
   <plurals name="verses">
-    <item quantity="one">Một câu</item>
     <item quantity="other">%s câu</item>
   </plurals>
 
@@ -292,9 +290,6 @@
   <string name="playback_prompt_title">Bắt đầu phát từ:</string>
   <string name="starting_page_label">Đầu Trang</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Đã sao chép Ayah</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Đánh dấu Thẻ</string>
   <string name="delete_tag">Xóa Thẻ</string>
@@ -302,10 +297,19 @@
   <string name="edit_tag">Sửa Thẻ</string>
   <string name="new_tag">Thẻ Mới</string>
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">Đã xóa một mục</item>
     <item quantity="other">Đã xóa %d mục</item>
   </plurals>
   <string name="undo">Hoàn tác</string>
+
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Không thể tải dấu trang của bạn</string>
+  <string name="bookmark_migration_storage_title">Không đủ dung lượng</string>
+  <string name="bookmark_migration_message">Không thể tải dấu trang, thẻ và lịch sử đọc từ trước bản cập nhật này, và chúng sẽ không được đồng bộ cho đến khi tải xong. Dữ liệu gốc của bạn vẫn còn trên thiết bị này.</string>
+  <string name="bookmark_migration_storage">Hãy giải phóng một ít dung lượng để tải dấu trang, thẻ và lịch sử đọc của bạn. Dữ liệu gốc của bạn vẫn còn trên thiết bị này.</string>
+  <string name="bookmark_migration_damaged">Không thể đọc dấu trang, thẻ và lịch sử đọc từ phiên bản trước của ứng dụng. Tệp gốc vẫn còn trên thiết bị này.</string>
+  <string name="bookmark_migration_on_restart">Chúng tôi sẽ thử lại khi ứng dụng khởi động lại.</string>
+  <string name="bookmark_migration_done">Dấu trang của bạn đã trở lại</string>
+  <string name="bookmark_migration_still_failing">Vẫn không thể tải dấu trang của bạn</string>
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Chưa có dấu trang nào</string>
@@ -317,6 +321,10 @@
 
   <string name="recent_pages">Vừa Đọc</string>
   <string name="old_page_bookmarks">Đánh dấu trang cũ</string>
+  <string name="old_page_bookmarks_card_title">Các trang bạn đã đánh dấu ở đây</string>
+  <string name="old_page_bookmarks_card_text">Mỗi trang bạn đã đánh dấu giờ là Ayah đầu tiên của trang đó, trong “%1$s”. Để giữ vị trí khi đọc, hãy dùng dấu trang đọc.</string>
+  <string name="old_page_bookmarks_card_open">Mở “%1$s”</string>
+  <string name="old_page_bookmarks_explanation">Được lưu từ các trang bạn đã đánh dấu. Mỗi trang giờ là Ayah đầu tiên của trang đó.</string>
 
   <!-- tag dialog -->
   <string name="tag_dlg_title">Thẻ</string>
@@ -343,4 +351,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Quran Tải xuống</string>
   <string name="notification_channel_audio">Quran Xướng đọc</string>
+  <string name="search_key">Ấn nút tìm để tìm một câu kinh</string>
 </resources>

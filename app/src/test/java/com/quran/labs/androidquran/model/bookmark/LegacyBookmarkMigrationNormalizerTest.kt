@@ -35,7 +35,7 @@ class LegacyBookmarkMigrationNormalizerTest {
 
   @Test
   @Config(qualifiers = "ar")
-  fun `page bookmarks become ayah bookmarks in old page bookmarks collection`() {
+  fun `page bookmarks go to old page bookmarks and their tags but not Favorites`() {
     val page = 50
     val pageBounds = quranInfo.getPageBounds(page)
     val oldPageBookmarksName = "Old Page Bookmarks"
@@ -62,10 +62,7 @@ class LegacyBookmarkMigrationNormalizerTest {
       )
     )
 
-    assertThat(data.bookmarks).hasSize(1)
-    assertThat(data.bookmarks.single().sura).isEqualTo(pageBounds[0])
-    assertThat(data.bookmarks.single().ayah).isEqualTo(pageBounds[1])
-    assertThat(data.bookmarks.single().timestampMillis).isEqualTo(1_000_000L)
+    assertThat(data.bookmarks).isEmpty()
     assertThat(data.collections.map { collection -> collection.name })
       .containsExactly("Reading", oldPageBookmarksName)
       .inOrder()
@@ -73,10 +70,12 @@ class LegacyBookmarkMigrationNormalizerTest {
       .containsExactly("Reading", oldPageBookmarksName)
     assertThat(data.collectionBookmarks.map { link -> link.sura to link.ayah })
       .containsExactly(pageBounds[0] to pageBounds[1], pageBounds[0] to pageBounds[1])
+    assertThat(data.collectionBookmarks.map { link -> link.timestampMillis })
+      .containsExactly(1_000_000L, 1_000_000L)
   }
 
   @Test
-  fun `direct ayah bookmark wins over converted page bookmark for the same ayah`() {
+  fun `an ayah bookmark stays in Favorites when its page was bookmarked too`() {
     val page = 50
     val pageBounds = quranInfo.getPageBounds(page)
 

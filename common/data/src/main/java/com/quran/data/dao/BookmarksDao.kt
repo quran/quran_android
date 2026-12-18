@@ -2,6 +2,7 @@ package com.quran.data.dao
 
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.BookmarkData
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.collection.ReadingCollection
 import com.quran.data.model.collection.ReadingCollectionBookmarks
@@ -15,7 +16,11 @@ object BookmarkSortOrder {
 interface BookmarksDao {
   val changes: Flow<Unit>
 
-  suspend fun bookmarks(sortOrder: Int = BookmarkSortOrder.SORT_DATE_ADDED): List<Bookmark>
+  /** Reads tags and memberships from the same snapshot so each bookmark's tag IDs can be resolved. */
+  suspend fun bookmarksWithTags(sortOrder: Int = BookmarkSortOrder.SORT_DATE_ADDED): BookmarkData
+  suspend fun bookmarks(sortOrder: Int = BookmarkSortOrder.SORT_DATE_ADDED): List<Bookmark> =
+    bookmarksWithTags(sortOrder).bookmarks
+
   fun bookmarksFlow(sortOrder: Int = BookmarkSortOrder.SORT_DATE_ADDED): Flow<List<Bookmark>>
   fun bookmarksForPage(page: Int): Flow<List<Bookmark>>
 

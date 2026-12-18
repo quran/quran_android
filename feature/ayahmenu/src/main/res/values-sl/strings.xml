@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Predvajaj</string>
+  <string name="ayahmenu_translation">Prevod</string>
+  <string name="ayahmenu_copy">Kopiraj</string>
+  <string name="ayahmenu_share">Deljenje</string>
+  <string name="ayahmenu_share_link">Deljenje povezave</string>
+  <string name="ayahmenu_share_text">Deljenje besedila</string>
+  <string name="ayahmenu_recite">Recitiraj od tu</string>
+  <string name="ayahmenu_back">Nazaj</string>
+  <string name="ayahmenu_reading_bookmark_here">%1$s je tukaj</string>
+  <string name="ayahmenu_reading_bookmark_move">Premakni sem</string>
+  <string name="ayahmenu_reading_bookmark_set">Nastavi sem</string>
+  <string name="ayahmenu_reading_bookmark_clear">Odstrani</string>
+  <string name="ayahmenu_other_reading_bookmarks">Druge bralne zaznamke</string>
+  <string name="ayahmenu_collections">Zbirke</string>
+</resources>

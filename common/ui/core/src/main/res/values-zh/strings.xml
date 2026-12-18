@@ -11,6 +11,7 @@
     <item quantity="other">%d 个收藏集</item>
   </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">无</string>
   <string name="highlight_color_yellow">黄色</string>
   <string name="highlight_color_green">绿色</string>
   <string name="highlight_color_blue">蓝色</string>
