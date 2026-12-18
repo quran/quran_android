@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Qur’on ilovasi, Quran.com va boshqa ulangan ilovalardagi yo‘lingizni sinxronlang.</string>
   <string name="quran_sync_footnote">Quran.com ortidagi notijorat tashkilot Quran Foundation’dan bepul hisob</string>
   <string name="quran_sync_reminder_collection_created">To‘plam yaratildi</string>
+  <string name="quran_sync_reminder_note_saved">Eslatma saqlandi</string>
   <string name="quran_sync_reminder_subtitle">Uni Quran.com va barcha qurilmalaringizda ko‘rish uchun tizimga kiring.</string>
   <string name="quran_sync_reminder_sign_in">Kirish</string>
   <string name="quran_sync_action_error">Hozircha sinxronlashni yangilab boʻlmaydi.</string>

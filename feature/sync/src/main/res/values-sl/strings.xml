@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Sinhronizirajte svojo pot v aplikaciji Koran, na Quran.com in v drugih povezanih aplikacijah.</string>
   <string name="quran_sync_footnote">Brezplačen račun od Quran Foundation, neprofitne organizacije, ki stoji za Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Zbirka je ustvarjena</string>
+  <string name="quran_sync_reminder_note_saved">Opomba je shranjena</string>
   <string name="quran_sync_reminder_subtitle">Prijavite se, da jo boste videli na Quran.com in v vseh svojih napravah.</string>
   <string name="quran_sync_reminder_sign_in">Prijavite se</string>
   <string name="quran_sync_action_error">Sinhronizacije trenutno ni mogoče posodobiti.</string>

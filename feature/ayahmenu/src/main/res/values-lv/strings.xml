@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Notīrīt</string>
   <string name="ayahmenu_other_reading_bookmarks">Citas lasīšanas grāmatzīmes</string>
   <string name="ayahmenu_collections">Kolekcijas</string>
+  <string name="ayahmenu_add_note">Pievienot piezīmi</string>
+  <string name="ayahmenu_notes">Piezīmes</string>
 </resources>

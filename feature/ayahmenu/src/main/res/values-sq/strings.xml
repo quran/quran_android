@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Hiq</string>
   <string name="ayahmenu_other_reading_bookmarks">Shënues të tjerë leximi</string>
   <string name="ayahmenu_collections">Koleksionet</string>
+  <string name="ayahmenu_add_note">Shto shënim</string>
+  <string name="ayahmenu_notes">Shënimet</string>
 </resources>

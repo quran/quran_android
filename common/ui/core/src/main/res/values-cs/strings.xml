@@ -8,6 +8,13 @@
     <item quantity="many">%d kolekce</item>
     <item quantity="other">%d kolekcí</item>
   </plurals>
+  <string name="ayah_note">Poznámka</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d poznámka</item>
+    <item quantity="few">%d poznámky</item>
+    <item quantity="many">%d poznámky</item>
+    <item quantity="other">%d poznámek</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Žádná</string>
   <string name="highlight_color_yellow">Žlutá</string>

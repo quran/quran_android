@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">ซิงค์เส้นทางของคุณในแอปอัลกุรอาน Quran.com และแอปอื่นๆ ที่เชื่อมต่อไว้</string>
   <string name="quran_sync_footnote">บัญชีฟรีจาก Quran Foundation องค์กรไม่แสวงผลกำไรที่อยู่เบื้องหลัง Quran.com</string>
   <string name="quran_sync_reminder_collection_created">สร้างคอลเลกชันแล้ว</string>
+  <string name="quran_sync_reminder_note_saved">บันทึกโน้ตแล้ว</string>
   <string name="quran_sync_reminder_subtitle">ลงชื่อเข้าใช้เพื่อดูใน Quran.com และอุปกรณ์ทั้งหมดของคุณ</string>
   <string name="quran_sync_reminder_sign_in">ลงชื่อเข้าใช้</string>
   <string name="quran_sync_action_error">ไม่สามารถอัปเดตการซิงค์ได้ในขณะนี้</string>

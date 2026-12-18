@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Κατάργηση</string>
   <string name="ayahmenu_other_reading_bookmarks">Άλλοι σελιδοδείκτες ανάγνωσης</string>
   <string name="ayahmenu_collections">Συλλογές</string>
+  <string name="ayahmenu_add_note">Προσθήκη σημείωσης</string>
+  <string name="ayahmenu_notes">Σημειώσεις</string>
 </resources>

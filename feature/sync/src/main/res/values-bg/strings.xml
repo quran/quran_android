@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Синхронизирайте пътя си в приложението Коран, в Quran.com и в други свързани приложения.</string>
   <string name="quran_sync_footnote">Безплатен акаунт от Quran Foundation – организацията с нестопанска цел зад Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Колекцията е създадена</string>
+  <string name="quran_sync_reminder_note_saved">Бележката е запазена</string>
   <string name="quran_sync_reminder_subtitle">Влезте, за да я виждате в Quran.com и на всичките си устройства.</string>
   <string name="quran_sync_reminder_sign_in">Вход</string>
   <string name="quran_sync_action_error">В момента синхронизацията не може да бъде актуализирана.</string>

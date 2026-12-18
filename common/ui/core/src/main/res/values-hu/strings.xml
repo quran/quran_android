@@ -11,6 +11,11 @@
     <item quantity="one">%d gyűjtemény</item>
     <item quantity="other">%d gyűjtemény</item>
   </plurals>
+  <string name="ayah_note">Jegyzet</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d jegyzet</item>
+    <item quantity="other">%d jegyzet</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Nincs</string>
   <string name="highlight_color_yellow">Sárga</string>

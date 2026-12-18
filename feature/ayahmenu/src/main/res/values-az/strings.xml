@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Təmizlə</string>
   <string name="ayahmenu_other_reading_bookmarks">Digər oxu əlfəcinləri</string>
   <string name="ayahmenu_collections">Kolleksiyalar</string>
+  <string name="ayahmenu_add_note">Qeyd əlavə edin</string>
+  <string name="ayahmenu_notes">Qeydlər</string>
 </resources>

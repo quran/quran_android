@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Sincronizează-ți parcursul în aplicația Coran, pe Quran.com și în alte aplicații conectate.</string>
   <string name="quran_sync_footnote">Un cont gratuit de la Quran Foundation, organizația non-profit din spatele Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Colecție creată</string>
+  <string name="quran_sync_reminder_note_saved">Notă salvată</string>
   <string name="quran_sync_reminder_subtitle">Conectează-te ca s-o vezi pe Quran.com și pe toate dispozitivele tale.</string>
   <string name="quran_sync_reminder_sign_in">Conectează-te</string>
   <string name="quran_sync_action_error">Sincronizarea nu poate fi actualizată acum.</string>

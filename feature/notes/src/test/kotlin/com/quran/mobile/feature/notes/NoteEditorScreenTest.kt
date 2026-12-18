@@ -231,7 +231,7 @@ class NoteEditorScreenTest {
       }
     }
     val width = field.fetchSemanticsNode().size.width
-    val prompt = compose.onNodeWithText("Write your note", useUnmergedTree = true).textLayout()
+    val prompt = compose.onNodeWithText("اكتب ملاحظتك", useUnmergedTree = true).textLayout()
     assertThat(prompt.getLineRight(0)).isWithin(1f).of(width.toFloat())
     assertThat(field.textLayout().getCursorRect(0).left).isWithin(1f).of(width.toFloat())
     field.performTextInput("Text\nمثال")

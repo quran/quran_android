@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">কুরআন অ্যাপ, Quran.com এবং অন্যান্য সংযুক্ত অ্যাপে আপনার যাত্রা সিঙ্ক করুন।</string>
   <string name="quran_sync_footnote">Quran.com-এর পেছনের অলাভজনক প্রতিষ্ঠান Quran Foundation-এর একটি বিনামূল্যের অ্যাকাউন্ট</string>
   <string name="quran_sync_reminder_collection_created">কালেকশন তৈরি হয়েছে</string>
+  <string name="quran_sync_reminder_note_saved">নোট সংরক্ষিত হয়েছে</string>
   <string name="quran_sync_reminder_subtitle">Quran.com এবং আপনার সব ডিভাইসে এটি দেখতে সাইন ইন করুন।</string>
   <string name="quran_sync_reminder_sign_in">সাইন ইন করুন</string>
   <string name="quran_sync_action_error">এই মুহূর্তে সিঙ্ক আপডেট করা যাচ্ছে না।</string>

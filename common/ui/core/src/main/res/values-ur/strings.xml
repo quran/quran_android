@@ -11,4 +11,9 @@
   <string name="reading_bookmark_teal">سبز مائل نیلا</string>
   <string name="reading_bookmark_orange">نارنجی</string>
   <string name="reading_bookmark_red">سرخ</string>
+  <string name="ayah_note">نوٹ</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d نوٹ</item>
+    <item quantity="other">%d نوٹس</item>
+  </plurals>
 </resources>

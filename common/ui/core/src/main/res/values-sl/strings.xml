@@ -8,6 +8,13 @@
     <item quantity="few">%d zbirke</item>
     <item quantity="other">%d zbirk</item>
   </plurals>
+  <string name="ayah_note">Opomba</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d opomba</item>
+    <item quantity="two">%d opombi</item>
+    <item quantity="few">%d opombe</item>
+    <item quantity="other">%d opomb</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Brez</string>
   <string name="highlight_color_yellow">Rumena</string>

@@ -13,6 +13,13 @@
     <item quantity="many">%d коллекций</item>
     <item quantity="other">%d коллекции</item>
   </plurals>
+  <string name="ayah_note">Заметка</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d заметка</item>
+    <item quantity="few">%d заметки</item>
+    <item quantity="many">%d заметок</item>
+    <item quantity="other">%d заметки</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Нет</string>
   <string name="highlight_color_yellow">Жёлтый</string>

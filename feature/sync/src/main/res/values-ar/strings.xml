@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">زامن رحلتك عبر تطبيق قرآن وموقع Quran.com والتطبيقات المرتبطة الأخرى.</string>
   <string name="quran_sync_footnote">حساب مجاني من مؤسسة قرآن، الجهة غير الربحية التي تقف وراء Quran.com</string>
   <string name="quran_sync_reminder_collection_created">تم إنشاء المجموعة</string>
+  <string name="quran_sync_reminder_note_saved">تم حفظ الملاحظة</string>
   <string name="quran_sync_reminder_subtitle">سجّل الدخول لتجدها على Quran.com وجميع أجهزتك.</string>
   <string name="quran_sync_reminder_sign_in">سجّل الدخول</string>
   <string name="quran_sync_action_error">تعذر تحديث المزامنة الآن.</string>

@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Sinhronizējiet savu ceļu Korāna lietotnē, Quran.com un citās saistītajās lietotnēs.</string>
   <string name="quran_sync_footnote">Bezmaksas konts no Quran Foundation — bezpeļņas organizācijas, kas stāv aiz Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Kolekcija izveidota</string>
+  <string name="quran_sync_reminder_note_saved">Piezīme saglabāta</string>
   <string name="quran_sync_reminder_subtitle">Pierakstieties, lai to redzētu Quran.com un visās savās ierīcēs.</string>
   <string name="quran_sync_reminder_sign_in">Pierakstīties</string>
   <string name="quran_sync_action_error">Pašlaik nevar atjaunināt sinhronizāciju.</string>

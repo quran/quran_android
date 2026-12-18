@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Sinchronizuokite savo kelionę Korano programėlėje, Quran.com ir kitose susietose programėlėse.</string>
   <string name="quran_sync_footnote">Nemokama paskyra iš Quran Foundation – ne pelno organizacijos, kuri stovi už Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Rinkinys sukurtas</string>
+  <string name="quran_sync_reminder_note_saved">Pastabos tekstas išsaugotas</string>
   <string name="quran_sync_reminder_subtitle">Prisijunkite, kad matytumėte jį Quran.com ir visuose savo įrenginiuose.</string>
   <string name="quran_sync_reminder_sign_in">Prisijungti</string>
   <string name="quran_sync_action_error">Šiuo metu nepavyksta atnaujinti sinchronizavimo.</string>

@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Yolculuğunuzu Kur\'an uygulaması, Quran.com ve diğer bağlı uygulamalar arasında eşitleyin.</string>
   <string name="quran_sync_footnote">Quran.com\'un arkasındaki kâr amacı gütmeyen kuruluş Quran Foundation\'dan ücretsiz bir hesap</string>
   <string name="quran_sync_reminder_collection_created">Koleksiyon oluşturuldu</string>
+  <string name="quran_sync_reminder_note_saved">Not kaydedildi</string>
   <string name="quran_sync_reminder_subtitle">Quran.com’da ve tüm cihazlarınızda görmek için oturum açın.</string>
   <string name="quran_sync_reminder_sign_in">Oturum açın</string>
   <string name="quran_sync_action_error">Senkronizasyon şu anda güncellenemiyor.</string>

@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">꾸란 앱, Quran.com 및 기타 연결된 앱에서 나의 여정을 동기화하세요.</string>
   <string name="quran_sync_footnote">Quran.com을 운영하는 비영리 단체 Quran Foundation의 무료 계정</string>
   <string name="quran_sync_reminder_collection_created">컬렉션을 만들었습니다</string>
+  <string name="quran_sync_reminder_note_saved">메모를 저장했습니다</string>
   <string name="quran_sync_reminder_subtitle">로그인하면 Quran.com과 모든 기기에서 볼 수 있습니다.</string>
   <string name="quran_sync_reminder_sign_in">로그인</string>
   <string name="quran_sync_action_error">지금은 동기화를 업데이트할 수 없습니다.</string>

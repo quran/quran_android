@@ -11,4 +11,9 @@
   <string name="reading_bookmark_teal">নীলচে সবুজ</string>
   <string name="reading_bookmark_orange">কমলা</string>
   <string name="reading_bookmark_red">লাল</string>
+  <string name="ayah_note">নোট</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%dটি নোট</item>
+    <item quantity="other">%dটি নোট</item>
+  </plurals>
 </resources>

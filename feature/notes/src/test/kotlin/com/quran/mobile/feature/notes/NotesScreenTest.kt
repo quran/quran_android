@@ -139,7 +139,7 @@ class NotesScreenTest {
   @Config(qualifiers = "ar-rEG-w640dp-h320dp-land", fontScale = 2f)
   fun `large text in landscape keeps both actions and follows each paragraph direction`() {
     show(listOf(note.copy(body = "Review\nمراجعة")))
-    compose.onNodeWithContentDescription("Go to ayah").assertIsDisplayed().performClick()
+    compose.onNodeWithContentDescription("الانتقال إلى الآية").assertIsDisplayed().performClick()
     compose.onNodeWithText("Review", substring = true, useUnmergedTree = true).performScrollTo()
     val body = layoutFor("Review")
     assertThat(body.getLineLeft(0)).isEqualTo(0f)

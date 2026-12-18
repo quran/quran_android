@@ -11,4 +11,9 @@
   <string name="reading_bookmark_teal">نیلي شین</string>
   <string name="reading_bookmark_orange">نارنجي</string>
   <string name="reading_bookmark_red">سور</string>
+  <string name="ayah_note">یادښت</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d یادښت</item>
+    <item quantity="other">%d یادښتونه</item>
+  </plurals>
 </resources>
