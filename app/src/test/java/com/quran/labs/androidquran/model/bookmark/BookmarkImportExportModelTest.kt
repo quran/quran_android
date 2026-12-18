@@ -2,7 +2,6 @@ package com.quran.labs.androidquran.model.bookmark
 
 import android.content.Context
 import android.net.Uri
-import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
@@ -23,6 +22,7 @@ import com.quran.labs.androidquran.fakes.FakePageProvider
 import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeRecentPagesDao
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.androidquran.test.helpers.clearFileProviderCache
 import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.importdata.BookmarkBackupImportNormalizer
 import com.quran.mobile.bookmark.importdata.MobileSyncImportData
@@ -86,25 +86,6 @@ class BookmarkImportExportModelTest {
       ),
       mobileSyncImporter
     )
-  }
-
-  /**
-   * FileProvider caches path strategies in a static map keyed by authority. When Robolectric
-   * runs multiple export tests in sequence, each test gets a different external-files temp
-   * directory, but the cached strategy still points to the first test's directory. Clearing
-   * the cache before each test forces FileProvider to re-initialize with the current directory.
-   */
-  private fun clearFileProviderCache() {
-    try {
-      val cacheField = FileProvider::class.java.getDeclaredField("sCache")
-      cacheField.isAccessible = true
-      @Suppress("UNCHECKED_CAST")
-      val cache = cacheField.get(null) as? MutableMap<*, *>
-      cache?.clear()
-    } catch (_: Exception) {
-      // If the field is renamed in a future AndroidX version the tests will still run;
-      // they may fail for a different reason, at which point this helper needs updating.
-    }
   }
 
   @Test

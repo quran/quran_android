@@ -6,15 +6,14 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatDelegate
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
 import com.quran.data.source.ArabicShareTextSource
 import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.formatArabicVerses
 import dev.zacsweers.metro.Inject
 import java.text.NumberFormat
-import java.util.Locale
 
 sealed interface AyahShareText {
   data object MissingDatabase : AyahShareText
@@ -63,11 +62,7 @@ class AyahSharer @Inject internal constructor(
 
     val verses = source.readVerses(start, end)
     if (verses.isEmpty()) return AyahShareText.Empty
-    val locale = AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()
-    val text = formatArabicVerses(verses, NumberFormat.getNumberInstance(locale)) { sura ->
-      naming.getSuraName(context, sura)
-    }
-    return AyahShareText.Ready(text)
+    return AyahShareText.Ready(naming.formatArabicVerses(context, verses))
   }
 }
 
