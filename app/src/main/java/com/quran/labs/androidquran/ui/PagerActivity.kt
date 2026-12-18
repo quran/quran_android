@@ -1615,7 +1615,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         starting, page,
         quranSettings.preferredDownloadAmount, isDualPageVisible
       )!!
-    showSheet(QariListWrapper(this, starting, ending))
+    showSheet(QariListWrapper(this, starting, ending, onDismissed = ::dismissSheet))
   }
 
   private fun showSheet(sheet: View) {

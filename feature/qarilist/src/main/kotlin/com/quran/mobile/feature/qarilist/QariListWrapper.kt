@@ -2,6 +2,7 @@ package com.quran.mobile.feature.qarilist
 
 import android.content.Context
 import android.widget.FrameLayout
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.displayCutoutPadding
@@ -56,6 +57,7 @@ class QariListWrapper(
   context: Context,
   private val startAyah: SuraAyah,
   private val endAyah: SuraAyah,
+  private val onDismissed: () -> Unit
 ): FrameLayout(context) {
 
   @Inject
@@ -97,8 +99,11 @@ class QariListWrapper(
       focusManager.clearFocus()
       coroutineScope.launch {
         state.bottomSheetState.hide()
+        onDismissed()
       }
     }
+
+    BackHandler { closeDialog() }
 
     val onQariSelected = { qari: QariItem ->
       closeDialog()
@@ -194,6 +199,13 @@ class QariListWrapper(
 
         if (hasExpanded.value && state.bottomSheetState.currentValue == SheetValue.PartiallyExpanded) {
           closeDialog()
+        }
+
+        // swiped away
+        LaunchedEffect(hasExpanded.value, state.bottomSheetState.currentValue) {
+          if (hasExpanded.value && state.bottomSheetState.currentValue == SheetValue.Hidden) {
+            onDismissed()
+          }
         }
       }
     }
