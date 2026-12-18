@@ -278,7 +278,23 @@
   <string name="reading_bookmark_movable_education_title">ئەمە نیشانەیەکی خوێندنەوەی گواستراوەیە</string>
   <string name="reading_bookmark_movable_education_body">هەڵگرتنی نیشانەی خوێندنەوە جێی کۆنەکە دەگرێتەوە. بۆ هەڵگرتنی چەند ئایەتێک، دەست بگرە سەر ئایەتێک و زیادی بکە بۆ کۆکراوەیەک.</string>
   <string name="reading_bookmark_moved_from">گوازراوەتەوە لە %1$s</string>
+  <string name="reading_bookmark_moved_to_title">نیشانەی «%1$s» گوازرایەوە بۆ %2$s</string>
+  <string name="reading_bookmark_placed_title">نیشانەی «%1$s» لە %2$s دانرا</string>
+  <string name="reading_bookmark_cleared_title">نیشانەی «%1$s» لابرا</string>
+  <string name="reading_bookmark_was_at">پێشتر لە %1$s بوو</string>
   <string name="reading_bookmark_dismiss_education">داخستن</string>
+  <string name="highlights">هایلایتەکان</string>
+  <string name="ayahs">ئایەتەکان</string>
+  <string name="highlights_empty">هێشتا هیچ ئایەتێک بەم ڕەنگە هایلایت نەکراوە.</string>
+  <string name="collection_empty">هێشتا هیچ نیشانەیەک لەم کۆکراوەیەدا نییە.</string>
+  <string name="expand_collection">فراوانکردن</string>
+  <string name="collapse_collection">بچووککردنەوە</string>
+  <string name="open_collection">کردنەوە</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">یەک هایلایت لابرا</item>
+    <item quantity="other">%d هایلایت لابرا</item>
+  </plurals>
+  <string name="remove_highlight">لابردنی هایلایت</string>
   <string name="recent_pages">پەڕەکانی ئەم دواییە</string>
   <string name="old_page_bookmarks">نیشانەکانی پەڕەی کۆن</string>
   <string name="old_page_bookmarks_card_title">نیشانەکانی پەڕەکانت لێرەن</string>
@@ -287,6 +303,8 @@
   <string name="old_page_bookmarks_explanation">لە نیشانەکانی پەڕەکانتەوە هەڵگیراون. هەر پەڕەیەک ئێستا یەکەم ئایەتییەتی.</string>
   <string name="tag_blank_tag_error">ناتوانرێت ناوی تاگ بەتاڵ بێت!</string>
   <string name="tag_duplicate_tag_error">ناوی تاگ پێشتر بوونی هەیە!</string>
+  <string name="tag_reserved_tag_error">ئەم ناوی تاگە تەرخانکراوە!</string>
+  <string name="tag_too_long_tag_error">ناوی تاگ زۆر درێژە!</string>
   <string name="audio_updated_title">بەڕۆژکردنەوەی فایلەکانی دەنگی قورئان</string>
   <string name="audio_updated_text">چەندین فایلی دەنگی قورئان نوێکرایەوە. قورئان بۆ ئەندرۆید کۆپی ئەم فایلانەی لابردووە بۆ ئەوەی نوێترین ڤێرژنەکان دابەزێنرێت بۆ جاری داهاتوو کە دووبارە یارییان دەکەیتەوە.</string>
   <string name="prefs_category_dual_screen">پەسەندەکانی پەڕەی دووانی</string>
@@ -294,5 +312,6 @@
   <string name="prefs_split_page_and_translation_summary">لە مۆدی لاپەڕەی دووانەیی لەگەڵ وەرگێڕاندا لاپەڕەی قورئان و وەرگێڕان پیشان دەدرێت</string>
   <string name="notification_channel_download">داگرتنەکانی قورئان</string>
   <string name="notification_channel_audio">قورئان خوێندنەوە</string>
+  <string name="tag_save_error">نەتوانرا ناوی ئەم کۆکراوەیە بگۆڕدرێت. لەوانەیە چیتر بەردەست نەبێت.</string>
   <string name="search_key">پەنجە بنێ بە دوگمەی گەڕاندا بۆ دۆزینەوەی ئایەت</string>
 </resources>

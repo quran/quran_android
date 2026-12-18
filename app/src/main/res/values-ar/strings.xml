@@ -286,13 +286,35 @@
   <string name="reading_bookmark_movable_education_title">هذه علامة قراءة قابلة للنقل</string>
   <string name="reading_bookmark_movable_education_body">حفظ علامة القراءة يستبدل القديمة. لحفظ عدة آيات، اضغط مطولاً على آية وأضفها إلى مجموعة.</string>
   <string name="reading_bookmark_moved_from">نُقلت من %1$s</string>
+  <string name="reading_bookmark_moved_to_title">نُقلت العلامة «%1$s» إلى %2$s</string>
+  <string name="reading_bookmark_placed_title">وُضعت العلامة «%1$s» عند %2$s</string>
+  <string name="reading_bookmark_cleared_title">أُزيلت العلامة «%1$s»</string>
+  <string name="reading_bookmark_was_at">كانت عند %1$s</string>
   <string name="reading_bookmark_dismiss_education">إغلاق</string>
+  <string name="highlights">التمييزات</string>
+  <string name="ayahs">الآيات</string>
+  <string name="highlights_empty">لا توجد آيات مميّزة بهذا اللون بعد.</string>
+  <string name="collection_empty">لا توجد مرجعيات في هذه المجموعة بعد.</string>
+  <string name="expand_collection">توسيع</string>
+  <string name="collapse_collection">طي</string>
+  <string name="open_collection">فتح</string>
+  <plurals name="removed_highlights">
+    <item quantity="zero">لم تتم إزالة أي تمييز</item>
+    <item quantity="one">تمت إزالة تمييز واحد</item>
+    <item quantity="two">تمت إزالة تمييزين</item>
+    <item quantity="few">تمت إزالة %d تمييزات</item>
+    <item quantity="many">تمت إزالة %d تمييزًا</item>
+    <item quantity="other">تمت إزالة %d تمييز</item>
+  </plurals>
+  <string name="remove_highlight">إزالة التمييز</string>
   <string name="notification_channel_download">تحميل ملفات القرآن</string>
   <string name="notification_channel_audio">تلاوة القرآن</string>
   <string name="next">التالي</string>
   <string name="previous">السابق</string>
   <string name="tag_blank_tag_error">لا يمكن أن يكون اسم التصنيف فارغًا</string>
   <string name="tag_duplicate_tag_error">التصنيف مكرر، اكتب تصنيفا جديدا</string>
+  <string name="tag_reserved_tag_error">اسم التصنيف هذا محجوز</string>
+  <string name="tag_too_long_tag_error">اسم التصنيف طويل جدًا</string>
   <string name="more_translations">المزيد من الترجمات والتفاسير</string>
   <string name="prefs_preview">معاينة</string>
   <string name="menu_show_date">إظهار تاريخ الإضافة</string>
@@ -335,5 +357,6 @@
     القادمة، هل ترغب في نقل البيانات على أية حال؟
   </string>
   <string name="comma">"،"</string>
+  <string name="tag_save_error">تعذرت إعادة تسمية هذه المجموعة. ربما لم تعد متاحة.</string>
   <string name="search_key">للبحث عن آية</string>
 </resources>

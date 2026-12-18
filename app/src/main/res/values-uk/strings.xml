@@ -296,7 +296,25 @@
   <string name="reading_bookmark_movable_education_title">Це рухома закладка читання</string>
   <string name="reading_bookmark_movable_education_body">Збереження закладки читання замінює стару. Щоб зберегти декілька аятів, натисніть і утримуйте аят, а потім додайте його до колекції.</string>
   <string name="reading_bookmark_moved_from">Переміщено з %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Закладку «%1$s» переміщено сюди: %2$s</string>
+  <string name="reading_bookmark_placed_title">Закладку «%1$s» поставлено тут: %2$s</string>
+  <string name="reading_bookmark_cleared_title">Закладку «%1$s» прибрано</string>
+  <string name="reading_bookmark_was_at">Попереднє місце: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Закрити</string>
+  <string name="highlights">Виділення</string>
+  <string name="ayahs">Аяти</string>
+  <string name="highlights_empty">Поки немає аятів, виділених цим кольором.</string>
+  <string name="collection_empty">У цій колекції поки немає закладок.</string>
+  <string name="expand_collection">Розгорнути</string>
+  <string name="collapse_collection">Згорнути</string>
+  <string name="open_collection">Відкрити</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Видалено %d виділення</item>
+    <item quantity="few">Видалено %d виділення</item>
+    <item quantity="many">Видалено %d виділень</item>
+    <item quantity="other">Видалено %d виділення</item>
+  </plurals>
+  <string name="remove_highlight">Видалити виділення</string>
 
   <string name="recent_pages">Останні сторінки</string>
   <string name="old_page_bookmarks">Старі закладки сторінок</string>
@@ -310,6 +328,8 @@
   <string name="tag_name">Ім\'я</string>
   <string name="tag_blank_tag_error">Імена тегів не можуть бути пустими!</string>
   <string name="tag_duplicate_tag_error">Ім\'я тега вже існує!</string>
+  <string name="tag_reserved_tag_error">Це ім\'я тега зарезервовано!</string>
+  <string name="tag_too_long_tag_error">Ім\'я тега задовге!</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Без закладок</string>
@@ -326,4 +346,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Завантаження Корану</string>
   <string name="notification_channel_audio">Читання Корану</string>
+  <string name="tag_save_error">Не вдалося перейменувати цю колекцію. Можливо, вона більше недоступна.</string>
 </resources>

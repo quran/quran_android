@@ -274,7 +274,24 @@
   <string name="reading_bookmark_movable_education_title">Ceci est un signet de lecture déplaçable</string>
   <string name="reading_bookmark_movable_education_body">Enregistrer un signet de lecture remplace l\'ancien. Pour enregistrer plusieurs ayas, appuyez longuement sur une aya et ajoutez-la à une collection.</string>
   <string name="reading_bookmark_moved_from">Déplacé depuis %1$s</string>
+  <string name="reading_bookmark_moved_to_title">%1$s déplacé vers %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s placé à %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s retiré</string>
+  <string name="reading_bookmark_was_at">Était à %1$s</string>
   <string name="reading_bookmark_dismiss_education">Ignorer</string>
+  <string name="highlights">Surlignages</string>
+  <string name="ayahs">Ayas</string>
+  <string name="highlights_empty">Aucune aya surlignée dans cette couleur pour le moment.</string>
+  <string name="collection_empty">Aucun favori dans cette collection pour le moment.</string>
+  <string name="expand_collection">Développer</string>
+  <string name="collapse_collection">Réduire</string>
+  <string name="open_collection">Ouvrir</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">%d surlignage retiré</item>
+    <item quantity="many">%d surlignages retirés</item>
+    <item quantity="other">%d surlignages retirés</item>
+  </plurals>
+  <string name="remove_highlight">Retirer le surlignage</string>
 
   <!-- m permissions stuff -->
   <string name="storage_permission_rationale">L\'application demande la permission de stocker ses données sur un support externe. Elle continuera de fonctionner sans cette permission, mais si vous effacez les données, ou désintallez l\'application, toutes les pages téléchargées, les audios, et les données seront supprimés. Accorder la permission à l\'application Coran ?</string>
@@ -299,6 +316,8 @@
   <string name="old_page_bookmarks_explanation">Enregistrées depuis vos favoris de pages. Chaque page correspond désormais à sa première aya.</string>
   <string name="tag_blank_tag_error">Le nom du tag ne peux pas être vide</string>
   <string name="tag_duplicate_tag_error">Le nom du tag existe déjà!</string>
+  <string name="tag_reserved_tag_error">Ce nom de tag est réservé</string>
+  <string name="tag_too_long_tag_error">Le nom du tag est trop long</string>
   <string name="audio_updated_title">Mise à jour des fichiers audio du Coran</string>
   <string name="audio_updated_text">Des fichiers audio du Coran ont été mis à jour. Nous avons supprimé la copie local de ces fichiers afin de télécharger la nouvelle version la prochaine fois que vous les écouterez.</string>
   <string name="notification_channel_download">Coran : Téléchargements</string>
@@ -319,5 +338,6 @@
   <string name="prefs_split_page_and_translation_title">Coran et traduction en mode dual</string>
   <string name="prefs_split_page_and_translation_summary">En mode double page avec traductions, la page du Coran et la traduction sont affichées.</string>
   <string name="about_quran_enc" translatable="false">Encyclopédie du Noble Coran (QuranEnc.com)</string>
+  <string name="tag_save_error">Impossible de renommer cette collection. Elle n\'est peut-être plus disponible.</string>
   <string name="search_key">Appuyez sur la touche de recherche pour rechercher une Aya</string>
 </resources>

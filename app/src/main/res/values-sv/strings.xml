@@ -293,7 +293,23 @@
   <string name="reading_bookmark_movable_education_title">Detta är ett flyttbart läsbokmärke</string>
   <string name="reading_bookmark_movable_education_body">Att spara ett läsbokmärke ersätter det gamla. För att spara flera ayahs, tryck länge på en ayah och lägg till den i en samling.</string>
   <string name="reading_bookmark_moved_from">Flyttat från %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Bokmärket ”%1$s” flyttat till %2$s</string>
+  <string name="reading_bookmark_placed_title">Bokmärket ”%1$s” placerat på %2$s</string>
+  <string name="reading_bookmark_cleared_title">Bokmärket ”%1$s” rensat</string>
+  <string name="reading_bookmark_was_at">Var på %1$s</string>
   <string name="reading_bookmark_dismiss_education">Avvisa</string>
+  <string name="highlights">Markeringar</string>
+  <string name="ayahs">Ayahs</string>
+  <string name="highlights_empty">Inga ayahs markerade med den här färgen än.</string>
+  <string name="collection_empty">Inga bokmärken i den här samlingen än.</string>
+  <string name="expand_collection">Fäll ut</string>
+  <string name="collapse_collection">Fäll ihop</string>
+  <string name="open_collection">Öppna</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">En markering borttagen</item>
+    <item quantity="other">%d markeringar borttagna</item>
+  </plurals>
+  <string name="remove_highlight">Ta bort markering</string>
 
   <string name="recent_pages">Senaste sidorna</string>
   <string name="old_page_bookmarks">Gamla sidbokmärken</string>
@@ -307,6 +323,8 @@
   <string name="tag_name">Namn</string>
   <string name="tag_blank_tag_error">Tagnamn kan inte vara tomma!</string>
   <string name="tag_duplicate_tag_error">Tagnamnet finns redan!</string>
+  <string name="tag_reserved_tag_error">Det här tagnamnet är reserverat!</string>
+  <string name="tag_too_long_tag_error">Tagnamnet är för långt!</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Inga bokmärken</string>
@@ -323,4 +341,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Nedladdningar av Koranen</string>
   <string name="notification_channel_audio">Uppläsning av Koranen</string>
+  <string name="tag_save_error">Det gick inte att byta namn på samlingen. Den kanske inte längre är tillgänglig.</string>
 </resources>

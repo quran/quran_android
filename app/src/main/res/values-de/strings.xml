@@ -375,7 +375,23 @@
   <string name="reading_bookmark_movable_education_title">Dies ist ein verschiebbares Lesezeichen</string>
   <string name="reading_bookmark_movable_education_body">Das Speichern eines Lesezeichens ersetzt das alte. Um mehrere Verse zu speichern, halte einen Vers gedrückt und füge ihn einer Sammlung hinzu.</string>
   <string name="reading_bookmark_moved_from">Verschoben von %1$s</string>
+  <string name="reading_bookmark_moved_to_title">%1$s nach %2$s verschoben</string>
+  <string name="reading_bookmark_placed_title">%1$s bei %2$s gesetzt</string>
+  <string name="reading_bookmark_cleared_title">%1$s entfernt</string>
+  <string name="reading_bookmark_was_at">War bei %1$s</string>
   <string name="reading_bookmark_dismiss_education">Schließen</string>
+  <string name="highlights">Hervorhebungen</string>
+  <string name="ayahs">Verse</string>
+  <string name="highlights_empty">Noch keine Verse in dieser Farbe hervorgehoben.</string>
+  <string name="collection_empty">Noch keine Lesezeichen in dieser Sammlung.</string>
+  <string name="expand_collection">Ausklappen</string>
+  <string name="collapse_collection">Einklappen</string>
+  <string name="open_collection">Öffnen</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Eine Hervorhebung entfernt</item>
+    <item quantity="other">%d Hervorhebungen entfernt</item>
+  </plurals>
+  <string name="remove_highlight">Hervorhebung entfernen</string>
   <string name="recent_pages">Neueste Seiten</string>
   <string name="old_page_bookmarks">Alte Seitenlesezeichen</string>
   <string name="old_page_bookmarks_card_title">Deine Seitenlesezeichen sind hier</string>
@@ -384,6 +400,8 @@
   <string name="old_page_bookmarks_explanation">Aus deinen Seitenlesezeichen übernommen. Jede Seite ist jetzt ihr erster Vers.</string>
   <string name="tag_blank_tag_error">Tag-Namen dürfen nicht leer sein!</string>
   <string name="tag_duplicate_tag_error">Der Tag-Name existiert bereits!</string>
+  <string name="tag_reserved_tag_error">Dieser Tag-Name ist reserviert!</string>
+  <string name="tag_too_long_tag_error">Der Tag-Name ist zu lang!</string>
   <string name="audio_updated_title">Quran Audio Dateien Update</string>
   <string name="audio_updated_text">Mehrere Quran-Audiodateien wurden aktualisiert. Quran für Android hat Ihre Kopie dieser Dateien entfernt, damit die neuesten Versionen heruntergeladen werden können, wenn Sie sie das nächste Mal abspielen zurück.</string>
   <string name="prefs_category_dual_screen">Voreinstellungen für zwei Seiten</string>
@@ -392,5 +410,6 @@
   <string name="notification_channel_download">Koran Downloads</string>
   <string name="notification_channel_audio">Koran-Rezitation</string>
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Ğuzʾ %3$s</string>
+  <string name="tag_save_error">Diese Sammlung konnte nicht umbenannt werden. Möglicherweise ist sie nicht mehr verfügbar.</string>
   <string name="search_key">Drücken Sie die Suchtaste zum Nachschlagen eines Verses</string>
 </resources>

@@ -304,7 +304,24 @@
   <string name="reading_bookmark_movable_education_title">Ovo je pomjerljiva čitalačka oznaka</string>
   <string name="reading_bookmark_movable_education_body">Spremanje čitalačke oznake zamjenjuje staru. Da sačuvate više ajeta, dugo pritisnite ajet i dodajte ga u kolekciju.</string>
   <string name="reading_bookmark_moved_from">Pomjereno sa %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Oznaka „%1$s“ pomjerena na: %2$s</string>
+  <string name="reading_bookmark_placed_title">Oznaka „%1$s“ postavljena na: %2$s</string>
+  <string name="reading_bookmark_cleared_title">Oznaka „%1$s“ uklonjena</string>
+  <string name="reading_bookmark_was_at">Bila na: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Odbaci</string>
+  <string name="highlights">Isticanja</string>
+  <string name="ayahs">Ajeti</string>
+  <string name="highlights_empty">Još nema ajeta istaknutih ovom bojom.</string>
+  <string name="collection_empty">Još nema bilješki u ovoj kolekciji.</string>
+  <string name="expand_collection">Proširi</string>
+  <string name="collapse_collection">Sažmi</string>
+  <string name="open_collection">Otvori</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Uklonjeno %d isticanje</item>
+    <item quantity="few">Uklonjena %d isticanja</item>
+    <item quantity="other">Uklonjeno %d isticanja</item>
+  </plurals>
+  <string name="remove_highlight">Ukloni isticanje</string>
 
   <string name="recent_pages">Nedavno otvarane stranice</string>
   <string name="old_page_bookmarks">Stare bilješke stranica</string>
@@ -318,6 +335,8 @@
   <string name="tag_name">Ime</string>
   <string name="tag_blank_tag_error">Imena za oznake ne mogu biti prazna!</string>
   <string name="tag_duplicate_tag_error">Ime za oznaku već postoji!</string>
+  <string name="tag_reserved_tag_error">Ovo ime oznake je rezervisano!</string>
+  <string name="tag_too_long_tag_error">Ime oznake je predugo!</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Bez zabiljeških</string>
@@ -343,5 +362,6 @@
   <string name="prefs_split_page_and_translation_title">Kur\'an i prijevod u dual modu</string>
   <string name="prefs_split_page_and_translation_summary">U dual page modu sa prevodima, Prikazana je stranica i prijevod kur\'ana</string>
   <string name="scoped_storage_message">Zbog Android promjena radi povećanja privatnosti korisnika, kopiranje datoteka izvan direktorija aplikacija može zaustaviti Quran za Android da pristupi svojim podacima u budućim verzijama Androida. Jeste li sigurni da biste voljeli koristiti ovu stazu?</string>
+  <string name="tag_save_error">Nije moguće preimenovati ovu kolekciju. Možda više nije dostupna.</string>
   <string name="search_key">Pritisnite tipku za pretragu da potražite ajet</string>
 </resources>

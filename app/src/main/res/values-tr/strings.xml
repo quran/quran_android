@@ -285,7 +285,23 @@
   <string name="reading_bookmark_movable_education_title">Bu, taşınabilir bir okuma işaretidir</string>
   <string name="reading_bookmark_movable_education_body">Okuma işaretini kaydetmek eskisinin yerini alır. Birden çok âyeti kaydetmek için bir âyete uzun basıp koleksiyona ekleyin.</string>
   <string name="reading_bookmark_moved_from">%1$s\'den taşındı</string>
+  <string name="reading_bookmark_moved_to_title">%1$s şuraya taşındı: %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s şuraya konuldu: %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s kaldırıldı</string>
+  <string name="reading_bookmark_was_at">Önceki yeri: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Kapat</string>
+  <string name="highlights">Vurgular</string>
+  <string name="ayahs">Âyetler</string>
+  <string name="highlights_empty">Henüz bu renkle vurgulanmış âyet yok.</string>
+  <string name="collection_empty">Bu koleksiyonda henüz işaret yok.</string>
+  <string name="expand_collection">Genişlet</string>
+  <string name="collapse_collection">Daralt</string>
+  <string name="open_collection">Aç</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Bir vurgu kaldırıldı</item>
+    <item quantity="other">%d vurgu kaldırıldı</item>
+  </plurals>
+  <string name="remove_highlight">Vurguyu kaldır</string>
 
   <string name="recent_pages">Son sayfalar</string>
   <string name="old_page_bookmarks">Eski sayfa işaretleri</string>
@@ -299,6 +315,8 @@
   <string name="tag_name">İsim</string>
   <string name="tag_blank_tag_error">Etiket adı boş bırakılamaz!</string>
   <string name="tag_duplicate_tag_error">Etiket adı zaten var!</string>
+  <string name="tag_reserved_tag_error">Bu, ayrılmış bir etiket adı!</string>
+  <string name="tag_too_long_tag_error">Etiket adı çok uzun!</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Sayfa işareti yok</string>
@@ -327,5 +345,6 @@
   <string name="prefs_category_dual_screen">Çift Sayfa Tercihleri</string>
   <string name="prefs_split_page_and_translation_summary">Çevirilerle çift sayfa modunda, Kuran sayfası ve çevirisi gösterilir</string>
   <string name="prefs_split_page_and_translation_title">Kur\'an\'dan bir sayfayı ve çeviriden başka bir sayfa görüntüleme</string>
+  <string name="tag_save_error">Bu koleksiyon yeniden adlandırılamadı. Artık mevcut olmayabilir.</string>
   <string name="search_key">"Kur'an'da arama yapmak için arama tuşuna bas"</string>
 </resources>

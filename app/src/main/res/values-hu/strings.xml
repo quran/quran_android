@@ -301,7 +301,23 @@
   <string name="reading_bookmark_movable_education_title">Ez egy mozgatható olvasási könyvjelző</string>
   <string name="reading_bookmark_movable_education_body">Az olvasási könyvjelző mentése felülírja a régit. Több ája mentéséhez tartsd lenyomva az áját, és add hozzá egy gyűjteményhez.</string>
   <string name="reading_bookmark_moved_from">Áthelyezve innen: %1$s</string>
+  <string name="reading_bookmark_moved_to_title">%1$s áthelyezve ide: %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s elhelyezve itt: %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s törölve</string>
+  <string name="reading_bookmark_was_at">Korábban itt volt: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Elvetés</string>
+  <string name="highlights">Kiemelések</string>
+  <string name="ayahs">Áják</string>
+  <string name="highlights_empty">Még nincs ezzel a színnel kiemelt ája.</string>
+  <string name="collection_empty">Még nincs könyvjelző ebben a gyűjteményben.</string>
+  <string name="expand_collection">Kibontás</string>
+  <string name="collapse_collection">Összecsukás</string>
+  <string name="open_collection">Megnyitás</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Egy kiemelés eltávolítva</item>
+    <item quantity="other">%d kiemelés eltávolítva</item>
+  </plurals>
+  <string name="remove_highlight">Kiemelés eltávolítása</string>
   <string name="recent_pages">Legutóbbi oldalak</string>
   <string name="old_page_bookmarks">Régi oldal-könyvjelzők</string>
   <string name="old_page_bookmarks_card_title">Itt vannak az oldal-könyvjelzőid</string>
@@ -310,6 +326,8 @@
   <string name="old_page_bookmarks_explanation">Az oldal-könyvjelzőidből mentve. Minden oldal mostantól az első ájája.</string>
   <string name="tag_blank_tag_error">A címkék neve nem lehet üres!</string>
   <string name="tag_duplicate_tag_error">A címke neve már létezik!</string>
+  <string name="tag_reserved_tag_error">Ez a címkenév fenntartott!</string>
+  <string name="tag_too_long_tag_error">A címke neve túl hosszú!</string>
   <string name="audio_updated_title">Korán hangfájlok frissítése</string>
   <string name="audio_updated_text">Számos Korán hangfájl frissítésre került. A Quran for Android eltávolította a fájlok másolatát, hogy a legközelebbi lejátszáskor a legújabb verziókat tölthesse le.</string>
   <string name="prefs_category_dual_screen">Kettős oldal beállításai</string>
@@ -317,5 +335,6 @@
   <string name="prefs_split_page_and_translation_summary">Kettős oldalas módban a fordításokkal, a Korán oldal és a fordítás jelenik meg.</string>
   <string name="notification_channel_download">Korán letöltések</string>
   <string name="notification_channel_audio">Korán szavalás</string>
+  <string name="tag_save_error">Nem sikerült átnevezni ezt a gyűjteményt. Lehet, hogy már nem érhető el.</string>
   <string name="search_key">Nyomja meg a keresés gombot egy vers kereséséhez</string>
 </resources>

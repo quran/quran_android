@@ -285,7 +285,23 @@
   <string name="reading_bookmark_movable_education_title">Bu, daşına bilən oxu əlfəcinidir</string>
   <string name="reading_bookmark_movable_education_body">Oxu əlfəcinini yadda saxlamaq köhnəsini əvəz edir. Bir neçə ayəni saxlamaq üçün ayəyə uzun basıb kolleksiyaya əlavə edin.</string>
   <string name="reading_bookmark_moved_from">%1$s-dən köçürüldü</string>
+  <string name="reading_bookmark_moved_to_title">%1$s bura köçürüldü: %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s bura qoyuldu: %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s təmizləndi</string>
+  <string name="reading_bookmark_was_at">Əvvəlki yeri: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Bağla</string>
+  <string name="highlights">Vurğulamalar</string>
+  <string name="ayahs">Ayələr</string>
+  <string name="highlights_empty">Hələ bu rənglə vurğulanmış ayə yoxdur.</string>
+  <string name="collection_empty">Hələ bu kolleksiyada əlfəcin yoxdur.</string>
+  <string name="expand_collection">Genişləndir</string>
+  <string name="collapse_collection">Yığ</string>
+  <string name="open_collection">Aç</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Bir vurğulama silindi</item>
+    <item quantity="other">%d vurğulama silindi</item>
+  </plurals>
+  <string name="remove_highlight">Vurğulamanı sil</string>
 
   <string name="recent_pages">Son sayfalar</string>
   <string name="old_page_bookmarks">Köhnə səhifə işarələri</string>
@@ -299,6 +315,8 @@
   <string name="tag_name">İsim</string>
   <string name="tag_blank_tag_error">Etiket adı boş bırakılamaz!</string>
   <string name="tag_duplicate_tag_error">Etiket adı zaten var!</string>
+  <string name="tag_reserved_tag_error">Bu etiket adı rezerv edilib!</string>
+  <string name="tag_too_long_tag_error">Etiket adı çox uzundur!</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Sayfa işareti yok</string>
@@ -327,4 +345,5 @@
   <string name="prefs_category_dual_screen">Çift Sayfa Tercihleri</string>
   <string name="prefs_split_page_and_translation_summary">Çevirilerle çift sayfa modunda, Kuran sayfası ve çevirisi gösterilir</string>
   <string name="prefs_split_page_and_translation_title">Kur\'an\'dan bir sayfayı ve çeviriden başka bir sayfa görüntüleme</string>
+  <string name="tag_save_error">Bu kolleksiyanın adını dəyişmək mümkün olmadı. O, artıq mövcud olmaya bilər.</string>
 </resources>
