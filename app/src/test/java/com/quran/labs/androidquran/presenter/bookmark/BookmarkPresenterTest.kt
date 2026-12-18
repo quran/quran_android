@@ -8,6 +8,7 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.dao.HighlightsDao
+import com.quran.data.dao.NotesDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.dao.RecentPagesDao
 import com.quran.data.model.SuraAyah
@@ -21,6 +22,8 @@ import com.quran.data.model.bookmark.RecentPage
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
+import com.quran.data.model.note.Note
+import com.quran.data.model.note.NoteRange
 import com.quran.data.source.DisplaySize
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.dao.bookmark.AyahMark
@@ -44,8 +47,10 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import io.reactivex.rxjava3.schedulers.TestScheduler
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -134,6 +139,62 @@ class BookmarkPresenterTest {
       fakeHighlightsDao.setHighlights(HIGHLIGHTS)
       highlights.emit(HIGHLIGHTS)
       assertThat(updates.receive().rows).contains(BookmarkRowData.HighlightedAyahItem(HIGHLIGHTS.first()))
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
+  fun `notes alone show above highlights in either grouping until the last note is removed`() = runTest {
+    quranSettings.bookmarksGroupedByTags = false
+    val notes = MutableSharedFlow<List<Note>>()
+    val presenter = makeBookmarkPresenter(notes = notes)
+    val ayah = SuraAyah(2, 255)
+    val note = Note("1", "First note", listOf(NoteRange(ayah, ayah)), Instant.fromEpochSeconds(100))
+    presenter.bind(view)
+    try {
+      assertThat(updates.receive().rows).isEmpty()
+      notes.emit(listOf(note))
+      assertThat(updates.receive().rows).containsExactly(
+        BookmarkRowData.NotesHeader(1),
+        BookmarkRowData.HighlightsHeader(isCollapsed = true)
+      ).inOrder()
+
+      presenter.toggleGroupByTags()
+      assertThat(updates.receive().rows.take(2)).containsExactly(
+        BookmarkRowData.NotesHeader(1),
+        BookmarkRowData.HighlightsHeader(isCollapsed = true)
+      ).inOrder()
+      notes.emit(listOf(note, note.copy(id = "2")))
+      assertThat(updates.receive().rows.first()).isEqualTo(BookmarkRowData.NotesHeader(2))
+
+      presenter.unbind(view)
+      testScheduler.runCurrent()
+      assertThat(notes.subscriptionCount.value).isEqualTo(0)
+      presenter.bind(view)
+      assertThat(updates.receive().rows.first()).isEqualTo(BookmarkRowData.NotesHeader(2))
+
+      presenter.toggleGroupByTags()
+      assertThat(updates.receive().rows.first()).isEqualTo(BookmarkRowData.NotesHeader(2))
+      notes.emit(emptyList())
+      assertThat(updates.receive().rows).isEmpty()
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
+  fun `a failed notes observer leaves bookmarks and later updates available`() = runTest {
+    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
+    val presenter = makeBookmarkPresenter(notes = flow { error("observer interrupted") })
+    presenter.bind(view)
+    try {
+      val rows = updates.receive().rows
+      assertThat(rows.first()).isEqualTo(BookmarkRowData.NotesHeader(null))
+      assertThat(rows.filterIsInstance<BookmarkRowData.BookmarkItem>()).hasSize(2)
+
+      fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
+      assertThat(updates.receive().rows).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
     } finally {
       presenter.unbind(view)
     }
@@ -634,17 +695,18 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `renders highlights after recent pages, with every color and its count`() {
+  fun `renders notes then highlights after recent pages, with every color and its count`() {
     fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
     fakeHighlightsDao.setHighlights(HIGHLIGHTS)
 
     val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
 
-    assertThat(result.rows.take(9)).containsExactly(
+    assertThat(result.rows.take(10)).containsExactly(
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
       BookmarkRowData.RecentPage(RECENT_PAGES[1]),
+      BookmarkRowData.NotesHeader(null),
       BookmarkRowData.HighlightsHeader(isCollapsed = false),
       BookmarkRowData.HighlightColorItem(HighlightColor.YELLOW, 0),
       BookmarkRowData.HighlightColorItem(HighlightColor.GREEN, 1),
@@ -739,8 +801,10 @@ class BookmarkPresenterTest {
 
     val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
 
-    assertThat(result.rows.first())
-      .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = true))
+    assertThat(result.rows.take(2)).containsExactly(
+      BookmarkRowData.NotesHeader(null),
+      BookmarkRowData.HighlightsHeader(isCollapsed = true)
+    ).inOrder()
     assertThat(result.rows.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
   }
 
@@ -753,7 +817,7 @@ class BookmarkPresenterTest {
     presenter.toggleHighlightsCollapsed()
     val result = getBookmarkResultByDateAndValidate(presenter)
 
-    assertThat(result.rows.first())
+    assertThat(result.rows[1])
       .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = false))
     assertThat(result.rows.filterIsInstance<BookmarkRowData.HighlightColorItem>()).hasSize(5)
   }
@@ -767,7 +831,7 @@ class BookmarkPresenterTest {
     presenter.toggleHighlightsCollapsed()
     val result = getBookmarkResultByDateAndValidate(presenter)
 
-    assertThat(result.rows.first())
+    assertThat(result.rows[1])
       .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = true))
     assertThat(result.rows.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
   }
@@ -876,13 +940,20 @@ class BookmarkPresenterTest {
     arabicDatabaseUtils: ArabicDatabaseUtils? = null,
     recentPagesDao: RecentPagesDao = fakeRecentPagesDao,
     readingBookmarksDao: ReadingBookmarksDao = fakeReadingBookmarksDao,
-    highlightsDao: HighlightsDao = fakeHighlightsDao
+    highlightsDao: HighlightsDao = fakeHighlightsDao,
+    notes: Flow<List<Note>> = emptyFlow()
   ): BookmarkPresenter {
     return BookmarkPresenter(
       fakeBookmarksDao,
       recentPagesDao,
       readingBookmarksDao,
       highlightsDao,
+      object : NotesDao {
+        override fun notesFlow() = notes
+        override suspend fun addNote(body: String, start: SuraAyah, end: SuraAyah) = error("Unexpected add")
+        override suspend fun updateNote(id: String, body: String) = error("Unexpected update")
+        override suspend fun deleteNote(id: String) = error("Unexpected delete")
+      },
       quranSettings,
       {
         arabicDatabaseUtils ?: throw IllegalStateException("ArabicDatabaseUtils not wired up in test")

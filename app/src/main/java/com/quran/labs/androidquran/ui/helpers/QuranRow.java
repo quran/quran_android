@@ -20,6 +20,7 @@ public class QuranRow {
   public static final int HIGHLIGHT_COLOR = 7;
   public static final int HIGHLIGHTED_AYAH = 8;
   public static final int HIGHLIGHTS_HEADER = 9;
+  public static final int NOTES_HEADER = 10;
 
   public int sura;
   public int ayah;
@@ -216,7 +217,11 @@ public class QuranRow {
   }
 
   public boolean isHeader() {
-    return rowType == HEADER || rowType == BOOKMARK_HEADER || rowType == HIGHLIGHTS_HEADER;
+    return rowType == HEADER || isBookmarkHeader() || isHighlightsHeader() || isNotesHeader();
+  }
+
+  public boolean isNotesHeader() {
+    return rowType == NOTES_HEADER;
   }
 
   public boolean isHighlightsHeader() {

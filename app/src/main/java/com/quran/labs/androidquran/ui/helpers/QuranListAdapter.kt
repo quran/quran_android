@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.util.set
 import androidx.core.util.size
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.quran.data.model.bookmark.Tag
 import com.quran.labs.androidquran.R
@@ -77,7 +78,7 @@ class QuranListAdapter(
   override fun getItemViewType(position: Int): Int {
     val element = elements[position]
     return when {
-      element.isBookmarkHeader || element.isHighlightsHeader -> VIEW_TYPE_COLLECTION_HEADER
+      element.isBookmarkHeader || element.isHighlightsHeader || element.isNotesHeader -> VIEW_TYPE_COLLECTION_HEADER
       element.isHeader -> VIEW_TYPE_HEADER
       element.isHighlightColor -> VIEW_TYPE_HIGHLIGHT_COLOR
       else -> VIEW_TYPE_ROW
@@ -266,12 +267,19 @@ class QuranListAdapter(
         if (item.isCollapsed) R.string.expand_collection else R.string.collapse_collection
       )
     } else {
-      holder.expandIcon.visibility = View.INVISIBLE
+      holder.expandIcon.visibility = View.GONE
     }
 
-    holder.openIcon.visibility = if (item.tagId == null) View.INVISIBLE else View.VISIBLE
+    val isNotes = item.isNotesHeader
+    holder.openIcon.visibility = if (item.tagId != null || isNotes) View.VISIBLE else View.INVISIBLE
+    holder.openIcon.isClickable = !isNotes
+    holder.openIcon.isFocusable = !isNotes
+    holder.openIcon.importantForAccessibility =
+      if (isNotes) View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    ViewCompat.setScreenReaderFocusable(holder.itemView, isNotes)
     holder.setChecked(isItemChecked(pos))
     holder.setEnabled(isEnabled(pos))
+    if (isNotes) holder.itemView.isLongClickable = false
   }
 
   private fun bindHighlightColor(holder: HighlightColorHolder, pos: Int) {
@@ -304,6 +312,7 @@ class QuranListAdapter(
         selected.isBookmark ||                // actual bookmarks
         selected.isReadingBookmark ||         // reading bookmarks
         selected.rowType == QuranRow.NONE ||  // the actual "current page"
+        selected.isNotesHeader ||
         selected.isHighlightsHeader ||        // the collapsible highlights header
         selected.isHighlightColor ||          // the five highlight colors
         selected.isHighlightedAyah ||         // a highlighted ayah inside a color's screen
