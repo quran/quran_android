@@ -2,6 +2,7 @@ package com.quran.mobile.feature.sync.presenter
 
 import com.quran.mobile.feature.sync.state.AccountSyncEvent
 import com.quran.mobile.feature.sync.state.AccountSyncState
+import com.quran.mobile.feature.sync.state.HeldItemRowState.Edit
 import com.quran.mobile.feature.sync.state.HeldItemRowState.Title
 import com.quran.mobile.feature.sync.state.HeldItemRowState.Waiting
 import com.quran.mobile.feature.sync.state.SignOutWarning
@@ -292,6 +293,25 @@ class AccountSyncPresenterTest {
     state = states.value as AccountSyncState.SignedIn
     assertEquals(0, state.blockingItemCount)
     assertTrue(state.heldRows.isEmpty())
+  }
+
+  @Test fun `a hold cleared while editing a note disappears on return`() = runTest {
+    val note = Note("short", listOf(NoteRange(2, 255, 2, 255)), time(100).toPlatform(), "note")
+    notes.value = listOf(note)
+    held.value = listOf(heldItem(SyncResourceType.NOTE, note.id).copy(reason = HeldReason.TOO_SHORT))
+    val states = presenter().launchIn(backgroundScope, observing)
+    runCurrent()
+    assertEquals(Edit.Note(note.id), (states.value as AccountSyncState.SignedIn).heldRows.single().edit)
+
+    observing.value = false
+    runCurrent()
+    held.value = emptyList()
+    observing.value = true
+    runCurrent()
+    val state = states.value as AccountSyncState.SignedIn
+    assertTrue(state.heldRows.isEmpty())
+    assertEquals(0, state.blockingItemCount)
+    assertEquals(0, syncCalls)
   }
 
   @Test fun `visibility gates all data streams and resuming uses their latest values`() = runTest {
