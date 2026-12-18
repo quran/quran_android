@@ -41,7 +41,7 @@ private fun AyahNotesSheetPreview() {
   }
 }
 
-private object PreviewQuranNaming : QuranNaming {
+internal object PreviewQuranNaming : QuranNaming {
   override fun getSuraName(context: Context, sura: Int, wantPrefix: Boolean): String {
     return if (context.resources.configuration.locales[0].language == "ar") "سورة البقرة" else "Surah Al-Baqarah"
   }
