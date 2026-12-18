@@ -298,6 +298,8 @@
   <string name="reading_bookmark_cleared_title">Bokmärket ”%1$s” rensat</string>
   <string name="reading_bookmark_was_at">Var på %1$s</string>
   <string name="reading_bookmark_dismiss_education">Avvisa</string>
+  <string name="reading_bookmark">Läsbokmärke</string>
+  <string name="reading_bookmarks">Läsbokmärken</string>
   <string name="highlights">Markeringar</string>
   <string name="ayahs">Ayahs</string>
   <string name="highlights_empty">Inga ayahs markerade med den här färgen än.</string>

@@ -261,6 +261,8 @@
   <string name="reading_bookmark_cleared_title">نشانک «%1$s» پاک شد</string>
   <string name="reading_bookmark_was_at">قبلاً در %1$s بود</string>
   <string name="reading_bookmark_dismiss_education">رد کردن</string>
+  <string name="reading_bookmark">نشانک مطالعه</string>
+  <string name="reading_bookmarks">نشانک‌های مطالعه</string>
   <string name="highlights">برجسته‌سازی‌ها</string>
   <string name="ayahs">آیات</string>
   <string name="highlights_empty">هنوز آیه‌ای با این رنگ برجسته نشده است.</string>

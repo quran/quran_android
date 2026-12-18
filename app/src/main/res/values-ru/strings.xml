@@ -348,6 +348,8 @@
   <string name="reading_bookmark_cleared_title">Закладка «%1$s» убрана</string>
   <string name="reading_bookmark_was_at">Прежнее место: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Закрыть</string>
+  <string name="reading_bookmark">Закладка чтения</string>
+  <string name="reading_bookmarks">Закладки чтения</string>
   <string name="highlights">Выделения</string>
   <string name="ayahs">Аяты</string>
   <string name="highlights_empty">Пока нет аятов, выделенных этим цветом.</string>

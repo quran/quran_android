@@ -306,6 +306,8 @@
   <string name="reading_bookmark_cleared_title">%1$s törölve</string>
   <string name="reading_bookmark_was_at">Korábban itt volt: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Elvetés</string>
+  <string name="reading_bookmark">Olvasójelző</string>
+  <string name="reading_bookmarks">Olvasójelzők</string>
   <string name="highlights">Kiemelések</string>
   <string name="ayahs">Áják</string>
   <string name="highlights_empty">Még nincs ezzel a színnel kiemelt ája.</string>

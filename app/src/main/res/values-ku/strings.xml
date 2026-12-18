@@ -283,6 +283,8 @@
   <string name="reading_bookmark_cleared_title">نیشانەی «%1$s» لابرا</string>
   <string name="reading_bookmark_was_at">پێشتر لە %1$s بوو</string>
   <string name="reading_bookmark_dismiss_education">داخستن</string>
+  <string name="reading_bookmark">نیشانەی خوێندنەوە</string>
+  <string name="reading_bookmarks">نیشانەکانی خوێندنەوە</string>
   <string name="highlights">هایلایتەکان</string>
   <string name="ayahs">ئایەتەکان</string>
   <string name="highlights_empty">هێشتا هیچ ئایەتێک بەم ڕەنگە هایلایت نەکراوە.</string>

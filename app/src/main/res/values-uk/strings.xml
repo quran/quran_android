@@ -301,6 +301,8 @@
   <string name="reading_bookmark_cleared_title">Закладку «%1$s» прибрано</string>
   <string name="reading_bookmark_was_at">Попереднє місце: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Закрити</string>
+  <string name="reading_bookmark">Закладка читання</string>
+  <string name="reading_bookmarks">Закладки читання</string>
   <string name="highlights">Виділення</string>
   <string name="ayahs">Аяти</string>
   <string name="highlights_empty">Поки немає аятів, виділених цим кольором.</string>

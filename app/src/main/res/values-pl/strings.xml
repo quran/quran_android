@@ -306,6 +306,8 @@
   <string name="reading_bookmark_cleared_title">Wyczyszczono „%1$s”</string>
   <string name="reading_bookmark_was_at">Poprzednio: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Odrzuć</string>
+  <string name="reading_bookmark">Zakładka czytania</string>
+  <string name="reading_bookmarks">Zakładki czytania</string>
   <string name="highlights">Podświetlenia</string>
   <string name="ayahs">Ajaty</string>
   <string name="highlights_empty">Nie masz jeszcze ajatów podświetlonych tym kolorem.</string>
