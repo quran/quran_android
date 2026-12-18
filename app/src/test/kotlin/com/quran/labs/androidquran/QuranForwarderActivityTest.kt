@@ -37,6 +37,14 @@ class QuranForwarderActivityTest {
   }
 
   @Test
+  fun `opening a page leaves a screen above the reader open`() {
+    val reader = finishSetup(forward("https://mobile.quran.app/2/255")!!)
+
+    assertThat(reader.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP).isEqualTo(0)
+    assertThat(reader.flags and Intent.FLAG_ACTIVITY_REORDER_TO_FRONT).isNotEqualTo(0)
+  }
+
+  @Test
   fun `plain launcher start can still retry bookmark migration`() {
     Robolectric.buildActivity(QuranDataActivity::class.java, launcherIntent()).use { controller ->
       assertThat(controller.create().get().isLauncherStart).isTrue()
