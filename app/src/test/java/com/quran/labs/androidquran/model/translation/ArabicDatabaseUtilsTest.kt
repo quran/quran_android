@@ -1,24 +1,28 @@
 package com.quran.labs.androidquran.model.translation
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.hardware.display.DisplayManager
 import android.view.Display
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
+import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.source.DisplaySize
 import com.quran.labs.androidquran.base.TestApplication
+import com.quran.labs.androidquran.data.QuranFileConstants
 import com.quran.labs.androidquran.database.DatabaseHandler
 import com.quran.labs.androidquran.fakes.FakePageProvider
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
-import org.junit.Before
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
@@ -26,9 +30,6 @@ class ArabicDatabaseUtilsTest {
 
   private val context = ApplicationProvider.getApplicationContext<Context>()
 
-  // QuranFileUtils constructed with real Robolectric context + FakePageProvider.
-  // Its methods are never invoked: getArabicDatabaseHandler() and getAyahTextForAyat()
-  // are both overridden in the anonymous subclass used by each test.
   private val quranFileUtils: QuranFileUtils by lazy {
     val fakePageProvider = FakePageProvider()
     val display = context.getSystemService(DisplayManager::class.java)
@@ -38,9 +39,34 @@ class ArabicDatabaseUtilsTest {
     QuranFileUtils(context, fakePageProvider, quranScreenInfo)
   }
 
-  @Before
-  fun setUp() {
-    // no-op: all state is isolated per test via getArabicDatabaseUtils()
+  @Test
+  fun `batch reads full verses beyond the SQLite argument limit without aliasing absent ayat`() = runTest {
+    val info = QuranInfo(MadaniDataSource())
+    val source = ArabicDatabaseUtils(context, info, quranFileUtils)
+    val directory = quranFileUtils.getQuranDatabaseDirectory().apply { mkdirs() }
+    val file = File(directory, QuranFileConstants.ARABIC_DATABASE)
+    val table = QuranFileConstants.ARABIC_SHARE_TABLE
+    val last = info.getSuraAyahFromAyahId(1200)
+    try {
+      SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
+        database.execSQL("CREATE TABLE $table (sura INTEGER, ayah INTEGER, text TEXT)")
+        database.execSQL("CREATE TABLE properties (property TEXT, value INTEGER)")
+        val insert = "INSERT INTO $table (rowid, sura, ayah, text) VALUES"
+        database.execSQL("$insert (8, 2, 1, 'first verse')")
+        database.execSQL("$insert (1200, ${last.sura}, ${last.ayah}, 'one two three four five')")
+      }
+      val requested = (1..1200).mapTo(mutableSetOf(), info::getSuraAyahFromAyahId)
+      requested += SuraAyah(1, 8)
+      requested += SuraAyah(115, 1)
+      val first = SuraAyah(2, 1)
+      assertThat(source.readAyahTexts(requested)).containsExactly(
+        first, source.readVerses(first, first).single().text,
+        last, "one two three four five"
+      )
+    } finally {
+      DatabaseHandler.clearDatabaseHandlerIfExists(file.name)
+      file.delete()
+    }
   }
 
   @Test

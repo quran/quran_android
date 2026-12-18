@@ -1,0 +1,167 @@
+package com.quran.mobile.feature.notes
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.ResolvedTextDirection
+import com.google.common.truth.Truth.assertThat
+import com.quran.data.model.SuraAyah
+import com.quran.data.model.note.Note
+import com.quran.data.model.note.NoteRange
+import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.mobile.feature.notes.presenter.NotesEvent
+import com.quran.mobile.feature.notes.presenter.NotesState
+import com.quran.mobile.feature.notes.sheet.PreviewQuranNaming
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "en")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class NotesScreenTest {
+  @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+  private val events = mutableListOf<NotesEvent>()
+  private val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
+  private val note = Note("example", "**Review** this", listOf(range), Clock.System.now() - 2.hours)
+  private val verse = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
+  private var notes by mutableStateOf<List<Note>?>(null)
+
+  @Test fun `the row merges its text for accessibility and the book is separately clickable`() {
+    show(listOf(note))
+    compose.onNodeWithText("Review this")
+      .assertHasClickAction()
+      .assertTextEquals("Surah Al-Baqarah, Ayahs 33–35", "Page 6, Juz' 1", verse, "Review this", "2 hours ago")
+    compose.onNodeWithText("Review this", useUnmergedTree = true).performTouchInput { click() }
+    compose.onNodeWithContentDescription("Go to ayah").assertHasClickAction().performClick()
+    compose.runOnIdle {
+      assertThat(events).containsExactly(NotesEvent.OpenNote(note.id), NotesEvent.OpenAyah(range.start)).inOrder()
+    }
+  }
+
+  @Test fun `a long bold paragraph is formatted and ellipsized after three lines`() {
+    show(listOf(note.copy(body = "**" + "Review this ".repeat(830) + "end**")))
+    val layout = layoutFor("Review this")
+    val text = layout.layoutInput.text
+    assertThat(text.length).isLessThan(1000)
+    assertThat(text.text).doesNotContain("*")
+    assertThat(text.spanStyles.any { it.item.fontWeight == FontWeight.Bold }).isTrue()
+    assertThat(layout.lineCount).isEqualTo(3)
+    assertThat(layout.isLineEllipsized(2)).isTrue()
+  }
+
+  @Test fun `a preview honors emphasis closed beyond the visible lines`() {
+    val body = "**first" + "\nnext".repeat(7) + "**"
+    show(listOf(note.copy(body = body)))
+    val text = layoutFor("first").layoutInput.text
+    assertThat(text.text).startsWith("first")
+    assertThat(text.spanStyles.any { it.start == 0 && it.item.fontWeight == FontWeight.Bold }).isTrue()
+  }
+
+  @Test fun `a preview keeps text after collapsed blank lines`() {
+    show(listOf(note.copy(body = "First" + "\n".repeat(7) + "After")))
+    val layout = layoutFor("First")
+    assertThat(layout.layoutInput.text.text.substring(layout.getLineStart(2))).isEqualTo("After")
+  }
+
+  @Test fun `a preview keeps only one block of overflow when a single line contains many breaks`() {
+    val body = "First<br>Second<br>Third<br>Fourth" + "<br>".repeat(2400) + "Last"
+    show(listOf(note.copy(body = body)))
+    val layout = layoutFor("First")
+    assertThat(layout.lineCount).isEqualTo(3)
+    assertThat(layout.layoutInput.text.text).endsWith("Fourth")
+  }
+
+  @Test fun `a long preview keeps literal asterisks and an unclosed bold marker`() {
+    val body = "2*3 and **unfinished " + "again ".repeat(1000)
+    show(listOf(note.copy(body = "**First**\n$body")))
+    val layout = layoutFor("unfinished")
+    val second = layout.layoutInput.text.text.substring(layout.getLineStart(1))
+    assertThat(second).isEqualTo(body.take(512) + "…")
+  }
+
+  @Test fun `nested Arabic items use decimal numbers and stay right to left`() {
+    show(listOf(note.copy(body = "1. الأول\n   1. مثال\n   1. آخر")))
+    val layout = layoutFor("مثال")
+    val text = layout.layoutInput.text.text
+    assertThat(text.substring(layout.getLineStart(1), layout.getLineEnd(1)).trimEnd()).isEqualTo("1. مثال")
+    assertThat(text.substring(layout.getLineStart(2))).isEqualTo("2. آخر")
+    assertThat(layout.getParagraphDirection(layout.getLineStart(1))).isEqualTo(ResolvedTextDirection.Rtl)
+  }
+
+  @Test fun `a Markdown list also stops at three lines`() {
+    val body = "- **Read**\n- Listen\n- Repeat\n" + "- Review\n".repeat(1000)
+    show(listOf(note.copy(body = body)))
+    val layout = layoutFor("Read")
+    assertThat(layout.lineCount).isEqualTo(3)
+    val text = layout.layoutInput.text.text
+    assertThat(text.length).isLessThan(100)
+    assertThat(text.substring(layout.getLineStart(0), layout.getLineEnd(0)).trimEnd()).isEqualTo("• Read")
+    assertThat(text.substring(layout.getLineStart(2))).startsWith("• Repeat")
+  }
+
+  @Test fun `empty state waits for the load and replaces the last note`() {
+    show(null)
+    val title = compose.onNodeWithText("No notes yet")
+    val hint = compose.onNodeWithText("Press and hold an ayah while reading, then tap Add note.")
+    title.assertDoesNotExist()
+    hint.assertDoesNotExist()
+    compose.runOnIdle { notes = listOf(note) }
+    compose.onNodeWithText("Review this").assertIsDisplayed()
+    title.assertDoesNotExist()
+    compose.runOnIdle { notes = emptyList() }
+    compose.onNodeWithText("Review this").assertDoesNotExist()
+    title.assertIsDisplayed()
+    hint.assertIsDisplayed()
+  }
+
+  @Test
+  @Config(qualifiers = "ar-rEG-w640dp-h320dp-land", fontScale = 2f)
+  fun `large text in landscape keeps both actions and follows each paragraph direction`() {
+    show(listOf(note.copy(body = "Review\nمراجعة")))
+    compose.onNodeWithContentDescription("Go to ayah").assertIsDisplayed().performClick()
+    compose.onNodeWithText("Review", substring = true, useUnmergedTree = true).performScrollTo()
+    val body = layoutFor("Review")
+    assertThat(body.getLineLeft(0)).isEqualTo(0f)
+    assertThat(body.getLineLeft(1)).isGreaterThan(0f)
+    val arabic = layoutFor(verse)
+    assertThat(arabic.lineCount).isEqualTo(1)
+    assertThat(arabic.getParagraphDirection(0)).isEqualTo(ResolvedTextDirection.Rtl)
+  }
+
+  private fun layoutFor(text: String): TextLayoutResult {
+    val results = mutableListOf<TextLayoutResult>()
+    compose.onNodeWithText(text, substring = true, useUnmergedTree = true)
+      .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { getLayout -> check(getLayout(results)) }
+    return results.single()
+  }
+
+  private fun show(initial: List<Note>?) {
+    notes = initial
+    compose.setContent {
+      QuranTheme {
+        NotesScreen(NotesState(notes, mapOf(range.start to verse), events::add), PreviewQuranNaming)
+      }
+    }
+  }
+}

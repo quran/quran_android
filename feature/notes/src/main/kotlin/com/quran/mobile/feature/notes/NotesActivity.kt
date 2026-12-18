@@ -1,0 +1,68 @@
+package com.quran.mobile.feature.notes
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import app.cash.molecule.RecompositionMode
+import app.cash.molecule.launchMolecule
+import com.quran.data.dao.NotesDao
+import com.quran.data.di.AppScope
+import com.quran.data.model.SuraAyah
+import com.quran.data.source.ArabicShareTextSource
+import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.mobile.di.QuranApplicationComponentProvider
+import com.quran.mobile.feature.notes.presenter.NotesPresenter
+import com.quran.page.common.data.QuranNaming
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Inject
+
+@ContributesTo(AppScope::class)
+interface NotesComponent {
+  fun inject(activity: NotesActivity)
+}
+
+fun interface NotesNavigator {
+  /** Open the reader above [activity] in the last reading mode, highlighting [ayah]. */
+  fun openAyah(activity: Activity, ayah: SuraAyah)
+}
+
+class NotesActivity : AppCompatActivity() {
+  @Inject lateinit var notesDao: NotesDao
+  @Inject lateinit var arabicSource: ArabicShareTextSource
+  @Inject lateinit var quranNaming: QuranNaming
+  @Inject lateinit var navigator: NotesNavigator
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    val provider = application as QuranApplicationComponentProvider
+    (provider.provideQuranApplicationComponent() as NotesComponent).inject(this)
+    val presenter = NotesPresenter(
+      notesDao,
+      arabicSource,
+      onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
+      onOpenAyah = { navigator.openAyah(this, it) },
+      onBack = ::finish
+    )
+    enableEdgeToEdge()
+    setContent {
+      QuranTheme {
+        val scope = rememberCoroutineScope()
+        val states = remember { scope.launchMolecule(RecompositionMode.ContextClock) { presenter.present() } }
+        val state by states.collectAsState()
+        NotesScreen(state, quranNaming)
+      }
+    }
+  }
+
+  companion object {
+    fun intent(context: Context): Intent = Intent(context, NotesActivity::class.java)
+  }
+}
