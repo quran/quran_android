@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Notes</string>
+  <string name="notes_selected">%1$d selected</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d note deleted</item>
+    <item quantity="other">%1$d notes deleted</item>
+  </plurals>
+  <string name="notes_undo">Undo</string>
   <string name="notes_go_to_ayah">Go to ayah</string>
   <string name="notes_empty_title">No notes yet</string>
   <string name="notes_empty_hint">Press and hold an ayah while reading, then tap Add note.</string>

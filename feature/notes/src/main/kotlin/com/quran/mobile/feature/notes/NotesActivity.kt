@@ -11,15 +11,20 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.retain.retain
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.launchMolecule
 import com.quran.data.dao.NotesDao
+import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.AppScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.source.ArabicShareTextSource
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.di.QuranApplicationComponentProvider
+import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesPresenter
+import com.quran.mobile.feature.notes.presenter.NotesSession
 import com.quran.page.common.data.QuranNaming
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
@@ -39,24 +44,31 @@ class NotesActivity : AppCompatActivity() {
   @Inject lateinit var arabicSource: ArabicShareTextSource
   @Inject lateinit var quranNaming: QuranNaming
   @Inject lateinit var navigator: NotesNavigator
+  @Inject lateinit var appScope: AppCoroutineScope
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     val provider = application as QuranApplicationComponentProvider
     (provider.provideQuranApplicationComponent() as NotesComponent).inject(this)
-    val presenter = NotesPresenter(
-      notesDao,
-      arabicSource,
-      onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
-      onOpenAyah = { navigator.openAyah(this, it) },
-      onBack = ::finish
-    )
     enableEdgeToEdge()
     setContent {
       QuranTheme {
+        val session = retain { NotesSession(notesDao, appScope) }
+        val presenter = remember {
+          NotesPresenter(
+            session,
+            arabicSource,
+            onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
+            onOpenAyah = { navigator.openAyah(this, it) },
+            onBack = ::finish
+          )
+        }
         val scope = rememberCoroutineScope()
         val states = remember { scope.launchMolecule(RecompositionMode.ContextClock) { presenter.present() } }
         val state by states.collectAsState()
+        LifecycleStartEffect(Unit) {
+          onStopOrDispose { state.eventSink(NotesEvent.Stop) }
+        }
         NotesScreen(state, quranNaming)
       }
     }
