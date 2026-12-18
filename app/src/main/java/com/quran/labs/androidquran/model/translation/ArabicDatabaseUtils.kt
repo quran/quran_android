@@ -8,6 +8,7 @@ import com.quran.data.di.AppScope
 import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.source.ArabicShareTextSource
 import com.quran.labs.androidquran.data.QuranDataProvider
 import com.quran.labs.androidquran.data.QuranFileConstants
 import com.quran.labs.androidquran.database.DatabaseHandler
@@ -15,7 +16,6 @@ import com.quran.labs.androidquran.database.DatabaseHandler.Companion.getDatabas
 import com.quran.labs.androidquran.database.DatabaseUtils.closeCursor
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.mobile.di.qualifier.ApplicationContext
-import com.quran.mobile.feature.share.ArabicShareTextSource
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

@@ -1,4 +1,4 @@
-package com.quran.mobile.feature.share
+package com.quran.data.source
 
 import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
