@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">يىغقۇ ئىسمى</string>
   <string name="ayahbookmark_cancel">ۋاز كەچ</string>
   <string name="ayahbookmark_create">قۇر</string>
+  <string name="ayahbookmark_collection_name_error">بۇ يىغقۇچ نامىنى ئىشلەتكىلى بولمايدۇ.</string>
+  <string name="ayahbookmark_collection_name_duplicate">ئاللىبۇرۇن «%1$s» ناملىق يىغقۇچ بار.</string>
+  <string name="ayahbookmark_collection_name_reserved">بۇ نام ساقلاپ قويۇلغان: «%1$s».</string>
+  <string name="ayahbookmark_collection_name_empty">يىغقۇچ نامى بوش بولسا بولمايدۇ.</string>
+  <string name="ayahbookmark_collection_name_too_long">يىغقۇچ نامى بەك ئۇزۇن.</string>
+  <string name="readingbookmark_title">ئوقۇش خەتكۈچلىرى</string>
+  <string name="readingbookmark_subtitle">ھەر بىر خەتكۈچ بىر ئورۇننى بەلگىلەيدۇ، ئوقۇغانسېرى ئۇنى يۆتكەڭ</string>
+  <string name="readingbookmark_placing_on">قويۇلىدىغان ئورۇن: %1$s</string>
+  <string name="readingbookmark_at_location">ئورنى: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · %2$d-بەت</string>
+  <string name="readingbookmark_not_placed">تېخى قويۇلمىدى</string>
+  <string name="readingbookmark_on_this_page">بۇ بەتتە</string>
+  <string name="readingbookmark_on_this_ayah">بۇ ئايەتتە</string>
+  <string name="readingbookmark_move_here">بۇ يەرگە يۆتكەش</string>
+  <string name="readingbookmark_set_here">بۇ يەرگە قويۇش</string>
+  <string name="readingbookmark_clear">تازىلاش</string>
+  <string name="readingbookmark_back">قايتىش</string>
+  <string name="readingbookmark_edit">تەھرىرلەش</string>
+  <string name="readingbookmark_done_editing">تامام</string>
+  <string name="readingbookmark_editing_subtitle">ھەر بىر خەتكۈچكە تونۇيالايدىغان نام بېرىڭ</string>
 </resources>

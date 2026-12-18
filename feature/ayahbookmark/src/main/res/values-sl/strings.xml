@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Ime zbirke</string>
   <string name="ayahbookmark_cancel">Prekliči</string>
   <string name="ayahbookmark_create">Ustvari</string>
+  <string name="ayahbookmark_collection_name_error">To ime zbirke ni na voljo.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Zbirka z imenom »%1$s« že obstaja.</string>
+  <string name="ayahbookmark_collection_name_reserved">»%1$s« je rezervirano ime.</string>
+  <string name="ayahbookmark_collection_name_empty">Ime zbirke ne sme biti prazno.</string>
+  <string name="ayahbookmark_collection_name_too_long">Ime zbirke je predolgo.</string>
+  <string name="readingbookmark_title">Bralni zaznamki</string>
+  <string name="readingbookmark_subtitle">Vsak zaznamek označuje eno mesto – med branjem ga premikajte</string>
+  <string name="readingbookmark_placing_on">Postavitev na: %1$s</string>
+  <string name="readingbookmark_at_location">Mesto: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Stran %2$d</string>
+  <string name="readingbookmark_not_placed">Še ni nastavljen</string>
+  <string name="readingbookmark_on_this_page">Na tej strani</string>
+  <string name="readingbookmark_on_this_ayah">Pri tem ajetu</string>
+  <string name="readingbookmark_move_here">Premakni sem</string>
+  <string name="readingbookmark_set_here">Nastavi sem</string>
+  <string name="readingbookmark_clear">Odstrani</string>
+  <string name="readingbookmark_back">Nazaj</string>
+  <string name="readingbookmark_edit">Uredi</string>
+  <string name="readingbookmark_done_editing">Končano</string>
+  <string name="readingbookmark_editing_subtitle">Vsakemu zaznamku dajte ime, ki ga boste prepoznali</string>
 </resources>

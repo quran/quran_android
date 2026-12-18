@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">مجموعے کا نام</string>
   <string name="ayahbookmark_cancel">منسوخ کریں</string>
   <string name="ayahbookmark_create">بنائیں</string>
+  <string name="ayahbookmark_collection_name_error">مجموعے کا یہ نام دستیاب نہیں ہے۔</string>
+  <string name="ayahbookmark_collection_name_duplicate">پہلے سے “%1$s” نام کا ایک مجموعہ موجود ہے۔</string>
+  <string name="ayahbookmark_collection_name_reserved">نام “%1$s” مخصوص ہے۔</string>
+  <string name="ayahbookmark_collection_name_empty">مجموعے کا نام خالی نہیں ہو سکتا۔</string>
+  <string name="ayahbookmark_collection_name_too_long">مجموعے کا نام بہت لمبا ہے۔</string>
+  <string name="readingbookmark_title">پڑھنے کے بُک مارکس</string>
+  <string name="readingbookmark_subtitle">ہر بُک مارک ایک جگہ کی نشاندہی کرتا ہے، پڑھتے ہوئے اسے آگے بڑھاتے رہیں</string>
+  <string name="readingbookmark_placing_on">یہاں لگایا جائے گا: %1$s</string>
+  <string name="readingbookmark_at_location">مقام: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · صفحہ %2$d</string>
+  <string name="readingbookmark_not_placed">ابھی تک نہیں لگایا گیا</string>
+  <string name="readingbookmark_on_this_page">اس صفحے پر</string>
+  <string name="readingbookmark_on_this_ayah">اس آیت پر</string>
+  <string name="readingbookmark_move_here">یہاں منتقل کریں</string>
+  <string name="readingbookmark_set_here">یہاں لگائیں</string>
+  <string name="readingbookmark_clear">ہٹائیں</string>
+  <string name="readingbookmark_back">واپس</string>
+  <string name="readingbookmark_edit">ترمیم کریں</string>
+  <string name="readingbookmark_done_editing">ہو گیا</string>
+  <string name="readingbookmark_editing_subtitle">ہر بُک مارک کو ایسا نام دیں جسے آپ پہچان سکیں</string>
 </resources>

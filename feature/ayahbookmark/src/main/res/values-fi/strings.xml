@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Kokoelman nimi</string>
   <string name="ayahbookmark_cancel">Peruuta</string>
   <string name="ayahbookmark_create">Luo</string>
+  <string name="ayahbookmark_collection_name_error">Tämä kokoelman nimi ei ole käytettävissä.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Kokoelma nimeltä ”%1$s” on jo olemassa.</string>
+  <string name="ayahbookmark_collection_name_reserved">”%1$s” on varattu nimi.</string>
+  <string name="ayahbookmark_collection_name_empty">Kokoelman nimi ei voi olla tyhjä.</string>
+  <string name="ayahbookmark_collection_name_too_long">Kokoelman nimi on liian pitkä.</string>
+  <string name="readingbookmark_title">Lukumerkit</string>
+  <string name="readingbookmark_subtitle">Jokainen merkki osoittaa yhden paikan – siirrä sitä lukiessasi</string>
+  <string name="readingbookmark_placing_on">Asetetaan kohtaan %1$s</string>
+  <string name="readingbookmark_at_location">kohdassa %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Sivu %2$d</string>
+  <string name="readingbookmark_not_placed">Ei vielä asetettu</string>
+  <string name="readingbookmark_on_this_page">Tällä sivulla</string>
+  <string name="readingbookmark_on_this_ayah">Tässä jakeessa</string>
+  <string name="readingbookmark_move_here">Siirrä tähän</string>
+  <string name="readingbookmark_set_here">Aseta tähän</string>
+  <string name="readingbookmark_clear">Poista</string>
+  <string name="readingbookmark_back">Takaisin</string>
+  <string name="readingbookmark_edit">Muokkaa</string>
+  <string name="readingbookmark_done_editing">Valmis</string>
+  <string name="readingbookmark_editing_subtitle">Anna jokaiselle merkille nimi, jonka tunnistat</string>
 </resources>

@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">د ټولګې نوم</string>
   <string name="ayahbookmark_cancel">لغوه کول</string>
   <string name="ayahbookmark_create">جوړول</string>
+  <string name="ayahbookmark_collection_name_error">د ټولګې دا نوم نه شي کارېدای.</string>
+  <string name="ayahbookmark_collection_name_duplicate">د “%1$s” په نوم ټولګه لا دمخه شته.</string>
+  <string name="ayahbookmark_collection_name_reserved">نوم “%1$s” ځانګړی شوی دی.</string>
+  <string name="ayahbookmark_collection_name_empty">د ټولګې نوم خالي نه شي کېدای.</string>
+  <string name="ayahbookmark_collection_name_too_long">د ټولګې نوم ډېر اوږد دی.</string>
+  <string name="readingbookmark_title">د لوستلو نښې</string>
+  <string name="readingbookmark_subtitle">هره نښه یو ځای په ګوته کوي، د لوستلو پر مهال یې ولېږدوئ</string>
+  <string name="readingbookmark_placing_on">نوی ځای: %1$s</string>
+  <string name="readingbookmark_at_location">ځای: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · مخ %2$d</string>
+  <string name="readingbookmark_not_placed">لا نه ده اېښودل شوې</string>
+  <string name="readingbookmark_on_this_page">په دې مخ کې</string>
+  <string name="readingbookmark_on_this_ayah">په دې آیت</string>
+  <string name="readingbookmark_move_here">دلته ولېږدوئ</string>
+  <string name="readingbookmark_set_here">دلته یې کېږدئ</string>
+  <string name="readingbookmark_clear">پاکول</string>
+  <string name="readingbookmark_back">شاته</string>
+  <string name="readingbookmark_edit">سمول</string>
+  <string name="readingbookmark_done_editing">بشپړ شو</string>
+  <string name="readingbookmark_editing_subtitle">هرې نښې ته داسې نوم ورکړئ چې ویې پېژنئ</string>
 </resources>

@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Nama koleksi</string>
   <string name="ayahbookmark_cancel">Batal</string>
   <string name="ayahbookmark_create">Cipta</string>
+  <string name="ayahbookmark_collection_name_error">Nama koleksi itu tidak tersedia.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Koleksi bernama “%1$s” sudah wujud.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” ialah nama terpelihara.</string>
+  <string name="ayahbookmark_collection_name_empty">Nama koleksi tidak boleh kosong.</string>
+  <string name="ayahbookmark_collection_name_too_long">Nama koleksi terlalu panjang.</string>
+  <string name="readingbookmark_title">Penanda bacaan</string>
+  <string name="readingbookmark_subtitle">Setiap penanda menandakan satu tempat – alihkannya semasa anda membaca</string>
+  <string name="readingbookmark_placing_on">Meletakkan pada %1$s</string>
+  <string name="readingbookmark_at_location">pada %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Halaman %2$d</string>
+  <string name="readingbookmark_not_placed">Belum diletakkan</string>
+  <string name="readingbookmark_on_this_page">Pada halaman ini</string>
+  <string name="readingbookmark_on_this_ayah">Pada ayat ini</string>
+  <string name="readingbookmark_move_here">Alih ke sini</string>
+  <string name="readingbookmark_set_here">Letak di sini</string>
+  <string name="readingbookmark_clear">Kosongkan</string>
+  <string name="readingbookmark_back">Kembali</string>
+  <string name="readingbookmark_edit">Edit</string>
+  <string name="readingbookmark_done_editing">Selesai</string>
+  <string name="readingbookmark_editing_subtitle">Beri setiap penanda nama yang mudah anda kenali</string>
 </resources>

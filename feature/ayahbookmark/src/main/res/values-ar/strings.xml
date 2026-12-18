@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">اسم المجموعة</string>
   <string name="ayahbookmark_cancel">إلغاء</string>
   <string name="ayahbookmark_create">إنشاء</string>
+  <string name="ayahbookmark_collection_name_error">اسم المجموعة هذا غير متاح.</string>
+  <string name="ayahbookmark_collection_name_duplicate">توجد مجموعة باسم «%1$s» بالفعل.</string>
+  <string name="ayahbookmark_collection_name_reserved">الاسم «%1$s» محجوز.</string>
+  <string name="ayahbookmark_collection_name_empty">لا يمكن أن يكون اسم المجموعة فارغًا.</string>
+  <string name="ayahbookmark_collection_name_too_long">اسم المجموعة طويل جدًا.</string>
+  <string name="readingbookmark_title">علامات موضع القراءة</string>
+  <string name="readingbookmark_subtitle">كل علامة تحدد موضعًا واحدًا، فانقلها كلما تقدمت في القراءة</string>
+  <string name="readingbookmark_placing_on">ضع العلامة عند %1$s</string>
+  <string name="readingbookmark_at_location">عند %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · صفحة %2$d</string>
+  <string name="readingbookmark_not_placed">لم توضع بعد</string>
+  <string name="readingbookmark_on_this_page">في هذه الصفحة</string>
+  <string name="readingbookmark_on_this_ayah">على هذه الآية</string>
+  <string name="readingbookmark_move_here">انقل إلى هنا</string>
+  <string name="readingbookmark_set_here">ضع هنا</string>
+  <string name="readingbookmark_clear">إزالة</string>
+  <string name="readingbookmark_back">رجوع</string>
+  <string name="readingbookmark_edit">تعديل</string>
+  <string name="readingbookmark_done_editing">تم</string>
+  <string name="readingbookmark_editing_subtitle">أعطِ كل علامة اسمًا يسهل عليك تذكره</string>
 </resources>

@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">نام مجموعه</string>
   <string name="ayahbookmark_cancel">لغو</string>
   <string name="ayahbookmark_create">ایجاد</string>
+  <string name="ayahbookmark_collection_name_error">این نام مجموعه در دسترس نیست.</string>
+  <string name="ayahbookmark_collection_name_duplicate">مجموعه‌ای با نام «%1$s» از قبل وجود دارد.</string>
+  <string name="ayahbookmark_collection_name_reserved">نام «%1$s» رزرو شده است.</string>
+  <string name="ayahbookmark_collection_name_empty">نام مجموعه نمی‌تواند خالی باشد.</string>
+  <string name="ayahbookmark_collection_name_too_long">نام مجموعه خیلی طولانی است.</string>
+  <string name="readingbookmark_title">نشانک‌های مطالعه</string>
+  <string name="readingbookmark_subtitle">هر نشانک یک جا را مشخص می‌کند؛ هنگام خواندن آن را جابه‌جا کنید</string>
+  <string name="readingbookmark_placing_on">قرار دادن در %1$s</string>
+  <string name="readingbookmark_at_location">در %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · صفحه %2$d</string>
+  <string name="readingbookmark_not_placed">هنوز قرار داده نشده</string>
+  <string name="readingbookmark_on_this_page">در این صفحه</string>
+  <string name="readingbookmark_on_this_ayah">روی این آیه</string>
+  <string name="readingbookmark_move_here">انتقال به اینجا</string>
+  <string name="readingbookmark_set_here">قرار دادن در اینجا</string>
+  <string name="readingbookmark_clear">پاک کردن</string>
+  <string name="readingbookmark_back">بازگشت</string>
+  <string name="readingbookmark_edit">ویرایش</string>
+  <string name="readingbookmark_done_editing">پایان</string>
+  <string name="readingbookmark_editing_subtitle">برای هر نشانک نامی بگذارید که آن را بشناسید</string>
 </resources>

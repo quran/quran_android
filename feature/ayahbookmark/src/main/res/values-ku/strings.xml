@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">ناوی کۆکراوە</string>
   <string name="ayahbookmark_cancel">هەڵوەشاندنەوە</string>
   <string name="ayahbookmark_create">دروستکردن</string>
+  <string name="ayahbookmark_collection_name_error">ئەم ناوە بۆ کۆکراوە بەردەست نییە.</string>
+  <string name="ayahbookmark_collection_name_duplicate">کۆکراوەیەک بە ناوی «%1$s» پێشتر هەیە.</string>
+  <string name="ayahbookmark_collection_name_reserved">ناوی «%1$s» تەرخانکراوە.</string>
+  <string name="ayahbookmark_collection_name_empty">ناوی کۆکراوە ناتوانێت بەتاڵ بێت.</string>
+  <string name="ayahbookmark_collection_name_too_long">ناوی کۆکراوە زۆر درێژە.</string>
+  <string name="readingbookmark_title">نیشانەکانی خوێندنەوە</string>
+  <string name="readingbookmark_subtitle">هەر نیشانەیەک شوێنێک دیاری دەکات، لەگەڵ خوێندنەوەدا بیگوازەرەوە</string>
+  <string name="readingbookmark_placing_on">دانان لە %1$s</string>
+  <string name="readingbookmark_at_location">لە %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · پەڕەی %2$d</string>
+  <string name="readingbookmark_not_placed">هێشتا دانەنراوە</string>
+  <string name="readingbookmark_on_this_page">لەم پەڕەیەدا</string>
+  <string name="readingbookmark_on_this_ayah">لەسەر ئەم ئایەتە</string>
+  <string name="readingbookmark_move_here">بیگوازەرەوە بۆ ئێرە</string>
+  <string name="readingbookmark_set_here">لێرە دایبنێ</string>
+  <string name="readingbookmark_clear">لابردن</string>
+  <string name="readingbookmark_back">گەڕانەوە</string>
+  <string name="readingbookmark_edit">دەستکاری</string>
+  <string name="readingbookmark_done_editing">تەواو</string>
+  <string name="readingbookmark_editing_subtitle">ناوێک بدە بە هەر نیشانەیەک کە بیناسیتەوە</string>
 </resources>

@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Όνομα συλλογής</string>
   <string name="ayahbookmark_cancel">Ακύρωση</string>
   <string name="ayahbookmark_create">Δημιουργία</string>
+  <string name="ayahbookmark_collection_name_error">Αυτό το όνομα συλλογής δεν είναι διαθέσιμο.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Υπάρχει ήδη συλλογή με το όνομα «%1$s».</string>
+  <string name="ayahbookmark_collection_name_reserved">Το «%1$s» είναι δεσμευμένο όνομα.</string>
+  <string name="ayahbookmark_collection_name_empty">Το όνομα της συλλογής δεν μπορεί να είναι κενό.</string>
+  <string name="ayahbookmark_collection_name_too_long">Το όνομα της συλλογής είναι πολύ μεγάλο.</string>
+  <string name="readingbookmark_title">Σελιδοδείκτες ανάγνωσης</string>
+  <string name="readingbookmark_subtitle">Κάθε σελιδοδείκτης σημειώνει ένα σημείο — μετακινήστε τον καθώς διαβάζετε</string>
+  <string name="readingbookmark_placing_on">Τοποθέτηση: %1$s</string>
+  <string name="readingbookmark_at_location">Θέση: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Σελίδα %2$d</string>
+  <string name="readingbookmark_not_placed">Δεν έχει οριστεί ακόμη</string>
+  <string name="readingbookmark_on_this_page">Σε αυτή τη σελίδα</string>
+  <string name="readingbookmark_on_this_ayah">Σε αυτό το εδάφιο</string>
+  <string name="readingbookmark_move_here">Μετακίνηση εδώ</string>
+  <string name="readingbookmark_set_here">Ορισμός εδώ</string>
+  <string name="readingbookmark_clear">Κατάργηση</string>
+  <string name="readingbookmark_back">Πίσω</string>
+  <string name="readingbookmark_edit">Επεξεργασία</string>
+  <string name="readingbookmark_done_editing">Τέλος</string>
+  <string name="readingbookmark_editing_subtitle">Δώστε σε κάθε σελιδοδείκτη ένα όνομα που θα αναγνωρίζετε</string>
 </resources>

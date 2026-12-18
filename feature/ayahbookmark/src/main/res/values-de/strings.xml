@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Name der Sammlung</string>
   <string name="ayahbookmark_cancel">Abbrechen</string>
   <string name="ayahbookmark_create">Erstellen</string>
+  <string name="ayahbookmark_collection_name_error">Dieser Sammlungsname ist nicht verfügbar.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Eine Sammlung namens „%1$s“ existiert bereits.</string>
+  <string name="ayahbookmark_collection_name_reserved">„%1$s“ ist ein reservierter Name.</string>
+  <string name="ayahbookmark_collection_name_empty">Der Name der Sammlung darf nicht leer sein.</string>
+  <string name="ayahbookmark_collection_name_too_long">Der Name der Sammlung ist zu lang.</string>
+  <string name="readingbookmark_title">Lesezeichen</string>
+  <string name="readingbookmark_subtitle">Jedes Lesezeichen markiert eine Stelle – verschiebe es beim Lesen</string>
+  <string name="readingbookmark_placing_on">Wird bei %1$s gesetzt</string>
+  <string name="readingbookmark_at_location">bei %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Seite %2$d</string>
+  <string name="readingbookmark_not_placed">Noch nicht gesetzt</string>
+  <string name="readingbookmark_on_this_page">Auf dieser Seite</string>
+  <string name="readingbookmark_on_this_ayah">Bei diesem Vers</string>
+  <string name="readingbookmark_move_here">Hierher verschieben</string>
+  <string name="readingbookmark_set_here">Hier setzen</string>
+  <string name="readingbookmark_clear">Entfernen</string>
+  <string name="readingbookmark_back">Zurück</string>
+  <string name="readingbookmark_edit">Bearbeiten</string>
+  <string name="readingbookmark_done_editing">Fertig</string>
+  <string name="readingbookmark_editing_subtitle">Gib jedem Lesezeichen einen Namen, den du wiedererkennst</string>
 </resources>

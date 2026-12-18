@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Samlingens navn</string>
   <string name="ayahbookmark_cancel">Annuller</string>
   <string name="ayahbookmark_create">Opret</string>
+  <string name="ayahbookmark_collection_name_error">Det samlingsnavn er ikke tilgængeligt.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Der findes allerede en samling med navnet ”%1$s”.</string>
+  <string name="ayahbookmark_collection_name_reserved">”%1$s” er et reserveret navn.</string>
+  <string name="ayahbookmark_collection_name_empty">Samlingens navn må ikke være tomt.</string>
+  <string name="ayahbookmark_collection_name_too_long">Samlingens navn er for langt.</string>
+  <string name="readingbookmark_title">Læsebogmærker</string>
+  <string name="readingbookmark_subtitle">Hvert bogmærke markerer ét sted – flyt det, mens du læser</string>
+  <string name="readingbookmark_placing_on">Sættes ved %1$s</string>
+  <string name="readingbookmark_at_location">ved %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Side %2$d</string>
+  <string name="readingbookmark_not_placed">Ikke sat endnu</string>
+  <string name="readingbookmark_on_this_page">På denne side</string>
+  <string name="readingbookmark_on_this_ayah">På dette vers</string>
+  <string name="readingbookmark_move_here">Flyt hertil</string>
+  <string name="readingbookmark_set_here">Sæt her</string>
+  <string name="readingbookmark_clear">Ryd</string>
+  <string name="readingbookmark_back">Tilbage</string>
+  <string name="readingbookmark_edit">Rediger</string>
+  <string name="readingbookmark_done_editing">Udført</string>
+  <string name="readingbookmark_editing_subtitle">Giv hvert bogmærke et navn, du kan genkende</string>
 </resources>

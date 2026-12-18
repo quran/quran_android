@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Rinkinio pavadinimas</string>
   <string name="ayahbookmark_cancel">Atšaukti</string>
   <string name="ayahbookmark_create">Sukurti</string>
+  <string name="ayahbookmark_collection_name_error">Šis rinkinio pavadinimas negalimas.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Rinkinys pavadinimu „%1$s“ jau yra.</string>
+  <string name="ayahbookmark_collection_name_reserved">„%1$s“ yra rezervuotas pavadinimas.</string>
+  <string name="ayahbookmark_collection_name_empty">Rinkinio pavadinimas negali būti tuščias.</string>
+  <string name="ayahbookmark_collection_name_too_long">Rinkinio pavadinimas per ilgas.</string>
+  <string name="readingbookmark_title">Skaitymo žymos</string>
+  <string name="readingbookmark_subtitle">Kiekviena žyma nurodo vieną vietą – perkelkite ją skaitydami</string>
+  <string name="readingbookmark_placing_on">Nauja vieta: %1$s</string>
+  <string name="readingbookmark_at_location">Vieta: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · %2$d puslapis</string>
+  <string name="readingbookmark_not_placed">Dar nenustatyta</string>
+  <string name="readingbookmark_on_this_page">Šiame puslapyje</string>
+  <string name="readingbookmark_on_this_ayah">Prie šio ajato</string>
+  <string name="readingbookmark_move_here">Perkelti čia</string>
+  <string name="readingbookmark_set_here">Nustatyti čia</string>
+  <string name="readingbookmark_clear">Išvalyti</string>
+  <string name="readingbookmark_back">Atgal</string>
+  <string name="readingbookmark_edit">Redaguoti</string>
+  <string name="readingbookmark_done_editing">Atlikta</string>
+  <string name="readingbookmark_editing_subtitle">Kiekvienai žymai suteikite pavadinimą, kurį atpažinsite</string>
 </resources>

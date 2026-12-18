@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">সংগ্রহের নাম</string>
   <string name="ayahbookmark_cancel">বাতিল</string>
   <string name="ayahbookmark_create">তৈরি করুন</string>
+  <string name="ayahbookmark_collection_name_error">সংগ্রহের এই নামটি ব্যবহার করা যাবে না।</string>
+  <string name="ayahbookmark_collection_name_duplicate">“%1$s” নামে একটি সংগ্রহ আগে থেকেই আছে।</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” একটি সংরক্ষিত নাম।</string>
+  <string name="ayahbookmark_collection_name_empty">সংগ্রহের নাম খালি রাখা যাবে না।</string>
+  <string name="ayahbookmark_collection_name_too_long">সংগ্রহের নামটি খুব বড়।</string>
+  <string name="readingbookmark_title">পঠন বুকমার্ক</string>
+  <string name="readingbookmark_subtitle">প্রতিটি বুকমার্ক একটি জায়গা চিহ্নিত করে — পড়ার সঙ্গে সঙ্গে সরিয়ে নিন</string>
+  <string name="readingbookmark_placing_on">যেখানে রাখা হবে: %1$s</string>
+  <string name="readingbookmark_at_location">অবস্থান: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · পৃষ্ঠা %2$d</string>
+  <string name="readingbookmark_not_placed">এখনও রাখা হয়নি</string>
+  <string name="readingbookmark_on_this_page">এই পৃষ্ঠায়</string>
+  <string name="readingbookmark_on_this_ayah">এই আয়াতে</string>
+  <string name="readingbookmark_move_here">এখানে সরান</string>
+  <string name="readingbookmark_set_here">এখানে রাখুন</string>
+  <string name="readingbookmark_clear">মুছুন</string>
+  <string name="readingbookmark_back">পিছনে</string>
+  <string name="readingbookmark_edit">সম্পাদনা করুন</string>
+  <string name="readingbookmark_done_editing">সম্পন্ন</string>
+  <string name="readingbookmark_editing_subtitle">প্রতিটি বুকমার্কের এমন নাম দিন যা আপনি চিনতে পারবেন</string>
 </resources>

@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Kolleksiya adı</string>
   <string name="ayahbookmark_cancel">Ləğv et</string>
   <string name="ayahbookmark_create">Yarat</string>
+  <string name="ayahbookmark_collection_name_error">Bu kolleksiya adı əlçatan deyil.</string>
+  <string name="ayahbookmark_collection_name_duplicate">“%1$s” adlı kolleksiya artıq mövcuddur.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” rezerv edilmiş addır.</string>
+  <string name="ayahbookmark_collection_name_empty">Kolleksiya adı boş ola bilməz.</string>
+  <string name="ayahbookmark_collection_name_too_long">Kolleksiya adı çox uzundur.</string>
+  <string name="readingbookmark_title">Oxu əlfəcinləri</string>
+  <string name="readingbookmark_subtitle">Hər əlfəcin bir yeri göstərir – oxuduqca onu köçürün</string>
+  <string name="readingbookmark_placing_on">Qoyulacaq yer: %1$s</string>
+  <string name="readingbookmark_at_location">Yeri: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Səhifə %2$d</string>
+  <string name="readingbookmark_not_placed">Hələ qoyulmayıb</string>
+  <string name="readingbookmark_on_this_page">Bu səhifədə</string>
+  <string name="readingbookmark_on_this_ayah">Bu ayədə</string>
+  <string name="readingbookmark_move_here">Bura köçür</string>
+  <string name="readingbookmark_set_here">Bura qoy</string>
+  <string name="readingbookmark_clear">Təmizlə</string>
+  <string name="readingbookmark_back">Geri</string>
+  <string name="readingbookmark_edit">Redaktə edin</string>
+  <string name="readingbookmark_done_editing">Hazır</string>
+  <string name="readingbookmark_editing_subtitle">Hər əlfəcinə tanıyacağınız ad verin</string>
 </resources>

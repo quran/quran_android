@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Numele colecției</string>
   <string name="ayahbookmark_cancel">Anulează</string>
   <string name="ayahbookmark_create">Creează</string>
+  <string name="ayahbookmark_collection_name_error">Acest nume de colecție nu este disponibil.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Există deja o colecție numită „%1$s”.</string>
+  <string name="ayahbookmark_collection_name_reserved">„%1$s” este un nume rezervat.</string>
+  <string name="ayahbookmark_collection_name_empty">Numele colecției nu poate fi gol.</string>
+  <string name="ayahbookmark_collection_name_too_long">Numele colecției este prea lung.</string>
+  <string name="readingbookmark_title">Semne de carte de lectură</string>
+  <string name="readingbookmark_subtitle">Fiecare semn marchează un loc – mută-l pe măsură ce citești</string>
+  <string name="readingbookmark_placing_on">Se setează la %1$s</string>
+  <string name="readingbookmark_at_location">la %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Pagina %2$d</string>
+  <string name="readingbookmark_not_placed">Nesetat încă</string>
+  <string name="readingbookmark_on_this_page">Pe această pagină</string>
+  <string name="readingbookmark_on_this_ayah">La acest verset</string>
+  <string name="readingbookmark_move_here">Mută aici</string>
+  <string name="readingbookmark_set_here">Setează aici</string>
+  <string name="readingbookmark_clear">Șterge</string>
+  <string name="readingbookmark_back">Înapoi</string>
+  <string name="readingbookmark_edit">Editează</string>
+  <string name="readingbookmark_done_editing">Terminat</string>
+  <string name="readingbookmark_editing_subtitle">Dă fiecărui semn un nume pe care îl vei recunoaște</string>
 </resources>

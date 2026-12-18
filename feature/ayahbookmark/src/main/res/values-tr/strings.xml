@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Koleksiyon adı</string>
   <string name="ayahbookmark_cancel">İptal</string>
   <string name="ayahbookmark_create">Oluştur</string>
+  <string name="ayahbookmark_collection_name_error">Bu koleksiyon adı kullanılamıyor.</string>
+  <string name="ayahbookmark_collection_name_duplicate">“%1$s” adlı bir koleksiyon zaten var.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” ayrılmış bir addır.</string>
+  <string name="ayahbookmark_collection_name_empty">Koleksiyon adı boş olamaz.</string>
+  <string name="ayahbookmark_collection_name_too_long">Koleksiyon adı çok uzun.</string>
+  <string name="readingbookmark_title">Okuma yer imleri</string>
+  <string name="readingbookmark_subtitle">Her yer imi bir yeri işaretler – okudukça taşıyın</string>
+  <string name="readingbookmark_placing_on">Konulacak yer: %1$s</string>
+  <string name="readingbookmark_at_location">Yeri: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Sayfa %2$d</string>
+  <string name="readingbookmark_not_placed">Henüz konulmadı</string>
+  <string name="readingbookmark_on_this_page">Bu sayfada</string>
+  <string name="readingbookmark_on_this_ayah">Bu âyette</string>
+  <string name="readingbookmark_move_here">Buraya taşı</string>
+  <string name="readingbookmark_set_here">Buraya koy</string>
+  <string name="readingbookmark_clear">Kaldır</string>
+  <string name="readingbookmark_back">Geri</string>
+  <string name="readingbookmark_edit">Düzenle</string>
+  <string name="readingbookmark_done_editing">Tamam</string>
+  <string name="readingbookmark_editing_subtitle">Her yer imine tanıyacağınız bir ad verin</string>
 </resources>

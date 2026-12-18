@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Название коллекции</string>
   <string name="ayahbookmark_cancel">Отмена</string>
   <string name="ayahbookmark_create">Создать</string>
+  <string name="ayahbookmark_collection_name_error">Это название коллекции недоступно.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Коллекция «%1$s» уже существует.</string>
+  <string name="ayahbookmark_collection_name_reserved">«%1$s» — зарезервированное название.</string>
+  <string name="ayahbookmark_collection_name_empty">Название коллекции не может быть пустым.</string>
+  <string name="ayahbookmark_collection_name_too_long">Название коллекции слишком длинное.</string>
+  <string name="readingbookmark_title">Закладки чтения</string>
+  <string name="readingbookmark_subtitle">Каждая закладка отмечает одно место — перемещайте её по мере чтения</string>
+  <string name="readingbookmark_placing_on">Куда поставить: %1$s</string>
+  <string name="readingbookmark_at_location">Место: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Страница %2$d</string>
+  <string name="readingbookmark_not_placed">Ещё не поставлена</string>
+  <string name="readingbookmark_on_this_page">На этой странице</string>
+  <string name="readingbookmark_on_this_ayah">На этом аяте</string>
+  <string name="readingbookmark_move_here">Переместить сюда</string>
+  <string name="readingbookmark_set_here">Поставить здесь</string>
+  <string name="readingbookmark_clear">Убрать</string>
+  <string name="readingbookmark_back">Назад</string>
+  <string name="readingbookmark_edit">Изменить</string>
+  <string name="readingbookmark_done_editing">Готово</string>
+  <string name="readingbookmark_editing_subtitle">Дайте каждой закладке узнаваемое название</string>
 </resources>

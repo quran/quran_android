@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">컬렉션 이름</string>
   <string name="ayahbookmark_cancel">취소</string>
   <string name="ayahbookmark_create">만들기</string>
+  <string name="ayahbookmark_collection_name_error">사용할 수 없는 컬렉션 이름입니다.</string>
+  <string name="ayahbookmark_collection_name_duplicate">“%1$s” 컬렉션이 이미 있습니다.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s”은(는) 예약된 이름입니다.</string>
+  <string name="ayahbookmark_collection_name_empty">컬렉션 이름은 비워 둘 수 없습니다.</string>
+  <string name="ayahbookmark_collection_name_too_long">컬렉션 이름이 너무 깁니다.</string>
+  <string name="readingbookmark_title">읽기 책갈피</string>
+  <string name="readingbookmark_subtitle">책갈피마다 한 곳을 표시합니다. 읽으면서 옮겨 보세요</string>
+  <string name="readingbookmark_placing_on">설정할 위치: %1$s</string>
+  <string name="readingbookmark_at_location">위치: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · %2$d페이지</string>
+  <string name="readingbookmark_not_placed">아직 설정되지 않음</string>
+  <string name="readingbookmark_on_this_page">이 페이지에 있음</string>
+  <string name="readingbookmark_on_this_ayah">이 아야에 있음</string>
+  <string name="readingbookmark_move_here">여기로 이동</string>
+  <string name="readingbookmark_set_here">여기에 설정</string>
+  <string name="readingbookmark_clear">지우기</string>
+  <string name="readingbookmark_back">뒤로</string>
+  <string name="readingbookmark_edit">편집</string>
+  <string name="readingbookmark_done_editing">완료</string>
+  <string name="readingbookmark_editing_subtitle">책갈피마다 알아보기 쉬운 이름을 붙이세요</string>
 </resources>

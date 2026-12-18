@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Име на колекцията</string>
   <string name="ayahbookmark_cancel">Отказ</string>
   <string name="ayahbookmark_create">Създаване</string>
+  <string name="ayahbookmark_collection_name_error">Това име на колекция не е налично.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Вече има колекция с име „%1$s“.</string>
+  <string name="ayahbookmark_collection_name_reserved">„%1$s“ е запазено име.</string>
+  <string name="ayahbookmark_collection_name_empty">Името на колекцията не може да е празно.</string>
+  <string name="ayahbookmark_collection_name_too_long">Името на колекцията е твърде дълго.</string>
+  <string name="readingbookmark_title">Маркери за четене</string>
+  <string name="readingbookmark_subtitle">Всеки маркер отбелязва едно място — местете го, докато четете</string>
+  <string name="readingbookmark_placing_on">Поставяне на %1$s</string>
+  <string name="readingbookmark_at_location">на %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Страница %2$d</string>
+  <string name="readingbookmark_not_placed">Още не е поставен</string>
+  <string name="readingbookmark_on_this_page">На тази страница</string>
+  <string name="readingbookmark_on_this_ayah">На този аят</string>
+  <string name="readingbookmark_move_here">Премести тук</string>
+  <string name="readingbookmark_set_here">Постави тук</string>
+  <string name="readingbookmark_clear">Изчисти</string>
+  <string name="readingbookmark_back">Назад</string>
+  <string name="readingbookmark_edit">Редактиране</string>
+  <string name="readingbookmark_done_editing">Готово</string>
+  <string name="readingbookmark_editing_subtitle">Дайте на всеки маркер име, което ще разпознаете</string>
 </resources>

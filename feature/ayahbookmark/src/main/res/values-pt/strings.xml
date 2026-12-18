@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Nome da coleção</string>
   <string name="ayahbookmark_cancel">Cancelar</string>
   <string name="ayahbookmark_create">Criar</string>
+  <string name="ayahbookmark_collection_name_error">Esse nome de coleção não está disponível.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Já existe uma coleção chamada “%1$s”.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” é um nome reservado.</string>
+  <string name="ayahbookmark_collection_name_empty">O nome da coleção não pode ficar vazio.</string>
+  <string name="ayahbookmark_collection_name_too_long">O nome da coleção é longo demais.</string>
+  <string name="readingbookmark_title">Marcadores de leitura</string>
+  <string name="readingbookmark_subtitle">Cada marcador indica um lugar — mova-o conforme você lê</string>
+  <string name="readingbookmark_placing_on">Colocar em %1$s</string>
+  <string name="readingbookmark_at_location">em %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Página %2$d</string>
+  <string name="readingbookmark_not_placed">Ainda não colocado</string>
+  <string name="readingbookmark_on_this_page">Nesta página</string>
+  <string name="readingbookmark_on_this_ayah">Nesta ayah</string>
+  <string name="readingbookmark_move_here">Mover para cá</string>
+  <string name="readingbookmark_set_here">Colocar aqui</string>
+  <string name="readingbookmark_clear">Remover</string>
+  <string name="readingbookmark_back">Voltar</string>
+  <string name="readingbookmark_edit">Editar</string>
+  <string name="readingbookmark_done_editing">Concluído</string>
+  <string name="readingbookmark_editing_subtitle">Dê a cada marcador um nome que você reconheça</string>
 </resources>

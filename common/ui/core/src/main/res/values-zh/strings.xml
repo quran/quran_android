@@ -15,6 +15,9 @@
   <string name="highlight_color_yellow">黄色</string>
   <string name="highlight_color_green">绿色</string>
   <string name="highlight_color_blue">蓝色</string>
+  <string name="highlight_color_pink">粉色</string>
   <string name="highlight_color_purple">紫色</string>
+  <string name="reading_bookmark_teal">蓝绿色</string>
+  <string name="reading_bookmark_orange">橙色</string>
   <string name="reading_bookmark_red">红色</string>
 </resources>
