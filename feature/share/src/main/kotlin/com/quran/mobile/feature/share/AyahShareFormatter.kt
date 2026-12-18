@@ -18,10 +18,11 @@ internal fun buildAyahLink(
   numbers: NumberFormat
 ): AyahLink {
   val endAyah = if (start.sura == end.sura) end.ayah else lastAyahInSura
-  val url = "https://quran.com/${start.sura}/${start.ayah}"
+  val ayah = "${start.sura}/${start.ayah}"
   val title = "$suraName: ${numbers.format(start.ayah)}"
-  return if (endAyah == start.ayah) AyahLink(url, title)
-  else AyahLink("$url-$endAyah", "$title-${numbers.format(endAyah)}")
+  // one ayah opens in the app when it's installed; app links can't hold a range, so those use quran.com
+  return if (endAyah == start.ayah) AyahLink("https://mobile.quran.app/$ayah", title)
+  else AyahLink("https://quran.com/$ayah-$endAyah", "$title-${numbers.format(endAyah)}")
 }
 
 internal fun formatArabicVerses(
