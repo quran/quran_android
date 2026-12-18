@@ -256,7 +256,23 @@
   <string name="reading_bookmark_movable_education_title">این یک نشانک مطالعه قابل‌جابجایی است</string>
   <string name="reading_bookmark_movable_education_body">ذخیره نشانک مطالعه، نشانک قبلی را جایگزین می‌کند. برای ذخیره چند آیه، روی یک آیه فشار طولانی دهید و آن را به یک مجموعه اضافه کنید.</string>
   <string name="reading_bookmark_moved_from">جابجا شده از %1$s</string>
+  <string name="reading_bookmark_moved_to_title">نشانک «%1$s» به %2$s منتقل شد</string>
+  <string name="reading_bookmark_placed_title">نشانک «%1$s» در %2$s قرار گرفت</string>
+  <string name="reading_bookmark_cleared_title">نشانک «%1$s» پاک شد</string>
+  <string name="reading_bookmark_was_at">قبلاً در %1$s بود</string>
   <string name="reading_bookmark_dismiss_education">رد کردن</string>
+  <string name="highlights">برجسته‌سازی‌ها</string>
+  <string name="ayahs">آیات</string>
+  <string name="highlights_empty">هنوز آیه‌ای با این رنگ برجسته نشده است.</string>
+  <string name="collection_empty">هنوز نشانکی در این مجموعه وجود ندارد.</string>
+  <string name="expand_collection">گسترش دادن</string>
+  <string name="collapse_collection">جمع کردن</string>
+  <string name="open_collection">باز کردن</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">%d برجسته‌سازی حذف شد</item>
+    <item quantity="other">%d برجسته‌سازی حذف شد</item>
+  </plurals>
+  <string name="remove_highlight">حذف برجسته‌سازی</string>
   <string name="warning">هشدار</string>
 
   <!-- m permissions stuff -->
@@ -305,6 +321,8 @@
   <string name="starting_page_label">آغاز صفحه</string>
   <string name="tag_blank_tag_error">نام برچسب نمی تواند خالی باشد!</string>
   <string name="tag_duplicate_tag_error">نام برچسب در حال حاضر وجود دارد!</string>
+  <string name="tag_reserved_tag_error">این نام برچسب رزرو شده است!</string>
+  <string name="tag_too_long_tag_error">نام برچسب خیلی طولانی است!</string>
   <string name="audio_updated_title">به روز رسانی فایل های صوتی قرآن</string>
   <string name="audio_updated_text">چندین فایل صوتی قرآن به روز شده است. قرآن برای اندروید کپی شما از این فایل ها را حذف کرده است به طوری که جدیدترین نسخه ها را می توانید دانلود کنید دفعه بعد که آنها را پخش می کنید.</string>
   <string name="prefs_category_dual_screen">ترجیحات برای دو صفحه مجاور</string>
@@ -312,5 +330,6 @@
   <string name="prefs_split_page_and_translation_summary">هنگامی که دو صفحه مجاور فعال می شوند، صفحه قرآن و ترجمه با هم نمایش داده می شوند</string>
   <string name="notification_channel_download">دانلود فایل های قرآن</string>
   <string name="notification_channel_audio">قرائت قرآن</string>
+  <string name="tag_save_error">تغییر نام این مجموعه ممکن نشد. شاید دیگر در دسترس نباشد.</string>
   <string name="search_key">دکمه جستجو را بفشارید</string>
 </resources>

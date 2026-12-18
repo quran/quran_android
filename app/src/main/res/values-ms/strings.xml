@@ -258,7 +258,22 @@
   <string name="reading_bookmark_movable_education_title">Ini ialah penanda bacaan yang boleh dipindahkan</string>
   <string name="reading_bookmark_movable_education_body">Menyimpan penanda bacaan menggantikan yang lama. Untuk menyimpan beberapa ayat, tekan lama pada ayat dan tambahkannya ke koleksi.</string>
   <string name="reading_bookmark_moved_from">Dipindahkan daripada %1$s</string>
+  <string name="reading_bookmark_moved_to_title">%1$s dipindahkan ke %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s diletakkan di %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s dialih keluar</string>
+  <string name="reading_bookmark_was_at">Sebelum ini di %1$s</string>
   <string name="reading_bookmark_dismiss_education">Tutup</string>
+  <string name="highlights">Sorotan</string>
+  <string name="ayahs">Ayat</string>
+  <string name="highlights_empty">Belum ada ayat yang disorot dengan warna ini.</string>
+  <string name="collection_empty">Belum ada penanda dalam koleksi ini.</string>
+  <string name="expand_collection">Kembangkan</string>
+  <string name="collapse_collection">Kecilkan</string>
+  <string name="open_collection">Buka</string>
+  <plurals name="removed_highlights">
+    <item quantity="other">%d sorotan telah dipadam</item>
+  </plurals>
+  <string name="remove_highlight">Padam Sorotan</string>
 
   <string name="recent_pages">Muka surat terkini</string>
   <string name="old_page_bookmarks">Penanda halaman lama</string>
@@ -307,10 +322,13 @@
   <string name="sdcard_error">Tidak bisa menemukan kartu SD. Harap masukkan dan coba lagi.</string>
   <string name="tag_blank_tag_error">Nama label tidak boleh kosong!</string>
   <string name="tag_duplicate_tag_error">Nama label sudah dipakai</string>
+  <string name="tag_reserved_tag_error">Nama label ini terpelihara!</string>
+  <string name="tag_too_long_tag_error">Nama label terlalu panjang!</string>
   <string name="audio_updated_title">Pembaruan file Audio Quran</string>
   <string name="audio_updated_text">Beberapa file audio Quran telah diperbarui. Quran telah menghapus salinan file-file ini sehingga versi terbaru dapat diunduh saat berikutnya Anda memutarnya kembali.</string>
   <string name="prefs_category_dual_screen">Preferensi Halaman Ganda</string>
   <string name="prefs_split_page_and_translation_title">Al-Quran dan terjemahan dalam mode ganda</string>
   <string name="prefs_split_page_and_translation_summary">Dalam mode halaman ganda dengan terjemahan, halaman Quran dan terjemahan ditampilkan</string>
+  <string name="tag_save_error">Koleksi ini tidak dapat dinamakan semula. Koleksi ini mungkin tidak lagi tersedia.</string>
   <string name="search_key">Tekan butang carian untuk mencari ayat</string>
 </resources>

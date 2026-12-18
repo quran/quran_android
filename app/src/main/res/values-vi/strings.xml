@@ -317,7 +317,22 @@
   <string name="reading_bookmark_movable_education_title">Đây là dấu trang đọc có thể di chuyển</string>
   <string name="reading_bookmark_movable_education_body">Lưu dấu trang đọc sẽ thay thế dấu cũ. Để lưu nhiều Ayah, nhấn giữ một Ayah và thêm vào bộ sưu tập.</string>
   <string name="reading_bookmark_moved_from">Đã di chuyển từ %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Đã di chuyển dấu trang “%1$s” đến %2$s</string>
+  <string name="reading_bookmark_placed_title">Đã đặt dấu trang “%1$s” tại %2$s</string>
+  <string name="reading_bookmark_cleared_title">Đã xóa dấu trang “%1$s”</string>
+  <string name="reading_bookmark_was_at">Trước đó ở %1$s</string>
   <string name="reading_bookmark_dismiss_education">Bỏ qua</string>
+  <string name="highlights">Tô sáng</string>
+  <string name="ayahs">Ayah</string>
+  <string name="highlights_empty">Chưa có ayah nào được tô sáng bằng màu này.</string>
+  <string name="collection_empty">Chưa có dấu trang nào trong bộ sưu tập này.</string>
+  <string name="expand_collection">Mở rộng</string>
+  <string name="collapse_collection">Thu gọn</string>
+  <string name="open_collection">Mở</string>
+  <plurals name="removed_highlights">
+    <item quantity="other">Đã xóa %d phần tô sáng</item>
+  </plurals>
+  <string name="remove_highlight">Xóa tô sáng</string>
 
   <string name="recent_pages">Vừa Đọc</string>
   <string name="old_page_bookmarks">Đánh dấu trang cũ</string>
@@ -331,6 +346,8 @@
   <string name="tag_name">Tên</string>
   <string name="tag_blank_tag_error">Tên thẻ không được để trống!</string>
   <string name="tag_duplicate_tag_error">Tên thẻ đã tồn tại!</string>
+  <string name="tag_reserved_tag_error">Tên thẻ này được dành riêng!</string>
+  <string name="tag_too_long_tag_error">Tên thẻ quá dài!</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Không có Đánh dấu</string>
@@ -351,5 +368,6 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Quran Tải xuống</string>
   <string name="notification_channel_audio">Quran Xướng đọc</string>
+  <string name="tag_save_error">Không thể đổi tên bộ sưu tập này. Có thể bộ sưu tập không còn tồn tại.</string>
   <string name="search_key">Ấn nút tìm để tìm một câu kinh</string>
 </resources>

@@ -326,7 +326,23 @@
   <string name="reading_bookmark_movable_education_title">Bu koʻchiriladigan oʻqish xatchoʻpi</string>
   <string name="reading_bookmark_movable_education_body">Oʻqish xatchoʻpini saqlash eskisining oʻrnini bosadi. Bir nechta oyatni saqlash uchun oyatni bosib turing va toʻplamga qoʻshing.</string>
   <string name="reading_bookmark_moved_from">%1$s dan koʻchirildi</string>
+  <string name="reading_bookmark_moved_to_title">%1$s bu yerga koʻchirildi: %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s bu yerga qoʻyildi: %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s olib tashlandi</string>
+  <string name="reading_bookmark_was_at">Avvalgi joyi: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Yopish</string>
+  <string name="highlights">Ajratilganlar</string>
+  <string name="ayahs">Oyatlar</string>
+  <string name="highlights_empty">Hozircha bu rang bilan ajratilgan oyatlar yoʻq.</string>
+  <string name="collection_empty">Hozircha bu toʻplamda xatchoʻplar yoʻq.</string>
+  <string name="expand_collection">Yoyish</string>
+  <string name="collapse_collection">Yigʻish</string>
+  <string name="open_collection">Ochish</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Bitta ajratish olib tashlandi</item>
+    <item quantity="other">%d ta ajratish olib tashlandi</item>
+  </plurals>
+  <string name="remove_highlight">Ajratishni olib tashlash</string>
 
   <string name="recent_pages">Soʻnggi sahifalar</string>
   <string name="old_page_bookmarks">Eski sahifa xatchoʻplari</string>
@@ -340,6 +356,8 @@
   <string name="tag_name">Nom</string>
   <string name="tag_blank_tag_error">Teg nomi boʻsh boʻlmasligi kerak!</string>
   <string name="tag_duplicate_tag_error">Ushbu teg nom allaqachon mavjud!</string>
+  <string name="tag_reserved_tag_error">Bu teg nomi band qilingan!</string>
+  <string name="tag_too_long_tag_error">Teg nomi juda uzun!</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Xatchoʻplar mavjud emas</string>
@@ -358,5 +376,6 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Qurʼon yuklamalari</string>
   <string name="notification_channel_audio">Qurʼon qiroati</string>
+  <string name="tag_save_error">Bu toʻplam nomini oʻzgartirib boʻlmadi. U endi mavjud boʻlmasligi mumkin.</string>
   <string name="search_key">Sura topish uchun izlash tugmasiga bosing</string>
 </resources>

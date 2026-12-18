@@ -301,7 +301,25 @@
   <string name="reading_bookmark_movable_education_title">To jest przenośna zakładka czytania</string>
   <string name="reading_bookmark_movable_education_body">Zapisanie zakładki czytania zastępuje poprzednią. Aby zapisać kilka ajatów, przytrzymaj ajat i dodaj go do kolekcji.</string>
   <string name="reading_bookmark_moved_from">Przeniesiono z %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Przeniesiono „%1$s” do: %2$s</string>
+  <string name="reading_bookmark_placed_title">Ustawiono „%1$s” na: %2$s</string>
+  <string name="reading_bookmark_cleared_title">Wyczyszczono „%1$s”</string>
+  <string name="reading_bookmark_was_at">Poprzednio: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Odrzuć</string>
+  <string name="highlights">Podświetlenia</string>
+  <string name="ayahs">Ajaty</string>
+  <string name="highlights_empty">Nie masz jeszcze ajatów podświetlonych tym kolorem.</string>
+  <string name="collection_empty">Nie masz jeszcze zakładek w tej kolekcji.</string>
+  <string name="expand_collection">Rozwiń</string>
+  <string name="collapse_collection">Zwiń</string>
+  <string name="open_collection">Otwórz</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Usunięto jedno podświetlenie</item>
+    <item quantity="few">Usunięto %d podświetlenia</item>
+    <item quantity="many">Usunięto %d podświetleń</item>
+    <item quantity="other">Usunięto %d podświetlenia</item>
+  </plurals>
+  <string name="remove_highlight">Usuń podświetlenie</string>
 
   <string name="recent_pages">Ostatnie strony</string>
   <string name="old_page_bookmarks">Stare zakładki stron</string>
@@ -315,6 +333,8 @@
   <string name="tag_name">Nazwa</string>
   <string name="tag_blank_tag_error">Nazwy tagów nie mogą być puste!</string>
   <string name="tag_duplicate_tag_error">Taki tag już istnieje!</string>
+  <string name="tag_reserved_tag_error">Ta nazwa tagu jest zastrzeżona!</string>
+  <string name="tag_too_long_tag_error">Nazwa tagu jest za długa!</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Brak zakładek</string>
@@ -331,5 +351,6 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Pobrania Koranu</string>
   <string name="notification_channel_audio">Recytacja Koranu</string>
+  <string name="tag_save_error">Nie udało się zmienić nazwy tej kolekcji. Być może nie jest już dostępna.</string>
   <string name="search_key">Naciśnij przycisk wyszukiwania, aby znaleźć werset</string>
 </resources>

@@ -311,7 +311,22 @@
   <string name="reading_bookmark_movable_education_title">Ini adalah penanda baca yang dapat dipindahkan</string>
   <string name="reading_bookmark_movable_education_body">Menyimpan penanda baca akan menggantikan yang lama. Untuk menyimpan beberapa ayat, tekan lama sebuah ayat dan tambahkan ke koleksi.</string>
   <string name="reading_bookmark_moved_from">Dipindahkan dari %1$s</string>
+  <string name="reading_bookmark_moved_to_title">%1$s dipindahkan ke %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s diletakkan di %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s dihapus</string>
+  <string name="reading_bookmark_was_at">Sebelumnya di %1$s</string>
   <string name="reading_bookmark_dismiss_education">Tutup</string>
+  <string name="highlights">Sorotan</string>
+  <string name="ayahs">Ayat</string>
+  <string name="highlights_empty">Belum ada ayat yang disorot dengan warna ini.</string>
+  <string name="collection_empty">Belum ada penanda di koleksi ini.</string>
+  <string name="expand_collection">Luaskan</string>
+  <string name="collapse_collection">Ciutkan</string>
+  <string name="open_collection">Buka</string>
+  <plurals name="removed_highlights">
+    <item quantity="other">%d sorotan dihapus</item>
+  </plurals>
+  <string name="remove_highlight">Hapus Sorotan</string>
 
   <string name="recent_pages">Halaman Terakhir</string>
   <string name="old_page_bookmarks">Penanda Halaman Lama</string>
@@ -325,6 +340,8 @@
   <string name="tag_name">Nama</string>
   <string name="tag_blank_tag_error">Nama label tidak boleh kosong!</string>
   <string name="tag_duplicate_tag_error">Nama label sudah ada!</string>
+  <string name="tag_reserved_tag_error">Nama label ini sudah dicadangkan!</string>
+  <string name="tag_too_long_tag_error">Nama label terlalu panjang!</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Tidak Ada Penanda</string>
@@ -343,5 +360,6 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Unduhan Quran</string>
   <string name="notification_channel_audio">Bacaan Quran</string>
+  <string name="tag_save_error">Nama koleksi ini tidak dapat diubah. Koleksi ini mungkin sudah tidak tersedia.</string>
   <string name="search_key">Tekan tombol pencarian untuk mencari ayat</string>
 </resources>

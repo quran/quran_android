@@ -50,7 +50,24 @@
   <string name="reading_bookmark_movable_education_title">Questo è un segnalibro di lettura spostabile</string>
   <string name="reading_bookmark_movable_education_body">Salvare un segnalibro di lettura sostituisce quello precedente. Per salvare più ayah, tieni premuto un ayah e aggiungilo a una raccolta.</string>
   <string name="reading_bookmark_moved_from">Spostato da %1$s</string>
+  <string name="reading_bookmark_moved_to_title">%1$s spostato su %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s posizionato su %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s rimosso</string>
+  <string name="reading_bookmark_was_at">Era su %1$s</string>
   <string name="reading_bookmark_dismiss_education">Ignora</string>
+  <string name="highlights">Evidenziazioni</string>
+  <string name="ayahs">Ayah</string>
+  <string name="highlights_empty">Ancora nessun ayah evidenziato con questo colore.</string>
+  <string name="collection_empty">Ancora nessun segnalibro in questa raccolta.</string>
+  <string name="expand_collection">Espandi</string>
+  <string name="collapse_collection">Comprimi</string>
+  <string name="open_collection">Apri</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Rimossa un\'evidenziazione</item>
+    <item quantity="many">Rimosse %d evidenziazioni</item>
+    <item quantity="other">Rimosse %d evidenziazioni</item>
+  </plurals>
+  <string name="remove_highlight">Rimuovi evidenziazione</string>
   <string name="tag_dlg_title">Tag</string>
   <string name="tag_name">Nome</string>
   <string name="play">Ascoltare</string>
@@ -145,6 +162,8 @@
   <string name="old_page_bookmarks_explanation">Salvati dai tuoi segnalibri di pagina. Ogni pagina ora corrisponde al suo primo ayah.</string>
   <string name="tag_blank_tag_error">I nomi dei tag non possono essere vuoti!</string>
   <string name="tag_duplicate_tag_error">Il nome del tag esiste già!</string>
+  <string name="tag_reserved_tag_error">Questo nome di tag è riservato!</string>
+  <string name="tag_too_long_tag_error">Il nome del tag è troppo lungo!</string>
   <string name="bookmarks_list_empty">Nessun segnalibro</string>
   <string name="audio_updated_title">Aggiornamento dei file audio del Corano</string>
 
@@ -243,4 +262,5 @@
   <string name="kitkat_external_message">A causa delle limitazioni di Android, se scegli di mettere i dati del Corano sulla tua scheda SD esterna e successivamente disinstalli o cancelli i dati di Corano Android, tutte le pagine e l\'audio di Corano Android saranno cancellati e dovrai scaricarli di nuovo. Sei sicuro di voler utilizzare la scheda SD esterna?</string>
   <string name="scoped_storage_message">A causa dei cambiamenti di Android per aumentare la privacy dell\'utente, copiare i file al di fuori delle directory dell\'app potrebbe impedire a Quran for Android di accedere ai suoi dati nelle future versioni di Android. Sei sicuro di voler utilizzare questo percorso?</string>
   <string name="sdcard_error">Impossibile trovare la scheda SD. Si prega di montarla e riprovare.</string>
+  <string name="tag_save_error">Impossibile rinominare questa raccolta. Potrebbe non essere più disponibile.</string>
 </resources>

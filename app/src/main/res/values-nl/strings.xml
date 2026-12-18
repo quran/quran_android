@@ -396,7 +396,23 @@
   <string name="reading_bookmark_movable_education_title">Dit is een verplaatsbare leesbladwijzer</string>
   <string name="reading_bookmark_movable_education_body">Het opslaan van een leesbladwijzer vervangt de oude. Houd een Ayah ingedrukt en voeg deze toe aan een collectie om meerdere Ayahs op te slaan.</string>
   <string name="reading_bookmark_moved_from">Verplaatst van %1$s</string>
+  <string name="reading_bookmark_moved_to_title">%1$s verplaatst naar %2$s</string>
+  <string name="reading_bookmark_placed_title">%1$s geplaatst bij %2$s</string>
+  <string name="reading_bookmark_cleared_title">%1$s gewist</string>
+  <string name="reading_bookmark_was_at">Was bij %1$s</string>
   <string name="reading_bookmark_dismiss_education">Sluiten</string>
+  <string name="highlights">Markeringen</string>
+  <string name="ayahs">Ayahs</string>
+  <string name="highlights_empty">Nog geen ayahs met deze kleur gemarkeerd.</string>
+  <string name="collection_empty">Nog geen bladwijzers in deze collectie.</string>
+  <string name="expand_collection">Uitklappen</string>
+  <string name="collapse_collection">Inklappen</string>
+  <string name="open_collection">Openen</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Eén markering verwijderd</item>
+    <item quantity="other">%d markeringen verwijderd</item>
+  </plurals>
+  <string name="remove_highlight">Markering verwijderen</string>
 
   <string name="recent_pages">Recente pagina\'s</string>
   <string name="old_page_bookmarks">Oude paginabladwijzers</string>
@@ -414,6 +430,8 @@
   <string name="tag_name">Naam</string>
   <string name="tag_blank_tag_error">Tagnaam mag niet leeg zijn!</string>
   <string name="tag_duplicate_tag_error">Tagnaam bestaat al!</string>
+  <string name="tag_reserved_tag_error">Deze tagnaam is gereserveerd!</string>
+  <string name="tag_too_long_tag_error">Tagnaam is te lang!</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Geen bladwijzers</string>
@@ -436,5 +454,6 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Koran Downloads</string>
   <string name="notification_channel_audio">Koran Recitaties</string>
+  <string name="tag_save_error">Kan de naam van deze collectie niet wijzigen. Mogelijk is deze niet meer beschikbaar.</string>
   <string name="search_key">Druk op de zoek-toets om een vers te zoeken.</string>
 </resources>
