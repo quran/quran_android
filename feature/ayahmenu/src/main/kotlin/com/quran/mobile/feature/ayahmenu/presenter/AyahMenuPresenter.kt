@@ -10,6 +10,7 @@ import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.core.suggestedBookmarkFor
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
+import com.quran.data.dao.NotesDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
@@ -45,6 +46,7 @@ class AyahMenuPresenter(
   private val highlightsDao: HighlightsDao,
   private val readingBookmarksDao: ReadingBookmarksDao,
   private val bookmarksDao: BookmarksDao,
+  private val notesDao: NotesDao,
   private val suggestedReadingBookmark: SuggestedReadingBookmark,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val recitationPresenter: RecitationPresenter,
@@ -66,6 +68,7 @@ class AyahMenuPresenter(
     val highlights = remember { highlightsDao.highlightsFlow() }.collectAsState(null)
     val readingBookmarks = remember { readingBookmarksDao.readingBookmarksFlow() }.collectAsState(null)
     val collections = remember { bookmarksDao.collectionsWithBookmarksFlow() }.collectAsState(null)
+    val notes = remember { notesDao.notesFlow() }.collectAsState(null)
     val suggestedType by suggestedReadingBookmark.bookmarkType.collectAsState()
     // recitation is only set up when it's on as the reader opens
     val isRecitationReady = remember { recitationPresenter.isRecitationEnabledFlow().value }
@@ -81,6 +84,7 @@ class AyahMenuPresenter(
     val start = selection.startSuraAyah() ?: return AyahMenuState.Hidden
     val end = selection.endSuraAyah() ?: return AyahMenuState.Hidden
     val loadedHighlights = highlights.value ?: return AyahMenuState.Hidden
+    val loadedNotes = notes.value ?: return AyahMenuState.Hidden
     val ayat = remember(start, end) { ayatBetween(start, end).toSet() }
     val colors = remember(ayat, loadedHighlights) {
       val highlighted = loadedHighlights.filter { it.suraAyah in ayat }
@@ -93,6 +97,9 @@ class AyahMenuPresenter(
       position = position,
       highlight = colors.singleOrNull(),
       hasMixedHighlights = colors.size > 1,
+      noteCount = remember(start, end, loadedNotes) {
+        loadedNotes.count { it.overlaps(start, end) }
+      },
       isSharingEnabled = isSharingEnabled,
       isRecitationEnabled = isRecitationReady && isRecitationEnabled,
       locationResolver = locationResolver,
@@ -134,6 +141,8 @@ class AyahMenuPresenter(
       AyahMenuEvent.ShowCollections -> if (ayah != null) {
         onAction(AyahMenuAction.ShowCollections(ayah))
       }
+      AyahMenuEvent.AddNote -> onAction(AyahMenuAction.AddNote(start, end))
+      AyahMenuEvent.ShowNotes -> onAction(AyahMenuAction.ShowNotes(start, end))
       is AyahMenuEvent.SetHighlight -> writeHighlights {
         ayatBetween(start, end).forEach { highlightsDao.setHighlight(it, event.color) }
       }

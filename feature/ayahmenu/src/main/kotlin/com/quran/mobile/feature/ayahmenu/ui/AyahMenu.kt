@@ -52,7 +52,7 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
           showNoneLabel = false,
           isNoneSelected = state.highlight == null && !state.hasMixedHighlights
         )
-        if (state.readingBookmarks != null || state.collectionCount != null) MenuDivider()
+        MenuDivider()
         state.readingBookmarks?.let { bookmarks ->
           AyahMenuReadingBookmarkRows(
             bookmarks = bookmarks,
@@ -65,6 +65,11 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
         state.collectionCount?.let { count ->
           AyahMenuCollectionsRow(count, onClick = { state.eventSink(AyahMenuEvent.ShowCollections) })
         }
+        AyahMenuNotesRow(
+          count = state.noteCount,
+          onAdd = { state.eventSink(AyahMenuEvent.AddNote) },
+          onShow = { state.eventSink(AyahMenuEvent.ShowNotes) }
+        )
       }
     }
   }
@@ -96,7 +101,8 @@ private fun AyahMenuPreview() {
             EmptyReadingBookmark(ReadingBookmarkType.RED, Instant.DISTANT_PAST)
           )
         ),
-        collectionCount = 2
+        collectionCount = 2,
+        noteCount = 1
       )
     )
   }

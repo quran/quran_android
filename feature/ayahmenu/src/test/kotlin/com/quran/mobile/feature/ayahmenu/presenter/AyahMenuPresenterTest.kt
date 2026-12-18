@@ -21,6 +21,8 @@ import com.quran.data.model.collection.ReadingCollection
 import com.quran.data.model.collection.ReadingCollectionBookmarks
 import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
+import com.quran.data.model.note.Note
+import com.quran.data.model.note.NoteRange
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.mobile.feature.ayahmenu.AyahMenuAction
@@ -55,6 +57,7 @@ class AyahMenuPresenterTest {
   private val highlights = FakeHighlightsDao()
   private val readingBookmarks = FakeReadingBookmarksDao()
   private val collections = FakeBookmarksDao()
+  private val notes = FakeNotesDao()
   private val updater = FakeReadingBookmarkUpdater()
   private val recitation = FakeRecitationPresenter()
   private val appScope = AppCoroutineScope()
@@ -129,11 +132,15 @@ class AyahMenuPresenterTest {
       sink(AyahMenuEvent.ShareLink)
       sink(AyahMenuEvent.ShareText)
       sink(AyahMenuEvent.Recite)
+      sink(AyahMenuEvent.AddNote)
+      sink(AyahMenuEvent.ShowNotes)
       assertThat(selection.currentAyahSelection()).isEqualTo(rangeSelection)
 
       selection.onAyahSelection(secondSelection)
       sink(AyahMenuEvent.ShowOtherReadingBookmarks)
       sink(AyahMenuEvent.ShowCollections)
+      sink(AyahMenuEvent.AddNote)
+      sink(AyahMenuEvent.ShowNotes)
       assertThat(selection.currentAyahSelection()).isEqualTo(secondSelection)
 
       selection.onAyahSelection(AyahSelection.None)
@@ -145,8 +152,12 @@ class AyahMenuPresenterTest {
         AyahMenuAction.ShareLink(first, second),
         AyahMenuAction.ShareText(first, second),
         AyahMenuAction.Recite,
+        AyahMenuAction.AddNote(first, second),
+        AyahMenuAction.ShowNotes(first, second),
         AyahMenuAction.ShowReadingBookmarks(second),
-        AyahMenuAction.ShowCollections(second)
+        AyahMenuAction.ShowCollections(second),
+        AyahMenuAction.AddNote(second, second),
+        AyahMenuAction.ShowNotes(second, second)
       ).inOrder()
       cancelAndIgnoreRemainingEvents()
     }
@@ -380,8 +391,58 @@ class AyahMenuPresenterTest {
     }
   }
 
+  @Test fun `single ayahs and ranges stay hidden until notes load`() = runTest {
+    notes.notes.value = null
+    selectFirst()
+    states().test {
+      assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
+      runCurrent()
+      expectNoEvents()
+
+      selection.onAyahSelection(rangeSelection)
+      runCurrent()
+      expectNoEvents()
+      notes.notes.value = emptyList()
+      assertThat((awaitItem() as AyahMenuState.Visible).noteCount).isEqualTo(0)
+    }
+  }
+
+  @Test fun `each note counts once when any of its ranges overlaps the selection`() = runTest {
+    val third = SuraAyah(1, 3)
+    notes.notes.value = listOf(
+      note("split", NoteRange(first, first), NoteRange(third, third)),
+      note("middle", NoteRange(second, second)),
+      note("outside", NoteRange(SuraAyah(1, 4), SuraAyah(1, 5)))
+    )
+    selectFirst()
+    states().test {
+      assertThat(awaitVisible().noteCount).isEqualTo(1)
+      selection.onAyahSelection(AyahSelection.AyahRange(first, third, position))
+      assertThat(awaitVisible().noteCount).isEqualTo(2)
+      selection.onAyahSelection(AyahSelection.Ayah(third, position))
+      assertThat(awaitVisible().noteCount).isEqualTo(1)
+
+      notes.notes.value = emptyList()
+      assertThat(awaitVisible().noteCount).isEqualTo(0)
+    }
+  }
+
+  @Test fun `a note spanning two suras counts on both sides of the boundary`() = runTest {
+    val last = SuraAyah(1, 7)
+    val next = SuraAyah(2, 1)
+    notes.notes.value = listOf(note("across", NoteRange(SuraAyah(1, 6), SuraAyah(2, 2))))
+    selection.onAyahSelection(AyahSelection.Ayah(last, position))
+    states().test {
+      assertThat(awaitVisible().noteCount).isEqualTo(1)
+      selection.onAyahSelection(AyahSelection.AyahRange(last, next, position))
+      assertThat(awaitVisible().noteCount).isEqualTo(1)
+      selection.onAyahSelection(AyahSelection.Ayah(next, position))
+      assertThat(awaitVisible().noteCount).isEqualTo(1)
+    }
+  }
+
   private fun states(isSharingEnabled: Boolean = true) = AyahMenuPresenter(
-    isSharingEnabled, { actions += it }, selection, highlights, readingBookmarks, collections,
+    isSharingEnabled, { actions += it }, selection, highlights, readingBookmarks, collections, notes,
     suggestion, updater, recitation, quranInfo, FakeQuranNaming, appScope
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
@@ -405,6 +466,9 @@ class AyahMenuPresenterTest {
     AyahReadingBookmark(slot, ayah.sura, ayah.ayah, Instant.fromEpochSeconds(timestamp))
 
   private fun emptyPin(slot: ReadingBookmarkType) = EmptyReadingBookmark(slot, Instant.DISTANT_PAST)
+
+  private fun note(id: String, vararg ranges: NoteRange) =
+    Note(id, "Example note", ranges.toList(), Instant.DISTANT_PAST)
 
   private fun collection(id: String, vararg ayat: SuraAyah): ReadingCollectionBookmarks {
     val timestamp = Instant.DISTANT_PAST
