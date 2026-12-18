@@ -244,9 +244,9 @@
   <string name="reading_bookmark_movable_education_title">Este es un marcador de lectura movible</string>
   <string name="reading_bookmark_movable_education_body">Guardar un marcador de lectura reemplaza el anterior. Para guardar varios versículos, mantén pulsado un versículo y añádelo a una colección.</string>
   <string name="reading_bookmark_moved_from">Movido desde %1$s</string>
-  <string name="reading_bookmark_moved_to_title">%1$s movido a %2$s</string>
-  <string name="reading_bookmark_placed_title">%1$s colocado en %2$s</string>
-  <string name="reading_bookmark_cleared_title">%1$s quitado</string>
+  <string name="reading_bookmark_moved_to_title">Marcador «%1$s» movido a %2$s</string>
+  <string name="reading_bookmark_placed_title">Marcador «%1$s» colocado en %2$s</string>
+  <string name="reading_bookmark_cleared_title">Marcador «%1$s» quitado</string>
   <string name="reading_bookmark_was_at">Estaba en %1$s</string>
   <string name="reading_bookmark_dismiss_education">Descartar</string>
   <string name="reading_bookmark">Marcador de lectura</string>
