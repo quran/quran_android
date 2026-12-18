@@ -2,6 +2,7 @@ package com.quran.labs.androidquran.ui
 
 import android.content.ComponentName
 import android.content.Intent
+import androidx.core.content.FileProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -10,17 +11,23 @@ import com.quran.data.model.bookmark.Tag
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
+import com.quran.labs.androidquran.test.helpers.clearFileProviderCache
 import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.mobile.feature.notes.NotesActivity
+import org.junit.Assert.assertThrows
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.File
 
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
 class NotesNavigationTest {
+  @Before fun setUp() = clearFileProviderCache()
+
   @Test fun `Notes opens from Bookmarks only outside selection mode`() {
     ActivityScenario.launch(QuranActivity::class.java).use { scenario ->
       scenario.onActivity { activity ->
@@ -42,6 +49,18 @@ class NotesNavigationTest {
         assertThat(shadowOf(activity).nextStartedActivity.component)
           .isEqualTo(ComponentName(activity, NotesActivity::class.java))
       }
+    }
+  }
+
+  @Test fun `FileProvider can share notes without exposing the rest of the cache`() {
+    val app = ApplicationProvider.getApplicationContext<TestApplication>()
+    val authority = "${app.packageName}.fileprovider"
+    val directory = File(app.cacheDir, "note-shares").apply { mkdirs() }
+    val file = File(directory, "notes.txt").apply { writeText("مراجعة") }
+    val uri = FileProvider.getUriForFile(app, authority, file)
+    assertThat(app.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }).isEqualTo("مراجعة")
+    assertThrows(IllegalArgumentException::class.java) {
+      FileProvider.getUriForFile(app, authority, File(app.cacheDir, "other.txt"))
     }
   }
 

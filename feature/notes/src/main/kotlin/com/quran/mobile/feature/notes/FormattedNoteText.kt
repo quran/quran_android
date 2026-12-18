@@ -11,6 +11,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
 import com.mohamedrejeb.richeditor.document.RichTextBlock
+import com.mohamedrejeb.richeditor.document.RichTextBlockType.ListItem
 import com.mohamedrejeb.richeditor.document.RichTextDocument
 import com.mohamedrejeb.richeditor.document.RichTextSpanMark.Bold
 import com.mohamedrejeb.richeditor.document.RichTextSpanMark.Italic
@@ -76,4 +77,17 @@ private fun RichTextBlock.clipped(): RichTextBlock {
     }
   }
   return copy(text = text.take(end) + "…", spans = marks)
+}
+
+internal fun plainNoteText(body: String): String {
+  val state = readNote(body)
+  val text = state.toText()
+  if ('\n' !in text) return text
+
+  // toText includes list markers but omits indentation.
+  val blocks = state.toRichTextDocument().blocks
+  return text.splitToSequence('\n').mapIndexed { index, line ->
+    val item = blocks.getOrNull(index)?.type as? ListItem
+    "   ".repeat(item?.indent ?: 0) + line
+  }.joinToString("\n")
 }

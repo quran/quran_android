@@ -9,7 +9,7 @@ dependencies {
   api(project(":common:data"))
   api(project(":common:translation"))
   implementation(project(":common:pages"))
-  implementation(libs.androidx.appcompat)
+  implementation(libs.androidx.annotation)
 
   testImplementation(libs.junit)
   testImplementation(libs.truth)

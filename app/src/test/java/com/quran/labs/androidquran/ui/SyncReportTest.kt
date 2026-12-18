@@ -7,6 +7,8 @@ import androidx.core.content.IntentCompat
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.labs.androidquran.base.TestApplication
+import com.quran.labs.androidquran.test.helpers.clearFileProviderCache
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,6 +19,8 @@ import kotlin.time.Duration.Companion.hours
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
 class SyncReportTest {
+  @Before fun setUp() = clearFileProviderCache()
+
   @Test fun `cleanup without another share removes only reports older than a day`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val directory = File(context.cacheDir, "sync-reports").apply { mkdirs() }

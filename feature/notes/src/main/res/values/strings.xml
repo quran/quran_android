@@ -2,6 +2,9 @@
 <resources>
   <string name="notes_title">Notes</string>
   <string name="notes_selected">%1$d selected</string>
+  <string name="notes_share">Share</string>
+  <string name="notes_share_all">Share all notes</string>
+  <string name="notes_share_failed">Couldn’t share notes. Please try again.</string>
   <plurals name="notes_deleted">
     <item quantity="one">%1$d note deleted</item>
     <item quantity="other">%1$d notes deleted</item>

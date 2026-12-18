@@ -2,7 +2,6 @@ package com.quran.mobile.feature.share
 
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.AR_BASMALLAH
-import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
 import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.AyahTranslation
@@ -39,26 +38,6 @@ class AyahShareFormatterTest {
   fun crossSuraLinkStartingAtLastAyahHasNoRange() {
     val link = buildAyahLink(SuraAyah(1, 7), SuraAyah(2, 1), 7, "Surah Al-Fatihah", numbers)
     assertThat(link).isEqualTo(AyahLink("https://quran.com/1/7", "Surah Al-Fatihah: 7"))
-  }
-
-  @Test
-  fun singleAyahTextOmitsPrefixedBasmallahAndInlineNumber() {
-    val text = formatArabicVerses(listOf(QuranText(2, 1, " $AR_BASMALLAH الم ")), numbers) { "Surah $it" }
-    assertThat(text).isEqualTo("{ الم }\n[Surah 2: 1]")
-  }
-
-  @Test
-  fun sameSuraTextNumbersEachAyah() {
-    val verses = listOf(QuranText(1, 1, AR_BASMALLAH), QuranText(1, 2, "الحمد لله رب العالمين"))
-    val text = formatArabicVerses(verses, numbers) { "Surah $it" }
-    assertThat(text).isEqualTo("{ $AR_BASMALLAH (1) الحمد لله رب العالمين (2) }\n[Surah 1: 1-2]")
-  }
-
-  @Test
-  fun crossSuraTextNamesBothSurasAndRestartsNumbering() {
-    val verses = listOf(QuranText(1, 7, "الأخيرة"), QuranText(2, 1, "$AR_BASMALLAH الم"))
-    val text = formatArabicVerses(verses, numbers) { "Surah $it" }
-    assertThat(text).isEqualTo("{ الأخيرة (7) الم (1) }\n[Surah 1: 7 - Surah 2: 1]")
   }
 
   private val translations = listOf(

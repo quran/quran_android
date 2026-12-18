@@ -1,7 +1,6 @@
 package com.quran.mobile.feature.share
 
 import com.quran.data.core.getAyahWithoutBasmallah
-import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
 import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.mobile.translation.verse.TranslationSegment
@@ -22,27 +21,6 @@ internal fun buildAyahLink(
   val title = "$suraName: ${numbers.format(start.ayah)}"
   return if (endAyah == start.ayah) AyahLink(url, title)
   else AyahLink("$url-$endAyah", "$title-${numbers.format(endAyah)}")
-}
-
-internal fun formatArabicVerses(
-  verses: List<QuranText>,
-  numbers: NumberFormat,
-  suraName: (Int) -> String
-): String = buildString {
-  val first = verses.first()
-  val last = verses.last()
-  append("{ ")
-  verses.forEachIndexed { index, verse ->
-    if (index > 0) append(' ')
-    append(getAyahWithoutBasmallah(verse.sura, verse.ayah, verse.text.trim()))
-    if (verses.size > 1) append(" (${numbers.format(verse.ayah)})")
-  }
-  append(" }\n[${suraName(first.sura)}: ${numbers.format(first.ayah)}")
-  if (verses.size > 1) {
-    if (first.sura == last.sura) append('-') else append(" - ${suraName(last.sura)}: ")
-    append(numbers.format(last.ayah))
-  }
-  append(']')
 }
 
 internal fun formatTranslatedAyah(ayah: QuranAyahInfo, reference: String): String = buildString {

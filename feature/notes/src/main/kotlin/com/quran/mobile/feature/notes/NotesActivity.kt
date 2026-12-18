@@ -12,6 +12,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
+import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.launchMolecule
@@ -60,6 +62,14 @@ class NotesActivity : AppCompatActivity() {
             arabicSource,
             onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
             onOpenAyah = { navigator.openAyah(this, it) },
+            onShare = { notes ->
+              val send = notesShareIntent(this, notes, arabicSource, quranNaming) { file ->
+                FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+              }
+              if (lifecycle.currentState == Lifecycle.State.RESUMED && !isFinishing) {
+                startActivity(Intent.createChooser(send, getString(R.string.notes_share)))
+              }
+            },
             onBack = ::finish
           )
         }

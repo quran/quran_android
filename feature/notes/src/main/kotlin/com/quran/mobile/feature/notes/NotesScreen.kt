@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,11 +33,15 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -80,9 +87,14 @@ internal fun NotesScreen(state: NotesState, quranNaming: QuranNaming) {
         },
         actions = {
           if (state.isSelecting) {
+            IconButton(onClick = { state.eventSink(NotesEvent.ShareSelected) }) {
+              Icon(QuranIcons.Share, stringResource(R.string.notes_share))
+            }
             IconButton(onClick = { state.eventSink(NotesEvent.Delete) }) {
               Icon(QuranIcons.Delete, stringResource(R.string.notes_delete))
             }
+          } else if (!state.notes.isNullOrEmpty()) {
+            NotesMenu { state.eventSink(NotesEvent.ShareAll) }
           }
         }
       )
@@ -110,6 +122,28 @@ internal fun NotesScreen(state: NotesState, quranNaming: QuranNaming) {
 }
 
 @Composable
+private fun NotesMenu(onShareAll: () -> Unit) {
+  var expanded by remember { mutableStateOf(false) }
+  Box {
+    IconButton(onClick = { expanded = true }) {
+      Icon(
+        painterResource(AppCompatR.drawable.abc_ic_menu_overflow_material),
+        stringResource(AppCompatR.string.abc_action_menu_overflow_description)
+      )
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+      DropdownMenuItem(
+        text = { Text(stringResource(R.string.notes_share_all)) },
+        onClick = {
+          expanded = false
+          onShareAll()
+        }
+      )
+    }
+  }
+}
+
+@Composable
 private fun NotesSnackbar(state: NotesState) {
   val host = remember { SnackbarHostState() }
   SnackbarHost(host)
@@ -121,9 +155,9 @@ private fun NotesSnackbar(state: NotesState) {
       val result = host.showSnackbar(message, undo, duration = SnackbarDuration.Indefinite)
       if (result == SnackbarResult.ActionPerformed) state.eventSink(NotesEvent.Undo)
     }
-  } else if (state.deleteFailed) {
-    val message = stringResource(R.string.notes_delete_failed)
-    LaunchedEffect(Unit) {
+  } else if (state.deleteFailed || state.shareFailed) {
+    val message = stringResource(if (state.deleteFailed) R.string.notes_delete_failed else R.string.notes_share_failed)
+    LaunchedEffect(message) {
       host.showSnackbar(message)
       state.eventSink(NotesEvent.DismissError)
     }

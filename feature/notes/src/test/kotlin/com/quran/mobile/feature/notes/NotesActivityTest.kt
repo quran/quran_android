@@ -2,6 +2,7 @@ package com.quran.mobile.feature.notes
 
 import android.app.Application
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -42,6 +44,50 @@ import org.robolectric.annotation.GraphicsMode
 class NotesActivityTest {
   @get:Rule val compose = createEmptyComposeRule()
   private val app get() = ApplicationProvider.getApplicationContext<TestApplication>()
+
+  @Test fun `Share before Delete opens the chooser with only the selection and ends selection`() {
+    val note = app.data.note
+    app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      compose.onNodeWithText(note.body).performTouchInput { longClick() }
+      compose.onNodeWithContentDescription("More options", substring = true).assertDoesNotExist()
+      val share = compose.onNodeWithContentDescription("Share")
+      val delete = compose.onNodeWithContentDescription("Delete")
+      assertThat(share.getUnclippedBoundsInRoot().left).isLessThan(delete.getUnclippedBoundsInRoot().left)
+      share.performClick()
+      compose.onNodeWithText("Notes").assertIsDisplayed()
+      share.assertDoesNotExist()
+      assertThat(sharedText()).isEqualTo("First note\n\nSurah Al-Baqarah, Ayahs 33–35")
+    }
+  }
+
+  @Test fun `overflow shares all notes in screen order and disappears when empty`() {
+    val note = app.data.note
+    app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      val menu = compose.onNodeWithContentDescription("More options", substring = true)
+      compose.onNodeWithContentDescription("Share").assertDoesNotExist()
+      compose.onNodeWithText(note.body).assertIsDisplayed()
+      menu.performClick()
+      compose.onNodeWithText("Share all notes").performClick()
+      val range = "Surah Al-Baqarah, Ayahs 33–35"
+      assertThat(sharedText()).isEqualTo("First note\n\n$range\n\n\n\nAnother note\n\n$range")
+      app.dao.notes.value = emptyList()
+      compose.onNodeWithText("No notes yet").assertIsDisplayed()
+      menu.assertDoesNotExist()
+    }
+  }
+
+  private fun sharedText(): String? {
+    val application = shadowOf(app)
+    compose.waitUntil(timeoutMillis = 5_000) { application.peekNextStartedActivity() != null }
+    val chooser = application.nextStartedActivity
+    assertThat(chooser.action).isEqualTo(Intent.ACTION_CHOOSER)
+    val send = checkNotNull(IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java))
+    assertThat(send.action).isEqualTo(Intent.ACTION_SEND)
+    assertThat(send.type).isEqualTo("text/plain")
+    return send.getStringExtra(Intent.EXTRA_TEXT)
+  }
 
   @Test fun `long press selects without shifting the text and Back or close leaves selection`() {
     val note = app.data.note

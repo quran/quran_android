@@ -32,6 +32,8 @@ class NotesPresenterTest {
   private val dao = FakeNotesDao()
   private val arabic = FakeArabicSource()
   private val opened = mutableListOf<String>()
+  private val shared = mutableListOf<List<Note>>()
+  private var share: suspend (List<Note>) -> Unit = { shared += it }
   private val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
   private val first = Note("a", "First note", listOf(range), Instant.fromEpochSeconds(1))
   private val second = Note("b", "Second note", listOf(NoteRange(range.end, range.end)), Instant.fromEpochSeconds(2))
@@ -105,6 +107,65 @@ class NotesPresenterTest {
     list.send(NotesEvent.Tap(first.id))
     assertThat(list.state.selectedIds).isEmpty()
     assertThat(opened).isEmpty()
+  }
+
+  @Test fun `share uses screen order and a stale Share button cannot share everything`() = runTest {
+    val list = open(second, first.copy(id = "other"), first)
+    list.send(NotesEvent.LongPress(first.id))
+    list.send(NotesEvent.Tap(second.id))
+    val selected = list.state
+    list.send(NotesEvent.ShareSelected)
+    assertThat(list.state.selectedIds).isEmpty()
+    selected.eventSink(NotesEvent.ShareSelected)
+    runCurrent()
+    assertThat(shared).containsExactly(listOf(second, first))
+  }
+
+  @Test fun `share all excludes pending and committing deletes and ignores empty lists`() = runTest {
+    val list = open(second, first)
+    list.send(NotesEvent.LongPress(first.id))
+    list.send(NotesEvent.Delete)
+    list.send(NotesEvent.ShareAll)
+    advanceTimeBy(4_001)
+    list.send(NotesEvent.ShareAll)
+    list.send(NotesEvent.LongPress(second.id))
+    list.send(NotesEvent.Delete)
+    list.send(NotesEvent.ShareAll)
+    assertThat(shared).containsExactly(listOf(second), listOf(second))
+  }
+
+  @Test fun `both actions ignore a second share and stopping cancels the first`() = runTest {
+    val gate = CompletableDeferred<Unit>()
+    var attempts = 0
+    share = {
+      attempts++
+      gate.await()
+      shared += it
+    }
+    val list = open(first, second)
+    list.send(NotesEvent.LongPress(first.id))
+    list.send(NotesEvent.ShareSelected)
+    list.send(NotesEvent.ShareAll)
+    assertThat(attempts).isEqualTo(1)
+    list.send(NotesEvent.Stop)
+    gate.complete(Unit)
+    runCurrent()
+    assertThat(shared).isEmpty()
+    assertThat(list.state.shareFailed).isFalse()
+    list.send(NotesEvent.ShareAll)
+    assertThat(shared).containsExactly(listOf(first, second))
+  }
+
+  @Test fun `a failed share can be dismissed and retried`() = runTest {
+    share = { throw java.io.IOException() }
+    val list = open(first)
+    list.send(NotesEvent.ShareAll)
+    assertThat(list.state.shareFailed).isTrue()
+    list.send(NotesEvent.DismissError)
+    assertThat(list.state.shareFailed).isFalse()
+    share = { shared += it }
+    list.send(NotesEvent.ShareAll)
+    assertThat(shared).containsExactly(listOf(first))
   }
 
   @Test fun `Undo restores the latest versions in DAO order and stale taps cannot open pending notes`() = runTest {
@@ -223,7 +284,8 @@ class NotesPresenterTest {
     assertThat(dao.deletes).containsExactly(first.id, second.id)
   }
 
-  private fun TestScope.presenter() = NotesPresenter(NotesSession(dao, backgroundScope), arabic, opened::add, {}, {})
+  private fun TestScope.presenter() =
+    NotesPresenter(NotesSession(dao, backgroundScope), arabic, opened::add, {}, { share(it) }, {})
 
   private fun TestScope.states() = presenter().let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }
