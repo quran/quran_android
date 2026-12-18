@@ -6,6 +6,11 @@
     <item quantity="one">%d kogu</item>
     <item quantity="other">%d kogu</item>
   </plurals>
+  <string name="ayah_note">Märge</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d märge</item>
+    <item quantity="other">%d märget</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Puudub</string>
   <string name="highlight_color_yellow">Kollane</string>

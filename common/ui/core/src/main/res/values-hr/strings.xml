@@ -12,6 +12,12 @@
     <item quantity="few">%d zbirke</item>
     <item quantity="other">%d zbirki</item>
   </plurals>
+  <string name="ayah_note">Napomena</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d napomena</item>
+    <item quantity="few">%d napomene</item>
+    <item quantity="other">%d napomena</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Nema</string>
   <string name="highlight_color_yellow">Žuta</string>

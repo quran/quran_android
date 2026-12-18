@@ -11,6 +11,11 @@
     <item quantity="one">%d samling</item>
     <item quantity="other">%d samlingar</item>
   </plurals>
+  <string name="ayah_note">Anteckning</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d anteckning</item>
+    <item quantity="other">%d anteckningar</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Ingen</string>
   <string name="highlight_color_yellow">Gul</string>

@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Убрать</string>
   <string name="ayahmenu_other_reading_bookmarks">Другие закладки чтения</string>
   <string name="ayahmenu_collections">Коллекции</string>
+  <string name="ayahmenu_add_note">Добавить заметку</string>
+  <string name="ayahmenu_notes">Заметки</string>
 </resources>

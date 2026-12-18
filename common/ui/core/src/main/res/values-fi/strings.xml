@@ -6,6 +6,11 @@
     <item quantity="one">%d kokoelma</item>
     <item quantity="other">%d kokoelmaa</item>
   </plurals>
+  <string name="ayah_note">Muistiinpano</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d muistiinpano</item>
+    <item quantity="other">%d muistiinpanoa</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Ei mitään</string>
   <string name="highlight_color_yellow">Keltainen</string>

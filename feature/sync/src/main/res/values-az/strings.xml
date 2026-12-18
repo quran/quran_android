@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Səyahətinizi Kur\'an tətbiqində, Quran.com-da və digər qoşulmuş tətbiqlərdə sinxronlaşdırın.</string>
   <string name="quran_sync_footnote">Quran.com-un arxasında duran qeyri-kommersiya təşkilatı Quran Foundation-dan pulsuz hesab</string>
   <string name="quran_sync_reminder_collection_created">Kolleksiya yaradıldı</string>
+  <string name="quran_sync_reminder_note_saved">Qeyd yadda saxlanıldı</string>
   <string name="quran_sync_reminder_subtitle">Onu Quran.com-da və bütün cihazlarınızda görmək üçün daxil olun.</string>
   <string name="quran_sync_reminder_sign_in">Daxil olun</string>
   <string name="quran_sync_action_error">Hazırda sinxronizasiyanı yeniləmək mümkün deyil.</string>

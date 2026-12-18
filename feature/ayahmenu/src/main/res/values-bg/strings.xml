@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Изчисти</string>
   <string name="ayahmenu_other_reading_bookmarks">Други маркери за четене</string>
   <string name="ayahmenu_collections">Колекции</string>
+  <string name="ayahmenu_add_note">Добавяне на бележка</string>
+  <string name="ayahmenu_notes">Бележки</string>
 </resources>

@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Șterge</string>
   <string name="ayahmenu_other_reading_bookmarks">Alte semne de carte de lectură</string>
   <string name="ayahmenu_collections">Colecții</string>
+  <string name="ayahmenu_add_note">Adaugă o notă</string>
+  <string name="ayahmenu_notes">Note</string>
 </resources>

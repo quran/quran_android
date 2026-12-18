@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Тазалау</string>
   <string name="ayahmenu_other_reading_bookmarks">Басқа оқу бетбелгілері</string>
   <string name="ayahmenu_collections">Жинақтар</string>
+  <string name="ayahmenu_add_note">Жазба қосу</string>
+  <string name="ayahmenu_notes">Жазбалар</string>
 </resources>

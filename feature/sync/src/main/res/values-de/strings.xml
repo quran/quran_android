@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Synchronisiere deinen Leseweg in der Quran-App, auf Quran.com und in anderen verbundenen Apps.</string>
   <string name="quran_sync_footnote">Ein kostenloses Konto von der Quran Foundation, der gemeinnützigen Organisation hinter Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Sammlung erstellt</string>
+  <string name="quran_sync_reminder_note_saved">Notiz gespeichert</string>
   <string name="quran_sync_reminder_subtitle">Melde dich an, um sie auf Quran.com und allen deinen Geräten zu sehen.</string>
   <string name="quran_sync_reminder_sign_in">Anmelden</string>
   <string name="quran_sync_action_error">Synchronisierung kann derzeit nicht aktualisiert werden.</string>

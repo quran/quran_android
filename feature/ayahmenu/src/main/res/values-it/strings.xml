@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Rimuovi</string>
   <string name="ayahmenu_other_reading_bookmarks">Altri segnalibri di lettura</string>
   <string name="ayahmenu_collections">Raccolte</string>
+  <string name="ayahmenu_add_note">Aggiungi nota</string>
+  <string name="ayahmenu_notes">Note</string>
 </resources>

@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Eemalda</string>
   <string name="ayahmenu_other_reading_bookmarks">Muud lugemismärgised</string>
   <string name="ayahmenu_collections">Kogud</string>
+  <string name="ayahmenu_add_note">Lisa märge</string>
+  <string name="ayahmenu_notes">Märkmed</string>
 </resources>

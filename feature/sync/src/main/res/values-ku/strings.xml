@@ -11,6 +11,7 @@
   <string name="quran_sync_entry_subtitle">&#x2067;گەشتەکەت لە بەرنامەی قورئان و Quran.com و بەرنامە بەستراوەکانی تردا هاوکات بکە.&#x2069;</string>
   <string name="quran_sync_footnote">&#x2067;هەژمارێکی بێبەرامبەر لەلایەن Quran Foundation، ڕێکخراوە ناقازانجییەکەی پشت Quran.com&#x2069;</string>
   <string name="quran_sync_reminder_collection_created">&#x2067;کۆمەڵە دروستکرا&#x2069;</string>
+  <string name="quran_sync_reminder_note_saved">&#x2067;تێبینی پاشەکەوت کرا&#x2069;</string>
   <string name="quran_sync_reminder_subtitle">&#x2067;بچۆ ژوورەوە بۆ بینینی لە Quran.com و هەموو ئامێرەکانت.&#x2069;</string>
   <string name="quran_sync_reminder_sign_in">&#x2067;بچۆ ژوورەوە&#x2069;</string>
   <string name="quran_sync_action_error">&#x2067;ئێستا ناتوانرێت هاوکاتکردن نوێ بکرێتەوە.&#x2069;</string>

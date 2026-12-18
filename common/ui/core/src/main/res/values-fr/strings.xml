@@ -12,6 +12,12 @@
     <item quantity="many">%d collections</item>
     <item quantity="other">%d collections</item>
   </plurals>
+  <string name="ayah_note">Note</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d note</item>
+    <item quantity="many">%d notes</item>
+    <item quantity="other">%d notes</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">Aucun</string>
   <string name="highlight_color_yellow">Jaune</string>

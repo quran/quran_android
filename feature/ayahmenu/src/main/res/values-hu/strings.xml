@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Törlés</string>
   <string name="ayahmenu_other_reading_bookmarks">További olvasójelzők</string>
   <string name="ayahmenu_collections">Gyűjtemények</string>
+  <string name="ayahmenu_add_note">Jegyzet hozzáadása</string>
+  <string name="ayahmenu_notes">Jegyzetek</string>
 </resources>

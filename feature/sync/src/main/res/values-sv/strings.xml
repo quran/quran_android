@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Synkronisera din resa i Koranen-appen, på Quran.com och i andra anslutna appar.</string>
   <string name="quran_sync_footnote">Ett gratiskonto från Quran Foundation, den ideella organisationen bakom Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Samlingen har skapats</string>
+  <string name="quran_sync_reminder_note_saved">Anteckningen har sparats</string>
   <string name="quran_sync_reminder_subtitle">Logga in för att se den på Quran.com och alla dina enheter.</string>
   <string name="quran_sync_reminder_sign_in">Logga in</string>
   <string name="quran_sync_action_error">Det går inte att uppdatera synkroniseringen just nu.</string>

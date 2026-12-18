@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Vymazať</string>
   <string name="ayahmenu_other_reading_bookmarks">Ďalšie záložky čítania</string>
   <string name="ayahmenu_collections">Kolekcie</string>
+  <string name="ayahmenu_add_note">Pridať poznámku</string>
+  <string name="ayahmenu_notes">Poznámky</string>
 </resources>

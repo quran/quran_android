@@ -11,6 +11,11 @@
     <item quantity="one">%d يىغقۇچ</item>
     <item quantity="other">%d يىغقۇچ</item>
   </plurals>
+  <string name="ayah_note">خاتىرە</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d خاتىرە</item>
+    <item quantity="other">%d خاتىرە</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">يوق</string>
   <string name="highlight_color_yellow">سېرىق</string>

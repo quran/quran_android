@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Synkronoi matkasi Koraani-sovelluksessa, Quran.comissa ja muissa yhdistetyissä sovelluksissa.</string>
   <string name="quran_sync_footnote">Ilmainen tili Quran Foundationilta, Quran.comin takana olevalta voittoa tavoittelemattomalta järjestöltä</string>
   <string name="quran_sync_reminder_collection_created">Kokoelma luotu</string>
+  <string name="quran_sync_reminder_note_saved">Muistiinpano tallennettu</string>
   <string name="quran_sync_reminder_subtitle">Kirjaudu sisään, niin näet sen Quran.comissa ja kaikilla laitteillasi.</string>
   <string name="quran_sync_reminder_sign_in">Kirjaudu sisään</string>
   <string name="quran_sync_action_error">Synkronointia ei voi päivittää juuri nyt.</string>

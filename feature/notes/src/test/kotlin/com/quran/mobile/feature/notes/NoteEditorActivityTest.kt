@@ -132,7 +132,7 @@ class NoteEditorActivityTest {
       AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ar-EG"))
       val intent = NoteEditorActivity.editNoteIntent(app, app.data.note.id)
       ActivityScenario.launch<NoteEditorActivity>(intent).use {
-        compose.onNodeWithText("سورة البقرة, Ayahs ٣٣–٣٥").assertIsDisplayed()
+        compose.onNodeWithText("سورة البقرة، الآيات ٣٣–٣٥").assertIsDisplayed()
       }
     } finally {
       AppCompatDelegate.setApplicationLocales(original)

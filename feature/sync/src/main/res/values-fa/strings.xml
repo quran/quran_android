@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">مسیر خود را در برنامه قرآن، Quran.com و دیگر برنامه‌های متصل همگام‌سازی کنید.</string>
   <string name="quran_sync_footnote">یک حساب رایگان از Quran Foundation، سازمان غیرانتفاعی گردانندهٔ Quran.com</string>
   <string name="quran_sync_reminder_collection_created">مجموعه ساخته شد</string>
+  <string name="quran_sync_reminder_note_saved">یادداشت ذخیره شد</string>
   <string name="quran_sync_reminder_subtitle">وارد شوید تا آن را در Quran.com و همهٔ دستگاه‌هایتان ببینید.</string>
   <string name="quran_sync_reminder_sign_in">ورود</string>
   <string name="quran_sync_action_error">در حال حاضر امکان به‌روزرسانی همگام‌سازی وجود ندارد.</string>

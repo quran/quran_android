@@ -10,6 +10,7 @@
   <string name="quran_sync_entry_subtitle">Synchroniseer je leesreis in de Koran-app, op Quran.com en in andere gekoppelde apps.</string>
   <string name="quran_sync_footnote">Een gratis account van de Quran Foundation, de non-profitorganisatie achter Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Verzameling gemaakt</string>
+  <string name="quran_sync_reminder_note_saved">Notitie opgeslagen</string>
   <string name="quran_sync_reminder_subtitle">Meld je aan om deze op Quran.com en al je apparaten te zien.</string>
   <string name="quran_sync_reminder_sign_in">Aanmelden</string>
   <string name="quran_sync_action_error">Synchronisatie kan momenteel niet worden bijgewerkt.</string>

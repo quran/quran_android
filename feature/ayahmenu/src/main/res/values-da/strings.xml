@@ -14,4 +14,6 @@
   <string name="ayahmenu_reading_bookmark_clear">Ryd</string>
   <string name="ayahmenu_other_reading_bookmarks">Andre læsebogmærker</string>
   <string name="ayahmenu_collections">Samlinger</string>
+  <string name="ayahmenu_add_note">Tilføj note</string>
+  <string name="ayahmenu_notes">Noter</string>
 </resources>

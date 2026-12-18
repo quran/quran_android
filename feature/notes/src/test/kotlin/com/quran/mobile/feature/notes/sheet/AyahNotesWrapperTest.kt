@@ -160,7 +160,7 @@ class AyahNotesWrapperTest {
   @Config(qualifiers = "ar-rEG")
   fun `Arabic UI uses local digits while English text aligns left`() {
     show(range, note)
-    compose.onNodeWithText("Surah Al-Baqarah, Ayahs ٣٣–٣٥").assertIsDisplayed()
+    compose.onNodeWithText("Surah Al-Baqarah، الآيات ٣٣–٣٥").assertIsDisplayed()
     assertThat(layoutFor("Review this").getLineLeft(0)).isEqualTo(0f)
   }
 
