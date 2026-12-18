@@ -4,6 +4,7 @@ import android.content.Context
 import com.quran.data.di.AppScope
 import com.quran.mobile.bookmark.migration.LegacyBookmarkMigrationState
 import com.quran.mobile.bookmark.model.BookmarkCollectionsState
+import com.quran.mobile.bookmark.model.MobileSyncNotesRepository
 import com.quran.mobile.di.qualifier.ApplicationContext
 import com.quran.shared.persistence.DriverFactory
 import com.quran.shared.persistence.di.PersistenceModule
@@ -53,6 +54,12 @@ class BookmarkDataModule {
     repositories: MobileSyncRepositoryProvider
   ): BookmarkCollectionsState {
     return repositories.bookmarkCollectionsState
+  }
+
+  @SingleIn(AppScope::class)
+  @Provides
+  fun provideNotesRepository(repositories: MobileSyncRepositoryProvider): MobileSyncNotesRepository {
+    return repositories.notesRepository
   }
 
   @SingleIn(AppScope::class)
