@@ -7,8 +7,10 @@ import android.view.Display
 import android.view.WindowManager
 import com.quran.data.constant.DependencyInjectionConstants
 import com.quran.data.core.QuranFileManager
+import com.quran.data.core.QuranInfo
 import com.quran.data.dao.Settings
 import com.quran.data.di.AppScope
+import com.quran.data.model.Page
 import com.quran.data.source.DisplaySize
 import com.quran.data.source.PageProvider
 import com.quran.data.source.PageSizeCalculator
@@ -17,7 +19,9 @@ import com.quran.labs.androidquran.common.audio.cache.QariDownloadInfoSource
 import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.data.QuranDisplayInterface
+import com.quran.labs.androidquran.data.validPageForAyah
 import com.quran.labs.androidquran.presenter.ContentResolverOps
+import com.quran.labs.androidquran.ui.helpers.QuranNavigator
 import com.quran.labs.androidquran.util.AudioFileUtils
 import com.quran.labs.androidquran.util.AudioUtils
 import com.quran.labs.androidquran.util.AudioUtilsInterface
@@ -28,6 +32,7 @@ import com.quran.labs.feature.autoquran.common.DownloadedAudioProvider
 import com.quran.mobile.di.ExtraPreferencesProvider
 import com.quran.mobile.di.ExtraScreenProvider
 import com.quran.mobile.di.qualifier.ApplicationContext
+import com.quran.mobile.feature.notes.NotesNavigator
 import com.quran.page.common.data.QuranNaming
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ElementsIntoSet
@@ -131,6 +136,16 @@ object ApplicationModule {
 
   @Provides
   fun provideQuranNaming(impl: QuranDisplayData): QuranNaming = impl
+
+  @Provides
+  fun provideNotesNavigator(
+    factory: QuranNavigator.Factory,
+    settings: QuranSettings,
+    quranInfo: QuranInfo
+  ): NotesNavigator = NotesNavigator { activity, ayah ->
+    val location = if (quranInfo.validPageForAyah(ayah) != null) ayah else Page(1)
+    factory.create(activity).jumpTo(location, showTranslation = settings.wasShowingTranslation)
+  }
 
   @Provides
   fun provideQuranDisplayInterface(impl: QuranDisplayData): QuranDisplayInterface = impl

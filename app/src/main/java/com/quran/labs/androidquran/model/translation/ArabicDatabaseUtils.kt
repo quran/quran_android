@@ -56,6 +56,24 @@ open class ArabicDatabaseUtils @Inject internal constructor(
     queryVerses(start, end)
   }
 
+  override suspend fun readAyahTexts(ayahs: Set<SuraAyah>): Map<SuraAyah, String> = withContext(Dispatchers.IO) {
+    // An ayah past the end of a sura would otherwise use an id in the next sura.
+    val ids = ayahs.filter { it.ayah in 1..quranInfo.getNumberOfAyahs(it.sura) }.map { it.id(quranInfo) }
+    if (ids.isEmpty()) return@withContext emptyMap()
+    val handler = getArabicDatabaseHandler() ?: return@withContext emptyMap()
+    buildMap {
+      for (batch in ids.chunked(900)) {
+        handler.getVersesByIds(batch)?.use { cursor ->
+          while (cursor.moveToNext()) {
+            val verse = cursor.fullVerse()
+            val key = SuraAyah(verse.sura, verse.ayah)
+            if (key in ayahs) put(key, verse.text)
+          }
+        }
+      }
+    }
+  }
+
   fun getVerses(start: SuraAyah, end: SuraAyah): Single<List<QuranText>> =
     Single.fromCallable { queryVerses(start, end) }.subscribeOn(Schedulers.io())
 
@@ -69,21 +87,7 @@ open class ArabicDatabaseUtils @Inject internal constructor(
         end.sura, end.ayah, QuranFileConstants.ARABIC_SHARE_TABLE
       )
       while (cursor?.moveToNext() == true) {
-        val sura = cursor.getInt(1)
-        val ayah = cursor.getInt(2)
-        val extra =
-          if (!QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH && ayah == 1 && sura != 9 && sura != 1) {
-            AR_BASMALLAH + " "
-          } else {
-            ""
-          }
-
-        val verse = QuranText(
-          sura, ayah,
-          extra + cursor.getString(3),
-          null
-        )
-        verses.add(verse)
+        verses.add(cursor.fullVerse())
       }
     } catch (e: Exception) {
       // no op
@@ -91,6 +95,17 @@ open class ArabicDatabaseUtils @Inject internal constructor(
       closeCursor(cursor)
     }
     return verses
+  }
+
+  private fun Cursor.fullVerse(): QuranText {
+    val sura = getInt(1)
+    val ayah = getInt(2)
+    val prefix = if (!QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH && ayah == 1 && sura != 9 && sura != 1) {
+      "$AR_BASMALLAH "
+    } else {
+      ""
+    }
+    return QuranText(sura, ayah, prefix + getString(3))
   }
 
   fun hydrateAyahText(bookmarks: MutableList<Bookmark>): List<Bookmark> {

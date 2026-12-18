@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Notes</string>
+  <string name="notes_go_to_ayah">Go to ayah</string>
+  <string name="notes_empty_title">No notes yet</string>
+  <string name="notes_empty_hint">Press and hold an ayah while reading, then tap Add note.</string>
   <string name="notes_new_note">New note</string>
   <string name="notes_ayah">Ayah %1$s</string>
   <string name="notes_ayahs">Ayahs %1$s–%2$s</string>

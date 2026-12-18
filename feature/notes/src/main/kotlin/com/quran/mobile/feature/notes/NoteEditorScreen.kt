@@ -142,22 +142,31 @@ private fun NoteHeader(state: NoteEditorState, quranNaming: QuranNaming) {
       }
     }
     state.arabicText?.let {
-      Text(
+      NoteVerse(
         text = it,
         modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
-        style = MaterialTheme.typography.bodyLarge.copy(
-          textDirection = TextDirection.Rtl,
-          fontSize = 18.sp,
-          lineHeight = 30.sp,
-          platformStyle = PlatformTextStyle(includeFontPadding = true)
-        ),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis
+        maxLines = 2
       )
     }
     HorizontalDivider()
   }
+}
+
+@Composable
+internal fun NoteVerse(text: String, maxLines: Int, modifier: Modifier = Modifier) {
+  Text(
+    text = text,
+    modifier = modifier,
+    style = MaterialTheme.typography.bodyLarge.copy(
+      textDirection = TextDirection.Rtl,
+      fontSize = 18.sp,
+      lineHeight = 30.sp,
+      platformStyle = PlatformTextStyle(includeFontPadding = true)
+    ),
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    maxLines = maxLines,
+    overflow = TextOverflow.Ellipsis
+  )
 }
 
 @Composable

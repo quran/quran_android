@@ -49,4 +49,5 @@ internal object PreviewQuranNaming : QuranNaming {
   override fun getSuraNameWithNumber(context: Context, sura: Int, wantPrefix: Boolean) = error("Unused")
   override fun getSuraAyahString(context: Context, sura: Int, ayah: Int) = error("Unused")
   override fun getSuraPageString(context: Context, page: Int) = error("Unused")
+  override fun getPageSubtitle(context: Context, ayah: SuraAyah) = "Page 6, Juz' 1"
 }
