@@ -32,7 +32,9 @@ import com.quran.labs.feature.autoquran.common.DownloadedAudioProvider
 import com.quran.mobile.di.ExtraPreferencesProvider
 import com.quran.mobile.di.ExtraScreenProvider
 import com.quran.mobile.di.qualifier.ApplicationContext
+import com.quran.mobile.feature.notes.NoteEditorActivity
 import com.quran.mobile.feature.notes.NotesNavigator
+import com.quran.mobile.feature.sync.NoteEditorNavigator
 import com.quran.page.common.data.QuranNaming
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ElementsIntoSet
@@ -145,6 +147,11 @@ object ApplicationModule {
   ): NotesNavigator = NotesNavigator { activity, ayah ->
     val location = if (quranInfo.validPageForAyah(ayah) != null) ayah else Page(1)
     factory.create(activity).jumpTo(location, showTranslation = settings.wasShowingTranslation)
+  }
+
+  @Provides
+  fun provideNoteEditorNavigator(): NoteEditorNavigator = NoteEditorNavigator { activity, id ->
+    activity.startActivity(NoteEditorActivity.editNoteIntent(activity, id))
   }
 
   @Provides

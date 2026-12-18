@@ -13,11 +13,14 @@ import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.test.helpers.clearFileProviderCache
 import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
+import com.quran.mobile.feature.notes.NoteEditorActivity
 import com.quran.mobile.feature.notes.NotesActivity
+import com.quran.mobile.feature.sync.QuranSyncActivity
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -49,6 +52,18 @@ class NotesNavigationTest {
         assertThat(shadowOf(activity).nextStartedActivity.component)
           .isEqualTo(ComponentName(activity, NotesActivity::class.java))
       }
+    }
+  }
+
+  @Test fun `sync opens the note editor with only the held note id`() {
+    Robolectric.buildActivity(QuranSyncActivity::class.java).use { controller ->
+      val activity = controller.create().get()
+      activity.noteEditorNavigator.openNote(activity, "held-note")
+
+      val editor = shadowOf(activity).nextStartedActivity
+      assertThat(editor.component).isEqualTo(ComponentName(activity, NoteEditorActivity::class.java))
+      assertThat(editor.extras?.keySet()).containsExactly("noteId")
+      assertThat(editor.getStringExtra("noteId")).isEqualTo("held-note")
     }
   }
 

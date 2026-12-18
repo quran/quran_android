@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.sync
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -46,6 +47,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+fun interface NoteEditorNavigator {
+  /** Open the existing note by [id]. The editor loads its contents locally. */
+  fun openNote(activity: Activity, id: String)
+}
+
 class QuranSyncActivity : FragmentActivity() {
 
   @Inject
@@ -56,6 +62,9 @@ class QuranSyncActivity : FragmentActivity() {
 
   @Inject
   lateinit var collectionRenameDialogFactory: CollectionRenameDialogFactory
+
+  @Inject
+  lateinit var noteEditorNavigator: NoteEditorNavigator
 
   @Inject
   lateinit var readingBookmarksDao: ReadingBookmarksDao
@@ -218,7 +227,7 @@ class QuranSyncActivity : FragmentActivity() {
     editJob = lifecycleScope.launch {
       try {
         when (edit) {
-          is Edit.Note -> {}
+          is Edit.Note -> noteEditorNavigator.openNote(this@QuranSyncActivity, edit.id)
           is Edit.Collection -> {
             val collection = syncManager.quranDataService.collectionsWithBookmarks.first()
               .first { it.collection.id == edit.id }.collection

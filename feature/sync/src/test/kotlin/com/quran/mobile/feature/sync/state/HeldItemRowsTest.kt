@@ -170,12 +170,23 @@ class HeldItemRowsTest {
     assertNull(lookup.edit(held(SyncResourceType.READING_BOOKMARK, "deleted").copy(reason = HeldReason.TOO_LONG)))
   }
 
-  @Test fun `notes verses and progress have no editor`() {
+  @Test fun `only local notes held for a text problem can be edited`() {
     val note = Note("short", listOf(NoteRange(2, 255, 2, 255)), updatedAt, "note")
     val lookup = HeldItemLookup(notes = listOf(note))
-    for (type in listOf(SyncResourceType.NOTE, SyncResourceType.COLLECTION_BOOKMARK, SyncResourceType.READING_SESSION)) {
+    val editable = setOf(HeldReason.TOO_SHORT, HeldReason.TOO_LONG, HeldReason.REJECTED_BY_SERVER)
+    for (reason in HeldReason.entries) {
+      val item = held(SyncResourceType.NOTE, note.id).copy(reason = reason)
+      val row = heldItemRows(listOf(item), lookup).single()
+      assertEquals(reason.name, if (reason in editable) Edit.Note(note.id) else null, row.edit)
+      assertNull(lookup.edit(item.copy(id = "deleted")))
+    }
+  }
+
+  @Test fun `verses and progress have no editor`() {
+    val lookup = HeldItemLookup()
+    for (type in listOf(SyncResourceType.COLLECTION_BOOKMARK, SyncResourceType.READING_SESSION)) {
       for (reason in HeldReason.entries) {
-        assertNull(lookup.edit(held(type, note.id).copy(reason = reason)))
+        assertNull(lookup.edit(held(type, "id").copy(reason = reason)))
       }
     }
   }
