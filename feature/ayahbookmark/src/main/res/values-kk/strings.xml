@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Жинақ атауы</string>
   <string name="ayahbookmark_cancel">Бас тарту</string>
   <string name="ayahbookmark_create">Жасау</string>
+  <string name="ayahbookmark_collection_name_error">Бұл жинақ атауы қолжетімсіз.</string>
+  <string name="ayahbookmark_collection_name_duplicate">«%1$s» атты жинақ бұрыннан бар.</string>
+  <string name="ayahbookmark_collection_name_reserved">«%1$s» – резервтелген атау.</string>
+  <string name="ayahbookmark_collection_name_empty">Жинақ атауы бос болмауы керек.</string>
+  <string name="ayahbookmark_collection_name_too_long">Жинақ атауы тым ұзын.</string>
+  <string name="readingbookmark_title">Оқу бетбелгілері</string>
+  <string name="readingbookmark_subtitle">Әр бетбелгі бір орынды белгілейді – оқыған сайын жылжытып отырыңыз</string>
+  <string name="readingbookmark_placing_on">Қойылатын орны: %1$s</string>
+  <string name="readingbookmark_at_location">Орны: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · %2$d-бет</string>
+  <string name="readingbookmark_not_placed">Әлі қойылмаған</string>
+  <string name="readingbookmark_on_this_page">Осы бетте</string>
+  <string name="readingbookmark_on_this_ayah">Осы аятта</string>
+  <string name="readingbookmark_move_here">Осында жылжыту</string>
+  <string name="readingbookmark_set_here">Осында қою</string>
+  <string name="readingbookmark_clear">Тазалау</string>
+  <string name="readingbookmark_back">Артқа</string>
+  <string name="readingbookmark_edit">Өңдеу</string>
+  <string name="readingbookmark_done_editing">Дайын</string>
+  <string name="readingbookmark_editing_subtitle">Әр бетбелгіге өзіңіз танитын атау беріңіз</string>
 </resources>

@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Naam van collectie</string>
   <string name="ayahbookmark_cancel">Annuleren</string>
   <string name="ayahbookmark_create">Maken</string>
+  <string name="ayahbookmark_collection_name_error">Die collectienaam is niet beschikbaar.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Er bestaat al een collectie met de naam ‘%1$s’.</string>
+  <string name="ayahbookmark_collection_name_reserved">‘%1$s’ is een gereserveerde naam.</string>
+  <string name="ayahbookmark_collection_name_empty">De naam van een collectie mag niet leeg zijn.</string>
+  <string name="ayahbookmark_collection_name_too_long">De naam van de collectie is te lang.</string>
+  <string name="readingbookmark_title">Leesbladwijzers</string>
+  <string name="readingbookmark_subtitle">Elke bladwijzer markeert één plek – verplaats hem terwijl je leest</string>
+  <string name="readingbookmark_placing_on">Plaatsen bij %1$s</string>
+  <string name="readingbookmark_at_location">bij %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Pagina %2$d</string>
+  <string name="readingbookmark_not_placed">Nog niet geplaatst</string>
+  <string name="readingbookmark_on_this_page">Op deze pagina</string>
+  <string name="readingbookmark_on_this_ayah">Bij deze ayah</string>
+  <string name="readingbookmark_move_here">Hierheen verplaatsen</string>
+  <string name="readingbookmark_set_here">Hier plaatsen</string>
+  <string name="readingbookmark_clear">Wissen</string>
+  <string name="readingbookmark_back">Terug</string>
+  <string name="readingbookmark_edit">Bewerken</string>
+  <string name="readingbookmark_done_editing">Klaar</string>
+  <string name="readingbookmark_editing_subtitle">Geef elke bladwijzer een naam die je herkent</string>
 </resources>

@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Tên bộ sưu tập</string>
   <string name="ayahbookmark_cancel">Hủy</string>
   <string name="ayahbookmark_create">Tạo</string>
+  <string name="ayahbookmark_collection_name_error">Không dùng được tên bộ sưu tập đó.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Đã có bộ sưu tập tên “%1$s”.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” là tên dành riêng.</string>
+  <string name="ayahbookmark_collection_name_empty">Tên bộ sưu tập không được để trống.</string>
+  <string name="ayahbookmark_collection_name_too_long">Tên bộ sưu tập quá dài.</string>
+  <string name="readingbookmark_title">Dấu trang đọc</string>
+  <string name="readingbookmark_subtitle">Mỗi dấu trang đánh dấu một chỗ — hãy di chuyển nó khi bạn đọc</string>
+  <string name="readingbookmark_placing_on">Đặt tại %1$s</string>
+  <string name="readingbookmark_at_location">tại %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Trang %2$d</string>
+  <string name="readingbookmark_not_placed">Chưa đặt</string>
+  <string name="readingbookmark_on_this_page">Ở trang này</string>
+  <string name="readingbookmark_on_this_ayah">Ở ayah này</string>
+  <string name="readingbookmark_move_here">Chuyển đến đây</string>
+  <string name="readingbookmark_set_here">Đặt tại đây</string>
+  <string name="readingbookmark_clear">Xóa</string>
+  <string name="readingbookmark_back">Quay lại</string>
+  <string name="readingbookmark_edit">Sửa</string>
+  <string name="readingbookmark_done_editing">Xong</string>
+  <string name="readingbookmark_editing_subtitle">Đặt cho mỗi dấu trang một tên dễ nhận ra</string>
 </resources>

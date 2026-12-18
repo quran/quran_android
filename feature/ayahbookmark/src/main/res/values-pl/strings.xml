@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Nazwa kolekcji</string>
   <string name="ayahbookmark_cancel">Anuluj</string>
   <string name="ayahbookmark_create">Utwórz</string>
+  <string name="ayahbookmark_collection_name_error">Ta nazwa kolekcji jest niedostępna.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Kolekcja o nazwie „%1$s” już istnieje.</string>
+  <string name="ayahbookmark_collection_name_reserved">„%1$s” to nazwa zastrzeżona.</string>
+  <string name="ayahbookmark_collection_name_empty">Nazwa kolekcji nie może być pusta.</string>
+  <string name="ayahbookmark_collection_name_too_long">Nazwa kolekcji jest za długa.</string>
+  <string name="readingbookmark_title">Zakładki czytania</string>
+  <string name="readingbookmark_subtitle">Każda zakładka oznacza jedno miejsce – przenoś ją w miarę czytania</string>
+  <string name="readingbookmark_placing_on">Ustawianie na: %1$s</string>
+  <string name="readingbookmark_at_location">Miejsce: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Strona %2$d</string>
+  <string name="readingbookmark_not_placed">Jeszcze nieustawiona</string>
+  <string name="readingbookmark_on_this_page">Na tej stronie</string>
+  <string name="readingbookmark_on_this_ayah">Przy tym ajacie</string>
+  <string name="readingbookmark_move_here">Przenieś tutaj</string>
+  <string name="readingbookmark_set_here">Ustaw tutaj</string>
+  <string name="readingbookmark_clear">Wyczyść</string>
+  <string name="readingbookmark_back">Wstecz</string>
+  <string name="readingbookmark_edit">Edytuj</string>
+  <string name="readingbookmark_done_editing">Gotowe</string>
+  <string name="readingbookmark_editing_subtitle">Nadaj każdej zakładce nazwę, którą rozpoznasz</string>
 </resources>

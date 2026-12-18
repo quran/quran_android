@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Emri i koleksionit</string>
   <string name="ayahbookmark_cancel">Anulo</string>
   <string name="ayahbookmark_create">Krijo</string>
+  <string name="ayahbookmark_collection_name_error">Ky emër koleksioni nuk është i disponueshëm.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Një koleksion me emrin “%1$s” ekziston tashmë.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” është emër i rezervuar.</string>
+  <string name="ayahbookmark_collection_name_empty">Emri i koleksionit nuk mund të jetë bosh.</string>
+  <string name="ayahbookmark_collection_name_too_long">Emri i koleksionit është shumë i gjatë.</string>
+  <string name="readingbookmark_title">Shënues leximi</string>
+  <string name="readingbookmark_subtitle">Çdo shënues tregon një vend – zhvendoseni ndërsa lexoni</string>
+  <string name="readingbookmark_placing_on">Vendosja te %1$s</string>
+  <string name="readingbookmark_at_location">te %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Faqja %2$d</string>
+  <string name="readingbookmark_not_placed">Ende i pavendosur</string>
+  <string name="readingbookmark_on_this_page">Në këtë faqe</string>
+  <string name="readingbookmark_on_this_ayah">Te ky ajet</string>
+  <string name="readingbookmark_move_here">Zhvendose këtu</string>
+  <string name="readingbookmark_set_here">Vendose këtu</string>
+  <string name="readingbookmark_clear">Hiq</string>
+  <string name="readingbookmark_back">Prapa</string>
+  <string name="readingbookmark_edit">Redakto</string>
+  <string name="readingbookmark_done_editing">U krye</string>
+  <string name="readingbookmark_editing_subtitle">Jepini çdo shënuesi një emër që do ta njihni</string>
 </resources>

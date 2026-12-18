@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Toʻplam nomi</string>
   <string name="ayahbookmark_cancel">Bekor qilish</string>
   <string name="ayahbookmark_create">Yaratish</string>
+  <string name="ayahbookmark_collection_name_error">Bu toʻplam nomidan foydalanib boʻlmaydi.</string>
+  <string name="ayahbookmark_collection_name_duplicate">“%1$s” nomli toʻplam allaqachon mavjud.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” – band qilingan nom.</string>
+  <string name="ayahbookmark_collection_name_empty">Toʻplam nomi boʻsh boʻlishi mumkin emas.</string>
+  <string name="ayahbookmark_collection_name_too_long">Toʻplam nomi juda uzun.</string>
+  <string name="readingbookmark_title">Oʻqish xatchoʻplari</string>
+  <string name="readingbookmark_subtitle">Har bir xatchoʻp bitta joyni belgilaydi – oʻqigan sari uni koʻchirib boring</string>
+  <string name="readingbookmark_placing_on">Qoʻyiladigan joy: %1$s</string>
+  <string name="readingbookmark_at_location">Joyi: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · %2$d-bet</string>
+  <string name="readingbookmark_not_placed">Hali qoʻyilmagan</string>
+  <string name="readingbookmark_on_this_page">Shu sahifada</string>
+  <string name="readingbookmark_on_this_ayah">Shu oyatda</string>
+  <string name="readingbookmark_move_here">Bu yerga koʻchirish</string>
+  <string name="readingbookmark_set_here">Shu yerga qoʻyish</string>
+  <string name="readingbookmark_clear">Tozalash</string>
+  <string name="readingbookmark_back">Orqaga</string>
+  <string name="readingbookmark_edit">Tahrirlash</string>
+  <string name="readingbookmark_done_editing">Tayyor</string>
+  <string name="readingbookmark_editing_subtitle">Har bir xatchoʻpga oʻzingiz taniydigan nom bering</string>
 </resources>

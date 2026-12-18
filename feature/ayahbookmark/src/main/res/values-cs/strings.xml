@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Název kolekce</string>
   <string name="ayahbookmark_cancel">Zrušit</string>
   <string name="ayahbookmark_create">Vytvořit</string>
+  <string name="ayahbookmark_collection_name_error">Tento název kolekce není k dispozici.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Kolekce s názvem „%1$s“ už existuje.</string>
+  <string name="ayahbookmark_collection_name_reserved">„%1$s“ je vyhrazený název.</string>
+  <string name="ayahbookmark_collection_name_empty">Název kolekce nesmí být prázdný.</string>
+  <string name="ayahbookmark_collection_name_too_long">Název kolekce je příliš dlouhý.</string>
+  <string name="readingbookmark_title">Záložky čtení</string>
+  <string name="readingbookmark_subtitle">Každá záložka označuje jedno místo – posouvejte ji, jak čtete</string>
+  <string name="readingbookmark_placing_on">Umístění na: %1$s</string>
+  <string name="readingbookmark_at_location">Místo: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Strana %2$d</string>
+  <string name="readingbookmark_not_placed">Zatím neumístěna</string>
+  <string name="readingbookmark_on_this_page">Na této straně</string>
+  <string name="readingbookmark_on_this_ayah">U tohoto verše</string>
+  <string name="readingbookmark_move_here">Přesunout sem</string>
+  <string name="readingbookmark_set_here">Nastavit zde</string>
+  <string name="readingbookmark_clear">Vymazat</string>
+  <string name="readingbookmark_back">Zpět</string>
+  <string name="readingbookmark_edit">Upravit</string>
+  <string name="readingbookmark_done_editing">Hotovo</string>
+  <string name="readingbookmark_editing_subtitle">Dejte každé záložce název, který poznáte</string>
 </resources>

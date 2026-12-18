@@ -13,6 +13,9 @@
   <string name="highlight_color_yellow">Rumena</string>
   <string name="highlight_color_green">Zelena</string>
   <string name="highlight_color_blue">Modra</string>
+  <string name="highlight_color_pink">Rožnata</string>
   <string name="highlight_color_purple">Vijolična</string>
+  <string name="reading_bookmark_teal">Modrozelena</string>
+  <string name="reading_bookmark_orange">Oranžna</string>
   <string name="reading_bookmark_red">Rdeča</string>
 </resources>

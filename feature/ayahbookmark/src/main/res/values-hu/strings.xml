@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Gyűjtemény neve</string>
   <string name="ayahbookmark_cancel">Mégse</string>
   <string name="ayahbookmark_create">Létrehozás</string>
+  <string name="ayahbookmark_collection_name_error">Ez a gyűjteménynév nem használható.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Már létezik „%1$s” nevű gyűjtemény.</string>
+  <string name="ayahbookmark_collection_name_reserved">A(z) „%1$s” fenntartott név.</string>
+  <string name="ayahbookmark_collection_name_empty">A gyűjtemény neve nem lehet üres.</string>
+  <string name="ayahbookmark_collection_name_too_long">A gyűjtemény neve túl hosszú.</string>
+  <string name="readingbookmark_title">Olvasójelzők</string>
+  <string name="readingbookmark_subtitle">Minden jelző egy helyet jelöl – helyezd át, ahogy haladsz</string>
+  <string name="readingbookmark_placing_on">Elhelyezés itt: %1$s</string>
+  <string name="readingbookmark_at_location">itt: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · %2$d. oldal</string>
+  <string name="readingbookmark_not_placed">Még nincs elhelyezve</string>
+  <string name="readingbookmark_on_this_page">Ezen az oldalon</string>
+  <string name="readingbookmark_on_this_ayah">Ennél az ájánál</string>
+  <string name="readingbookmark_move_here">Áthelyezés ide</string>
+  <string name="readingbookmark_set_here">Ide helyezés</string>
+  <string name="readingbookmark_clear">Törlés</string>
+  <string name="readingbookmark_back">Vissza</string>
+  <string name="readingbookmark_edit">Szerkesztés</string>
+  <string name="readingbookmark_done_editing">Kész</string>
+  <string name="readingbookmark_editing_subtitle">Adj minden jelzőnek olyan nevet, amelyet felismersz</string>
 </resources>

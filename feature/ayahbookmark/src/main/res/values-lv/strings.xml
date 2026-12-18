@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Kolekcijas nosaukums</string>
   <string name="ayahbookmark_cancel">Atcelt</string>
   <string name="ayahbookmark_create">Izveidot</string>
+  <string name="ayahbookmark_collection_name_error">Šis kolekcijas nosaukums nav pieejams.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Kolekcija ar nosaukumu “%1$s” jau pastāv.</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” ir rezervēts nosaukums.</string>
+  <string name="ayahbookmark_collection_name_empty">Kolekcijas nosaukums nedrīkst būt tukšs.</string>
+  <string name="ayahbookmark_collection_name_too_long">Kolekcijas nosaukums ir pārāk garš.</string>
+  <string name="readingbookmark_title">Lasīšanas grāmatzīmes</string>
+  <string name="readingbookmark_subtitle">Katra grāmatzīme iezīmē vienu vietu – pārvietojiet to, turpinot lasīt</string>
+  <string name="readingbookmark_placing_on">Jaunā vieta: %1$s</string>
+  <string name="readingbookmark_at_location">Vieta: %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · %2$d. lappuse</string>
+  <string name="readingbookmark_not_placed">Vēl nav iestatīta</string>
+  <string name="readingbookmark_on_this_page">Šajā lappusē</string>
+  <string name="readingbookmark_on_this_ayah">Pie šī ajata</string>
+  <string name="readingbookmark_move_here">Pārvietot šurp</string>
+  <string name="readingbookmark_set_here">Iestatīt šeit</string>
+  <string name="readingbookmark_clear">Notīrīt</string>
+  <string name="readingbookmark_back">Atpakaļ</string>
+  <string name="readingbookmark_edit">Rediģēt</string>
+  <string name="readingbookmark_done_editing">Gatavs</string>
+  <string name="readingbookmark_editing_subtitle">Piešķiriet katrai grāmatzīmei nosaukumu, ko atpazīsiet</string>
 </resources>

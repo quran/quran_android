@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">コレクション名</string>
   <string name="ayahbookmark_cancel">キャンセル</string>
   <string name="ayahbookmark_create">作成</string>
+  <string name="ayahbookmark_collection_name_error">そのコレクション名は使用できません。</string>
+  <string name="ayahbookmark_collection_name_duplicate">「%1$s」という名前のコレクションはすでにあります。</string>
+  <string name="ayahbookmark_collection_name_reserved">「%1$s」は予約された名前です。</string>
+  <string name="ayahbookmark_collection_name_empty">コレクション名を空にすることはできません。</string>
+  <string name="ayahbookmark_collection_name_too_long">コレクション名が長すぎます。</string>
+  <string name="readingbookmark_title">読書ブックマーク</string>
+  <string name="readingbookmark_subtitle">ブックマークはそれぞれ1か所を示します。読み進めながら移動してください</string>
+  <string name="readingbookmark_placing_on">設定先：%1$s</string>
+  <string name="readingbookmark_at_location">場所：%1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · %2$dページ</string>
+  <string name="readingbookmark_not_placed">まだ設定されていません</string>
+  <string name="readingbookmark_on_this_page">このページ</string>
+  <string name="readingbookmark_on_this_ayah">このアーヤ</string>
+  <string name="readingbookmark_move_here">ここに移動</string>
+  <string name="readingbookmark_set_here">ここに設定</string>
+  <string name="readingbookmark_clear">クリア</string>
+  <string name="readingbookmark_back">戻る</string>
+  <string name="readingbookmark_edit">編集</string>
+  <string name="readingbookmark_done_editing">完了</string>
+  <string name="readingbookmark_editing_subtitle">それぞれに見分けやすい名前を付けてください</string>
 </resources>

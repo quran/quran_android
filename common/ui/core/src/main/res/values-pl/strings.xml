@@ -18,6 +18,9 @@
   <string name="highlight_color_yellow">Żółty</string>
   <string name="highlight_color_green">Zielony</string>
   <string name="highlight_color_blue">Niebieski</string>
+  <string name="highlight_color_pink">Różowy</string>
   <string name="highlight_color_purple">Fioletowy</string>
+  <string name="reading_bookmark_teal">Morski</string>
+  <string name="reading_bookmark_orange">Pomarańczowy</string>
   <string name="reading_bookmark_red">Czerwony</string>
 </resources>

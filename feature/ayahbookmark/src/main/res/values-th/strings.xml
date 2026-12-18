@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">ชื่อคอลเลกชัน</string>
   <string name="ayahbookmark_cancel">ยกเลิก</string>
   <string name="ayahbookmark_create">สร้าง</string>
+  <string name="ayahbookmark_collection_name_error">ชื่อคอลเลกชันนี้ใช้ไม่ได้</string>
+  <string name="ayahbookmark_collection_name_duplicate">มีคอลเลกชันชื่อ “%1$s” อยู่แล้ว</string>
+  <string name="ayahbookmark_collection_name_reserved">“%1$s” เป็นชื่อที่สงวนไว้</string>
+  <string name="ayahbookmark_collection_name_empty">ชื่อคอลเลกชันต้องไม่ว่างเปล่า</string>
+  <string name="ayahbookmark_collection_name_too_long">ชื่อคอลเลกชันยาวเกินไป</string>
+  <string name="readingbookmark_title">ที่คั่นการอ่าน</string>
+  <string name="readingbookmark_subtitle">ที่คั่นแต่ละอันระบุหนึ่งตำแหน่ง ย้ายไปตามที่คุณอ่าน</string>
+  <string name="readingbookmark_placing_on">ตั้งไว้ที่ %1$s</string>
+  <string name="readingbookmark_at_location">ที่ %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · หน้า %2$d</string>
+  <string name="readingbookmark_not_placed">ยังไม่ได้ตั้ง</string>
+  <string name="readingbookmark_on_this_page">ในหน้านี้</string>
+  <string name="readingbookmark_on_this_ayah">ที่อายะห์นี้</string>
+  <string name="readingbookmark_move_here">ย้ายมาที่นี่</string>
+  <string name="readingbookmark_set_here">ตั้งไว้ที่นี่</string>
+  <string name="readingbookmark_clear">ลบ</string>
+  <string name="readingbookmark_back">กลับ</string>
+  <string name="readingbookmark_edit">แก้ไข</string>
+  <string name="readingbookmark_done_editing">เสร็จสิ้น</string>
+  <string name="readingbookmark_editing_subtitle">ตั้งชื่อที่คั่นแต่ละอันให้คุณจำได้</string>
 </resources>

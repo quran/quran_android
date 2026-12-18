@@ -6,4 +6,24 @@
   <string name="ayahbookmark_collection_name_hint">Nom de la collection</string>
   <string name="ayahbookmark_cancel">Annuler</string>
   <string name="ayahbookmark_create">Créer</string>
+  <string name="ayahbookmark_collection_name_error">Ce nom de collection n\'est pas disponible.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Une collection nommée «&#160;%1$s&#160;» existe déjà.</string>
+  <string name="ayahbookmark_collection_name_reserved">«&#160;%1$s&#160;» est un nom réservé.</string>
+  <string name="ayahbookmark_collection_name_empty">Le nom de la collection ne peut pas être vide.</string>
+  <string name="ayahbookmark_collection_name_too_long">Le nom de la collection est trop long.</string>
+  <string name="readingbookmark_title">Signets de lecture</string>
+  <string name="readingbookmark_subtitle">Chaque signet marque un endroit&#160;: déplacez-le au fil de votre lecture</string>
+  <string name="readingbookmark_placing_on">Placer à %1$s</string>
+  <string name="readingbookmark_at_location">à %1$s</string>
+  <string name="readingbookmark_ayah_location">%1$s · Page %2$d</string>
+  <string name="readingbookmark_not_placed">Pas encore placé</string>
+  <string name="readingbookmark_on_this_page">Sur cette page</string>
+  <string name="readingbookmark_on_this_ayah">Sur cette aya</string>
+  <string name="readingbookmark_move_here">Déplacer ici</string>
+  <string name="readingbookmark_set_here">Placer ici</string>
+  <string name="readingbookmark_clear">Retirer</string>
+  <string name="readingbookmark_back">Retour</string>
+  <string name="readingbookmark_edit">Modifier</string>
+  <string name="readingbookmark_done_editing">Terminé</string>
+  <string name="readingbookmark_editing_subtitle">Donnez à chaque signet un nom que vous reconnaîtrez</string>
 </resources>
