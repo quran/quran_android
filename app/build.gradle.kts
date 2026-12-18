@@ -235,6 +235,7 @@ dependencies {
   implementation(project(":feature:audiobar"))
   implementation(project(":feature:ayahbookmark"))
   implementation(project(":feature:ayahmenu"))
+  implementation(project(":feature:notes"))
   implementation(project(":feature:pagetheme"))
   implementation(project(":feature:downloadmanager"))
   implementation(project(":feature:qarilist"))

@@ -2,6 +2,7 @@ package com.quran.mobile.feature.ayahmenu.ui
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,6 +31,22 @@ class AyahMenuTest {
     position = SelectionIndicator.None,
     eventSink = { events += it }
   )
+
+  @Test
+  fun `the notes row offers to add a note or opens the counted notes`() {
+    state.value = state.value.copy(collectionCount = 0)
+    compose.setContent { AyahMenu(state.value) }
+
+    compose.onNodeWithText("Add note").assertIsDisplayed().assertTextEquals("Add note").performClick()
+    compose.onNodeWithText("Notes").assertDoesNotExist()
+
+    state.value = state.value.copy(end = SuraAyah(2, 35), collectionCount = null, noteCount = 2)
+    compose.onNodeWithText("Add note").assertDoesNotExist()
+    compose.onNodeWithText("Notes").assertIsDisplayed().assertTextEquals("Notes", "2").performClick()
+    compose.runOnIdle {
+      assertThat(events).containsExactly(AyahMenuEvent.AddNote, AyahMenuEvent.ShowNotes).inOrder()
+    }
+  }
 
   @Test
   fun `share opens its options and back returns to the menu`() {

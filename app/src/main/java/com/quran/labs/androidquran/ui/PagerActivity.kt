@@ -134,6 +134,8 @@ import com.quran.mobile.feature.ayahbookmark.readingbookmark.di.ReadingBookmarkS
 import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.AyahMenuWrapper
 import com.quran.mobile.feature.ayahmenu.PageBookmarkWrapper
+import com.quran.mobile.feature.notes.NoteEditorActivity
+import com.quran.mobile.feature.notes.sheet.AyahNotesWrapper
 import com.quran.mobile.feature.pagetheme.PageThemeSheetWrapper
 import com.quran.mobile.feature.qarilist.QariListWrapper
 import com.quran.mobile.feature.qarilist.di.QariListWrapperInjector
@@ -1656,6 +1658,24 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     )
   }
 
+  private fun openNewNoteEditor(start: SuraAyah, end: SuraAyah) {
+    startActivity(NoteEditorActivity.newNoteIntent(this, start, end))
+  }
+
+  private fun showAyahNotesSheet(start: SuraAyah, end: SuraAyah) {
+    showSheet(
+      AyahNotesWrapper(
+        context = this,
+        provider = this,
+        start = start,
+        end = end,
+        onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
+        onAddNote = ::openNewNoteEditor,
+        onDismissed = ::dismissSheet
+      )
+    )
+  }
+
   fun updatePlayOptions(
     rangeRepeat: Int,
     verseRepeat: Int,
@@ -1777,6 +1797,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       is AyahMenuAction.ShareText -> shareAyah(action.start, action.end, isCopy = false)
       is AyahMenuAction.ShowReadingBookmarks -> showReadingBookmarkSheet(ReadingBookmarkTarget.Ayah(action.ayah))
       is AyahMenuAction.ShowCollections -> showAyahBookmarkSheet(action.ayah)
+      is AyahMenuAction.AddNote -> openNewNoteEditor(action.start, action.end)
+      is AyahMenuAction.ShowNotes -> showAyahNotesSheet(action.start, action.end)
     }
     endAyahMode()
   }

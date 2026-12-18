@@ -20,6 +20,7 @@ import com.quran.mobile.di.QuranReadingActivityComponentProvider
 import com.quran.mobile.feature.ayahmenu.presenter.AyahMenuPresenter
 import com.quran.mobile.feature.ayahmenu.presenter.FakeBookmarksDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeHighlightsDao
+import com.quran.mobile.feature.ayahmenu.presenter.FakeNotesDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranDataSource
 import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranNaming
 import com.quran.mobile.feature.ayahmenu.presenter.FakeReadingBookmarkUpdater
@@ -47,7 +48,7 @@ class AyahMenuWrapperTest {
       val bookmarks = FakeReadingBookmarksDao()
       view.presenterFactory = AyahMenuPresenter.Factory { sharing, onAction ->
         AyahMenuPresenter(
-          sharing, onAction, reading, FakeHighlightsDao(), bookmarks, FakeBookmarksDao(),
+          sharing, onAction, reading, FakeHighlightsDao(), bookmarks, FakeBookmarksDao(), FakeNotesDao(),
           SuggestedReadingBookmark(LastJumpLocation(), bookmarks, ReadingBookmarkSelector(quranInfo), scope),
           FakeReadingBookmarkUpdater(), FakeRecitationPresenter(), quranInfo, FakeQuranNaming, scope
         )

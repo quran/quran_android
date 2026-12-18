@@ -27,6 +27,7 @@ sealed interface AyahMenuState {
     val hasMixedHighlights: Boolean = false,
     val readingBookmarks: AyahMenuReadingBookmarks? = null,
     val collectionCount: Int? = null,
+    val noteCount: Int = 0,
     val isSharingEnabled: Boolean = true,
     val isRecitationEnabled: Boolean = false,
     val locationResolver: (Context, ReadingBookmark) -> String? = { _, _ -> null },
@@ -68,4 +69,6 @@ sealed interface AyahMenuEvent {
   data object ClearReadingBookmark : AyahMenuEvent
   data object ShowOtherReadingBookmarks : AyahMenuEvent
   data object ShowCollections : AyahMenuEvent
+  data object AddNote : AyahMenuEvent
+  data object ShowNotes : AyahMenuEvent
 }
