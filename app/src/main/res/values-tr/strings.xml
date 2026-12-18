@@ -290,6 +290,8 @@
   <string name="reading_bookmark_cleared_title">%1$s kaldırıldı</string>
   <string name="reading_bookmark_was_at">Önceki yeri: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Kapat</string>
+  <string name="reading_bookmark">Okuma yer imi</string>
+  <string name="reading_bookmarks">Okuma yer imleri</string>
   <string name="highlights">Vurgular</string>
   <string name="ayahs">Âyetler</string>
   <string name="highlights_empty">Henüz bu renkle vurgulanmış âyet yok.</string>

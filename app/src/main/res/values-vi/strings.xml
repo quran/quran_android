@@ -322,6 +322,8 @@
   <string name="reading_bookmark_cleared_title">Đã xóa dấu trang “%1$s”</string>
   <string name="reading_bookmark_was_at">Trước đó ở %1$s</string>
   <string name="reading_bookmark_dismiss_education">Bỏ qua</string>
+  <string name="reading_bookmark">Dấu trang đọc</string>
+  <string name="reading_bookmarks">Dấu trang đọc</string>
   <string name="highlights">Tô sáng</string>
   <string name="ayahs">Ayah</string>
   <string name="highlights_empty">Chưa có ayah nào được tô sáng bằng màu này.</string>

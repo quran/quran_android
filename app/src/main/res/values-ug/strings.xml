@@ -252,6 +252,8 @@
   <string name="reading_bookmark_cleared_title">خەتكۈچ «%1$s» ئۆچۈرۈلدى</string>
   <string name="reading_bookmark_was_at">بۇرۇنقى ئورنى: %1$s</string>
   <string name="reading_bookmark_dismiss_education">تاقاش</string>
+  <string name="reading_bookmark">ئوقۇش خەتكۈچى</string>
+  <string name="reading_bookmarks">ئوقۇش خەتكۈچلىرى</string>
   <string name="highlights">گەۋدىلەندۈرۈشلەر</string>
   <string name="ayahs">ئايەتلەر</string>
   <string name="highlights_empty">تېخى بۇ رەڭدە گەۋدىلەندۈرۈلگەن ئايەت يوق.</string>

@@ -249,6 +249,8 @@
   <string name="reading_bookmark_cleared_title">%1$s quitado</string>
   <string name="reading_bookmark_was_at">Estaba en %1$s</string>
   <string name="reading_bookmark_dismiss_education">Descartar</string>
+  <string name="reading_bookmark">Marcador de lectura</string>
+  <string name="reading_bookmarks">Marcadores de lectura</string>
   <string name="highlights">Resaltados</string>
   <string name="ayahs">Versículos</string>
   <string name="highlights_empty">Aún no hay versículos resaltados con este color.</string>

@@ -279,6 +279,8 @@
   <string name="reading_bookmark_cleared_title">已清除书签“%1$s”</string>
   <string name="reading_bookmark_was_at">之前位于%1$s</string>
   <string name="reading_bookmark_dismiss_education">关闭</string>
+  <string name="reading_bookmark">阅读书签</string>
+  <string name="reading_bookmarks">阅读书签</string>
   <string name="highlights">高亮</string>
   <string name="ayahs">经文</string>
   <string name="highlights_empty">还没有用此颜色高亮的经文。</string>

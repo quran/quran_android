@@ -380,6 +380,8 @@
   <string name="reading_bookmark_cleared_title">%1$s entfernt</string>
   <string name="reading_bookmark_was_at">War bei %1$s</string>
   <string name="reading_bookmark_dismiss_education">Schließen</string>
+  <string name="reading_bookmark">Leseposition</string>
+  <string name="reading_bookmarks">Lesepositionen</string>
   <string name="highlights">Hervorhebungen</string>
   <string name="ayahs">Verse</string>
   <string name="highlights_empty">Noch keine Verse in dieser Farbe hervorgehoben.</string>

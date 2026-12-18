@@ -290,6 +290,8 @@
   <string name="reading_bookmark_cleared_title">%1$s təmizləndi</string>
   <string name="reading_bookmark_was_at">Əvvəlki yeri: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Bağla</string>
+  <string name="reading_bookmark">Oxu əlfəcini</string>
+  <string name="reading_bookmarks">Oxu əlfəcinləri</string>
   <string name="highlights">Vurğulamalar</string>
   <string name="ayahs">Ayələr</string>
   <string name="highlights_empty">Hələ bu rənglə vurğulanmış ayə yoxdur.</string>

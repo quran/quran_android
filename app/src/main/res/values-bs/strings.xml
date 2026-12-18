@@ -309,6 +309,8 @@
   <string name="reading_bookmark_cleared_title">Oznaka „%1$s“ uklonjena</string>
   <string name="reading_bookmark_was_at">Bila na: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Odbaci</string>
+  <string name="reading_bookmark">Marker čitanja</string>
+  <string name="reading_bookmarks">Markeri čitanja</string>
   <string name="highlights">Isticanja</string>
   <string name="ayahs">Ajeti</string>
   <string name="highlights_empty">Još nema ajeta istaknutih ovom bojom.</string>
