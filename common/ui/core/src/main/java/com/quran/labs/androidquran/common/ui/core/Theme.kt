@@ -91,6 +91,7 @@ object QuranIcons {
   val Close: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Close
   val CollectionsBookmark: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.CollectionsBookmark
   val ContentCopy: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ContentCopy
+  val Delete: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Delete
   val ErrorOutline: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ErrorOutline
   val ExpandMore: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ExpandMore
   val FastForward: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.FastForward
