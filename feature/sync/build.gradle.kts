@@ -1,3 +1,5 @@
+import com.android.build.api.variant.HasUnitTest
+
 plugins {
   id("quran.android.library.compose")
   alias(libs.plugins.metro)
@@ -6,6 +8,20 @@ plugins {
 android {
   namespace = "com.quran.mobile.feature.sync"
   testOptions.unitTests.isReturnDefaultValues = true
+  testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+androidComponents {
+  onVariants { variant ->
+    (variant as? HasUnitTest)?.unitTest?.manifestPlaceholders?.putAll(
+      mapOf(
+        "oidcRedirectScheme" to "quran-sync-test",
+        "oidcRedirectHost" to "callback",
+        "oidcPostLogoutRedirectScheme" to "quran-sync-test",
+        "oidcPostLogoutRedirectHost" to "callback"
+      )
+    )
+  }
 }
 
 dependencies {
@@ -44,6 +60,9 @@ dependencies {
   implementation(libs.timber)
 
   testImplementation(libs.junit)
+  testImplementation(libs.robolectric)
+  testImplementation(libs.compose.ui.test.junit4)
+  testImplementation(libs.compose.ui.test.manifest)
   testImplementation(libs.turbine)
   testImplementation(libs.kotlinx.coroutines.test)
 }

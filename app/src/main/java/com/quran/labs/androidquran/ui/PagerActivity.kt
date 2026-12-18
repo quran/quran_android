@@ -222,6 +222,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private lateinit var toolBarArea: View
 
   private var requestPermissionLauncher: ActivityResultLauncher<String>? = null
+  private val addNoteLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+    if (it.resultCode == RESULT_OK) signInReminder.showAfterSavingNote(this, bottomToastHost)
+  }
 
   private var isSplitScreen = false
 
@@ -1658,10 +1661,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     )
   }
 
-  private fun openNewNoteEditor(start: SuraAyah, end: SuraAyah) {
-    startActivity(NoteEditorActivity.newNoteIntent(this, start, end))
-  }
-
   private fun showAyahNotesSheet(start: SuraAyah, end: SuraAyah) {
     showSheet(
       AyahNotesWrapper(
@@ -1670,7 +1669,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         start = start,
         end = end,
         onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
-        onAddNote = ::openNewNoteEditor,
+        onAddNote = { first, last -> startActivity(NoteEditorActivity.newNoteIntent(this, first, last)) },
         onDismissed = ::dismissSheet
       )
     )
@@ -1797,7 +1796,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       is AyahMenuAction.ShareText -> shareAyah(action.start, action.end, isCopy = false)
       is AyahMenuAction.ShowReadingBookmarks -> showReadingBookmarkSheet(ReadingBookmarkTarget.Ayah(action.ayah))
       is AyahMenuAction.ShowCollections -> showAyahBookmarkSheet(action.ayah)
-      is AyahMenuAction.AddNote -> openNewNoteEditor(action.start, action.end)
+      is AyahMenuAction.AddNote ->
+        addNoteLauncher.launch(NoteEditorActivity.newNoteIntent(this, action.start, action.end))
       is AyahMenuAction.ShowNotes -> showAyahNotesSheet(action.start, action.end)
     }
     endAyahMode()

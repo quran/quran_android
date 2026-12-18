@@ -1,10 +1,14 @@
 package com.quran.mobile.feature.sync
 
+import android.content.SharedPreferences
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import com.quran.data.di.AppScope
 import com.quran.labs.androidquran.common.ui.core.BottomToastHost
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
@@ -22,40 +26,60 @@ internal fun canShowSignInReminder(timesShown: Int, lastShown: Instant, now: Ins
   timesShown == 0 || (timesShown < MaxTimesShown && now - lastShown >= MinTimeBetween)
 
 /**
- * Suggests signing in after a signed-out user creates a collection: twice at most, a week apart,
- * and never again once they sign in, tap Sign in, or swipe it away.
+ * Collections and notes share two sign-in suggestions, at least a week apart.
+ * Signing in, tapping Sign in or swiping away a suggestion stops both.
  */
 @SingleIn(AppScope::class)
-@Inject
-class SignInReminder(private val syncManager: QuranSyncManager) {
-  private val preferences = syncManager.syncPreferences
+class SignInReminder internal constructor(
+  private val preferences: SharedPreferences,
+  private val isEligible: suspend () -> Boolean
+) {
+  @Inject constructor(syncManager: QuranSyncManager) : this(
+    syncManager.syncPreferences,
+    { syncManager.isConfigured && syncManager.isSignedIn() == false && !syncManager.hasSignedInBefore }
+  )
 
   fun showAfterCreatingCollection(
     activity: ComponentActivity,
     toastHost: BottomToastHost = BottomToastHost(activity)
   ) {
     activity.lifecycleScope.launch {
-      if (syncManager.isSignedIn() == false && canShow() &&
-        !toastHost.isShowing && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-      ) {
-        markShown()
-        show(activity, toastHost)
+      if (canShow(activity) && !toastHost.isShowing) {
+        show(activity, toastHost, R.string.quran_sync_reminder_collection_created, suggestSignIn = true)
       }
     }
   }
 
-  private fun show(activity: ComponentActivity, toastHost: BottomToastHost) {
+  /** Always confirm a new note, replacing any current toast even when no suggestion is due. */
+  fun showAfterSavingNote(activity: ComponentActivity, toastHost: BottomToastHost) {
+    activity.lifecycleScope.launch {
+      val suggestSignIn = canShow(activity)
+      activity.lifecycle.withStarted {
+        show(activity, toastHost, R.string.quran_sync_reminder_note_saved, suggestSignIn)
+      }
+    }
+  }
+
+  private fun show(
+    activity: ComponentActivity,
+    toastHost: BottomToastHost,
+    @StringRes title: Int,
+    suggestSignIn: Boolean
+  ) {
+    if (suggestSignIn) markShown()
     val view = ComposeView(activity)
+    val signIn = {
+      stop()
+      toastHost.dismiss(view)
+      activity.startActivity(QuranSyncActivity.signInIntent(activity))
+    }
     view.setContent {
       QuranTheme {
         SignInReminderToast(
-          onSignIn = {
-            stop()
-            toastHost.dismiss(view)
-            activity.startActivity(QuranSyncActivity.signInIntent(activity))
-          },
+          title = stringResource(title),
+          onSignIn = signIn.takeIf { suggestSignIn },
           onDismiss = {
-            stop()
+            if (suggestSignIn) stop()
             toastHost.dismiss(view)
           },
           onTimeout = { toastHost.dismiss(view) }
@@ -65,7 +89,8 @@ class SignInReminder(private val syncManager: QuranSyncManager) {
     toastHost.show(view)
   }
 
-  private fun canShow(): Boolean = syncManager.isConfigured && !syncManager.hasSignedInBefore &&
+  private suspend fun canShow(activity: ComponentActivity): Boolean =
+    isEligible() && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) &&
     canShowSignInReminder(
       timesShown = preferences.getInt(KEY_TIMES_SHOWN, 0),
       lastShown = Instant.fromEpochMilliseconds(preferences.getLong(KEY_LAST_SHOWN, 0)),

@@ -33,20 +33,23 @@ import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import kotlinx.coroutines.delay
 
-private const val TimeoutMillis = 6_000L
+private const val ReminderTimeoutMillis = 6_000L
+private const val ConfirmationTimeoutMillis = 2_000L
 private val MinSideBySideWidth = 260.dp
 
 /** [onDismiss] is for the user dismissing it, and [onTimeout] for it going away by itself. */
 @Composable
 internal fun SignInReminderToast(
-  onSignIn: () -> Unit,
+  title: String,
+  onSignIn: (() -> Unit)?,
   onDismiss: () -> Unit,
   onTimeout: () -> Unit,
   modifier: Modifier = Modifier
 ) {
+  val duration = if (onSignIn == null) ConfirmationTimeoutMillis else ReminderTimeoutMillis
   val timeoutMillis = LocalAccessibilityManager.current
-    ?.calculateRecommendedTimeoutMillis(TimeoutMillis, containsText = true, containsControls = true)
-    ?: TimeoutMillis
+    ?.calculateRecommendedTimeoutMillis(duration, containsText = true, containsControls = onSignIn != null)
+    ?: duration
   val currentOnTimeout by rememberUpdatedState(onTimeout)
   LaunchedEffect(timeoutMillis) {
     delay(timeoutMillis)
@@ -76,10 +79,12 @@ internal fun SignInReminderToast(
       BoxWithConstraints(
         modifier = Modifier.padding(start = 15.dp, top = 13.dp, end = 12.dp, bottom = 13.dp)
       ) {
-        if (maxWidth < MinSideBySideWidth * LocalDensity.current.fontScale) {
+        if (onSignIn == null) {
+          ReminderTitle(title)
+        } else if (maxWidth < MinSideBySideWidth * LocalDensity.current.fontScale) {
           Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // weighted so that a short window cuts the message off rather than the button
-            ReminderMessage(modifier = Modifier.weight(1f, fill = false))
+            ReminderMessage(title, modifier = Modifier.weight(1f, fill = false))
             QuranIdCompactButton(onClick = onSignIn, modifier = Modifier.align(Alignment.End))
           }
         } else {
@@ -87,7 +92,7 @@ internal fun SignInReminderToast(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
           ) {
-            ReminderMessage(modifier = Modifier.weight(1f))
+            ReminderMessage(title, modifier = Modifier.weight(1f))
             QuranIdCompactButton(onClick = onSignIn)
           }
         }
@@ -97,13 +102,18 @@ internal fun SignInReminderToast(
 }
 
 @Composable
-private fun ReminderMessage(modifier: Modifier = Modifier) {
+private fun ReminderTitle(title: String) {
+  Text(
+    text = title,
+    style = MaterialTheme.typography.bodyMedium,
+    fontWeight = FontWeight.Bold
+  )
+}
+
+@Composable
+private fun ReminderMessage(title: String, modifier: Modifier = Modifier) {
   Column(modifier = modifier) {
-    Text(
-      text = stringResource(R.string.quran_sync_reminder_collection_created),
-      style = MaterialTheme.typography.bodyMedium,
-      fontWeight = FontWeight.Bold
-    )
+    ReminderTitle(title)
     Text(
       text = stringResource(R.string.quran_sync_reminder_subtitle),
       style = MaterialTheme.typography.bodySmall,
@@ -122,7 +132,12 @@ private fun ReminderMessage(modifier: Modifier = Modifier) {
 private fun SignInReminderToastPreview() {
   QuranTheme {
     Surface {
-      SignInReminderToast(onSignIn = {}, onDismiss = {}, onTimeout = {})
+      SignInReminderToast(
+        title = stringResource(R.string.quran_sync_reminder_collection_created),
+        onSignIn = {},
+        onDismiss = {},
+        onTimeout = {}
+      )
     }
   }
 }
