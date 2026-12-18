@@ -1,0 +1,233 @@
+package com.quran.mobile.feature.notes.sheet
+
+import android.content.Context
+import android.graphics.Insets
+import android.view.KeyEvent
+import android.view.WindowInsets
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollToKeyAction
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.ResolvedTextDirection
+import com.google.common.truth.Truth.assertThat
+import com.quran.data.model.SuraAyah
+import com.quran.data.model.note.Note
+import com.quran.data.model.note.NoteRange
+import com.quran.mobile.di.QuranReadingActivityComponent
+import com.quran.mobile.di.QuranReadingActivityComponentProvider
+import com.quran.page.common.data.QuranNaming
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "en")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class AyahNotesWrapperTest {
+  @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+  private val dao = FakeNotesDao()
+  private val opened = mutableListOf<String>()
+  private val added = mutableListOf<NoteRange>()
+  private var dismissals = 0
+  private val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
+  private val note = Note("example", "**Review** this", listOf(range), Clock.System.now() - 2.hours)
+
+  @Test fun `tapping formatted text opens the note and the sheet follows edits and deletion`() {
+    show(NoteRange(range.start, range.start), note)
+    compose.onNodeWithText("Surah Al-Baqarah, Ayah 33").assertIsDisplayed()
+    compose.onNodeWithText("Ayahs 33–35 · 2 hours ago").assertIsDisplayed()
+    compose.onNodeWithText("Review this", useUnmergedTree = true).performTouchInput { click() }
+    compose.runOnIdle {
+      assertThat(opened).containsExactly(note.id)
+      assertThat(dismissals).isEqualTo(0)
+      dao.notes.value = listOf(note.copy(body = "*Edited* content", updatedAt = Clock.System.now()))
+    }
+    compose.onNodeWithText("Edited content").assertIsDisplayed()
+    compose.onNodeWithText("Ayahs 33–35 · 1 minute ago").assertIsDisplayed()
+    compose.runOnIdle { dao.notes.value = emptyList() }
+    compose.onNodeWithText("New note").assertDoesNotExist()
+    compose.runOnIdle { assertThat(dismissals).isEqualTo(1) }
+  }
+
+  @Test fun `a note containing only a Markdown reference stays visible`() {
+    val body = "[Al-Baqarah]: 2:255"
+    show(range, note.copy(body = body))
+    compose.onNodeWithText(body).assertIsDisplayed()
+  }
+
+  @Test fun `a note added at the front is visible when a full sheet is at the top`() {
+    val older = olderNotes()
+    show(range, older)
+    compose.onNodeWithText(older.first().body).assertIsDisplayed()
+    compose.onNodeWithText(older.last().body).assertIsNotDisplayed()
+
+    compose.runOnIdle { dao.notes.value = listOf(note) + older }
+
+    compose.onNodeWithText("Notes").assertIsDisplayed()
+    compose.onNodeWithText("Review this").assertIsDisplayed()
+  }
+
+  @Test fun `adding a note above the reader keeps the same note at the same position`() {
+    val older = olderNotes()
+    show(range, older)
+    val list = compose.onNode(hasScrollToKeyAction())
+    val reading = older[10]
+    list.performScrollToKey(reading.id)
+    val body = compose.onNodeWithText(reading.body, useUnmergedTree = true)
+    val top = body.assertIsDisplayed().getUnclippedBoundsInRoot().top
+
+    compose.runOnIdle { dao.notes.value = listOf(note) + older }
+
+    assertThat(body.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(top)
+    compose.onNodeWithText("Notes").assertIsNotDisplayed()
+    compose.onNodeWithText("New note").assertIsDisplayed()
+    list.performScrollToIndex(0)
+    compose.onNodeWithText("Review this").assertIsDisplayed()
+  }
+
+  @Test
+  @Config(qualifiers = "en-w360dp-h240dp-land", fontScale = 2f)
+  fun `a tall heading scrolls away to reveal the note in a short window`() {
+    val across = NoteRange(SuraAyah(1, 7), range.end)
+    show(across, note.copy(ranges = listOf(across)))
+    val body = compose.onNodeWithText("Review this", useUnmergedTree = true)
+    body.assertIsNotDisplayed()
+    compose.onNodeWithText("New note").assertIsDisplayed()
+
+    compose.onNode(hasScrollToKeyAction()).performScrollToKey(note.id)
+    body.assertIsDisplayed()
+    compose.onNodeWithText("New note").assertIsDisplayed()
+  }
+
+  @Test
+  @Config(qualifiers = "en-land")
+  fun `the note stays inside side navigation and cutout insets`() {
+    show(range, note)
+    val body = compose.onNodeWithText("Review this", useUnmergedTree = true)
+    val before = body.getUnclippedBoundsInRoot()
+    compose.runOnIdle {
+      val insets = WindowInsets.Builder()
+        .setInsets(WindowInsets.Type.navigationBars(), Insets.of(60, 0, 0, 0))
+        .setInsets(WindowInsets.Type.displayCutout(), Insets.of(0, 0, 40, 0))
+        .build()
+      ShadowDialog.getLatestDialog().window!!.decorView.dispatchApplyWindowInsets(insets)
+    }
+    val after = body.getUnclippedBoundsInRoot()
+    assertThat(after.left).isGreaterThan(before.left)
+    assertThat(after.right).isLessThan(before.right)
+  }
+
+  @Test fun `new note stays visible under a long body and uses the original range`() {
+    val body = "Line of text\n".repeat(60) + "Last line"
+    show(range, note.copy(body = body))
+    compose.onNodeWithText("Surah Al-Baqarah, Ayahs 33–35").assertIsDisplayed()
+    assertThat(layoutFor("Last line").lineCount).isEqualTo(61)
+    compose.onNodeWithText("New note").assertIsDisplayed().performClick()
+    compose.runOnIdle {
+      assertThat(added).containsExactly(range)
+      assertThat(dismissals).isEqualTo(0)
+    }
+  }
+
+  @Test fun `each paragraph follows its own direction and an exact match only shows the date`() {
+    val body = "First paragraph\nالفقرة الثانية"
+    show(range, note.copy(body = body))
+    compose.onNodeWithText("2 hours ago").assertIsDisplayed()
+    val layout = layoutFor("First paragraph")
+    assertThat(layout.getParagraphDirection(0)).isEqualTo(ResolvedTextDirection.Ltr)
+    assertThat(layout.getParagraphDirection(layout.layoutInput.text.lastIndex)).isEqualTo(ResolvedTextDirection.Rtl)
+    assertThat(layout.getLineLeft(0)).isLessThan(layout.getLineLeft(1))
+  }
+
+  @Test
+  @Config(qualifiers = "ar-rEG")
+  fun `Arabic UI uses local digits while English text aligns left`() {
+    show(range, note)
+    compose.onNodeWithText("Surah Al-Baqarah, Ayahs ٣٣–٣٥").assertIsDisplayed()
+    assertThat(layoutFor("Review this").getLineLeft(0)).isEqualTo(0f)
+  }
+
+  @Test fun `one back press dismisses an expanded sheet`() {
+    show(range, note.copy(body = "Long note\n".repeat(40)))
+    compose.onNodeWithText("New note").assertIsDisplayed()
+    compose.runOnIdle {
+      val sheet = ShadowDialog.getLatestDialog()
+      sheet.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
+      sheet.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+    }
+    compose.onNodeWithText("New note").assertDoesNotExist()
+    compose.runOnIdle { assertThat(dismissals).isEqualTo(1) }
+  }
+
+  @Test fun `a note with several ranges names both ends across suras`() {
+    val other = NoteRange(SuraAyah(1, 7), SuraAyah(2, 1))
+    show(range, note.copy(ranges = listOf(other, range)))
+    compose.onNodeWithText(
+      "Surah Al-Fatihah, Ayah 7 – Surah Al-Baqarah, Ayah 1, Surah Al-Baqarah, Ayahs 33–35 · 2 hours ago"
+    ).assertIsDisplayed()
+  }
+
+  private fun layoutFor(text: String): TextLayoutResult {
+    val results = mutableListOf<TextLayoutResult>()
+    compose.onNodeWithText(text, substring = true, useUnmergedTree = true)
+      .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { getLayout ->
+        check(getLayout(results))
+      }
+    return results.single()
+  }
+
+  private fun olderNotes() = List(24) { index ->
+    note.copy(id = "older-$index", body = "Earlier note $index", updatedAt = note.updatedAt - (index + 1).hours)
+  }
+
+  private fun show(selection: NoteRange, note: Note) = show(selection, listOf(note))
+
+  private fun show(selection: NoteRange, notes: List<Note>) {
+    dao.notes.value = notes
+    val provider = object : QuranReadingActivityComponentProvider, QuranReadingActivityComponent, AyahNotesComponent {
+      override fun provideQuranReadingActivityComponent() = this
+      override fun inject(view: AyahNotesWrapper) {
+        view.notesDao = dao
+        view.quranNaming = FakeQuranNaming
+      }
+    }
+    compose.runOnUiThread {
+      compose.activity.setContentView(
+        AyahNotesWrapper(
+          compose.activity, provider, selection.start, selection.end,
+          onOpenNote = opened::add,
+          onAddNote = { start, end -> added += NoteRange(start, end) },
+          onDismissed = { dismissals++ }
+        )
+      )
+    }
+  }
+
+  private object FakeQuranNaming : QuranNaming {
+    override fun getSuraName(context: Context, sura: Int, wantPrefix: Boolean): String {
+      val name = listOf("Al-Fatihah", "Al-Baqarah")[sura - 1]
+      return if (wantPrefix) "Surah $name" else name
+    }
+
+    override fun getSuraNameWithNumber(context: Context, sura: Int, wantPrefix: Boolean) = error("Unused")
+    override fun getSuraAyahString(context: Context, sura: Int, ayah: Int) = error("Unused")
+    override fun getSuraPageString(context: Context, page: Int) = error("Unused")
+  }
+}
