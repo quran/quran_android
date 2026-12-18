@@ -1615,15 +1615,20 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         starting, page,
         quranSettings.preferredDownloadAmount, isDualPageVisible
       )!!
-    val qariListWrapper = QariListWrapper(this, starting, ending)
+    showSheet(QariListWrapper(this, starting, ending))
+  }
+
+  private fun showSheet(sheet: View) {
     overlay.removeAllViews()
-    overlay.addView(
-      qariListWrapper,
-      ViewGroup.LayoutParams.MATCH_PARENT,
-      ViewGroup.LayoutParams.MATCH_PARENT
-    )
+    overlay.addView(sheet, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     overlay.visibility = View.VISIBLE
     toggleActionBarVisibility(false)
+  }
+
+  private fun dismissSheet() {
+    overlay.removeAllViews()
+    overlay.visibility = View.GONE
+    toggleActionBarVisibility(true)
   }
 
   private fun currentPageTarget(): ReadingBookmarkTarget.Page {
@@ -1633,59 +1638,22 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private fun showReadingBookmarkSheet(target: ReadingBookmarkTarget) {
-    val readingBookmarkSheetWrapper = ReadingBookmarkSheetWrapper(
-      context = this,
-      target = target,
-      onDismissed = {
-        overlay.removeAllViews()
-        overlay.visibility = View.GONE
-        toggleActionBarVisibility(true)
-      }
-    )
-    overlay.removeAllViews()
-    overlay.addView(
-      readingBookmarkSheetWrapper,
-      ViewGroup.LayoutParams.MATCH_PARENT,
-      ViewGroup.LayoutParams.MATCH_PARENT
-    )
-    overlay.visibility = View.VISIBLE
-    toggleActionBarVisibility(false)
+    showSheet(ReadingBookmarkSheetWrapper(this, target, onDismissed = ::dismissSheet))
   }
 
   private fun showPageThemeSheet() {
-    val pageThemeSheetWrapper = PageThemeSheetWrapper(this, quranSettings) {
-      overlay.removeAllViews()
-      overlay.visibility = View.GONE
-      toggleActionBarVisibility(true)
-    }
-    overlay.removeAllViews()
-    overlay.addView(
-      pageThemeSheetWrapper,
-      ViewGroup.LayoutParams.MATCH_PARENT,
-      ViewGroup.LayoutParams.MATCH_PARENT
-    )
-    overlay.visibility = View.VISIBLE
-    toggleActionBarVisibility(false)
+    showSheet(PageThemeSheetWrapper(this, quranSettings, onDismissed = ::dismissSheet))
   }
 
   private fun showAyahBookmarkSheet(suraAyah: SuraAyah) {
-    val ayahBookmarkWrapper = AyahBookmarkWrapper(
-      context = this,
-      currentAyah = suraAyah,
-      onCollectionCreated = { signInReminder.showAfterCreatingCollection(this, bottomToastHost) }
-    ) {
-      overlay.removeAllViews()
-      overlay.visibility = View.GONE
-      toggleActionBarVisibility(true)
-    }
-    overlay.removeAllViews()
-    overlay.addView(
-      ayahBookmarkWrapper,
-      ViewGroup.LayoutParams.MATCH_PARENT,
-      ViewGroup.LayoutParams.MATCH_PARENT
+    showSheet(
+      AyahBookmarkWrapper(
+        context = this,
+        currentAyah = suraAyah,
+        onCollectionCreated = { signInReminder.showAfterCreatingCollection(this, bottomToastHost) },
+        onDismissed = { dismissSheet() }
+      )
     )
-    overlay.visibility = View.VISIBLE
-    toggleActionBarVisibility(false)
   }
 
   fun updatePlayOptions(
