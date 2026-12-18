@@ -2,6 +2,9 @@ package com.quran.labs.androidquran.ui.helpers
 
 import android.app.Application
 import android.content.Context
+import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -31,6 +34,82 @@ import kotlin.time.Instant
 @Config(application = Application::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
 class BookmarkUIConverterTest {
+  @Test
+  fun `notes have a count and are neither collapsible nor a collection`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val converter = BookmarkUIConverter(
+      QuranRowFactory(quranInfo, QuranDisplayData(quranInfo)),
+      quranInfo
+    )
+    val data = BookmarkRawResult(listOf(BookmarkRowData.NotesHeader(3)), emptyMap())
+
+    val row = converter.convertToUIResult(context, data).rows.single()
+
+    assertThat(row.text).isEqualTo("Notes")
+    assertThat(row.itemCount).isEqualTo(3)
+    assertThat(row.isHeader).isTrue()
+    assertThat(row.isNotesHeader).isTrue()
+    assertThat(row.isCollapsible).isFalse()
+    assertThat(row.isBookmarkHeader).isFalse()
+    assertThat(row.tagId).isNull()
+  }
+
+  @Test
+  @Config(qualifiers = "mdpi")
+  fun `reusing a header for notes and back restores the collection arrow, spacing and count`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
+    val rows = arrayOf(
+      factory.fromHighlightsHeader(context, isCollapsed = false),
+      factory.fromNotesHeader(context, 0),
+      factory.fromTag(context, Tag("1", "Review"), 7, isCollapsed = true)
+    )
+    val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+    val adapter = QuranListAdapter(context, recyclerView, rows, true)
+    val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+    val view = holder.itemView
+    val expand = view.findViewById<View>(R.id.expandIcon)
+    val open = view.findViewById<View>(R.id.openIcon)
+    fun bind(position: Int) {
+      adapter.onBindViewHolder(holder, position)
+      view.measure(
+        View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(48, View.MeasureSpec.EXACTLY)
+      )
+      view.layout(0, 0, 360, 48)
+    }
+
+    bind(0)
+    assertThat(holder.pageNumber.visibility).isEqualTo(View.GONE)
+    bind(1)
+    assertThat(expand.visibility).isEqualTo(View.GONE)
+    assertThat(holder.title.left).isEqualTo(16)
+    assertThat(holder.pageNumber.visibility).isEqualTo(View.VISIBLE)
+    assertThat(holder.pageNumber.text.toString()).isEqualTo("0")
+    val countRight = holder.pageNumber.right
+    assertThat(view.isClickable).isTrue()
+    assertThat(view.isLongClickable).isFalse()
+    assertThat(ViewCompat.isScreenReaderFocusable(view)).isTrue()
+    assertThat(open.visibility).isEqualTo(View.VISIBLE)
+    assertThat(open.isClickable).isFalse()
+    assertThat(open.isFocusable).isFalse()
+    assertThat(open.importantForAccessibility).isEqualTo(View.IMPORTANT_FOR_ACCESSIBILITY_NO)
+
+    bind(2)
+    assertThat(expand.visibility).isEqualTo(View.VISIBLE)
+    assertThat(expand.contentDescription).isEqualTo(context.getString(R.string.expand_collection))
+    assertThat(holder.title.left).isEqualTo(44)
+    assertThat(holder.pageNumber.right).isEqualTo(countRight)
+    assertThat(holder.pageNumber.text.toString()).isEqualTo("7")
+    assertThat(view.isLongClickable).isTrue()
+    assertThat(ViewCompat.isScreenReaderFocusable(view)).isFalse()
+    assertThat(open.isClickable).isTrue()
+    assertThat(open.isFocusable).isTrue()
+    assertThat(open.importantForAccessibility).isEqualTo(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO)
+  }
+
   @Test
   fun `instant and legacy seconds timestamps produce the same row date`() {
     val context = ApplicationProvider.getApplicationContext<Context>()

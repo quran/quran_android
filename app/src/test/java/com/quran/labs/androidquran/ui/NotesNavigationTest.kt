@@ -6,7 +6,11 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
+import com.quran.data.model.bookmark.Tag
 import com.quran.labs.androidquran.base.TestApplication
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
+import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.mobile.feature.notes.NotesActivity
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,6 +21,30 @@ import org.robolectric.annotation.Config
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
 class NotesNavigationTest {
+  @Test fun `Notes opens from Bookmarks only outside selection mode`() {
+    ActivityScenario.launch(QuranActivity::class.java).use { scenario ->
+      scenario.onActivity { activity ->
+        val tab = activity.supportFragmentManager.fragments.filterIsInstance<BookmarksFragment>().single()
+        val tag = Tag("1", "Review")
+        val data = BookmarkRawResult(
+          listOf(BookmarkRowData.NotesHeader(0), BookmarkRowData.TagHeader(tag)),
+          mapOf(tag.id to tag)
+        )
+        tab.onNewRawData(data)
+        val (notes, collection) = tab.bookmarkUIConverter.convertToUIResult(activity, data).rows
+        assertThat(tab.onLongClick(notes, 0)).isFalse()
+        assertThat(tab.onLongClick(collection, 1)).isTrue()
+        tab.onClick(notes, 0)
+        assertThat(shadowOf(activity).nextStartedActivity).isNull()
+
+        tab.onLongClick(collection, 1)
+        tab.onClick(notes, 0)
+        assertThat(shadowOf(activity).nextStartedActivity.component)
+          .isEqualTo(ComponentName(activity, NotesActivity::class.java))
+      }
+    }
+  }
+
   @Test fun `opens the highlighted ayah above Notes using the current reading mode`() {
     val app = ApplicationProvider.getApplicationContext<TestApplication>()
     ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
