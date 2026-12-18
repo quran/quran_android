@@ -55,7 +55,7 @@ class NotesScreenTest {
     compose.onNodeWithText("Review this", useUnmergedTree = true).performTouchInput { click() }
     compose.onNodeWithContentDescription("Go to ayah").assertHasClickAction().performClick()
     compose.runOnIdle {
-      assertThat(events).containsExactly(NotesEvent.OpenNote(note.id), NotesEvent.OpenAyah(range.start)).inOrder()
+      assertThat(events).containsExactly(NotesEvent.Tap(note.id), NotesEvent.OpenAyah(range.start)).inOrder()
     }
   }
 
@@ -160,7 +160,7 @@ class NotesScreenTest {
     notes = initial
     compose.setContent {
       QuranTheme {
-        NotesScreen(NotesState(notes, mapOf(range.start to verse), events::add), PreviewQuranNaming)
+        NotesScreen(NotesState(notes, mapOf(range.start to verse), eventSink = events::add), PreviewQuranNaming)
       }
     }
   }

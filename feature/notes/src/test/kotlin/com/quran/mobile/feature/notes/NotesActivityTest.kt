@@ -4,21 +4,30 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.mobile.di.QuranApplicationComponent
 import com.quran.mobile.di.QuranApplicationComponentProvider
 import com.quran.mobile.feature.notes.sheet.FakeNotesDao
 import com.quran.mobile.feature.notes.sheet.PreviewQuranNaming
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,9 +41,118 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NotesActivityTest {
   @get:Rule val compose = createEmptyComposeRule()
+  private val app get() = ApplicationProvider.getApplicationContext<TestApplication>()
+
+  @Test fun `long press selects without shifting the text and Back or close leaves selection`() {
+    val note = app.data.note
+    app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
+      val first = compose.onNodeWithText(note.body)
+      val second = compose.onNodeWithText("Another note")
+      val body = compose.onNodeWithText(note.body, useUnmergedTree = true)
+      val before = body.getUnclippedBoundsInRoot()
+      body.performTouchInput { longClick() }
+      first.assertIsSelected()
+      second.assertIsNotSelected()
+      compose.onNodeWithText("1 selected").assertIsDisplayed()
+      compose.onNodeWithContentDescription("Delete").assertIsDisplayed()
+      compose.onNodeWithContentDescription("Go to ayah").assertDoesNotExist()
+      assertThat(body.getUnclippedBoundsInRoot()).isEqualTo(before)
+      second.performClick().assertIsSelected()
+      compose.onNodeWithText("2 selected").assertIsDisplayed()
+      scenario.recreate()
+      first.assertIsSelected()
+      second.assertIsSelected()
+      scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+      compose.onNodeWithText("Notes").assertIsDisplayed()
+      compose.onNodeWithContentDescription("Delete").assertDoesNotExist()
+      first.performTouchInput { longClick() }
+      compose.onNodeWithContentDescription("Close").performClick()
+      compose.onNodeWithText("Notes").assertIsDisplayed()
+      scenario.onActivity { assertThat(it.isFinishing).isFalse() }
+    }
+  }
+
+  @Test fun `delete shows the combined count and Undo restores the rows`() {
+    val note = app.data.note
+    app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      val first = compose.onNodeWithText(note.body)
+      val second = compose.onNodeWithText("Another note")
+      val delete = compose.onNodeWithContentDescription("Delete")
+      first.performTouchInput { longClick() }
+      delete.performClick()
+      first.assertDoesNotExist()
+      compose.onNodeWithText("1 note deleted").assertIsDisplayed()
+      second.performTouchInput { longClick() }
+      delete.performClick()
+      compose.onNodeWithText("No notes yet").assertIsDisplayed()
+      compose.onNodeWithText("2 notes deleted").assertIsDisplayed()
+      compose.onNodeWithText("Undo").performClick()
+      first.assertIsDisplayed()
+      second.assertIsDisplayed()
+    }
+    assertThat(app.dao.deletes).isEmpty()
+  }
+
+  @Test fun `Undo brings the first note of a long list back into view`() {
+    app.dao.notes.value = List(20) { app.data.note.copy(id = "$it", body = "Example $it") }
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      val first = compose.onNodeWithText("Example 0")
+      val top = first.getUnclippedBoundsInRoot().top
+      first.performTouchInput { longClick() }
+      compose.onNodeWithContentDescription("Delete").performClick()
+      first.assertDoesNotExist()
+      compose.onNodeWithText("Undo").performClick()
+      // a row behind the top bar still counts as displayed
+      assertThat(first.getUnclippedBoundsInRoot().top).isEqualTo(top)
+    }
+  }
+
+  @Test fun `a note arriving at the top leaves someone reading further down where they were`() {
+    val notes = List(20) { app.data.note.copy(id = "$it", body = "Example $it") }
+    app.dao.notes.value = notes
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      compose.onNode(hasScrollToIndexAction()).performScrollToIndex(10)
+      val reading = compose.onNodeWithText("Example 10")
+      val top = reading.getUnclippedBoundsInRoot().top
+      compose.runOnIdle { app.dao.notes.value = listOf(app.data.note.copy(id = "new", body = "New note")) + notes }
+      assertThat(reading.getUnclippedBoundsInRoot().top).isEqualTo(top)
+    }
+  }
+
+  @Test fun `recreation commits once and keeps a slow delete hidden until it fails`() {
+    val gate = CompletableDeferred<Boolean>()
+    app.dao.delete = { gate.await() }
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
+      val row = compose.onNodeWithText(app.data.note.body)
+      row.performTouchInput { longClick() }
+      compose.onNodeWithContentDescription("Delete").performClick()
+      compose.onNodeWithText("Undo").assertIsDisplayed()
+      scenario.recreate()
+      compose.onNodeWithText("No notes yet").assertIsDisplayed()
+      compose.onNodeWithText("Undo").assertDoesNotExist()
+      assertThat(app.dao.deletes).containsExactly(app.data.note.id)
+      gate.complete(false)
+      row.assertIsDisplayed()
+      compose.onNodeWithText("Couldn’t delete this note. Please try again.").assertIsDisplayed()
+    }
+  }
+
+  @Test fun `backgrounding the screen ends Undo even without a recreation`() {
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
+      compose.onNodeWithText(app.data.note.body).performTouchInput { longClick() }
+      compose.onNodeWithContentDescription("Delete").performClick()
+      compose.onNodeWithText("Undo").assertIsDisplayed()
+      scenario.moveToState(Lifecycle.State.CREATED)
+      assertThat(app.dao.deletes).containsExactly(app.data.note.id)
+      scenario.moveToState(Lifecycle.State.RESUMED)
+      compose.onNodeWithText("Undo").assertDoesNotExist()
+      compose.onNodeWithText("No notes yet").assertIsDisplayed()
+    }
+  }
 
   @Test fun `recreating the list restores the reading position after loading`() {
-    val app = ApplicationProvider.getApplicationContext<TestApplication>()
     val notes = List(40) { app.data.note.copy(id = "note-$it", body = "Example $it") }
     app.dao.notes.value = notes
     ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
@@ -48,7 +166,6 @@ class NotesActivityTest {
   }
 
   @Test fun `private list opens the first ayah or the editor by id and stays on the stack`() {
-    val app = ApplicationProvider.getApplicationContext<TestApplication>()
     val intent = NotesActivity.intent(app)
     val name = ComponentName(app, NotesActivity::class.java)
     assertThat(intent.component).isEqualTo(name)
@@ -72,6 +189,7 @@ class NotesActivityTest {
   class TestApplication : Application(), QuranApplicationComponentProvider, QuranApplicationComponent, NotesComponent {
     internal val data = EditorData().apply { installed = false }
     internal val dao = FakeNotesDao().apply { notes.value = listOf(data.note) }
+    private val scope = AppCoroutineScope()
     var opened: SuraAyah? = null
 
     override fun provideQuranApplicationComponent() = this
@@ -79,6 +197,7 @@ class NotesActivityTest {
       activity.notesDao = dao
       activity.arabicSource = data
       activity.quranNaming = PreviewQuranNaming
+      activity.appScope = scope
       activity.navigator = NotesNavigator { _, ayah -> opened = ayah }
     }
   }

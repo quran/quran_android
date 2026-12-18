@@ -27,6 +27,7 @@ class PluralsTest {
     R.plurals::class.java,
     com.quran.mobile.common.ui.core.R.plurals::class.java,
     com.quran.mobile.feature.downloadmanager.R.plurals::class.java,
+    com.quran.mobile.feature.notes.R.plurals::class.java,
     com.quran.mobile.feature.sync.R.plurals::class.java
   ).flatMap { type -> type.fields.map { it.name to it.getInt(null) } }
 

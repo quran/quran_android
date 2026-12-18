@@ -8,9 +8,14 @@ import kotlinx.coroutines.flow.filterNotNull
 
 internal class FakeNotesDao : NotesDao {
   val notes = MutableStateFlow<List<Note>?>(null)
+  val deletes = mutableListOf<String>()
+  var delete: suspend (String) -> Boolean = { true }
 
   override fun notesFlow() = notes.filterNotNull()
   override suspend fun addNote(body: String, start: SuraAyah, end: SuraAyah) = error("Unexpected add")
   override suspend fun updateNote(id: String, body: String) = error("Unexpected update")
-  override suspend fun deleteNote(id: String) = error("Unexpected delete")
+  override suspend fun deleteNote(id: String): Boolean {
+    deletes += id
+    return delete(id)
+  }
 }
