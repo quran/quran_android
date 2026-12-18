@@ -274,9 +274,9 @@
   <string name="reading_bookmark_movable_education_title">Ceci est un signet de lecture déplaçable</string>
   <string name="reading_bookmark_movable_education_body">Enregistrer un signet de lecture remplace l\'ancien. Pour enregistrer plusieurs ayas, appuyez longuement sur une aya et ajoutez-la à une collection.</string>
   <string name="reading_bookmark_moved_from">Déplacé depuis %1$s</string>
-  <string name="reading_bookmark_moved_to_title">%1$s déplacé vers %2$s</string>
-  <string name="reading_bookmark_placed_title">%1$s placé à %2$s</string>
-  <string name="reading_bookmark_cleared_title">%1$s retiré</string>
+  <string name="reading_bookmark_moved_to_title">Signet «&#160;%1$s&#160;» déplacé vers %2$s</string>
+  <string name="reading_bookmark_placed_title">Signet «&#160;%1$s&#160;» placé à %2$s</string>
+  <string name="reading_bookmark_cleared_title">Signet «&#160;%1$s&#160;» retiré</string>
   <string name="reading_bookmark_was_at">Était à %1$s</string>
   <string name="reading_bookmark_dismiss_education">Ignorer</string>
   <string name="reading_bookmark">Signet de lecture</string>

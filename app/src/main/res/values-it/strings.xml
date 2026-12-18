@@ -50,9 +50,9 @@
   <string name="reading_bookmark_movable_education_title">Questo è un segnalibro di lettura spostabile</string>
   <string name="reading_bookmark_movable_education_body">Salvare un segnalibro di lettura sostituisce quello precedente. Per salvare più ayah, tieni premuto un ayah e aggiungilo a una raccolta.</string>
   <string name="reading_bookmark_moved_from">Spostato da %1$s</string>
-  <string name="reading_bookmark_moved_to_title">%1$s spostato su %2$s</string>
-  <string name="reading_bookmark_placed_title">%1$s posizionato su %2$s</string>
-  <string name="reading_bookmark_cleared_title">%1$s rimosso</string>
+  <string name="reading_bookmark_moved_to_title">Segnalibro “%1$s” spostato su %2$s</string>
+  <string name="reading_bookmark_placed_title">Segnalibro “%1$s” posizionato su %2$s</string>
+  <string name="reading_bookmark_cleared_title">Segnalibro “%1$s” rimosso</string>
   <string name="reading_bookmark_was_at">Era su %1$s</string>
   <string name="reading_bookmark_dismiss_education">Ignora</string>
   <string name="reading_bookmark">Segnalibro di lettura</string>
