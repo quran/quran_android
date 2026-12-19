@@ -400,7 +400,4 @@ internal class EditorData : NotesDao, ArabicShareTextSource, UthmaniAyahTextSour
 
   override suspend fun getUthmaniVerses(start: SuraAyah, end: SuraAyah) =
     if (installed) verses.filter { SuraAyah(it.sura, it.ayah) in start..end } else emptyList()
-
-  override suspend fun getUthmaniVerses(ayahs: Set<SuraAyah>) =
-    if (installed) verses.associate { SuraAyah(it.sura, it.ayah) to it.text }.filterKeys { it in ayahs } else emptyMap()
 }

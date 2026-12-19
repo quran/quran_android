@@ -601,8 +601,6 @@ class NoteEditorPresenterTest {
     var verses = emptyList<QuranText>()
     val requests = mutableListOf<NoteRange>()
 
-    override suspend fun getUthmaniVerses(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
-
     override suspend fun getUthmaniVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
       requests += NoteRange(start, end)
       if (!installed) return emptyList()

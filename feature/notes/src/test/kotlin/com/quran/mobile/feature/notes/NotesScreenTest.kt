@@ -112,6 +112,13 @@ class NotesScreenTest {
     compose.runOnIdle { assertThat(events).containsExactly(NotesEvent.DeleteNote(note.id)) }
   }
 
+  @Test fun `long verse text is ellipsized after two lines`() {
+    show(listOf(note), "$verse ٣٣ ".repeat(10))
+    val layout = layoutFor(verse)
+    assertThat(layout.lineCount).isEqualTo(2)
+    assertThat(layout.isLineEllipsized(1)).isTrue()
+  }
+
   @Test fun `a long bold paragraph is formatted and ellipsized after three lines`() {
     show(listOf(note.copy(body = "**" + "Review this ".repeat(830) + "end**")))
     val layout = layoutFor("Review this")
@@ -212,11 +219,11 @@ class NotesScreenTest {
     return results.single()
   }
 
-  private fun show(initial: List<Note>?) {
+  private fun show(initial: List<Note>?, verseText: String = verse) {
     notes = initial
     compose.setContent {
       QuranTheme {
-        val state = NotesState(notes, mapOf(range.start to verse), eventSink = events::add)
+        val state = NotesState(notes, mapOf(note.ranges to verseText), eventSink = events::add)
         NotesScreen(state, PreviewQuranNaming) { Typeface.SERIF }
       }
     }

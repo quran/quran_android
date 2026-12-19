@@ -27,7 +27,9 @@ private fun NotesScreenPreview() {
       Note("2", "أراجع هذه الآيات مع التفسير.", listOf(range), now - 2.hours),
       Note("3", "- Read\n- Listen\n- Repeat\n- Review", listOf(range), now - 5.hours)
     ),
-    arabicText = mapOf(range.start to "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"),
+    arabicText = mapOf(
+      listOf(range) to "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ ٣٣ وَإِذْ قُلْنَا لِلْمَلَائِكَةِ ٣٤ وَقُلْنَا يَا آدَمُ ٣٥"
+    ),
     eventSink = {}
   )
   QuranTheme {
