@@ -81,6 +81,7 @@ import kotlin.time.Duration.Companion.hours
 class NoteEditorScreenTest {
   @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
   private val data = EditorData()
+  private val preview = "${data.ayah} (٣٣) وَإِذْ قُلْنَا لِلْمَلَائِكَةِ (٣٤) وَقُلْنَا يَا آدَمُ (٣٥)"
   private val existing = NoteEditorTarget.Existing(data.note.id)
   private val field get() = compose.onNode(hasSetTextAction())
   private val save get() = compose.onNodeWithText("Save")
@@ -91,7 +92,7 @@ class NoteEditorScreenTest {
     data.installed = false
     show()
     compose.onNodeWithText("Surah Al-Baqarah, Ayahs 33–35").assertIsDisplayed()
-    compose.onNodeWithText(data.ayah).assertDoesNotExist()
+    compose.onNodeWithText(data.ayah, substring = true).assertDoesNotExist()
     compose.onNodeWithText("Write your note").assertIsDisplayed()
     delete.assertDoesNotExist()
     save.assertIsNotEnabled()
@@ -106,6 +107,12 @@ class NoteEditorScreenTest {
       assertThat(data.added).containsExactly("Hello!" to data.range)
       assertThat(result).isEqualTo(NoteEditorResult.NewNoteSaved)
     }
+  }
+
+  @Test fun `a new note numbers every selected ayah with Arabic-Indic digits in English UI`() {
+    show()
+    compose.onNodeWithText("Surah Al-Baqarah, Ayahs 33–35").assertIsDisplayed()
+    compose.onNodeWithText(preview).assertIsDisplayed()
   }
 
   @Test fun `typing Markdown keeps every symbol and saves the exact text`() {
@@ -168,7 +175,7 @@ class NoteEditorScreenTest {
   @Test fun `delete replaces the length hint and needs confirmation`() {
     show(existing)
     compose.onNodeWithText("Edited 2 hours ago").assertIsDisplayed()
-    compose.onNodeWithText(data.ayah).assertIsDisplayed()
+    compose.onNodeWithText(preview).assertIsDisplayed()
     field.performTextReplacement("Short")
     compose.onNodeWithText("At least 6 characters").assertIsDisplayed()
     delete.assertDoesNotExist()
@@ -353,6 +360,11 @@ internal class EditorData : NotesDao, ArabicShareTextSource {
   val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
   val note = Note("example", "First note", listOf(range), Clock.System.now() - 2.hours)
   val ayah = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
+  private val verses = listOf(
+    QuranText(2, 33, ayah),
+    QuranText(2, 34, "وَإِذْ قُلْنَا لِلْمَلَائِكَةِ"),
+    QuranText(2, 35, "وَقُلْنَا يَا آدَمُ")
+  )
   var installed = true
   var failure: Exception? = null
   val added = mutableListOf<Pair<String, NoteRange>>()
@@ -377,5 +389,6 @@ internal class EditorData : NotesDao, ArabicShareTextSource {
 
   override suspend fun hasArabicSearchDatabase() = installed
   override suspend fun readAyahTexts(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
-  override suspend fun readVerses(start: SuraAyah, end: SuraAyah) = listOf(QuranText(start.sura, start.ayah, ayah))
+  override suspend fun readVerses(start: SuraAyah, end: SuraAyah) =
+    verses.filter { SuraAyah(it.sura, it.ayah) in start..end }
 }

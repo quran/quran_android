@@ -18,6 +18,7 @@ import com.quran.mobile.feature.notes.state.NoteEditorEvent
 import com.quran.mobile.feature.notes.state.NoteEditorResult
 import com.quran.mobile.feature.notes.state.NoteEditorState
 import com.quran.mobile.feature.notes.state.NoteEditorTarget
+import com.quran.page.common.data.joinArabicVerses
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 
@@ -61,13 +62,14 @@ internal class NoteEditorPresenter(
     }
 
     val current = draft
-    val first = current?.ranges?.firstOrNull()?.start
-    var arabicText by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(first) {
-      if (first == null) return@LaunchedEffect
+    val ranges = current?.ranges.orEmpty()
+    var arabicText by remember(ranges) { mutableStateOf<String?>(null) }
+    LaunchedEffect(ranges) {
+      if (ranges.isEmpty()) return@LaunchedEffect
       try {
         if (arabicSource.hasArabicSearchDatabase()) {
-          arabicText = arabicSource.readVerses(first, first).firstOrNull()?.text
+          val verses = ranges.flatMap { arabicSource.readVerses(it.start, it.end) }
+          arabicText = joinArabicVerses(verses).take(MAX_PREVIEW_CHARS).ifEmpty { null }
         }
       } catch (exception: CancellationException) {
         throw exception
@@ -78,7 +80,7 @@ internal class NoteEditorPresenter(
 
     return NoteEditorState(
       text = current?.editor,
-      ranges = current?.ranges.orEmpty(),
+      ranges = ranges,
       updatedAt = current?.updatedAt,
       arabicText = arabicText,
       isNew = session.target is NoteEditorTarget.New,
@@ -126,5 +128,9 @@ internal class NoteEditorPresenter(
       }
       NoteEditorEvent.ConfirmDiscard, NoteEditorEvent.ConfirmDelete, NoteEditorEvent.DismissDialog -> Unit
     }
+  }
+
+  private companion object {
+    const val MAX_PREVIEW_CHARS = 1_024
   }
 }
