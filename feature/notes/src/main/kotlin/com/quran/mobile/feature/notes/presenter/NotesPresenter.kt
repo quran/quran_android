@@ -32,6 +32,7 @@ internal sealed interface NotesEvent {
   data class Tap(val id: String) : NotesEvent
   data class LongPress(val id: String) : NotesEvent
   data class OpenAyah(val ayah: SuraAyah) : NotesEvent
+  data class DeleteNote(val id: String) : NotesEvent
   data object ShareSelected : NotesEvent
   data object ShareAll : NotesEvent
   data object Delete : NotesEvent
@@ -86,6 +87,9 @@ internal class NotesPresenter(
         }
         NotesEvent.ShareSelected -> share(scope, notes, selectedOnly = true)
         NotesEvent.ShareAll -> share(scope, notes, selectedOnly = false)
+        is NotesEvent.DeleteNote -> if (session.selectedIds.isEmpty() && notes.orEmpty().any { it.id == event.id }) {
+          session.delete(setOf(event.id))
+        }
         NotesEvent.Delete -> session.deleteSelected()
         NotesEvent.Undo -> session.clearPending()
         NotesEvent.DismissError -> {

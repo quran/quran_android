@@ -39,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -119,7 +118,12 @@ internal fun NotesScreen(
       LazyColumn(modifier = Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
         itemsIndexed(notes, key = { _, note -> note.id }) { index, note ->
           if (index > 0) HorizontalDivider()
-          NoteRow(note, state, quranNaming, typefaceProvider)
+          SwipeToDeleteNote(
+            enabled = !state.isSelecting,
+            onDelete = { state.eventSink(NotesEvent.DeleteNote(note.id)) }
+          ) { modifier ->
+            NoteRow(note, state, quranNaming, typefaceProvider, modifier)
+          }
         }
       }
     }
@@ -174,16 +178,17 @@ private fun NoteRow(
   note: Note,
   state: NotesState,
   quranNaming: QuranNaming,
-  typefaceProvider: UthmaniTypefaceProvider
+  typefaceProvider: UthmaniTypefaceProvider,
+  modifier: Modifier
 ) {
   val context = LocalContext.current
   val first = note.ranges.firstOrNull()?.start
-  val muted = MaterialTheme.colorScheme.onSurfaceVariant
+  val colors = MaterialTheme.colorScheme
   val isSelected = note.id in state.selectedIds
   Column(
-    modifier = Modifier
+    modifier = modifier
       .fillMaxWidth()
-      .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+      .background(if (isSelected) colors.secondaryContainer else colors.background)
       .combinedClickable(
         onClick = { state.eventSink(NotesEvent.Tap(note.id)) },
         onLongClick = { state.eventSink(NotesEvent.LongPress(note.id)) }
@@ -204,7 +209,7 @@ private fun NoteRow(
           Text(
             text = quranNaming.getPageSubtitle(context, first),
             style = MaterialTheme.typography.bodySmall,
-            color = muted
+            color = colors.onSurfaceVariant
           )
         }
         if (state.isSelecting) {
@@ -214,7 +219,7 @@ private fun NoteRow(
             Icon(
               imageVector = QuranIcons.MenuBook,
               contentDescription = stringResource(R.string.notes_go_to_ayah),
-              tint = MaterialTheme.colorScheme.primary
+              tint = colors.primary
             )
           }
         }
@@ -227,7 +232,7 @@ private fun NoteRow(
     Text(
       text = noteRelativeDate(note.updatedAt),
       style = MaterialTheme.typography.bodySmall,
-      color = muted
+      color = colors.onSurfaceVariant
     )
   }
 }

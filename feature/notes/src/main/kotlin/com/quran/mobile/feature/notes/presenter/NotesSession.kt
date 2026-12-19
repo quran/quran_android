@@ -36,10 +36,15 @@ internal class NotesSession(
   fun isHidden(id: String) = id in pendingIds || id in deletingIds
 
   fun deleteSelected() {
-    if (selectedIds.isEmpty()) return
-    deleteFailed = false
-    pendingIds += selectedIds
+    delete(selectedIds)
     selectedIds = emptySet()
+  }
+
+  fun delete(ids: Set<String>) {
+    val newIds = ids - pendingIds - deletingIds
+    if (newIds.isEmpty()) return
+    deleteFailed = false
+    pendingIds += newIds
     timeout?.cancel()
     timeout = appScope.launch(Dispatchers.Main.immediate) {
       delay(UNDO_DURATION_MS)
