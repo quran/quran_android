@@ -49,7 +49,8 @@ class ArabicDatabaseUtilsTest {
     val shareTable = DatabaseHandler.SHARE_TEXT_TABLE
     val basmallah = ArabicDatabaseUtils.AR_BASMALLAH
     val fatiha = ArabicDatabaseUtils.AR_BASMALLAH_IN_TEXT
-    val opening = if (QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH) "$fatiha uthmani" else "uthmani"
+    val verse = "uthmani one two three four"
+    val opening = if (QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH) "$fatiha $verse" else verse
     try {
       SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
         database.execSQL("CREATE TABLE properties (property TEXT, value INTEGER)")
@@ -64,16 +65,19 @@ class ArabicDatabaseUtilsTest {
       val second = SuraAyah(2, 1)
       val requested = setOf(second, first, SuraAyah(1, 8), SuraAyah(2, 2))
       assertThat(source.getUthmaniVerses(first, second)).containsExactly(
-        QuranText(1, 1, fatiha), QuranText(2, 1, "uthmani")
+        QuranText(1, 1, fatiha), QuranText(2, 1, verse)
       ).inOrder()
-      assertThat(source.getUthmaniVerses(requested)).containsExactly(first, fatiha, second, "uthmani")
+      assertThat(source.getUthmaniVerses(requested)).containsExactly(first, fatiha, second, verse)
+      assertThat(source.getAyahTextForAyat(listOf(1, 8))).containsExactly(
+        1, fatiha, 8, "uthmani one two three"
+      )
 
       val usesShareTable = QuranFileConstants.ARABIC_SHARE_TABLE == shareTable
       val sharedFirst = if (usesShareTable) basmallah else fatiha
       val sharedSecond = when {
         usesShareTable -> "$basmallah share"
         QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH -> opening
-        else -> "$basmallah uthmani"
+        else -> "$basmallah $verse"
       }
       assertThat(source.getSharedVerses(first, second)).containsExactly(
         QuranText(1, 1, sharedFirst), QuranText(2, 1, sharedSecond)

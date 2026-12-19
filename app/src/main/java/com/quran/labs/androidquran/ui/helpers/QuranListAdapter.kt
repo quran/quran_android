@@ -18,6 +18,7 @@ import com.quran.data.model.bookmark.Tag
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.ui.QuranActivity
+import com.quran.labs.androidquran.ui.util.TypefaceManager
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.view.JuzView
 import com.quran.labs.androidquran.view.TagsViewGroup
@@ -165,8 +166,13 @@ class QuranListAdapter(
 
   private fun bindRow(vh: HeaderHolder, position: Int) {
     val holder = vh as ViewHolder
-    bindHeader(vh, position)
     val item = elements[position]
+    holder.title.typeface = if (item.isUthmaniText) {
+      TypefaceManager.getUthmaniTypeface(context)
+    } else {
+      holder.defaultTitleTypeface
+    }
+    bindHeader(holder, position)
 
     with(holder) {
       number.text = QuranUtils.getLocalizedNumber(item.sura)
@@ -340,6 +346,7 @@ class QuranListAdapter(
   }
 
   private inner class ViewHolder(itemView: View) : HeaderHolder(itemView) {
+    val defaultTitleTypeface = title.typeface
     val metadata: TextView = itemView.findViewById(R.id.metadata)
     val number: TextView = itemView.findViewById(R.id.suraNumber)
     val image: ImageView = itemView.findViewById(R.id.rowIcon)

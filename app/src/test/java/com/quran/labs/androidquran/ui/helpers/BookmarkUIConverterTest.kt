@@ -24,6 +24,8 @@ import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.androidquran.ui.util.TypefaceManager
+import com.quran.labs.androidquran.view.JuzView
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -108,6 +110,46 @@ class BookmarkUIConverterTest {
     assertThat(open.isClickable).isTrue()
     assertThat(open.isFocusable).isTrue()
     assertThat(open.importantForAccessibility).isEqualTo(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO)
+  }
+
+  @Test
+  fun `reused bookmark and highlight rows use the Uthmani typeface only for verse titles`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
+    val timestamp = Instant.parse("2023-11-14T22:13:20Z")
+    val bookmark = Bookmark("1", 2, 255, 42, timestamp.epochSeconds)
+    val highlight = Highlight(SuraAyah(2, 255), HighlightColor.BLUE, timestamp)
+    val readingBookmark = AyahReadingBookmark(ReadingBookmarkType.TEAL, 2, 255, timestamp)
+    val verse = "ٱللَّهُ لَآ إِلَٰهَ إِلَّا"
+    val verseBookmark = factory.fromBookmark(context, bookmark.withAyahText(verse), tagId = "collection")
+    val verseHighlight = factory.fromHighlight(context, highlight, verse)
+    val rows = arrayOf(
+      verseBookmark,
+      factory.fromBookmark(context, bookmark),
+      verseHighlight,
+      factory.fromHighlight(context, highlight),
+      factory.fromBookmark(context, Bookmark("page", null, null, 42)),
+      factory.fromReadingBookmark(context, readingBookmark),
+      QuranRow.Builder().withText("Al-Baqarah").withSura(2).build(),
+      QuranRow.Builder().withText("$verse...").withJuzType(JuzView.TYPE_QUARTER).build()
+    )
+    val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+    val adapter = QuranListAdapter(context, recyclerView, rows, true)
+    val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+    val original = holder.title.typeface
+    val uthmani = TypefaceManager.getUthmaniTypeface(context)
+
+    assertThat(original).isNotSameInstanceAs(uthmani)
+    rows.forEachIndexed { position, row ->
+      adapter.onBindViewHolder(holder, position)
+      if (row == verseBookmark || row == verseHighlight) {
+        assertThat(holder.title.text.toString()).isEqualTo("$verse...")
+        assertThat(holder.title.typeface).isSameInstanceAs(uthmani)
+      } else {
+        assertThat(holder.title.typeface).isSameInstanceAs(original)
+      }
+    }
   }
 
   @Test

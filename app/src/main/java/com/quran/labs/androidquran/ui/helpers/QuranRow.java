@@ -26,6 +26,7 @@ public class QuranRow {
   public int ayah;
   public int page;
   public String text;
+  public boolean isUthmaniText;
   public String metadata;
   public int rowType;
   public Integer imageResource;
@@ -52,6 +53,7 @@ public class QuranRow {
 
   public static class Builder {
     private String text;
+    private boolean isUthmaniText;
     private String metadata;
     private int sura;
     private int ayah;
@@ -80,6 +82,13 @@ public class QuranRow {
 
     public Builder withText(String text) {
       this.text = text;
+      this.isUthmaniText = false;
+      return this;
+    }
+
+    public Builder withUthmaniText(String text) {
+      this.text = text;
+      this.isUthmaniText = true;
       return this;
     }
 
@@ -179,14 +188,14 @@ public class QuranRow {
     }
 
     public QuranRow build() {
-      return new QuranRow(text, metadata, rowType, sura,
+      return new QuranRow(text, isUthmaniText, metadata, rowType, sura,
           ayah, page, imageResource, imageFilterColorResource, imageContentDescription, juzType,
           juzOverlayText, bookmarkId, tagId, bookmark, dateAddedInMillis, itemCount,
           isCollapsible, isCollapsed, isReadOnlyCollection, highlightColor, readingBookmarkType);
     }
   }
 
-  private QuranRow(String text, String metadata, int rowType,
+  private QuranRow(String text, boolean isUthmaniText, String metadata, int rowType,
       int sura, int ayah, int page, Integer imageResource, Integer filterColorResource,
       String imageContentDescription, Integer juzType, String juzOverlayText, String bookmarkId,
       String tagId, Bookmark bookmark,
@@ -194,6 +203,7 @@ public class QuranRow {
                    boolean isCollapsed, boolean isReadOnlyCollection,
                    HighlightColor highlightColor, ReadingBookmarkType readingBookmarkType) {
     this.text = text;
+    this.isUthmaniText = isUthmaniText;
     this.rowType = rowType;
     this.sura = sura;
     this.ayah = ayah;
