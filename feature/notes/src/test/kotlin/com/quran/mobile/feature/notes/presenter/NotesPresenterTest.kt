@@ -189,6 +189,35 @@ class NotesPresenterTest {
     assertThat(dao.deletes).isEmpty()
   }
 
+  @Test fun `duplicate swipe events cannot extend Undo or queue a second write`() = runTest {
+    val list = open(first, second)
+    val swipe = NotesEvent.DeleteNote(first.id)
+    list.send(swipe)
+    advanceTimeBy(3_000)
+    list.send(swipe)
+    advanceTimeBy(1_001)
+    assertThat(dao.deletes).containsExactly(first.id)
+    list.send(swipe)
+    assertThat(list.state.pendingCount).isEqualTo(0)
+    assertThat(list.state.notes).containsExactly(second)
+  }
+
+  @Test fun `a swipe during selection is ignored and a later swipe joins the selection delete`() = runTest {
+    val list = open(first, second)
+    list.send(NotesEvent.LongPress(first.id))
+    list.send(NotesEvent.DeleteNote(second.id))
+    assertThat(list.state.pendingCount).isEqualTo(0)
+    list.send(NotesEvent.Delete)
+    advanceTimeBy(3_000)
+    list.send(NotesEvent.DeleteNote(second.id))
+    advanceTimeBy(2_000)
+    assertThat(list.state.pendingCount).isEqualTo(2)
+    list.send(NotesEvent.Undo)
+    assertThat(list.state.notes).containsExactly(first, second).inOrder()
+    advanceTimeBy(5_000)
+    assertThat(dao.deletes).isEmpty()
+  }
+
   @Test fun `a second delete restarts the four second window for the whole batch`() = runTest {
     val list = open(second, first)
     list.send(NotesEvent.LongPress(first.id))

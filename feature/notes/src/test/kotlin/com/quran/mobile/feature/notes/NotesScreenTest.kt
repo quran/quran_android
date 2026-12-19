@@ -2,10 +2,14 @@ package com.quran.mobile.feature.notes
 
 import android.graphics.Typeface
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -14,12 +18,16 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
@@ -58,6 +66,50 @@ class NotesScreenTest {
     compose.runOnIdle {
       assertThat(events).containsExactly(NotesEvent.Tap(note.id), NotesEvent.OpenAyah(range.start)).inOrder()
     }
+  }
+
+  @Test fun `a start to end swipe and a short slow drag leave the note in place`() {
+    show(listOf(note))
+    val row = compose.onNodeWithText("Review this")
+    row.performTouchInput { swipeRight() }
+    row.performTouchInput {
+      down(center)
+      moveBy(Offset(-width * 0.3f, 0f))
+      advanceEventTime(200)
+      up()
+    }
+    compose.runOnIdle { assertThat(events).isEmpty() }
+  }
+
+  @Test
+  @Config(qualifiers = "ar-rEG")
+  fun `an Arabic layout deletes only on a rightward swipe`() {
+    compose.setContent {
+      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        QuranTheme {
+          NotesScreen(NotesState(listOf(note), emptyMap(), eventSink = events::add), PreviewQuranNaming) { Typeface.SERIF }
+        }
+      }
+    }
+    val row = compose.onNodeWithText("Review this")
+    row.performTouchInput { swipeLeft() }
+    compose.runOnIdle { assertThat(events).isEmpty() }
+    row.performTouchInput { swipeRight() }
+    compose.runOnIdle { assertThat(events).containsExactly(NotesEvent.DeleteNote(note.id)) }
+  }
+
+  @OptIn(ExperimentalTestApi::class)
+  @Test fun `the clickable row has a Delete accessibility action`() {
+    show(listOf(note))
+    compose.onNodeWithText("Review this").assertHasClickAction().performCustomAccessibilityActionWithLabel("Delete")
+    compose.runOnIdle { assertThat(events).containsExactly(NotesEvent.DeleteNote(note.id)) }
+  }
+
+  @Test fun `recomposing a dismissed row before removal sends only one delete`() {
+    show(listOf(note))
+    compose.onNodeWithText("Review this").performTouchInput { swipeLeft() }
+    compose.runOnIdle { notes = listOf(note.copy(body = "An edit")) }
+    compose.runOnIdle { assertThat(events).containsExactly(NotesEvent.DeleteNote(note.id)) }
   }
 
   @Test fun `a long bold paragraph is formatted and ellipsized after three lines`() {

@@ -4,6 +4,10 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -18,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -37,6 +42,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "en", application = NotesActivityTest.TestApplication::class)
@@ -128,6 +134,48 @@ class NotesActivityTest {
       compose.onNodeWithContentDescription("Close").performClick()
       compose.onNodeWithText("Notes").assertIsDisplayed()
       scenario.onActivity { assertThat(it.isFinishing).isFalse() }
+    }
+  }
+
+  @Test fun `selection disables swipe and the Delete action on all rows until closed`() {
+    val note = app.data.note
+    app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      val first = compose.onNodeWithText(note.body)
+      val second = compose.onNodeWithText("Another note")
+      first.performTouchInput { longClick() }
+      for (row in listOf(first, second)) {
+        row.assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
+          .performTouchInput { swipeLeft() }
+      }
+      first.assertIsSelected().assertIsDisplayed()
+      second.assertIsNotSelected().assertIsDisplayed()
+      compose.onNodeWithContentDescription("Close").performClick()
+      second.performTouchInput { swipeLeft() }
+      second.assertDoesNotExist()
+      first.assertIsDisplayed()
+      compose.onNodeWithText("Undo").performClick()
+      second.assertIsDisplayed()
+    }
+    assertThat(app.dao.deletes).isEmpty()
+  }
+
+  @Test fun `Undo after a swipe restores the row at rest past the delete timeout`() {
+    val note = app.data.note
+    app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      val row = compose.onNodeWithText(note.body)
+      val before = row.getUnclippedBoundsInRoot()
+      row.performTouchInput { swipeLeft() }
+      row.assertDoesNotExist()
+      compose.onNodeWithText("Another note").assertIsDisplayed()
+      compose.onNodeWithText("1 note deleted").assertIsDisplayed()
+      compose.onNodeWithText("Undo").performClick()
+      assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot()).isEqualTo(before)
+      shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+      row.assertIsDisplayed()
+      compose.onNodeWithText("Undo").assertDoesNotExist()
+      assertThat(app.dao.deletes).isEmpty()
     }
   }
 
