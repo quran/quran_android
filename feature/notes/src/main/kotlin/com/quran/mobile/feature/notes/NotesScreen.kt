@@ -56,10 +56,15 @@ import com.quran.labs.androidquran.common.ui.core.modifier.autoMirror
 import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesState
 import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.UthmaniTypefaceProvider
 import androidx.appcompat.R as AppCompatR
 
 @Composable
-internal fun NotesScreen(state: NotesState, quranNaming: QuranNaming) {
+internal fun NotesScreen(
+  state: NotesState,
+  quranNaming: QuranNaming,
+  typefaceProvider: UthmaniTypefaceProvider
+) {
   BackHandler(enabled = state.isSelecting) { state.eventSink(NotesEvent.Back) }
   Scaffold(
     snackbarHost = { NotesSnackbar(state) },
@@ -114,7 +119,7 @@ internal fun NotesScreen(state: NotesState, quranNaming: QuranNaming) {
       LazyColumn(modifier = Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
         itemsIndexed(notes, key = { _, note -> note.id }) { index, note ->
           if (index > 0) HorizontalDivider()
-          NoteRow(note, state, quranNaming)
+          NoteRow(note, state, quranNaming, typefaceProvider)
         }
       }
     }
@@ -165,7 +170,12 @@ private fun NotesSnackbar(state: NotesState) {
 }
 
 @Composable
-private fun NoteRow(note: Note, state: NotesState, quranNaming: QuranNaming) {
+private fun NoteRow(
+  note: Note,
+  state: NotesState,
+  quranNaming: QuranNaming,
+  typefaceProvider: UthmaniTypefaceProvider
+) {
   val context = LocalContext.current
   val first = note.ranges.firstOrNull()?.start
   val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -210,7 +220,7 @@ private fun NoteRow(note: Note, state: NotesState, quranNaming: QuranNaming) {
         }
       }
       state.arabicText[first]?.let {
-        NoteVerse(text = it, maxLines = 1, modifier = Modifier.fillMaxWidth())
+        NoteVerse(text = it, typefaceProvider = typefaceProvider, maxLines = 1, modifier = Modifier.fillMaxWidth())
       }
     }
     FormattedNoteText(note.body, maxLines = 3)

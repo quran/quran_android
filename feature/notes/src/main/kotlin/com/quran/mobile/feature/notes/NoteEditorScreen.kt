@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -60,10 +61,15 @@ import com.quran.mobile.feature.notes.state.NoteEditorError
 import com.quran.mobile.feature.notes.state.NoteEditorEvent
 import com.quran.mobile.feature.notes.state.NoteEditorState
 import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.UthmaniTypefaceProvider
 import kotlinx.coroutines.flow.first
 
 @Composable
-internal fun NoteEditorScreen(state: NoteEditorState, quranNaming: QuranNaming) {
+internal fun NoteEditorScreen(
+  state: NoteEditorState,
+  quranNaming: QuranNaming,
+  typefaceProvider: UthmaniTypefaceProvider
+) {
   val scroll = rememberScrollState()
   var focused by remember { mutableStateOf(false) }
   LaunchedEffect(focused) {
@@ -80,7 +86,7 @@ internal fun NoteEditorScreen(state: NoteEditorState, quranNaming: QuranNaming) 
       Layout(
         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
         content = {
-          NoteHeader(state, quranNaming)
+          NoteHeader(state, quranNaming, typefaceProvider)
           Box(Modifier.onFocusChanged { focused = it.hasFocus }) {
             state.text?.let { NoteField(it, state.isNew, state.isEditable) }
           }
@@ -115,7 +121,11 @@ internal fun NoteEditorScreen(state: NoteEditorState, quranNaming: QuranNaming) 
 }
 
 @Composable
-private fun NoteHeader(state: NoteEditorState, quranNaming: QuranNaming) {
+private fun NoteHeader(
+  state: NoteEditorState,
+  quranNaming: QuranNaming,
+  typefaceProvider: UthmaniTypefaceProvider
+) {
   Column {
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
@@ -144,6 +154,7 @@ private fun NoteHeader(state: NoteEditorState, quranNaming: QuranNaming) {
     state.arabicText?.let {
       NoteVerse(
         text = it,
+        typefaceProvider = typefaceProvider,
         modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
         maxLines = 2
       )
@@ -153,13 +164,20 @@ private fun NoteHeader(state: NoteEditorState, quranNaming: QuranNaming) {
 }
 
 @Composable
-internal fun NoteVerse(text: String, maxLines: Int, modifier: Modifier = Modifier) {
+internal fun NoteVerse(
+  text: String,
+  typefaceProvider: UthmaniTypefaceProvider,
+  maxLines: Int,
+  modifier: Modifier = Modifier
+) {
   Text(
     text = text,
     modifier = modifier,
     style = MaterialTheme.typography.bodyLarge.copy(
       textDirection = TextDirection.Rtl,
+      fontFamily = remember(typefaceProvider) { FontFamily(typefaceProvider.typeface()) },
       fontSize = 18.sp,
+      letterSpacing = 0.sp,
       lineHeight = 30.sp,
       platformStyle = PlatformTextStyle(includeFontPadding = true)
     ),

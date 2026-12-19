@@ -21,7 +21,7 @@ import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.AppScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.NoteRange
-import com.quran.data.source.ArabicShareTextSource
+import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.di.QuranApplicationComponentProvider
 import com.quran.mobile.feature.notes.presenter.NoteEditorPresenter
@@ -30,6 +30,7 @@ import com.quran.mobile.feature.notes.state.NoteEditorEvent
 import com.quran.mobile.feature.notes.state.NoteEditorResult
 import com.quran.mobile.feature.notes.state.NoteEditorTarget
 import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.UthmaniTypefaceProvider
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
 
@@ -40,8 +41,9 @@ interface NoteEditorComponent {
 
 class NoteEditorActivity : AppCompatActivity() {
   @Inject lateinit var notesDao: NotesDao
-  @Inject lateinit var arabicSource: ArabicShareTextSource
+  @Inject lateinit var uthmaniSource: UthmaniAyahTextSource
   @Inject lateinit var quranNaming: QuranNaming
+  @Inject lateinit var typefaceProvider: UthmaniTypefaceProvider
   @Inject lateinit var appScope: AppCoroutineScope
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,8 +59,8 @@ class NoteEditorActivity : AppCompatActivity() {
     enableEdgeToEdge()
     setContent {
       QuranTheme {
-        val presenter = rememberNoteEditorPresenter(target, notesDao, arabicSource, appScope)
-        NoteEditor(presenter, quranNaming) { result ->
+        val presenter = rememberNoteEditorPresenter(target, notesDao, uthmaniSource, appScope)
+        NoteEditor(presenter, quranNaming, typefaceProvider) { result ->
           if (result == NoteEditorResult.NewNoteSaved) setResult(RESULT_OK)
           finish()
         }
@@ -91,6 +93,7 @@ class NoteEditorActivity : AppCompatActivity() {
 internal fun NoteEditor(
   presenter: NoteEditorPresenter,
   quranNaming: QuranNaming,
+  typefaceProvider: UthmaniTypefaceProvider,
   onResult: (NoteEditorResult) -> Unit
 ) {
   val scope = rememberCoroutineScope()
@@ -101,6 +104,6 @@ internal fun NoteEditor(
     LaunchedEffect(result) { onResult(result) }
   } else {
     BackHandler { state.eventSink(NoteEditorEvent.Close) }
-    NoteEditorScreen(state, quranNaming)
+    NoteEditorScreen(state, quranNaming, typefaceProvider)
   }
 }

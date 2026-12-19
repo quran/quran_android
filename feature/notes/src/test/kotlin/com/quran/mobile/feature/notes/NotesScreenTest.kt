@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.notes
 
+import android.graphics.Typeface
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -147,6 +148,9 @@ class NotesScreenTest {
     val arabic = layoutFor(verse)
     assertThat(arabic.lineCount).isEqualTo(1)
     assertThat(arabic.getParagraphDirection(0)).isEqualTo(ResolvedTextDirection.Rtl)
+    val input = arabic.layoutInput
+    assertThat(input.fontFamilyResolver.resolve(input.style.fontFamily).value).isEqualTo(Typeface.SERIF)
+    assertThat(input.style.platformStyle?.paragraphStyle?.includeFontPadding).isTrue()
   }
 
   private fun layoutFor(text: String): TextLayoutResult {
@@ -160,7 +164,8 @@ class NotesScreenTest {
     notes = initial
     compose.setContent {
       QuranTheme {
-        NotesScreen(NotesState(notes, mapOf(range.start to verse), eventSink = events::add), PreviewQuranNaming)
+        val state = NotesState(notes, mapOf(range.start to verse), eventSink = events::add)
+        NotesScreen(state, PreviewQuranNaming) { Typeface.SERIF }
       }
     }
   }

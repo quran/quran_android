@@ -39,7 +39,7 @@ class NotesShareTest {
   private val note = data.note.copy(ranges = listOf(crossing, single))
 
   @Test fun `formatted notes share every range with the same ayah numbering and references as Share Ayah Text`() = runTest {
-    val source = object : ArabicShareTextSource by data {
+    val source = object : ArabicShareTextSource {
       override suspend fun hasArabicSearchDatabase() = true
       override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
         assertThat(Looper.myLooper()).isNotEqualTo(Looper.getMainLooper())
@@ -80,7 +80,7 @@ class NotesShareTest {
   }
 
   @Test fun `a range only partly in this mushaf is named instead of quoted in part`() = runTest {
-    val source = object : ArabicShareTextSource by data {
+    val source = object : ArabicShareTextSource {
       override suspend fun hasArabicSearchDatabase() = true
       override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah) = listOf(QuranText(5, 120, "لِلَّهِ"))
     }
@@ -127,7 +127,7 @@ class NotesShareTest {
 
   @Test fun `cancelling during a range read removes the partial file`() = runTest {
     val started = CompletableDeferred<Unit>()
-    val source = object : ArabicShareTextSource by data {
+    val source = object : ArabicShareTextSource {
       override suspend fun hasArabicSearchDatabase() = true
       override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
         started.complete(Unit)

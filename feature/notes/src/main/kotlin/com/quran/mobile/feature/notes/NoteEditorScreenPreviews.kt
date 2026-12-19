@@ -1,6 +1,7 @@
 package com.quran.mobile.feature.notes
 
 import android.content.res.Configuration
+import android.graphics.Typeface
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
@@ -9,6 +10,7 @@ import com.quran.data.model.note.NoteRange
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.feature.notes.sheet.PreviewQuranNaming
 import com.quran.mobile.feature.notes.state.NoteEditorState
+import com.quran.page.common.data.UthmaniTypefaceProvider
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
@@ -33,6 +35,8 @@ private fun NoteEditorScreenPreview() {
     eventSink = {}
   )
   QuranTheme {
-    NoteEditorScreen(state, PreviewQuranNaming)
+    NoteEditorScreen(state, PreviewQuranNaming, PreviewUthmaniTypeface)
   }
 }
+
+internal val PreviewUthmaniTypeface = UthmaniTypefaceProvider { Typeface.DEFAULT }

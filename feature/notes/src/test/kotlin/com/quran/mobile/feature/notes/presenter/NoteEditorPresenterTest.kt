@@ -15,14 +15,13 @@ import androidx.compose.ui.text.TextRange
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.launchMolecule
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.core.AR_BASMALLAH
 import com.quran.data.dao.NotesDao
 import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteBodyException
 import com.quran.data.model.note.NoteRange
-import com.quran.data.source.ArabicShareTextSource
+import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.mobile.feature.notes.state.NoteEditorDialog
 import com.quran.mobile.feature.notes.state.NoteEditorError
 import com.quran.mobile.feature.notes.state.NoteEditorEvent
@@ -59,7 +58,7 @@ class NoteEditorPresenterTest {
   private val existing = NoteEditorTarget.Existing(saved.id)
   private val new = NoteEditorTarget.New(range)
   private val dao = FakeNotesDao()
-  private val arabic = FakeArabicSource()
+  private val arabic = FakeUthmaniSource()
 
   @Test fun `a new note starts empty and saves one inclusive range only on request`() = runTest {
     val host = open(new)
@@ -92,14 +91,14 @@ class NoteEditorPresenterTest {
     assertThat(host.state.result).isEqualTo(NoteEditorResult.NewNoteSaved)
   }
 
-  @Test fun `the first loaded note supplies every ayah across suras in stored range order`() = runTest {
+  @Test fun `the editor numbers Uthmani ayat across suras in stored range order`() = runTest {
     dao.notes.value = null
     arabic.installed = true
     arabic.verses = listOf(
       QuranText(1, 7, "وَلَا الضَّالِّينَ"),
       QuranText(2, 285, "آمَنَ الرَّسُولُ"),
       QuranText(2, 286, "لَا يُكَلِّفُ اللَّهُ"),
-      QuranText(3, 1, "$AR_BASMALLAH الم"),
+      QuranText(3, 1, " الم "),
       QuranText(3, 2, "اللَّهُ لَا إِلَهَ إِلَّا هُوَ")
     )
     val host = open(existing)
@@ -114,7 +113,7 @@ class NoteEditorPresenterTest {
     assertThat(host.state.updatedAt).isEqualTo(saved.updatedAt)
     assertThat(host.editor.text.toString()).isEqualTo(saved.body)
     assertThat(host.state.arabicText).isEqualTo(
-      "آمَنَ الرَّسُولُ (٢٨٥) لَا يُكَلِّفُ اللَّهُ (٢٨٦) الم (١) اللَّهُ لَا إِلَهَ إِلَّا هُوَ (٢) وَلَا الضَّالِّينَ (٧)"
+      "آمَنَ الرَّسُولُ ٢٨٥ لَا يُكَلِّفُ اللَّهُ ٢٨٦ الم ١ اللَّهُ لَا إِلَهَ إِلَّا هُوَ ٢ وَلَا الضَّالِّينَ ٧"
     )
     assertThat(arabic.requests).containsExactlyElementsIn(saved.ranges).inOrder()
     assertThat(host.state.showDelete).isTrue()
@@ -130,9 +129,9 @@ class NoteEditorPresenterTest {
     assertThat(host.state.result).isEqualTo(NoteEditorResult.Closed)
   }
 
-  @Test fun `a new note on one ayah omits its prefixed basmallah and number`() = runTest {
+  @Test fun `a new note on one ayah omits the number`() = runTest {
     arabic.installed = true
-    arabic.verses = listOf(QuranText(2, 1, " $AR_BASMALLAH الم "))
+    arabic.verses = listOf(QuranText(2, 1, " الم "))
     val ayah = SuraAyah(2, 1)
     val host = open(NoteEditorTarget.New(NoteRange(ayah, ayah)))
     assertThat(host.state.arabicText).isEqualTo("الم")
@@ -143,7 +142,7 @@ class NoteEditorPresenterTest {
     val text = "ب".repeat(600)
     arabic.verses = listOf(QuranText(2, 33, text), QuranText(2, 34, text))
     val host = open(NoteEditorTarget.New(NoteRange(SuraAyah(2, 33), SuraAyah(2, 34))))
-    assertThat(host.state.arabicText).isEqualTo("$text (٣٣) $text (٣٤)".take(1_024))
+    assertThat(host.state.arabicText).isEqualTo("$text ٣٣ $text ٣٤".take(1_024))
   }
 
   @Test fun `a range with no verses omits the preview without blocking editing`() = runTest {
@@ -156,7 +155,7 @@ class NoteEditorPresenterTest {
 
   @Test fun `a missing Arabic database omits the preview without blocking editing`() = runTest {
     val host = open(existing)
-    assertThat(arabic.requests).isEmpty()
+    assertThat(arabic.requests).containsExactlyElementsIn(saved.ranges).inOrder()
     assertThat(host.state.arabicText).isNull()
     assertThat(host.state.isEditable).isTrue()
   }
@@ -596,17 +595,17 @@ class NoteEditorPresenterTest {
     }
   }
 
-  private class FakeArabicSource : ArabicShareTextSource {
+  private class FakeUthmaniSource : UthmaniAyahTextSource {
     var installed = false
     var failure: Exception? = null
     var verses = emptyList<QuranText>()
     val requests = mutableListOf<NoteRange>()
 
-    override suspend fun hasArabicSearchDatabase() = installed
-    override suspend fun getSharedVerses(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
+    override suspend fun getUthmaniVerses(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
 
-    override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
+    override suspend fun getUthmaniVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
       requests += NoteRange(start, end)
+      if (!installed) return emptyList()
       failure?.let { throw it }
       return verses.filter { SuraAyah(it.sura, it.ayah) in start..end }
     }

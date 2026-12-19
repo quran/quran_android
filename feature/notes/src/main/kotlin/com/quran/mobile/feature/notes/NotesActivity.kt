@@ -22,12 +22,14 @@ import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.AppScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.source.ArabicShareTextSource
+import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.di.QuranApplicationComponentProvider
 import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesPresenter
 import com.quran.mobile.feature.notes.presenter.NotesSession
 import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.UthmaniTypefaceProvider
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
 
@@ -44,7 +46,9 @@ fun interface NotesNavigator {
 class NotesActivity : AppCompatActivity() {
   @Inject lateinit var notesDao: NotesDao
   @Inject lateinit var arabicSource: ArabicShareTextSource
+  @Inject lateinit var uthmaniSource: UthmaniAyahTextSource
   @Inject lateinit var quranNaming: QuranNaming
+  @Inject lateinit var typefaceProvider: UthmaniTypefaceProvider
   @Inject lateinit var navigator: NotesNavigator
   @Inject lateinit var appScope: AppCoroutineScope
 
@@ -59,7 +63,7 @@ class NotesActivity : AppCompatActivity() {
         val presenter = remember {
           NotesPresenter(
             session,
-            arabicSource,
+            uthmaniSource,
             onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
             onOpenAyah = { navigator.openAyah(this, it) },
             onShare = { notes ->
@@ -79,7 +83,7 @@ class NotesActivity : AppCompatActivity() {
         LifecycleStartEffect(Unit) {
           onStopOrDispose { state.eventSink(NotesEvent.Stop) }
         }
-        NotesScreen(state, quranNaming)
+        NotesScreen(state, quranNaming, typefaceProvider)
       }
     }
   }

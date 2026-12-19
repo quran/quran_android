@@ -45,6 +45,18 @@ class NotesActivityTest {
   @get:Rule val compose = createEmptyComposeRule()
   private val app get() = ApplicationProvider.getApplicationContext<TestApplication>()
 
+  @Test fun `the list displays Uthmani text but shares the system font text`() {
+    app.data.installed = true
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      compose.onNodeWithText(app.data.ayah, useUnmergedTree = true).assertIsDisplayed()
+      compose.onNodeWithText(app.data.note.body).performTouchInput { longClick() }
+      compose.onNodeWithContentDescription("Share").performClick()
+      assertThat(sharedText()).isEqualTo(
+        "First note\n\n{ share (33) share (34) share (35) }\n[Surah Al-Baqarah: 33-35]"
+      )
+    }
+  }
+
   @Test fun `Share before Delete opens the chooser with only the selection and ends selection`() {
     val note = app.data.note
     app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
@@ -242,7 +254,9 @@ class NotesActivityTest {
     override fun inject(activity: NotesActivity) {
       activity.notesDao = dao
       activity.arabicSource = data
+      activity.uthmaniSource = data
       activity.quranNaming = PreviewQuranNaming
+      activity.typefaceProvider = PreviewUthmaniTypeface
       activity.appScope = scope
       activity.navigator = NotesNavigator { _, ayah -> opened = ayah }
     }

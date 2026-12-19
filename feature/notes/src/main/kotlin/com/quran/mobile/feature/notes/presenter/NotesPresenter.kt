@@ -10,7 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
-import com.quran.data.source.ArabicShareTextSource
+import com.quran.data.source.UthmaniAyahTextSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -43,7 +43,7 @@ internal sealed interface NotesEvent {
 
 internal class NotesPresenter(
   private val session: NotesSession,
-  private val arabicSource: ArabicShareTextSource,
+  private val uthmaniSource: UthmaniAyahTextSource,
   private val onOpenNote: (String) -> Unit,
   private val onOpenAyah: (SuraAyah) -> Unit,
   private val onShare: suspend (List<Note>) -> Unit,
@@ -61,11 +61,7 @@ internal class NotesPresenter(
     }
     val arabicText by produceState<Map<SuraAyah, String>>(emptyMap(), ayahs) {
       value = try {
-        if (ayahs.isNotEmpty() && arabicSource.hasArabicSearchDatabase()) {
-          arabicSource.getSharedVerses(ayahs)
-        } else {
-          emptyMap()
-        }
+        if (ayahs.isEmpty()) emptyMap() else uthmaniSource.getUthmaniVerses(ayahs)
       } catch (exception: CancellationException) {
         throw exception
       } catch (_: Exception) {

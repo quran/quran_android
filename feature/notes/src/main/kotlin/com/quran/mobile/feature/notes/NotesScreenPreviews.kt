@@ -31,7 +31,7 @@ private fun NotesScreenPreview() {
     eventSink = {}
   )
   QuranTheme {
-    NotesScreen(state, PreviewQuranNaming)
+    NotesScreen(state, PreviewQuranNaming, PreviewUthmaniTypeface)
   }
 }
 
@@ -39,6 +39,6 @@ private fun NotesScreenPreview() {
 @Composable
 private fun EmptyNotesPreview() {
   QuranTheme {
-    NotesScreen(NotesState(emptyList(), emptyMap()) {}, PreviewQuranNaming)
+    NotesScreen(NotesState(emptyList(), emptyMap()) {}, PreviewQuranNaming, PreviewUthmaniTypeface)
   }
 }

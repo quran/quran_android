@@ -64,10 +64,6 @@ open class ArabicDatabaseUtils @Inject internal constructor(
     queryVerses(start, end, VerseFormat.SHARE)
   }
 
-  override suspend fun getSharedVerses(ayahs: Set<SuraAyah>): Map<SuraAyah, String> = withContext(Dispatchers.IO) {
-    queryVerses(ayahs, VerseFormat.SHARE)
-  }
-
   override suspend fun getUthmaniVerses(start: SuraAyah, end: SuraAyah): List<QuranText> =
     withContext(Dispatchers.IO) {
       if (!quranFileUtils.hasArabicSearchDatabase()) return@withContext emptyList()
@@ -77,19 +73,19 @@ open class ArabicDatabaseUtils @Inject internal constructor(
   override suspend fun getUthmaniVerses(ayahs: Set<SuraAyah>): Map<SuraAyah, String> =
     withContext(Dispatchers.IO) {
       if (!quranFileUtils.hasArabicSearchDatabase()) return@withContext emptyMap()
-      queryVerses(ayahs, VerseFormat.UTHMANI)
+      queryUthmaniVerses(ayahs)
     }
 
-  private fun queryVerses(ayahs: Set<SuraAyah>, format: VerseFormat): Map<SuraAyah, String> {
+  private fun queryUthmaniVerses(ayahs: Set<SuraAyah>): Map<SuraAyah, String> {
     // An ayah past the end of a sura would otherwise use an id in the next sura.
     val ids = ayahs.filter { it.ayah in 1..quranInfo.getNumberOfAyahs(it.sura) }.map { it.id(quranInfo) }
     if (ids.isEmpty()) return emptyMap()
     val handler = getArabicDatabaseHandler() ?: return emptyMap()
     return buildMap {
       for (batch in ids.chunked(900)) {
-        handler.getVersesByIds(batch, format.table)?.use { cursor ->
+        handler.getVersesByIds(batch, VerseFormat.UTHMANI.table)?.use { cursor ->
           while (cursor.moveToNext()) {
-            val verse = cursor.verse(format)
+            val verse = cursor.verse(VerseFormat.UTHMANI)
             val key = SuraAyah(verse.sura, verse.ayah)
             if (key in ayahs) put(key, verse.text)
           }
