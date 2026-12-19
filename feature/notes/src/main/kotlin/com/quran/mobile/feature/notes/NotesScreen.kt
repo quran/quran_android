@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
@@ -32,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -108,22 +106,15 @@ internal fun NotesScreen(
     if (notes.isEmpty()) {
       EmptyNotes(Modifier.padding(padding))
     } else {
-      val listState = rememberLazyListState()
-      // Keyed rows hold their place, so a note that returns to the top would stay out of sight above them.
-      SideEffect(notes.first().id) {
-        if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
-          listState.requestScrollToItem(0)
-        }
-      }
-      LazyColumn(modifier = Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+      LazyColumn(modifier = Modifier.fillMaxSize(), state = rememberNotesListState(notes), contentPadding = padding) {
         itemsIndexed(notes, key = { _, note -> note.id }) { index, note ->
-          if (index > 0) HorizontalDivider()
           SwipeToDeleteNote(
             enabled = !state.isSelecting,
             onDelete = { state.eventSink(NotesEvent.DeleteNote(note.id)) }
           ) { modifier ->
             NoteRow(note, state, quranNaming, typefaceProvider, modifier)
           }
+          if (index < notes.lastIndex) HorizontalDivider()
         }
       }
     }

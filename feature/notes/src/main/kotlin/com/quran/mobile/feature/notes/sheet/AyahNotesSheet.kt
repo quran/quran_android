@@ -44,6 +44,7 @@ import com.quran.mobile.feature.notes.SwipeToDeleteNote
 import com.quran.mobile.feature.notes.noteRangeName
 import com.quran.mobile.feature.notes.noteRangesName
 import com.quran.mobile.feature.notes.noteRelativeDate
+import com.quran.mobile.feature.notes.rememberNotesListState
 import com.quran.page.common.data.QuranNaming
 
 @Composable
@@ -62,7 +63,10 @@ internal fun AyahNotesSheet(
         .background(MaterialTheme.colorScheme.outlineVariant)
     )
 
-    LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
+    LazyColumn(
+      modifier = Modifier.weight(1f, fill = false),
+      state = rememberNotesListState(state.notes, headerCount = 1)
+    ) {
       item(key = R.string.notes_title) {
         Row(
           verticalAlignment = Alignment.CenterVertically,
@@ -83,7 +87,6 @@ internal fun AyahNotesSheet(
       }
 
       itemsIndexed(state.notes, key = { _, note -> note.id }) { index, note ->
-        if (index > 0) HorizontalDivider(modifier = Modifier.padding(horizontal = 18.dp))
         SwipeToDeleteNote(onDelete = { state.eventSink(AyahNotesEvent.DeleteNote(note.id)) }) { rowModifier ->
           Column(
             modifier = rowModifier
@@ -101,6 +104,7 @@ internal fun AyahNotesSheet(
             )
           }
         }
+        if (index < state.notes.lastIndex) HorizontalDivider(modifier = Modifier.padding(horizontal = 18.dp))
       }
     }
 
