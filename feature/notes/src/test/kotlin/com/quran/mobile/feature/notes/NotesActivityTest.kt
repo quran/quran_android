@@ -55,7 +55,8 @@ class NotesActivityTest {
   @Test fun `the list displays Uthmani text but shares the system font text`() {
     app.data.installed = true
     ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
-      compose.onNodeWithText(app.data.ayah, useUnmergedTree = true).assertIsDisplayed()
+      val preview = "${app.data.ayah} ٣٣ وَإِذْ قُلْنَا لِلْمَلَائِكَةِ ٣٤ وَقُلْنَا يَا آدَمُ ٣٥"
+      compose.onNodeWithText(preview, useUnmergedTree = true).assertIsDisplayed()
       compose.onNodeWithText(app.data.note.body).performTouchInput { longClick() }
       compose.onNodeWithContentDescription("Share").performClick()
       assertThat(sharedText()).isEqualTo(
@@ -368,7 +369,7 @@ class NotesActivityTest {
 
     ActivityScenario.launch<NotesActivity>(intent).use { scenario ->
       compose.onNodeWithText("Notes").assertIsDisplayed()
-      compose.onNodeWithText(app.data.ayah).assertDoesNotExist()
+      compose.onNodeWithText(app.data.ayah, substring = true).assertDoesNotExist()
       compose.onNodeWithContentDescription("Go to ayah").performClick()
       assertThat(app.opened).isEqualTo(app.data.range.start)
       compose.onNodeWithText(app.data.note.body).performClick()

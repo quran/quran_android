@@ -215,8 +215,8 @@ private fun NoteRow(
           }
         }
       }
-      state.arabicText[first]?.let {
-        NoteVerse(text = it, typefaceProvider = typefaceProvider, maxLines = 1, modifier = Modifier.fillMaxWidth())
+      state.arabicText[note.ranges]?.let {
+        NoteVerse(text = it, typefaceProvider = typefaceProvider, maxLines = 2, modifier = Modifier.fillMaxWidth())
       }
     }
     FormattedNoteText(note.body, maxLines = 3)

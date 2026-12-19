@@ -10,7 +10,6 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.quran.data.dao.NotesDao
-import com.quran.data.model.QuranText
 import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.mobile.feature.notes.NoteEditorDraft
 import com.quran.mobile.feature.notes.state.NoteEditorDialog
@@ -21,9 +20,6 @@ import com.quran.mobile.feature.notes.state.NoteEditorState
 import com.quran.mobile.feature.notes.state.NoteEditorTarget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.util.Locale
 
 /**
  * Call in the activity composition before launchMolecule, passing AppCoroutineScope for writes.
@@ -70,8 +66,7 @@ internal class NoteEditorPresenter(
     LaunchedEffect(ranges) {
       if (ranges.isEmpty()) return@LaunchedEffect
       try {
-        val verses = ranges.flatMap { uthmaniSource.getUthmaniVerses(it.start, it.end) }
-        arabicText = joinUthmaniVerses(verses).take(MAX_PREVIEW_CHARS).ifEmpty { null }
+        arabicText = uthmaniSource.readNoteVersePreview(ranges)
       } catch (exception: CancellationException) {
         throw exception
       } catch (_: Exception) {
@@ -93,13 +88,6 @@ internal class NoteEditorPresenter(
       error = session.error,
       eventSink = ::handleEvent
     )
-  }
-
-  private fun joinUthmaniVerses(verses: List<QuranText>): String {
-    if (verses.size < 2) return verses.firstOrNull()?.text.orEmpty().trim()
-    // The mushaf font draws the ayah ornament around bare Arabic-Indic digits.
-    val numbers = DecimalFormat("0", DecimalFormatSymbols(Locale.ROOT).apply { zeroDigit = '٠' })
-    return verses.joinToString(" ") { "${it.text.trim()} ${numbers.format(it.ayah)}" }
   }
 
   private fun handleEvent(event: NoteEditorEvent) {
@@ -136,9 +124,5 @@ internal class NoteEditorPresenter(
       }
       NoteEditorEvent.ConfirmDiscard, NoteEditorEvent.ConfirmDelete, NoteEditorEvent.DismissDialog -> Unit
     }
-  }
-
-  private companion object {
-    const val MAX_PREVIEW_CHARS = 1_024
   }
 }

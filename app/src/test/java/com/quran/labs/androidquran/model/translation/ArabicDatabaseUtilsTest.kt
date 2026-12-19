@@ -63,11 +63,9 @@ class ArabicDatabaseUtilsTest {
 
       val first = SuraAyah(1, 1)
       val second = SuraAyah(2, 1)
-      val requested = setOf(second, first, SuraAyah(1, 8), SuraAyah(2, 2))
       assertThat(source.getUthmaniVerses(first, second)).containsExactly(
         QuranText(1, 1, fatiha), QuranText(2, 1, verse)
       ).inOrder()
-      assertThat(source.getUthmaniVerses(requested)).containsExactly(first, fatiha, second, verse)
       assertThat(source.getAyahTextForAyat(listOf(1, 8))).containsExactly(
         1, fatiha, 8, "uthmani one two three"
       )
@@ -95,37 +93,6 @@ class ArabicDatabaseUtilsTest {
     }
     val first = SuraAyah(1, 1)
     assertThat(source.getUthmaniVerses(first, first)).isEmpty()
-    assertThat(source.getUthmaniVerses(setOf(first))).isEmpty()
-  }
-
-  @Test
-  fun `Uthmani batch reads full verses beyond the SQLite argument limit without aliasing absent ayat`() = runTest {
-    val info = QuranInfo(MadaniDataSource())
-    val source = ArabicDatabaseUtils(context, info, quranFileUtils)
-    val directory = quranFileUtils.getQuranDatabaseDirectory().apply { mkdirs() }
-    val file = File(directory, QuranFileConstants.ARABIC_DATABASE)
-    val table = DatabaseHandler.ARABIC_TEXT_TABLE
-    val last = info.getSuraAyahFromAyahId(1200)
-    try {
-      SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
-        database.execSQL("CREATE TABLE $table (sura INTEGER, ayah INTEGER, text TEXT)")
-        database.execSQL("CREATE TABLE properties (property TEXT, value INTEGER)")
-        val insert = "INSERT INTO $table (rowid, sura, ayah, text) VALUES"
-        database.execSQL("$insert (8, 2, 1, 'first verse')")
-        database.execSQL("$insert (1200, ${last.sura}, ${last.ayah}, 'one two three four five')")
-      }
-      val requested = (1..1200).mapTo(mutableSetOf(), info::getSuraAyahFromAyahId)
-      requested += SuraAyah(1, 8)
-      requested += SuraAyah(115, 1)
-      val first = SuraAyah(2, 1)
-      assertThat(source.getUthmaniVerses(requested)).containsExactly(
-        first, "first verse",
-        last, "one two three four five"
-      )
-    } finally {
-      DatabaseHandler.clearDatabaseHandlerIfExists(file.name)
-      file.delete()
-    }
   }
 
   @Test
