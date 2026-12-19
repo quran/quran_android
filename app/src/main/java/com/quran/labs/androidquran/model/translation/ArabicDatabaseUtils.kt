@@ -156,13 +156,14 @@ open class ArabicDatabaseUtils @Inject internal constructor(
     }
   }
 
+  /** The first words from arabic_text use the mushaf font's code points for open tanween. */
   open fun getAyahTextForAyat(ayat: List<Int>): Map<Int, String> {
     val result: MutableMap<Int, String> = HashMap(ayat.size)
     val arabicDatabaseHandler = getArabicDatabaseHandler()
     if (arabicDatabaseHandler != null) {
       var cursor: Cursor? = null
       try {
-        cursor = arabicDatabaseHandler.getVersesByIds(ayat, QuranFileConstants.ARABIC_SHARE_TABLE)
+        cursor = arabicDatabaseHandler.getVersesByIds(ayat, VerseFormat.UTHMANI.table)
         while (cursor!!.moveToNext()) {
           val id = cursor.getInt(0)
           val sura = cursor.getInt(1)

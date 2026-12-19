@@ -153,21 +153,19 @@ class QuranRowFactory @Inject constructor(
         .withImageOverlayColorResource(R.color.icon_tint)
     } else {
       val ayahText = bookmark.ayahText
-
-      val title: String
       val metadata: String
       if (ayahText == null) {
-        title = quranDisplayData.getAyahString(bookmark.sura!!, bookmark.ayah!!, context)
+        builder.withText(quranDisplayData.getAyahString(bookmark.sura!!, bookmark.ayah!!, context))
         metadata = quranDisplayData.getPageSubtitle(context, bookmark.page)
       } else {
-        title = "$ayahText..."
+        builder.withUthmaniText("$ayahText...")
         metadata = quranDisplayData.getAyahMetadata(
           bookmark.sura!!, bookmark.ayah!!,
           bookmark.page, context
         )
       }
 
-      builder.withText(title)
+      builder
         .withMetadata(
           if (showRelativeDate) {
             withRelativeDate(context, metadata, bookmark.timestamp * DateUtils.SECOND_IN_MILLIS)
@@ -248,19 +246,18 @@ class QuranRowFactory @Inject constructor(
 
     // without the arabic database there is no ayah text to show, so the row falls back to naming
     // the ayah in its title and to the page subtitle underneath, the way bookmark rows do
-    val title: String
+    val builder = QuranRow.Builder()
     val metadata: String
     if (ayahText == null) {
-      title = quranDisplayData.getAyahString(sura, ayah, context)
+      builder.withText(quranDisplayData.getAyahString(sura, ayah, context))
       metadata = quranDisplayData.getPageSubtitle(context, page)
     } else {
-      title = "$ayahText..."
+      builder.withUthmaniText("$ayahText...")
       metadata = quranDisplayData.getAyahMetadata(sura, ayah, page, context)
     }
 
-    return QuranRow.Builder()
+    return builder
       .withType(QuranRow.HIGHLIGHTED_AYAH)
-      .withText(title)
       .withMetadata(
         if (showRelativeDate) {
           withRelativeDate(context, metadata, highlight.timestamp.toEpochMilliseconds())
