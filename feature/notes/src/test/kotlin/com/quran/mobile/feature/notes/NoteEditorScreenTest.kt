@@ -3,6 +3,7 @@ package com.quran.mobile.feature.notes
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.Insets
+import android.graphics.Typeface
 import android.text.InputType
 import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.dao.NotesDao
 import com.quran.data.model.QuranText
@@ -57,12 +59,14 @@ import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteBodyException
 import com.quran.data.model.note.NoteRange
 import com.quran.data.source.ArabicShareTextSource
+import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.feature.notes.presenter.rememberNoteEditorPresenter
 import com.quran.mobile.feature.notes.sheet.PreviewQuranNaming
 import com.quran.mobile.feature.notes.state.NoteEditorResult
 import com.quran.mobile.feature.notes.state.NoteEditorState
 import com.quran.mobile.feature.notes.state.NoteEditorTarget
+import com.quran.page.common.data.UthmaniTypefaceProvider
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
@@ -81,7 +85,7 @@ import kotlin.time.Duration.Companion.hours
 class NoteEditorScreenTest {
   @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
   private val data = EditorData()
-  private val preview = "${data.ayah} (٣٣) وَإِذْ قُلْنَا لِلْمَلَائِكَةِ (٣٤) وَقُلْنَا يَا آدَمُ (٣٥)"
+  private val preview = "${data.ayah} ٣٣ وَإِذْ قُلْنَا لِلْمَلَائِكَةِ ٣٤ وَقُلْنَا يَا آدَمُ ٣٥"
   private val existing = NoteEditorTarget.Existing(data.note.id)
   private val field get() = compose.onNode(hasSetTextAction())
   private val save get() = compose.onNodeWithText("Save")
@@ -112,7 +116,10 @@ class NoteEditorScreenTest {
   @Test fun `a new note numbers every selected ayah with Arabic-Indic digits in English UI`() {
     show()
     compose.onNodeWithText("Surah Al-Baqarah, Ayahs 33–35").assertIsDisplayed()
-    compose.onNodeWithText(preview).assertIsDisplayed()
+    val input = compose.onNodeWithText(preview).assertIsDisplayed().textLayout().layoutInput
+    assertThat(input.fontFamilyResolver.resolve(input.style.fontFamily).value).isEqualTo(Typeface.SERIF)
+    assertThat(input.style.letterSpacing).isEqualTo(0.sp)
+    assertThat(input.style.platformStyle?.paragraphStyle?.includeFontPadding).isTrue()
   }
 
   @Test fun `typing Markdown keeps every symbol and saves the exact text`() {
@@ -351,12 +358,12 @@ class NoteEditorScreenTest {
   private fun Editor(target: NoteEditorTarget) {
     QuranTheme {
       val presenter = rememberNoteEditorPresenter(target, data, data, rememberCoroutineScope())
-      NoteEditor(presenter, PreviewQuranNaming) { result = it }
+      NoteEditor(presenter, PreviewQuranNaming, UthmaniTypefaceProvider { Typeface.SERIF }) { result = it }
     }
   }
 }
 
-internal class EditorData : NotesDao, ArabicShareTextSource {
+internal class EditorData : NotesDao, ArabicShareTextSource, UthmaniAyahTextSource {
   val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
   val note = Note("example", "First note", listOf(range), Clock.System.now() - 2.hours)
   val ayah = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
@@ -388,7 +395,12 @@ internal class EditorData : NotesDao, ArabicShareTextSource {
   }
 
   override suspend fun hasArabicSearchDatabase() = installed
-  override suspend fun getSharedVerses(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
   override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah) =
-    verses.filter { SuraAyah(it.sura, it.ayah) in start..end }
+    verses.filter { SuraAyah(it.sura, it.ayah) in start..end }.map { it.copy(text = "share") }
+
+  override suspend fun getUthmaniVerses(start: SuraAyah, end: SuraAyah) =
+    if (installed) verses.filter { SuraAyah(it.sura, it.ayah) in start..end } else emptyList()
+
+  override suspend fun getUthmaniVerses(ayahs: Set<SuraAyah>) =
+    if (installed) verses.associate { SuraAyah(it.sura, it.ayah) to it.text }.filterKeys { it in ayahs } else emptyMap()
 }

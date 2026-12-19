@@ -8,7 +8,7 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteRange
-import com.quran.data.source.ArabicShareTextSource
+import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.labs.test.TestDispatcherRule
 import com.quran.mobile.feature.notes.sheet.FakeNotesDao
 import kotlinx.coroutines.CompletableDeferred
@@ -30,7 +30,7 @@ import kotlin.time.Instant
 class NotesPresenterTest {
   @get:Rule val dispatcher = TestDispatcherRule()
   private val dao = FakeNotesDao()
-  private val arabic = FakeArabicSource()
+  private val arabic = FakeUthmaniSource()
   private val opened = mutableListOf<String>()
   private val shared = mutableListOf<List<Note>>()
   private var share: suspend (List<Note>) -> Unit = { shared += it }
@@ -61,11 +61,11 @@ class NotesPresenterTest {
       assertThat(awaitItem().notes).containsExactly(second)
       dao.notes.value = emptyList()
       assertThat(awaitItem().notes).isEmpty()
-      assertThat(arabic.requests).isEmpty()
+      assertThat(arabic.requests).containsExactly(setOf(range.start, range.end), setOf(range.end)).inOrder()
     }
   }
 
-  @Test fun `notes appear before the batch of distinct first ayat and missing text leaves the note intact`() = runTest {
+  @Test fun `notes appear before the Uthmani batch of distinct first ayat and survive missing text`() = runTest {
     arabic.installed = true
     val another = first.copy(id = "c", ranges = listOf(range, NoteRange(SuraAyah(3, 1), SuraAyah(3, 2))))
     val notes = listOf(second, first, another)
@@ -312,16 +312,16 @@ class NotesPresenterTest {
     }
   }
 
-  private class FakeArabicSource : ArabicShareTextSource {
+  private class FakeUthmaniSource : UthmaniAyahTextSource {
     var installed = false
     val requests = mutableListOf<Set<SuraAyah>>()
     val result = CompletableDeferred<Map<SuraAyah, String>>()
 
-    override suspend fun hasArabicSearchDatabase() = installed
-    override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah) = error("Unexpected range read")
+    override suspend fun getUthmaniVerses(start: SuraAyah, end: SuraAyah) = error("Unexpected range read")
 
-    override suspend fun getSharedVerses(ayahs: Set<SuraAyah>): Map<SuraAyah, String> {
+    override suspend fun getUthmaniVerses(ayahs: Set<SuraAyah>): Map<SuraAyah, String> {
       requests += ayahs
+      if (!installed) return emptyMap()
       return result.await()
     }
   }

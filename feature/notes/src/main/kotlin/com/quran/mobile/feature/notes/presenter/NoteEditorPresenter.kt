@@ -10,7 +10,8 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.quran.data.dao.NotesDao
-import com.quran.data.source.ArabicShareTextSource
+import com.quran.data.model.QuranText
+import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.mobile.feature.notes.NoteEditorDraft
 import com.quran.mobile.feature.notes.state.NoteEditorDialog
 import com.quran.mobile.feature.notes.state.NoteEditorError
@@ -18,9 +19,11 @@ import com.quran.mobile.feature.notes.state.NoteEditorEvent
 import com.quran.mobile.feature.notes.state.NoteEditorResult
 import com.quran.mobile.feature.notes.state.NoteEditorState
 import com.quran.mobile.feature.notes.state.NoteEditorTarget
-import com.quran.page.common.data.joinArabicVerses
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 /**
  * Call in the activity composition before launchMolecule, passing AppCoroutineScope for writes.
@@ -30,20 +33,20 @@ import kotlinx.coroutines.CoroutineScope
 internal fun rememberNoteEditorPresenter(
   target: NoteEditorTarget,
   notesDao: NotesDao,
-  arabicSource: ArabicShareTextSource,
+  uthmaniSource: UthmaniAyahTextSource,
   appScope: CoroutineScope
 ): NoteEditorPresenter {
   val session = retain(target) { NoteEditorSession(target, notesDao, appScope) }
   val draft = rememberSaveable(target, stateSaver = NoteEditorDraft.Saver) {
     mutableStateOf<NoteEditorDraft?>(null)
   }
-  return remember(session) { NoteEditorPresenter(session, draft, arabicSource) }
+  return remember(session) { NoteEditorPresenter(session, draft, uthmaniSource) }
 }
 
 internal class NoteEditorPresenter(
   private val session: NoteEditorSession,
   draft: MutableState<NoteEditorDraft?>,
-  private val arabicSource: ArabicShareTextSource
+  private val uthmaniSource: UthmaniAyahTextSource
 ) {
   private var draft by draft
 
@@ -67,10 +70,8 @@ internal class NoteEditorPresenter(
     LaunchedEffect(ranges) {
       if (ranges.isEmpty()) return@LaunchedEffect
       try {
-        if (arabicSource.hasArabicSearchDatabase()) {
-          val verses = ranges.flatMap { arabicSource.getSharedVerses(it.start, it.end) }
-          arabicText = joinArabicVerses(verses).take(MAX_PREVIEW_CHARS).ifEmpty { null }
-        }
+        val verses = ranges.flatMap { uthmaniSource.getUthmaniVerses(it.start, it.end) }
+        arabicText = joinUthmaniVerses(verses).take(MAX_PREVIEW_CHARS).ifEmpty { null }
       } catch (exception: CancellationException) {
         throw exception
       } catch (_: Exception) {
@@ -92,6 +93,13 @@ internal class NoteEditorPresenter(
       error = session.error,
       eventSink = ::handleEvent
     )
+  }
+
+  private fun joinUthmaniVerses(verses: List<QuranText>): String {
+    if (verses.size < 2) return verses.firstOrNull()?.text.orEmpty().trim()
+    // The mushaf font draws the ayah ornament around bare Arabic-Indic digits.
+    val numbers = DecimalFormat("0", DecimalFormatSymbols(Locale.ROOT).apply { zeroDigit = '٠' })
+    return verses.joinToString(" ") { "${it.text.trim()} ${numbers.format(it.ayah)}" }
   }
 
   private fun handleEvent(event: NoteEditorEvent) {

@@ -181,8 +181,9 @@ class NoteEditorActivityTest {
     override fun provideQuranApplicationComponent() = this
     override fun inject(activity: NoteEditorActivity) {
       activity.notesDao = data
-      activity.arabicSource = data
+      activity.uthmaniSource = data
       activity.quranNaming = PreviewQuranNaming
+      activity.typefaceProvider = PreviewUthmaniTypeface
       activity.appScope = scope
     }
   }

@@ -78,7 +78,6 @@ class ArabicDatabaseUtilsTest {
       assertThat(source.getSharedVerses(first, second)).containsExactly(
         QuranText(1, 1, sharedFirst), QuranText(2, 1, sharedSecond)
       ).inOrder()
-      assertThat(source.getSharedVerses(requested)).containsExactly(first, sharedFirst, second, sharedSecond)
     } finally {
       DatabaseHandler.clearDatabaseHandlerIfExists(file.name)
       file.delete()
@@ -96,12 +95,12 @@ class ArabicDatabaseUtilsTest {
   }
 
   @Test
-  fun `batch reads full verses beyond the SQLite argument limit without aliasing absent ayat`() = runTest {
+  fun `Uthmani batch reads full verses beyond the SQLite argument limit without aliasing absent ayat`() = runTest {
     val info = QuranInfo(MadaniDataSource())
     val source = ArabicDatabaseUtils(context, info, quranFileUtils)
     val directory = quranFileUtils.getQuranDatabaseDirectory().apply { mkdirs() }
     val file = File(directory, QuranFileConstants.ARABIC_DATABASE)
-    val table = QuranFileConstants.ARABIC_SHARE_TABLE
+    val table = DatabaseHandler.ARABIC_TEXT_TABLE
     val last = info.getSuraAyahFromAyahId(1200)
     try {
       SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
@@ -115,8 +114,8 @@ class ArabicDatabaseUtilsTest {
       requested += SuraAyah(1, 8)
       requested += SuraAyah(115, 1)
       val first = SuraAyah(2, 1)
-      assertThat(source.getSharedVerses(requested)).containsExactly(
-        first, source.getSharedVerses(first, first).single().text,
+      assertThat(source.getUthmaniVerses(requested)).containsExactly(
+        first, "first verse",
         last, "one two three four five"
       )
     } finally {
