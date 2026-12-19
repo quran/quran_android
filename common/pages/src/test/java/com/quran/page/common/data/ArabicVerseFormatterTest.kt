@@ -11,6 +11,12 @@ class ArabicVerseFormatterTest {
   private val numbers = NumberFormat.getIntegerInstance(Locale.US)
 
   @Test
+  fun joinedTextDefaultsToArabicIndicDigitsAndOmitsTheReference() {
+    val verses = listOf(QuranText(2, 286, " الأخيرة "), QuranText(3, 1, "$AR_BASMALLAH الم"))
+    assertThat(joinArabicVerses(verses)).isEqualTo("الأخيرة (٢٨٦) الم (١)")
+  }
+
+  @Test
   fun singleAyahTextOmitsPrefixedBasmallahAndInlineNumber() {
     val text = formatArabicVerses(listOf(QuranText(2, 1, " $AR_BASMALLAH الم ")), numbers) { "Surah $it" }
     assertThat(text).isEqualTo("{ الم }\n[Surah 2: 1]")
