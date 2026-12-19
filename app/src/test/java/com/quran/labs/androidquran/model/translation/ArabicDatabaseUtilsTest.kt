@@ -200,4 +200,14 @@ class ArabicDatabaseUtilsTest {
     assertThat(ArabicDatabaseUtils.getAyahWithoutBasmallah(4, 1, "first ayah")).isEqualTo("first ayah")
   }
 
+  @Test
+  fun `the basmallah spelled with a shadda before suras 95 and 97 is removed`() {
+    val basmallah = "\u0628\u0651\u0650سۡمِ ٱللَّهِ ٱلرَّحۡمَـٰنِ ٱلرَّحِیمِ"
+    for (sura in listOf(95, 97)) {
+      val text = "$basmallah one two three four five"
+      assertThat(ArabicDatabaseUtils.getAyahWithoutBasmallah(sura, 1, text)).isEqualTo("one two three four five")
+      assertThat(ArabicDatabaseUtils.getFirstFewWordsFromAyah(sura, 1, text)).isEqualTo("one two three four")
+    }
+  }
+
 }
