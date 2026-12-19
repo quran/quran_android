@@ -16,14 +16,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.launchMolecule
 import com.quran.data.dao.NotesDao
+import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.QuranReadingScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.NoteRange
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.di.QuranReadingActivityComponentProvider
+import com.quran.mobile.feature.notes.presenter.NotesSession
 import com.quran.page.common.data.QuranNaming
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
@@ -45,12 +48,13 @@ class AyahNotesWrapper(
 ) : AbstractComposeView(context) {
   @Inject lateinit var notesDao: NotesDao
   @Inject lateinit var quranNaming: QuranNaming
+  @Inject lateinit var appScope: AppCoroutineScope
 
   private val presenter: AyahNotesPresenter
 
   init {
     (provider.provideQuranReadingActivityComponent() as AyahNotesComponent).inject(this)
-    presenter = AyahNotesPresenter(notesDao, NoteRange(start, end), onOpenNote, onAddNote)
+    presenter = AyahNotesPresenter(NotesSession(notesDao, appScope), NoteRange(start, end), onOpenNote, onAddNote)
   }
 
   @Composable
@@ -58,6 +62,9 @@ class AyahNotesWrapper(
     val scope = rememberCoroutineScope()
     val states = remember { scope.launchMolecule(RecompositionMode.ContextClock) { presenter.present() } }
     val state by states.collectAsState()
+    LifecycleStartEffect(Unit) {
+      onStopOrDispose { state.eventSink(AyahNotesEvent.Stop) }
+    }
     if (state.isDismissed) {
       LaunchedEffect(Unit) { onDismissed() }
       return

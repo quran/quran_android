@@ -7,7 +7,11 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteRange
+import com.quran.labs.test.TestDispatcherRule
+import com.quran.mobile.feature.notes.presenter.NotesSession
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,6 +21,7 @@ import kotlin.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class AyahNotesPresenterTest {
+  @get:Rule val dispatcher = TestDispatcherRule()
   private val dao = FakeNotesDao()
   private val selection = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
   private val outside = NoteRange(SuraAyah(2, 36), SuraAyah(2, 40))
@@ -62,9 +67,25 @@ class AyahNotesPresenterTest {
     }
   }
 
-  private fun states(range: NoteRange = selection) = AyahNotesPresenter(dao, range, {}, { _, _ -> }).let { presenter ->
-    moleculeFlow(RecompositionMode.Immediate) { presenter.present() }
+  @Test fun `a pending note removed elsewhere leaves Undo and can reappear`() = runTest {
+    val first = note("first", 2, selection)
+    val second = note("second", 1, selection)
+    dao.notes.value = listOf(first, second)
+    states().test {
+      awaitItem()
+      awaitItem().eventSink(AyahNotesEvent.DeleteNote(first.id))
+      assertThat(awaitItem().pendingCount).isEqualTo(1)
+      dao.notes.value = listOf(second)
+      assertThat(awaitItem().pendingCount).isEqualTo(0)
+      dao.notes.value = listOf(first, second)
+      assertThat(awaitItem().notes).containsExactly(first, second).inOrder()
+    }
   }
+
+  private fun TestScope.states(range: NoteRange = selection) =
+    AyahNotesPresenter(NotesSession(dao, backgroundScope), range, {}, { _, _ -> }).let { presenter ->
+      moleculeFlow(RecompositionMode.Immediate) { presenter.present() }
+    }
 
   private fun note(id: String, time: Long, vararg ranges: NoteRange) =
     Note(id, "Example note", ranges.toList(), Instant.fromEpochSeconds(time))
