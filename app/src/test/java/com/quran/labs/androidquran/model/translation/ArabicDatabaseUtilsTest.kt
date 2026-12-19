@@ -7,6 +7,7 @@ import android.view.Display
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
+import com.quran.data.model.QuranText
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.source.DisplaySize
@@ -37,6 +38,61 @@ class ArabicDatabaseUtilsTest {
     val pageSizeCalculator = fakePageProvider.getPageSizeCalculator(DisplaySize(0, 0))
     val quranScreenInfo = QuranScreenInfo(context, display, pageSizeCalculator)
     QuranFileUtils(context, fakePageProvider, quranScreenInfo)
+  }
+
+  @Test
+  fun `Uthmani reads strip only the prefixed basmallah and sharing keeps its full text`() = runTest {
+    val source = ArabicDatabaseUtils(context, QuranInfo(MadaniDataSource()), quranFileUtils)
+    val directory = quranFileUtils.getQuranDatabaseDirectory().apply { mkdirs() }
+    val file = File(directory, QuranFileConstants.ARABIC_DATABASE)
+    val arabicTable = DatabaseHandler.ARABIC_TEXT_TABLE
+    val shareTable = DatabaseHandler.SHARE_TEXT_TABLE
+    val basmallah = ArabicDatabaseUtils.AR_BASMALLAH
+    val fatiha = ArabicDatabaseUtils.AR_BASMALLAH_IN_TEXT
+    val opening = if (QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH) "$fatiha uthmani" else "uthmani"
+    try {
+      SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
+        database.execSQL("CREATE TABLE properties (property TEXT, value INTEGER)")
+        database.execSQL("CREATE TABLE $arabicTable (sura INTEGER, ayah INTEGER, text TEXT)")
+        database.execSQL("CREATE TABLE $shareTable (sura INTEGER, ayah INTEGER, text TEXT)")
+        val rows = "(rowid, sura, ayah, text) VALUES (1, 1, 1, ?), (8, 2, 1, ?)"
+        database.execSQL("INSERT INTO $arabicTable $rows", arrayOf(fatiha, opening))
+        database.execSQL("INSERT INTO $shareTable $rows", arrayOf(basmallah, "$basmallah share"))
+      }
+
+      val first = SuraAyah(1, 1)
+      val second = SuraAyah(2, 1)
+      val requested = setOf(second, first, SuraAyah(1, 8), SuraAyah(2, 2))
+      assertThat(source.getUthmaniVerses(first, second)).containsExactly(
+        QuranText(1, 1, fatiha), QuranText(2, 1, "uthmani")
+      ).inOrder()
+      assertThat(source.getUthmaniVerses(requested)).containsExactly(first, fatiha, second, "uthmani")
+
+      val usesShareTable = QuranFileConstants.ARABIC_SHARE_TABLE == shareTable
+      val sharedFirst = if (usesShareTable) basmallah else fatiha
+      val sharedSecond = when {
+        usesShareTable -> "$basmallah share"
+        QuranFileConstants.ARABIC_SHARE_TEXT_HAS_BASMALLAH -> opening
+        else -> "$basmallah uthmani"
+      }
+      assertThat(source.getSharedVerses(first, second)).containsExactly(
+        QuranText(1, 1, sharedFirst), QuranText(2, 1, sharedSecond)
+      ).inOrder()
+      assertThat(source.getSharedVerses(requested)).containsExactly(first, sharedFirst, second, sharedSecond)
+    } finally {
+      DatabaseHandler.clearDatabaseHandlerIfExists(file.name)
+      file.delete()
+    }
+  }
+
+  @Test
+  fun `Uthmani reads return empty results without opening a missing database`() = runTest {
+    val source = object : ArabicDatabaseUtils(context, QuranInfo(MadaniDataSource()), quranFileUtils) {
+      override fun getArabicDatabaseHandler(): DatabaseHandler? = throw AssertionError("Missing database opened")
+    }
+    val first = SuraAyah(1, 1)
+    assertThat(source.getUthmaniVerses(first, first)).isEmpty()
+    assertThat(source.getUthmaniVerses(setOf(first))).isEmpty()
   }
 
   @Test
