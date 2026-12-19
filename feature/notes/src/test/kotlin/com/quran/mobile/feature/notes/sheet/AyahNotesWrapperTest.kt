@@ -2,25 +2,37 @@ package com.quran.mobile.feature.notes.sheet
 
 import android.content.Context
 import android.graphics.Insets
+import android.os.Looper
 import android.view.KeyEvent
+import android.view.View
 import android.view.WindowInsets
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.lifecycle.Lifecycle
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteRange
@@ -31,9 +43,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+import java.time.Duration
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
@@ -70,6 +84,144 @@ class AyahNotesWrapperTest {
     val body = "[Al-Baqarah]: 2:255"
     show(range, note.copy(body = body))
     compose.onNodeWithText(body).assertIsDisplayed()
+  }
+
+  @Test fun `Undo after a swipe restores the row at rest past the delete timeout`() {
+    show(range, listOf(note, olderNotes().first()))
+    val row = compose.onNodeWithText("Review this")
+    val before = row.getUnclippedBoundsInRoot()
+    row.performTouchInput { swipeLeft() }
+    row.assertDoesNotExist()
+    val remaining = compose.onNodeWithText("Earlier note 0").assertIsDisplayed()
+    val message = compose.onNodeWithText("1 note deleted").assertIsDisplayed().getUnclippedBoundsInRoot()
+    assertThat(message.top).isAtLeast(remaining.getUnclippedBoundsInRoot().bottom)
+    assertThat(message.bottom).isAtMost(compose.onNodeWithText("New note").getUnclippedBoundsInRoot().top)
+    compose.onNodeWithText("Undo").performClick()
+    assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot()).isEqualTo(before)
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+    row.assertIsDisplayed()
+    compose.onNodeWithText("Undo").assertDoesNotExist()
+    assertThat(dao.deletes).isEmpty()
+  }
+
+  @OptIn(ExperimentalTestApi::class)
+  @Test fun `the sheet swaps the row and Undo in the same frame without moving the heading twice`() {
+    show(range, note)
+    val heading = compose.onNodeWithText("Notes")
+    val withRow = heading.getUnclippedBoundsInRoot().top
+    val rows = compose.onAllNodesWithText("Review this")
+    val undo = compose.onNodeWithText("Undo")
+
+    compose.mainClock.autoAdvance = false
+    compose.onNodeWithText("Review this").performCustomAccessibilityActionWithLabel("Delete")
+    compose.mainClock.advanceTimeUntil { rows.fetchSemanticsNodes().isEmpty() }
+    val firstWithoutRow = heading.getUnclippedBoundsInRoot().top
+    undo.assertIsDisplayed()
+    compose.mainClock.autoAdvance = true
+    assertThat(firstWithoutRow).isEqualTo(heading.getUnclippedBoundsInRoot().top)
+
+    compose.mainClock.autoAdvance = false
+    undo.performClick()
+    compose.mainClock.advanceTimeUntil { rows.fetchSemanticsNodes().isNotEmpty() }
+    assertThat(heading.getUnclippedBoundsInRoot().top).isEqualTo(withRow)
+    undo.assertDoesNotExist()
+    compose.mainClock.autoAdvance = true
+  }
+
+  @OptIn(ExperimentalTestApi::class)
+  @Test fun `the row Delete action joins a swipe and one Undo restores both notes`() {
+    show(range, listOf(note, olderNotes().first()))
+    compose.onNodeWithText("Review this").performTouchInput { swipeLeft() }
+    assertDeleteMessage("1 note deleted")
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
+    compose.onNodeWithText("Earlier note 0").assertHasClickAction().performCustomAccessibilityActionWithLabel("Delete")
+    assertDeleteMessage("2 notes deleted")
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+    compose.onNodeWithText("Undo").performClick()
+    compose.onNodeWithText("Review this").assertIsDisplayed()
+    compose.onNodeWithText("Earlier note 0").assertIsDisplayed()
+    assertThat(dao.deletes).isEmpty()
+  }
+
+  private fun assertDeleteMessage(message: String) {
+    compose.onNodeWithText(message).assertIsDisplayed()
+    compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, message))
+      .assertIsDisplayed()
+      .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+  }
+
+  @Test fun `the sheet waits for the DAO to drop the last match after the timeout`() {
+    swipeLastNote()
+    compose.onNodeWithText("Notes").assertIsDisplayed()
+    compose.onNodeWithText("New note").assertIsDisplayed()
+    assertThat(dao.deletes).isEmpty()
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
+    compose.onNodeWithText("Undo").assertDoesNotExist()
+    compose.onNodeWithText("Review this").assertDoesNotExist()
+    compose.onNodeWithText("New note").assertIsDisplayed()
+    assertThat(dao.deletes).containsExactly(note.id)
+    assertThat(dismissals).isEqualTo(0)
+
+    compose.runOnIdle { dao.notes.value = emptyList() }
+    compose.onNodeWithText("New note").assertDoesNotExist()
+    assertThat(dismissals).isEqualTo(1)
+  }
+
+  @Test fun `a failed delete brings the note back with the error inside the sheet`() {
+    dao.delete = { false }
+    swipeLastNote()
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
+    compose.onNodeWithText("Review this").assertIsDisplayed()
+    compose.onNodeWithText("Couldn’t delete this note. Please try again.").assertIsDisplayed()
+    compose.onNodeWithText("Undo").assertDoesNotExist()
+    assertThat(dismissals).isEqualTo(0)
+  }
+
+  @Test fun `dismissing the sheet commits the pending delete`() {
+    swipeLastNote()
+    pressBack()
+    compose.onNodeWithText("New note").assertDoesNotExist()
+    assertThat(dao.deletes).containsExactly(note.id)
+  }
+
+  @Test fun `stopping the reader commits the pending delete`() {
+    swipeLastNote()
+    compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+    assertThat(dao.deletes).containsExactly(note.id)
+  }
+
+  @Test fun `removing the wrapper commits the pending delete`() {
+    swipeLastNote()
+    compose.runOnIdle { compose.activity.setContentView(View(compose.activity)) }
+    assertThat(dao.deletes).containsExactly(note.id)
+  }
+
+  @Test fun `opening another note commits the pending delete before leaving the sheet`() {
+    val other = olderNotes().first()
+    show(range, listOf(note, other))
+    compose.onNodeWithText("Review this").performTouchInput { swipeLeft() }
+    compose.onNodeWithText("Undo").assertIsDisplayed()
+    compose.onNodeWithText(other.body).performClick()
+    compose.runOnIdle {
+      assertThat(opened).containsExactly(other.id)
+      assertThat(dao.deletes).containsExactly(note.id)
+    }
+  }
+
+  @Test fun `adding a note commits the pending delete before leaving the sheet`() {
+    swipeLastNote()
+    compose.onNodeWithText("New note").performClick()
+    compose.runOnIdle {
+      assertThat(added).containsExactly(range)
+      assertThat(dao.deletes).containsExactly(note.id)
+    }
+  }
+
+  private fun swipeLastNote() {
+    show(range, note)
+    compose.onNodeWithText("Review this").performTouchInput { swipeLeft() }
+    compose.onNodeWithText("Review this").assertDoesNotExist()
+    compose.onNodeWithText("Undo").assertIsDisplayed()
   }
 
   @Test fun `a note added at the front is visible when a full sheet is at the top`() {
@@ -167,13 +319,17 @@ class AyahNotesWrapperTest {
   @Test fun `one back press dismisses an expanded sheet`() {
     show(range, note.copy(body = "Long note\n".repeat(40)))
     compose.onNodeWithText("New note").assertIsDisplayed()
+    pressBack()
+    compose.onNodeWithText("New note").assertDoesNotExist()
+    compose.runOnIdle { assertThat(dismissals).isEqualTo(1) }
+  }
+
+  private fun pressBack() {
     compose.runOnIdle {
       val sheet = ShadowDialog.getLatestDialog()
       sheet.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
       sheet.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
     }
-    compose.onNodeWithText("New note").assertDoesNotExist()
-    compose.runOnIdle { assertThat(dismissals).isEqualTo(1) }
   }
 
   @Test fun `a note with several ranges names both ends across suras`() {
@@ -205,6 +361,7 @@ class AyahNotesWrapperTest {
       override fun provideQuranReadingActivityComponent() = this
       override fun inject(view: AyahNotesWrapper) {
         view.notesDao = dao
+        view.appScope = AppCoroutineScope()
         view.quranNaming = FakeQuranNaming
       }
     }
