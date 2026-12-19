@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.core.content.IntentCompat
@@ -212,6 +213,94 @@ class NotesActivityTest {
       compose.onNodeWithText("Undo").performClick()
       // a row behind the top bar still counts as displayed
       assertThat(first.getUnclippedBoundsInRoot().top).isEqualTo(top)
+    }
+  }
+
+  @Test fun `Undo reveals the first visible note after a swipe unless the reader scrolled away`() {
+    app.dao.notes.value = List(24) { app.data.note.copy(id = "$it", body = "Example $it") }
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      val list = compose.onNode(hasScrollToIndexAction())
+      list.performScrollToIndex(10)
+      val row = compose.onNodeWithText("Example 10")
+      val top = row.getUnclippedBoundsInRoot().top
+      row.performTouchInput { swipeLeft() }
+      row.assertDoesNotExist()
+      compose.onNodeWithText("Undo").performClick()
+      assertThat(row.getUnclippedBoundsInRoot().top).isEqualTo(top)
+
+      row.performTouchInput { swipeLeft() }
+      row.assertDoesNotExist()
+      list.performScrollToKey("16")
+      val reading = compose.onNodeWithText("Example 16")
+      val readingTop = reading.assertIsDisplayed().getUnclippedBoundsInRoot().top
+      compose.onNodeWithText("Undo").performClick()
+      assertThat(reading.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(readingTop)
+      list.performScrollToKey("10")
+      row.assertIsDisplayed()
+    }
+  }
+
+  @Test fun `Undo restores both selected notes at the first visible position`() {
+    app.dao.notes.value = List(24) { app.data.note.copy(id = "$it", body = "Example $it") }
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      compose.onNode(hasScrollToIndexAction()).performScrollToIndex(10)
+      val first = compose.onNodeWithText("Example 10")
+      val second = compose.onNodeWithText("Example 11")
+      val top = first.getUnclippedBoundsInRoot().top
+      first.performTouchInput { longClick() }
+      second.performClick()
+      compose.onNodeWithContentDescription("Delete").performClick()
+      compose.onNodeWithText("2 notes deleted").assertIsDisplayed()
+      compose.onNodeWithText("Undo").performClick()
+      assertThat(first.getUnclippedBoundsInRoot().top).isEqualTo(top)
+      second.assertIsDisplayed()
+    }
+  }
+
+  @Test fun `syncing one note keeps the offset partway into the first row`() {
+    val notes = List(20) { app.data.note.copy(id = "$it", body = "Example $it") }
+    app.dao.notes.value = notes
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      val reading = compose.onNodeWithText(notes.first().body)
+      val start = reading.getUnclippedBoundsInRoot().top
+      compose.onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
+        check(scroll(0f, 40f))
+      }
+      val top = reading.assertIsDisplayed().getUnclippedBoundsInRoot().top
+      assertThat(top).isLessThan(start)
+
+      compose.runOnIdle { app.dao.notes.value = listOf(app.data.note) + notes }
+
+      assertThat(reading.getUnclippedBoundsInRoot().top).isEqualTo(top)
+    }
+  }
+
+  @Test fun `syncing four notes leaves the fourth row in place`() {
+    val notes = List(20) { app.data.note.copy(id = "$it", body = "Example $it") }
+    val incoming = List(4) { app.data.note.copy(id = "new-$it", body = "New note $it") }
+    app.dao.notes.value = notes
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      compose.onNode(hasScrollToIndexAction()).performScrollToIndex(3)
+      val reading = compose.onNodeWithText(notes[3].body)
+      val top = reading.assertIsDisplayed().getUnclippedBoundsInRoot().top
+
+      compose.runOnIdle { app.dao.notes.value = incoming + notes }
+
+      assertThat(reading.getUnclippedBoundsInRoot().top).isEqualTo(top)
+    }
+  }
+
+  @Test fun `Undo restores the last row at the bottom of the list`() {
+    val notes = List(20) { app.data.note.copy(id = "$it", body = "Example $it") }
+    app.dao.notes.value = notes
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      compose.onNode(hasScrollToIndexAction()).performScrollToIndex(notes.lastIndex)
+      val row = compose.onNodeWithText(notes.last().body)
+      val bottom = row.assertIsDisplayed().getUnclippedBoundsInRoot().bottom
+      row.performTouchInput { swipeLeft() }
+      row.assertDoesNotExist()
+      compose.onNodeWithText("Undo").performClick()
+      assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot().bottom).isEqualTo(bottom)
     }
   }
 

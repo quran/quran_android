@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.di.AppCoroutineScope
@@ -234,6 +235,65 @@ class AyahNotesWrapperTest {
 
     compose.onNodeWithText("Notes").assertIsDisplayed()
     compose.onNodeWithText("Review this").assertIsDisplayed()
+  }
+
+  @Test fun `Undo reveals the first visible note after a swipe in a scrolled sheet`() {
+    val older = olderNotes()
+    show(range, older)
+    val target = older[10]
+    compose.onNode(hasScrollToKeyAction()).performScrollToKey(target.id)
+    val row = compose.onNodeWithText(target.body)
+    val top = row.getUnclippedBoundsInRoot().top
+    row.performTouchInput { swipeLeft() }
+    row.assertDoesNotExist()
+    compose.onNodeWithText("Undo").performClick()
+    assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(top)
+  }
+
+  @Test fun `syncing a note while the heading is off screen keeps the first note in place`() {
+    val reading = note.copy(body = "First line\n".repeat(60))
+    show(range, reading)
+    compose.onNode(hasScrollToKeyAction()).performScrollToKey(reading.id)
+    compose.onNodeWithText("Notes").assertIsNotDisplayed()
+    val row = compose.onNodeWithText("First line", substring = true)
+    val top = row.assertIsDisplayed().getUnclippedBoundsInRoot().top
+
+    compose.runOnIdle { dao.notes.value = listOf(note.copy(id = "new"), reading) }
+
+    assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(top)
+  }
+
+  @Test fun `Undo restores the last row at the bottom of the sheet`() {
+    val last = note.copy(body = "A longer note\n".repeat(5) + "Last line")
+    show(range, olderNotes() + last)
+    compose.onNode(hasScrollToKeyAction()).performScrollToKey(last.id)
+    val row = compose.onNodeWithText("Last line", substring = true)
+    val bottom = row.assertIsDisplayed().getUnclippedBoundsInRoot().bottom
+    row.performTouchInput { swipeLeft() }
+    row.assertDoesNotExist()
+    compose.onNodeWithText("Undo").performClick()
+    assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot().bottom).isEqualTo(bottom)
+  }
+
+  @Test fun `deleting a partly scrolled long first note shows the next note from its start and Undo restores it`() {
+    val longNote = note.copy(body = "Long note\n".repeat(60))
+    val older = olderNotes()
+    show(range, listOf(longNote) + older)
+    val list = compose.onNode(hasScrollToKeyAction())
+    list.performScrollToKey(longNote.id)
+    val row = compose.onNodeWithText("Long note", substring = true)
+    val top = row.getUnclippedBoundsInRoot().top
+    list.performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
+      check(scroll(0f, with(compose.density) { 240.dp.toPx() }))
+    }
+    assertThat(row.getUnclippedBoundsInRoot().top).isLessThan(top - 150.dp)
+
+    row.performTouchInput { swipeLeft() }
+    row.assertDoesNotExist()
+    val next = compose.onNodeWithText(older.first().body)
+    assertThat(next.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(top)
+    compose.onNodeWithText("Undo").performClick()
+    assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(top)
   }
 
   @Test fun `adding a note above the reader keeps the same note at the same position`() {
