@@ -175,10 +175,14 @@ class JuzListFragment : Fragment() {
       )
       val juzTextWithEllipsis = quarters[i] + "..."
       val builder = Builder()
-        .withText(juzTextWithEllipsis)
         .withMetadata(metadata)
         .withPage(page)
         .withJuzType(ENTRY_TYPES[i % 4])
+      if (QuranFileConstants.QUARTER_NAMES_ARE_UTHMANI) {
+        builder.withUthmaniText(juzTextWithEllipsis)
+      } else {
+        builder.withText(juzTextWithEllipsis)
+      }
       if (i % 4 == 0) {
         val overlayText = QuranUtils.getLocalizedNumber(1 + i / 4)
         builder.withJuzOverlayText(overlayText)
