@@ -140,4 +140,13 @@
   <string name="quran_welcome_not_now">Nu acum</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tabletă</string>
+  <string name="quran_sync_diagnostics">Diagnosticarea sincronizării</string>
+  <string name="quran_sync_report_summary">Verifică rezultatele recente ale sincronizării și detaliile aplicației. Nu se trimite nimic automat.</string>
+  <string name="quran_sync_review_report">Verifică raportul</string>
+  <string name="quran_sync_share_report">Distribuie raportul</string>
+  <string name="quran_sync_review_recording">Verifică înregistrarea privată</string>
+  <string name="quran_sync_record_help">Înregistrarea poate conține notițele, marcajele, numele, adresa de e-mail și alte date sensibile. Distribuie doar unei persoane de încredere. Dacă repornești aplicația, înregistrarea se reia pentru timpul rămas, dar evenimentele anterioare se pierd.</string>
+  <string name="quran_sync_record_start">Înregistrează sincronizarea timp de 15 minute</string>
+  <string name="quran_sync_record_stop">Oprește înregistrarea</string>
+  <string name="quran_sync_record_delete">Șterge înregistrarea</string>
 </resources>

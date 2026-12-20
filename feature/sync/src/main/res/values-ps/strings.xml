@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">اوس نه</string>
   <string name="quran_welcome_orbit_phone">ټیلیفون</string>
   <string name="quran_welcome_orbit_tablet">ټابلیټ</string>
+  <string name="quran_sync_diagnostics">د همغږۍ ستونزې موندل</string>
+  <string name="quran_sync_report_summary">د همغږۍ وروستۍ پایلې او د اپلېکېشن معلومات وګورئ. هېڅ شی په اتومات ډول نه لېږل کېږي.</string>
+  <string name="quran_sync_review_report">راپور وګورئ</string>
+  <string name="quran_sync_share_report">راپور شریک کړئ</string>
+  <string name="quran_sync_review_recording">شخصي ثبت وګورئ</string>
+  <string name="quran_sync_record_help">په دې ثبت کې ستاسو یادښتونه، نښې، نوم، برېښنالیک او نور حساس معلومات شاملېدای شي. یوازې له باوري کس سره یې شریک کړئ. که اپ بیا چالان کړئ، ثبت د پاتې وخت لپاره دوام کوي، خو پخوانۍ پېښې له منځه ځي.</string>
+  <string name="quran_sync_record_start">همغږي د ۱۵ دقیقو لپاره ثبت کړئ</string>
+  <string name="quran_sync_record_stop">ثبت ودروئ</string>
+  <string name="quran_sync_record_delete">ریکارډ ړنګ کړئ</string>
 </resources>

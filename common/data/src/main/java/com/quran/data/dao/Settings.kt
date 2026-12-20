@@ -4,6 +4,9 @@ import com.quran.data.model.PageAppearance
 import kotlinx.coroutines.flow.Flow
 
 interface Settings {
+  /** Per-installation deadline for private sync logging, in epoch milliseconds. Zero clears it. */
+  var syncRecordingUntilMillis: Long
+
   suspend fun setVersion(version: Int)
   suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean)
   suspend fun lastPage(): Int

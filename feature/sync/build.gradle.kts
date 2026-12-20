@@ -40,6 +40,7 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.kotlinx.collections.immutable)
   implementation(libs.quran.mobile.sync)
+  implementation(libs.quran.mobile.sync.logging)
   implementation(libs.timber)
 
   testImplementation(libs.junit)

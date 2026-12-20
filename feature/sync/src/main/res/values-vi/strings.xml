@@ -124,4 +124,13 @@
   <string name="quran_welcome_not_now">Để sau</string>
   <string name="quran_welcome_orbit_phone">Điện thoại</string>
   <string name="quran_welcome_orbit_tablet">Máy tính bảng</string>
+  <string name="quran_sync_diagnostics">Chẩn đoán đồng bộ hóa</string>
+  <string name="quran_sync_report_summary">Xem kết quả đồng bộ hóa gần đây và thông tin ứng dụng. Không có dữ liệu nào được gửi tự động.</string>
+  <string name="quran_sync_review_report">Xem lại báo cáo</string>
+  <string name="quran_sync_share_report">Chia sẻ báo cáo</string>
+  <string name="quran_sync_review_recording">Xem lại bản ghi riêng tư</string>
+  <string name="quran_sync_record_help">Bản ghi có thể chứa ghi chú, dấu trang, tên, email và các dữ liệu nhạy cảm khác của bạn. Chỉ chia sẻ với người bạn tin tưởng. Khi bạn khởi động lại ứng dụng, quá trình ghi sẽ tiếp tục trong thời gian còn lại, nhưng các sự kiện trước đó sẽ bị mất.</string>
+  <string name="quran_sync_record_start">Ghi hoạt động đồng bộ trong 15 phút</string>
+  <string name="quran_sync_record_stop">Dừng ghi</string>
+  <string name="quran_sync_record_delete">Xóa bản ghi</string>
 </resources>

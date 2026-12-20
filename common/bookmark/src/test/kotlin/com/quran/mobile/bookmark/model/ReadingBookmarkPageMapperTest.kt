@@ -51,6 +51,10 @@ class ReadingBookmarkPageMapperTest {
 
   /** The mushaf lookups never read settings. */
   private class UnavailableSettings : Settings {
+    override var syncRecordingUntilMillis: Long
+      get() = unused()
+      set(value) = unused()
+
     override suspend fun setVersion(version: Int) = unused()
 
     override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) = unused()

@@ -29,6 +29,11 @@
       app:iconSpaceReserved="false"/>
 
   <Preference
+      android:key="syncDiagnostics"
+      android:title="@string/quran_sync_diagnostics"
+      app:iconSpaceReserved="false"/>
+
+  <Preference
       android:key="@string/prefs_send_logs"
       android:summary="@string/prefs_send_logs_summary"
       android:title="@string/prefs_send_logs_title"

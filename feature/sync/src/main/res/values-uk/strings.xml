@@ -148,4 +148,13 @@
   <string name="quran_welcome_not_now">Не зараз</string>
   <string name="quran_welcome_orbit_phone">Телефон</string>
   <string name="quran_welcome_orbit_tablet">Планшет</string>
+  <string name="quran_sync_diagnostics">Діагностика синхронізації</string>
+  <string name="quran_sync_report_summary">Перегляньте останні результати синхронізації та відомості про застосунок. Нічого не надсилається автоматично.</string>
+  <string name="quran_sync_review_report">Переглянути звіт</string>
+  <string name="quran_sync_share_report">Поділитися звітом</string>
+  <string name="quran_sync_review_recording">Переглянути приватний запис</string>
+  <string name="quran_sync_record_help">Запис може містити ваші нотатки, закладки, ім’я, електронну адресу й інші конфіденційні дані. Діліться ним лише з тими, кому довіряєте. Після перезапуску застосунку запис відновиться на решту часу, але попередні події буде втрачено.</string>
+  <string name="quran_sync_record_start">Записувати синхронізацію 15 хвилин</string>
+  <string name="quran_sync_record_stop">Зупинити запис</string>
+  <string name="quran_sync_record_delete">Видалити запис</string>
 </resources>

@@ -148,4 +148,13 @@
   <string name="quran_welcome_not_now">Ne dabar</string>
   <string name="quran_welcome_orbit_phone">Telefonas</string>
   <string name="quran_welcome_orbit_tablet">Planšetė</string>
+  <string name="quran_sync_diagnostics">Sinchronizavimo diagnostika</string>
+  <string name="quran_sync_report_summary">Peržiūrėkite naujausius sinchronizavimo rezultatus ir programėlės informaciją. Niekas nesiunčiama automatiškai.</string>
+  <string name="quran_sync_review_report">Peržiūrėti ataskaitą</string>
+  <string name="quran_sync_share_report">Bendrinti ataskaitą</string>
+  <string name="quran_sync_review_recording">Peržiūrėti privatų įrašą</string>
+  <string name="quran_sync_record_help">Įraše gali būti jūsų pastabų, žymelių, vardas, el. pašto adresas ir kitų neskelbtinų duomenų. Bendrinkite tik su patikimu žmogumi. Paleidus programą iš naujo, įrašymas tęsiamas likusį laiką, tačiau ankstesni įvykiai prarandami.</string>
+  <string name="quran_sync_record_start">Įrašyti sinchronizavimą 15 minučių</string>
+  <string name="quran_sync_record_stop">Stabdyti įrašymą</string>
+  <string name="quran_sync_record_delete">Ištrinti įrašą</string>
 </resources>

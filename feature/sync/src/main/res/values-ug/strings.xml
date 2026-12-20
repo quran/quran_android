@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">ھازىر ئەمەس</string>
   <string name="quran_welcome_orbit_phone">تېلېفون</string>
   <string name="quran_welcome_orbit_tablet">تاختا كومپيۇتېر</string>
+  <string name="quran_sync_diagnostics">ماسقەدەملەش مەسىلىسىنى تەكشۈرۈش</string>
+  <string name="quran_sync_report_summary">يېقىنقى ماسقەدەملەش نەتىجىلىرى ۋە ئەپ تەپسىلاتلىرىنى كۆرۈڭ. ھېچقانداق ئۇچۇر ئاپتوماتىك ئەۋەتىلمەيدۇ.</string>
+  <string name="quran_sync_review_report">دوكلاتنى تەكشۈرۈش</string>
+  <string name="quran_sync_share_report">دوكلاتنى ھەمبەھرىلەش</string>
+  <string name="quran_sync_review_recording">شەخسىي خاتىرىنى تەكشۈرۈش</string>
+  <string name="quran_sync_record_help">خاتىرىدە ئىزاھاتلىرىڭىز، خەتكۈچلىرىڭىز، ئىسمىڭىز، ئېلخەت ئادرېسىڭىز ۋە باشقا سەزگۈر ئۇچۇرلار بولۇشى مۇمكىن. پەقەت ئىشەنگەن كىشىڭىز بىلەن ئورتاقلىشىڭ. ئەپنى قايتا قوزغاتسىڭىز، خاتىرىلەش قالغان ۋاقىتتا داۋاملىشىدۇ، ئەمما ئىلگىرىكى ۋەقەلەر يوقىلىدۇ.</string>
+  <string name="quran_sync_record_start">ماسقەدەملەشنى 15 مىنۇت خاتىرىلەش</string>
+  <string name="quran_sync_record_stop">خاتىرىلەشنى توختىتىش</string>
+  <string name="quran_sync_record_delete">خاتىرىنى ئۆچۈرۈش</string>
 </resources>

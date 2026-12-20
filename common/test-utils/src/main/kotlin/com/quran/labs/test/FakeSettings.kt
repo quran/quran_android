@@ -13,6 +13,8 @@ class FakeSettings : Settings {
   private val ayahTextSize = MutableStateFlow(15)
   private val translationTextSize = MutableStateFlow(15)
 
+  override var syncRecordingUntilMillis = 0L
+
   override suspend fun setVersion(version: Int) = Unit
 
   override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) = Unit

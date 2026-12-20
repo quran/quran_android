@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Niet nu</string>
   <string name="quran_welcome_orbit_phone">Telefoon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Diagnose van synchronisatie</string>
+  <string name="quran_sync_report_summary">Bekijk recente synchronisatieresultaten en appgegevens. Er wordt niets automatisch verzonden.</string>
+  <string name="quran_sync_review_report">Rapport bekijken</string>
+  <string name="quran_sync_share_report">Rapport delen</string>
+  <string name="quran_sync_review_recording">Privéopname bekijken</string>
+  <string name="quran_sync_record_help">De opname kan je notities, bladwijzers, naam, e-mailadres en andere gevoelige gegevens bevatten. Deel de opname alleen met iemand die je vertrouwt. Als je de app opnieuw start, wordt de opname voor de resterende tijd hervat, maar gaan eerdere gebeurtenissen verloren.</string>
+  <string name="quran_sync_record_start">Synchronisatie 15 minuten opnemen</string>
+  <string name="quran_sync_record_stop">Opname stoppen</string>
+  <string name="quran_sync_record_delete">Opname verwijderen</string>
 </resources>

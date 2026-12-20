@@ -124,4 +124,13 @@
   <string name="quran_welcome_not_now">後で</string>
   <string name="quran_welcome_orbit_phone">スマホ</string>
   <string name="quran_welcome_orbit_tablet">タブレット</string>
+  <string name="quran_sync_diagnostics">同期の診断</string>
+  <string name="quran_sync_report_summary">最近の同期結果とアプリの詳細を確認できます。自動送信されることはありません。</string>
+  <string name="quran_sync_review_report">レポートを確認</string>
+  <string name="quran_sync_share_report">レポートを共有</string>
+  <string name="quran_sync_review_recording">非公開の記録を確認</string>
+  <string name="quran_sync_record_help">メモ、ブックマーク、氏名、メールアドレスなどの機密情報が記録される場合があります。信頼できる相手にのみ共有してください。アプリを再起動すると、残り時間の記録は再開されますが、それまでの記録は失われます。</string>
+  <string name="quran_sync_record_start">同期を15分間記録</string>
+  <string name="quran_sync_record_stop">記録を停止</string>
+  <string name="quran_sync_record_delete">記録を削除</string>
 </resources>

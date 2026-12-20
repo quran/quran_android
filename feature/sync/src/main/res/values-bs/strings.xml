@@ -140,4 +140,13 @@
   <string name="quran_welcome_not_now">Ne sada</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Dijagnostika sinhronizacije</string>
+  <string name="quran_sync_report_summary">Pregledajte nedavne rezultate sinhronizacije i podatke o aplikaciji. Ništa se ne šalje automatski.</string>
+  <string name="quran_sync_review_report">Pregledaj izvještaj</string>
+  <string name="quran_sync_share_report">Podijeli izvještaj</string>
+  <string name="quran_sync_review_recording">Pregledaj privatni zapis</string>
+  <string name="quran_sync_record_help">Zapis može sadržavati vaše bilješke, oznake, ime, e-mail i druge osjetljive podatke. Podijelite ga samo s osobom kojoj vjerujete. Nakon ponovnog pokretanja aplikacije snimanje se nastavlja tokom preostalog vremena, ali se prethodni događaji gube.</string>
+  <string name="quran_sync_record_start">Snimaj sinhronizaciju 15 minuta</string>
+  <string name="quran_sync_record_stop">Zaustavi snimanje</string>
+  <string name="quran_sync_record_delete">Izbriši snimak</string>
 </resources>

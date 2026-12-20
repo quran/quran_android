@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Mitte praegu</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tahvel</string>
+  <string name="quran_sync_diagnostics">Sünkroonimise diagnostika</string>
+  <string name="quran_sync_report_summary">Vaata hiljutisi sünkroonimistulemusi ja rakenduse andmeid. Midagi ei saadeta automaatselt.</string>
+  <string name="quran_sync_review_report">Vaata aruannet</string>
+  <string name="quran_sync_share_report">Jaga aruannet</string>
+  <string name="quran_sync_review_recording">Vaata privaatne salvestis üle</string>
+  <string name="quran_sync_record_help">Salvestis võib sisaldada sinu märkmeid, järjehoidjaid, nime, meiliaadressi ja muid tundlikke andmeid. Jaga seda ainult inimesega, keda usaldad. Rakenduse taaskäivitamisel jätkub salvestamine järelejäänud aja jooksul, kuid varasemad sündmused lähevad kaotsi.</string>
+  <string name="quran_sync_record_start">Salvesta sünkroonimist 15 minutit</string>
+  <string name="quran_sync_record_stop">Peata salvestamine</string>
+  <string name="quran_sync_record_delete">Kustuta salvestis</string>
 </resources>

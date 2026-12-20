@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Jo tani</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Diagnostikimi i sinkronizimit</string>
+  <string name="quran_sync_report_summary">Shiko rezultatet e fundit të sinkronizimit dhe hollësitë e aplikacionit. Asgjë nuk dërgohet automatikisht.</string>
+  <string name="quran_sync_review_report">Shqyrto raportin</string>
+  <string name="quran_sync_share_report">Ndaj raportin</string>
+  <string name="quran_sync_review_recording">Shqyrto regjistrimin privat</string>
+  <string name="quran_sync_record_help">Regjistrimi mund të përmbajë shënimet, faqeshënuesit, emrin, emailin dhe të dhëna të tjera të ndjeshme. Ndajeni vetëm me dikë të besuar. Nëse rinisni aplikacionin, regjistrimi vazhdon për kohën e mbetur, por ngjarjet e mëparshme humbasin.</string>
+  <string name="quran_sync_record_start">Regjistro sinkronizimin për 15 minuta</string>
+  <string name="quran_sync_record_stop">Ndalo regjistrimin</string>
+  <string name="quran_sync_record_delete">Fshi regjistrimin</string>
 </resources>

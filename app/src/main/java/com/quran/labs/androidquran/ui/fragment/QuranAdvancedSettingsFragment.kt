@@ -32,6 +32,7 @@ import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.model.bookmark.BookmarkImportExportModel
 import com.quran.labs.androidquran.service.util.PermissionUtil.haveWriteExternalStoragePermission
+import com.quran.labs.androidquran.ui.SyncDiagnosticsActivity
 import com.quran.labs.androidquran.ui.preference.DataListPreference
 import com.quran.labs.androidquran.ui.util.ToastCompat.makeText
 import com.quran.labs.androidquran.util.QuranFileUtils
@@ -82,6 +83,14 @@ class QuranAdvancedSettingsFragment : PreferenceFragmentCompat() {
 
     // field injection
     (appContext as QuranApplication).applicationComponent.inject(this)
+
+    findPreference<Preference>("syncDiagnostics")?.apply {
+      isVisible = (appContext as QuranApplication).quranSyncManager.isConfigured
+      setOnPreferenceClickListener {
+        startActivity(Intent(context, SyncDiagnosticsActivity::class.java))
+        true
+      }
+    }
 
     val logsPref = findPreference<Preference>(Constants.PREF_LOGS)
     if (BuildConfig.DEBUG || "beta" == BuildConfig.BUILD_TYPE) {

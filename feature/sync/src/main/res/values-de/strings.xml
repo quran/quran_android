@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Nicht jetzt</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Synchronisierungsdiagnose</string>
+  <string name="quran_sync_report_summary">Prüfe die letzten Synchronisierungsergebnisse und App-Details. Es wird nichts automatisch gesendet.</string>
+  <string name="quran_sync_review_report">Bericht prüfen</string>
+  <string name="quran_sync_share_report">Bericht teilen</string>
+  <string name="quran_sync_review_recording">Private Aufzeichnung prüfen</string>
+  <string name="quran_sync_record_help">Die Aufzeichnung kann deine Notizen, Lesezeichen, deinen Namen, deine E-Mail-Adresse und weitere sensible Daten enthalten. Teile sie nur mit einer Person, der du vertraust. Nach einem App-Neustart läuft die Aufzeichnung für die restliche Zeit weiter. Frühere Ereignisse gehen dabei verloren.</string>
+  <string name="quran_sync_record_start">Synchronisierung 15 Minuten aufzeichnen</string>
+  <string name="quran_sync_record_stop">Aufzeichnung stoppen</string>
+  <string name="quran_sync_record_delete">Aufzeichnung löschen</string>
 </resources>
