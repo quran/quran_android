@@ -27,6 +27,7 @@ dependencies {
   implementation(libs.molecule)
 
   testImplementation(project(":common:test-utils"))
+  testImplementation(project(":pages:data:madani"))
   testImplementation(libs.androidx.appcompat)
   testImplementation(libs.compose.ui.test.junit4)
   testImplementation(libs.compose.ui.test.manifest)
