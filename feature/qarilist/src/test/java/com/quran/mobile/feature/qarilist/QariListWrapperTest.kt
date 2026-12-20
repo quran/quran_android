@@ -6,10 +6,13 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.audio.Qari
@@ -78,6 +81,40 @@ class QariListWrapperTest {
     compose.waitForIdle()
     assertThat(dismissals).isEqualTo(1)
 
+    pressBack()
+    assertThat(readerBackPresses).isEqualTo(1)
+  }
+
+  @Test fun `a touch while the list closes still closes it once`() {
+    showQariList()
+    compose.mainClock.advanceTimeBy(1_000)
+
+    compose.mainClock.autoAdvance = false
+    compose.onNodeWithContentDescription("Dismiss").performClick()
+    compose.mainClock.advanceTimeBy(64)
+    compose.onNodeWithText("Select a Qari").performTouchInput { click() }
+    compose.mainClock.autoAdvance = true
+    compose.waitForIdle()
+
+    compose.onNodeWithText("Select a Qari").assertDoesNotExist()
+    assertThat(dismissals).isEqualTo(1)
+    pressBack()
+    assertThat(readerBackPresses).isEqualTo(1)
+  }
+
+  @Test fun `a swipe while the list opens does not leave it hidden over the reader`() {
+    compose.mainClock.autoAdvance = false
+    showQariList()
+    compose.waitForIdle()
+    compose.mainClock.advanceTimeBy(150)
+    compose.onNodeWithText("Select a Qari").performTouchInput { swipeDown() }
+    compose.mainClock.autoAdvance = true
+    compose.waitForIdle()
+
+    compose.onNodeWithText("Select a Qari").assertIsDisplayed()
+    assertThat(dismissals).isEqualTo(0)
+    pressBack()
+    assertThat(dismissals).isEqualTo(1)
     pressBack()
     assertThat(readerBackPresses).isEqualTo(1)
   }

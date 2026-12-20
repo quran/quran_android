@@ -95,11 +95,20 @@ class QariListWrapper(
 
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
+    val hasExpanded = remember { mutableStateOf(false) }
+    var isDismissed by remember { mutableStateOf(false) }
+    val dismiss = {
+      if (!isDismissed) {
+        isDismissed = true
+        onDismissed()
+      }
+    }
     val closeDialog = {
       focusManager.clearFocus()
       coroutineScope.launch {
-        state.bottomSheetState.hide()
-        onDismissed()
+        // a touch can cancel the hide animation, but must not keep the list open
+        launch { state.bottomSheetState.hide() }.join()
+        dismiss()
       }
     }
 
@@ -131,6 +140,8 @@ class QariListWrapper(
       BottomSheetScaffold(
         scaffoldState = state,
         sheetPeekHeight = 0.dp,
+        // a drag would cancel the opening animation and leave the list hidden
+        sheetSwipeEnabled = hasExpanded.value,
         sheetDragHandle = null,
         sheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         containerColor = Color.Transparent,
@@ -188,8 +199,6 @@ class QariListWrapper(
           }
         }
       ) {
-        val hasExpanded = remember { mutableStateOf(false) }
-
         LaunchedEffect(Unit) {
           // delay so sheet animates smoothly, otherwise it just snaps open
           delay(50)
@@ -204,7 +213,7 @@ class QariListWrapper(
         // swiped away
         LaunchedEffect(hasExpanded.value, state.bottomSheetState.currentValue) {
           if (hasExpanded.value && state.bottomSheetState.currentValue == SheetValue.Hidden) {
-            onDismissed()
+            dismiss()
           }
         }
       }
