@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.first
 interface HighlightsDao {
   suspend fun highlights(): List<Highlight> = highlightsFlow().first()
   fun highlightsFlow(): Flow<List<Highlight>>
-  fun highlightsFlow(currentAyah: SuraAyah): Flow<Highlight?>
   suspend fun setHighlight(ayah: SuraAyah, color: HighlightColor)
   suspend fun clearHighlight(ayah: SuraAyah)
 }

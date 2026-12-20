@@ -6,7 +6,4 @@
   <string name="ayahbookmark_collection_name_hint">Kogu nimi</string>
   <string name="ayahbookmark_cancel">Tühista</string>
   <string name="ayahbookmark_create">Loo</string>
-  <string name="ayahbookmark_saved">Salvestatud</string>
-  <string name="ayahbookmark_not_saved">Salvestamata</string>
-  <string name="ayahbookmark_highlight_title">Esiletõstmine</string>
 </resources>

@@ -43,11 +43,6 @@ class HighlightsDaoImpl(
     return highlightsDataState
   }
 
-  override fun highlightsFlow(currentAyah: SuraAyah): Flow<Highlight?> {
-    return highlightsDataState
-      .map { highlights -> highlights.firstOrNull { it.suraAyah == currentAyah } }
-  }
-
   override suspend fun setHighlight(ayah: SuraAyah, color: HighlightColor) {
     withContext(Dispatchers.IO) {
       collectionBookmarksRepository.setHighlight(
