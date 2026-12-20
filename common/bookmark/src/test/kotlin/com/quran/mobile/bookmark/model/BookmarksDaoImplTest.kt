@@ -340,6 +340,54 @@ class BookmarksDaoImplTest {
   }
 
   @Test
+  fun `changing one membership preserves all other collections and their dates`() = runTest {
+    val ayah = SuraAyah(2, 201)
+    val duas = dao.addTag("Duas")
+    val review = dao.addTag("Review")
+    addDefaultBookmark(ayah)
+    val favorites = dao.bookmarks().single().tags.single()
+    timestampProvider.timestampSeconds = 2_000
+    dao.setAyahBookmarkInCollection(ayah, duas, isMember = true)
+
+    timestampProvider.timestampSeconds = 3_000
+    assertThat(dao.setAyahBookmarkInCollection(ayah, review, isMember = true)).isTrue()
+    assertThat(dao.bookmarks().single().tagTimestamps)
+      .containsExactly(favorites, 1_000L, duas, 2_000L, review, 3_000L)
+
+    timestampProvider.timestampSeconds = 4_000
+    dao.setAyahBookmarkInCollection(ayah, review, isMember = true)
+    assertThat(dao.bookmarks().single().tagTimestamps)
+      .containsExactly(favorites, 1_000L, duas, 2_000L, review, 3_000L)
+
+    assertThat(dao.setAyahBookmarkInCollection(ayah, duas, isMember = false)).isTrue()
+    dao.setAyahBookmarkInCollection(ayah, duas, isMember = false)
+    assertThat(dao.bookmarks().single().tagTimestamps).containsExactly(favorites, 1_000L, review, 3_000L)
+  }
+
+  @Test
+  fun `adding the first membership creates a bookmark and removing the last deletes it`() = runTest {
+    val ayah = SuraAyah(2, 34)
+    val review = dao.addTag("Review")
+
+    assertThat(dao.setAyahBookmarkInCollection(ayah, review, isMember = true)).isTrue()
+    val bookmark = dao.bookmarks().single()
+    assertThat(bookmark.sura to bookmark.ayah).isEqualTo(2 to 34)
+    assertThat(bookmark.tagTimestamps).containsExactly(review, 1_000L)
+
+    dao.setAyahBookmarkInCollection(ayah, review, isMember = false)
+    assertThat(dao.bookmarks()).isEmpty()
+  }
+
+  @Test
+  fun `adding to a missing collection fails without losing other memberships`() = runTest {
+    val ayah = SuraAyah(2, 34)
+    addDefaultBookmark(ayah)
+    val before = dao.bookmarks()
+    assertThat(dao.setAyahBookmarkInCollection(ayah, "missing", isMember = true)).isFalse()
+    assertThat(dao.bookmarks()).isEqualTo(before)
+  }
+
+  @Test
   fun `each collection dates an ayah by when it was added there`() = runTest {
     val duas = dao.addTag("Duas")
     val ayah = SuraAyah(2, 201)

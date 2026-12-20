@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="ayahbookmark_done">Done</string>
-  <string name="ayahbookmark_saved">Saved</string>
-  <string name="ayahbookmark_not_saved">Not saved</string>
-  <string name="ayahbookmark_reading_bookmark_is_here">%1$s is on this ayah</string>
-  <string name="ayahbookmark_reading_bookmark_move_here">Move %1$s here</string>
-  <string name="ayahbookmark_reading_bookmark_set_here">Set %1$s here</string>
-  <string name="ayahbookmark_reading_bookmark_move">Move</string>
-  <string name="ayahbookmark_reading_bookmark_set">Set</string>
-  <string name="ayahbookmark_other_reading_bookmark">Other reading bookmark</string>
-  <string name="ayahbookmark_highlight_title">Highlight</string>
-  <string name="ayahbookmark_highlight_saved_on_close">Saved when you close this sheet</string>
   <string name="ayahbookmark_collections_header">Collections</string>
   <string name="ayahbookmark_new_collection">New collection</string>
   <string name="ayahbookmark_collection_name_hint">Collection name</string>

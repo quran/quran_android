@@ -1,32 +1,20 @@
 package com.quran.mobile.feature.ayahbookmark.presenter
 
-import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import com.quran.data.core.QuranInfo
-import com.quran.data.core.SuggestedReadingBookmark
-import com.quran.data.core.suggestedBookmarkFor
+import androidx.compose.runtime.setValue
 import com.quran.data.dao.BookmarksDao
-import com.quran.data.dao.HighlightsDao
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.bookmark.AyahReadingBookmark
-import com.quran.data.model.bookmark.EmptyReadingBookmark
-import com.quran.data.model.bookmark.PageReadingBookmark
-import com.quran.data.model.bookmark.ReadingBookmark
-import com.quran.data.model.bookmark.ReadingBookmarkTarget
-import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.collection.CollectionNameException
-import com.quran.data.model.highlight.Highlight
-import com.quran.mobile.feature.ayahbookmark.R
-import com.quran.mobile.feature.ayahbookmark.readingbookmark.ReadingBookmarkAction
-import com.quran.mobile.feature.ayahbookmark.readingbookmark.presenter.ReadingBookmarkSheetPresenter
+import com.quran.data.model.collection.OldPageBookmarksCollection
+import com.quran.data.model.collection.ReadingCollectionBookmarks
 import com.quran.mobile.feature.ayahbookmark.state.AyahBookmarkCollectionCreationState
+import com.quran.mobile.feature.ayahbookmark.state.AyahBookmarkCollectionCreationState.Active
+import com.quran.mobile.feature.ayahbookmark.state.AyahBookmarkCollectionCreationState.Inactive
 import com.quran.mobile.feature.ayahbookmark.state.AyahBookmarkCollectionItem
 import com.quran.mobile.feature.ayahbookmark.state.AyahBookmarkCollectionNameError
 import com.quran.mobile.feature.ayahbookmark.state.AyahBookmarkEvent
@@ -37,253 +25,150 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlin.time.Clock
-import kotlin.time.Instant
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.text.Collator
 
 @AssistedInject
 class AyahBookmarkPresenter(
   @Assisted private val currentAyah: SuraAyah,
-  @Assisted private val onReadingBookmarkAction: (ReadingBookmarkAction) -> Unit,
+  @Assisted private val onCollectionCreated: () -> Unit,
   private val bookmarksDao: BookmarksDao,
-  private val highlightsDao: HighlightsDao,
-  private val readingBookmarksDao: ReadingBookmarksDao,
-  private val suggestedReadingBookmark: SuggestedReadingBookmark,
   private val quranNaming: QuranNaming,
-  private val quranInfo: QuranInfo,
-  private val readingBookmarkSheetPresenterFactory: ReadingBookmarkSheetPresenter.Factory,
   private val appCoroutineScope: AppCoroutineScope
 ) {
-
   @AssistedFactory
   fun interface Factory {
-    fun create(
-      currentAyah: SuraAyah,
-      onReadingBookmarkAction: (ReadingBookmarkAction) -> Unit
-    ): AyahBookmarkPresenter
+    fun create(currentAyah: SuraAyah, onCollectionCreated: () -> Unit): AyahBookmarkPresenter
   }
+
+  private val writes = Mutex()
+  private val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
+  private val order = compareByDescending<AyahBookmarkCollectionItem> { it.isDefault }
+    .thenByDescending { OldPageBookmarksCollection.matches(it.name) }
+    .thenBy(collator) { it.name }
+    .thenBy { it.id }
+
+  private var stored by mutableStateOf<List<AyahBookmarkCollectionItem>?>(null)
+  private val pending = mutableStateMapOf<String, MembershipChange>()
+  private var creation by mutableStateOf<AyahBookmarkCollectionCreationState>(Inactive)
+  private var createdCollectionId by mutableStateOf<String?>(null)
+  private var isDismissed by mutableStateOf(false)
 
   @Composable
   fun present(): AyahBookmarkState {
-    val collectionState = bookmarksDao.collectionsWithBookmarksFlow().collectAsState(null)
-    val readingBookmarks = readingBookmarksDao.readingBookmarksFlow().collectAsState(null)
-    val highlight = highlightsDao.highlightsFlow(currentAyah)
-      .collectAsState(null)
-
-    val ayahReadingBookmarks = remember(readingBookmarks.value) {
-      readingBookmarks.value
-        .orEmpty()
-        .filter { it.asSuraAyah() == currentAyah }
-    }
-
-    val suggestedType = suggestedReadingBookmark.bookmarkType.collectAsState()
-    val suggestedReadingBookmark = remember(suggestedType.value, readingBookmarks.value) {
-      suggestedBookmarkFor(
-        ReadingBookmarkTarget.Ayah(currentAyah), readingBookmarks.value.orEmpty(), suggestedType.value
-      )
-    }
-
-    val otherReadingBookmarks = remember(readingBookmarks.value, suggestedReadingBookmark.slot) {
-      val placed = readingBookmarks.value
-        .orEmpty()
-        .filterNot { it is EmptyReadingBookmark }
-        .associateBy { it.slot }
-      ReadingBookmarkType.entries
-        .filterNot { it == suggestedReadingBookmark.slot }
-        .map { slot -> placed[slot] ?: EmptyReadingBookmark(slot, Instant.DISTANT_PAST) }
-        .toImmutableList()
-    }
-
-    val currentHighlight = remember(highlight.value) { mutableStateOf(highlight.value) }
-
-    val collectionCreationState = remember {
-      mutableStateOf<AyahBookmarkCollectionCreationState>(AyahBookmarkCollectionCreationState.Inactive)
-    }
-
-    val hasCreatedCollection = remember { mutableStateOf(false) }
-
-    val didSeedCollectionIds = remember { mutableStateOf(false) }
-    val checkedCollectionIds = remember { mutableStateOf<Set<String>>(emptySet()) }
-
-    val isDismissed = remember { mutableStateOf(false) }
-    val isSelectingReadingBookmark = remember { mutableStateOf(false) }
-
-    val collections = remember(collectionState.value, checkedCollectionIds.value) {
-      collectionState.value.orEmpty().map { collectionState ->
-        AyahBookmarkCollectionItem(
-          collectionState.readingCollection.id,
-          collectionState.readingCollection.name,
-          collectionState.readingCollection.isDefault,
-          collectionState.bookmarks.size,
-          checkedCollectionIds.value.contains(collectionState.readingCollection.id)
-        )
-      }.toImmutableList()
-    }
-
-    LaunchedEffect(collectionState.value) {
-      val collections = collectionState.value
-      if (collections != null && !didSeedCollectionIds.value) {
-        val enabledCollections =
-          collections
-            .filter { collection ->
-              collection.bookmarks.any { it.sura == currentAyah.sura && it.ayah == currentAyah.ayah }
-            }
-            .map { it.readingCollection.id }
-            .toSet()
-        checkedCollectionIds.value = enabledCollections
-        didSeedCollectionIds.value = true
-      }
-    }
-
-    val scope = rememberCoroutineScope()
-
-    val commit: () -> Unit = {
-      isDismissed.value = true
-      appCoroutineScope.launch {
-        if (didSeedCollectionIds.value) {
-          bookmarksDao.replaceAyahBookmarkCollections(currentAyah, checkedCollectionIds.value)
-        }
-
-        val pendingHighlight = currentHighlight.value
-        if (pendingHighlight?.color != highlight.value?.color) {
-          if (pendingHighlight == null) {
-            highlightsDao.clearHighlight(currentAyah)
-          } else {
-            highlightsDao.setHighlight(currentAyah, pendingHighlight.color)
+    LaunchedEffect(Unit) {
+      bookmarksDao.collectionsWithBookmarksFlow().collect { collections ->
+        val rows = collections.map { it.toRow() }.sortedWith(order)
+        stored = rows
+        for (row in rows) {
+          val change = pending[row.id] ?: continue
+          if (row.isChecked == change.checked) {
+            change.observed = true
+            if (change.saved) pending.remove(row.id)
           }
-        }
-      }
-    }
-
-    val readingBookmarkSelection = if (isSelectingReadingBookmark.value) {
-      // remembered inside the branch, so leaving the list discards the presenter along with the
-      // draft names it was holding
-      val nestedPresenter = remember {
-        readingBookmarkSheetPresenterFactory.create(
-          target = ReadingBookmarkTarget.Ayah(currentAyah),
-          isNested = true,
-          onAction = { action ->
-            onReadingBookmarkAction(action)
-            commit()
-          }
-        )
-      }
-      nestedPresenter.present()
-    } else {
-      null
-    }
-
-    LaunchedEffect(readingBookmarkSelection?.isDismissed) {
-      if (readingBookmarkSelection?.isDismissed == true && !isDismissed.value) {
-        isSelectingReadingBookmark.value = false
-      }
-    }
-
-    val eventSink: (AyahBookmarkEvent) -> Unit = { event ->
-      when (event) {
-        AyahBookmarkEvent.CancelCreatingCollection ->
-          collectionCreationState.value = AyahBookmarkCollectionCreationState.Inactive
-
-        is AyahBookmarkEvent.CollectionNameChanged -> {
-          val current = collectionCreationState.value
-          if (current is AyahBookmarkCollectionCreationState.Active) {
-            collectionCreationState.value = current.copy(name = event.name, nameError = null)
-          }
-        }
-
-        is AyahBookmarkEvent.CreateCollection -> {
-          collectionCreationState.value =
-            AyahBookmarkCollectionCreationState.Active(event.name, true)
-          scope.launch {
-            try {
-              val collection = bookmarksDao.addCollection(event.name)
-              checkedCollectionIds.value += collection.id
-              hasCreatedCollection.value = true
-              collectionCreationState.value = AyahBookmarkCollectionCreationState.Inactive
-            } catch (exception: CancellationException) {
-              throw exception
-            } catch (exception: CollectionNameException) {
-              collectionCreationState.value = AyahBookmarkCollectionCreationState.Active(
-                name = event.name,
-                nameError = exception.asNameError()
-              )
-            } catch (_: IllegalArgumentException) {
-              collectionCreationState.value = AyahBookmarkCollectionCreationState.Active(
-                name = event.name,
-                nameError = AyahBookmarkCollectionNameError.Unavailable
-              )
-            }
-          }
-        }
-
-        AyahBookmarkEvent.Done -> commit()
-
-        AyahBookmarkEvent.StartCreatingCollection ->
-          collectionCreationState.value = AyahBookmarkCollectionCreationState.Active(name = "")
-        is AyahBookmarkEvent.ToggleCollection -> {
-          val collectionIds = checkedCollectionIds.value
-          checkedCollectionIds.value = if (event.id in collectionIds) {
-            collectionIds - event.id
-          } else {
-            collectionIds + event.id
-          }
-        }
-
-        AyahBookmarkEvent.PlaceSuggestedReadingBookmark -> {
-          onReadingBookmarkAction(
-            ReadingBookmarkAction.Place(
-              slot = suggestedReadingBookmark.slot,
-              target = ReadingBookmarkTarget.Ayah(currentAyah)
-            )
-          )
-          commit()
-        }
-
-        AyahBookmarkEvent.ClearSuggestedReadingBookmark -> {
-          onReadingBookmarkAction(ReadingBookmarkAction.Clear(suggestedReadingBookmark.slot))
-          commit()
-        }
-
-        AyahBookmarkEvent.ShowReadingBookmarks -> isSelectingReadingBookmark.value = true
-
-        is AyahBookmarkEvent.SetHighlight -> {
-          currentHighlight.value = Highlight(currentAyah, event.color, Clock.System.now())
-        }
-
-        AyahBookmarkEvent.ClearHighlight -> {
-          currentHighlight.value = null
         }
       }
     }
 
     return AyahBookmarkState(
       ayah = currentAyah,
-      suggestedReadingBookmark = suggestedReadingBookmark,
-      isSuggestedReadingBookmarkEnabled = suggestedReadingBookmark.asSuraAyah() == currentAyah,
-      otherReadingBookmarks = otherReadingBookmarks,
-      currentAyahReadingBookmarks = ayahReadingBookmarks,
-      readingBookmarkSelection = readingBookmarkSelection,
-      collections = collections,
-      collectionCreation = collectionCreationState.value,
-      hasCreatedCollection = hasCreatedCollection.value,
-      highlight = currentHighlight.value,
-      isDismissed = isDismissed.value,
+      isLoaded = stored != null,
+      collections = stored.orEmpty().map { row ->
+        val checked = pending[row.id]?.checked ?: row.isChecked
+        if (checked == row.isChecked) row else row.copy(
+          isChecked = checked,
+          countLabel = row.countLabel + if (checked) 1 else -1
+        )
+      }.toImmutableList(),
+      collectionCreation = creation,
+      createdCollectionId = createdCollectionId,
+      isDismissed = isDismissed,
       suraAyahNameResolver = { context, ayah -> quranNaming.getSuraAyahString(context, ayah.sura, ayah.ayah) },
-      readingBookmarkLocationResolver = { context, bookmark -> locationName(context, bookmark) },
-      eventSink = eventSink
+      eventSink = ::handleEvent
     )
   }
 
-  private fun locationName(context: Context, bookmark: ReadingBookmark): String {
-    return when (bookmark) {
-      is PageReadingBookmark -> quranNaming.getSuraPageString(context, bookmark.page)
-      is AyahReadingBookmark -> context.getString(
-        R.string.readingbookmark_ayah_location,
-        quranNaming.getSuraAyahString(context, bookmark.sura, bookmark.ayah),
-        quranInfo.getPageFromSuraAyah(bookmark.sura, bookmark.ayah)
-      )
-      is EmptyReadingBookmark -> ""
+  private fun ReadingCollectionBookmarks.toRow() = AyahBookmarkCollectionItem(
+    id = readingCollection.id,
+    name = readingCollection.name,
+    isDefault = readingCollection.isDefault,
+    countLabel = bookmarks.size,
+    isChecked = bookmarks.any { it.sura == currentAyah.sura && it.ayah == currentAyah.ayah }
+  )
+
+  private fun handleEvent(event: AyahBookmarkEvent) {
+    when (event) {
+      is AyahBookmarkEvent.ToggleCollection -> {
+        val id = event.id
+        val checked = pending[id]?.checked ?: stored?.find { it.id == id }?.isChecked ?: return
+        val change = MembershipChange(!checked)
+        pending[id] = change
+        enqueue { save(id, change) }
+      }
+      AyahBookmarkEvent.StartCreatingCollection -> creation = Active(name = "")
+      AyahBookmarkEvent.CancelCreatingCollection -> creation = Inactive
+      is AyahBookmarkEvent.CollectionNameChanged -> {
+        val active = creation as? Active ?: return
+        creation = active.copy(name = event.name, nameError = null)
+      }
+      is AyahBookmarkEvent.CreateCollection -> {
+        if ((creation as? Active)?.isSubmitting == true) return
+        creation = Active(event.name, isSubmitting = true)
+        enqueue { createCollection(event.name) }
+      }
+      AyahBookmarkEvent.Done -> isDismissed = true
+      AyahBookmarkEvent.SheetClosed -> enqueue {
+        if (createdCollectionId != null) onCollectionCreated()
+      }
     }
+  }
+
+  private fun enqueue(action: suspend () -> Unit) {
+    appCoroutineScope.launch(Dispatchers.Main.immediate) {
+      writes.withLock { action() }
+    }
+  }
+
+  private suspend fun createCollection(name: String) {
+    val collection = try {
+      bookmarksDao.addCollection(name)
+    } catch (exception: CancellationException) {
+      throw exception
+    } catch (exception: CollectionNameException) {
+      creation = Active(name, nameError = exception.asNameError())
+      return
+    } catch (_: Exception) {
+      creation = Active(name, nameError = AyahBookmarkCollectionNameError.Unavailable)
+      return
+    }
+    val change = MembershipChange(checked = true)
+    pending[collection.id] = change
+    createdCollectionId = collection.id
+    creation = Inactive
+    save(collection.id, change)
+  }
+
+  private suspend fun save(id: String, change: MembershipChange) {
+    // A previous snapshot can already match the last tap in a double tap.
+    change.observed = false
+    change.saved = try {
+      bookmarksDao.setAyahBookmarkInCollection(currentAyah, id, change.checked)
+    } catch (exception: CancellationException) {
+      throw exception
+    } catch (_: Exception) {
+      false
+    }
+    if (pending[id] === change && (!change.saved || change.observed)) {
+      pending.remove(id)
+    }
+  }
+
+  private class MembershipChange(val checked: Boolean) {
+    var saved = false
+    var observed = false
   }
 
   private fun CollectionNameException.asNameError(): AyahBookmarkCollectionNameError {
@@ -293,14 +178,6 @@ class AyahBookmarkPresenter(
       is CollectionNameException.Reserved -> AyahBookmarkCollectionNameError.Reserved(name.trim())
       is CollectionNameException.TooShort -> AyahBookmarkCollectionNameError.Empty
       is CollectionNameException.TooLong -> AyahBookmarkCollectionNameError.TooLong
-    }
-  }
-
-  private fun ReadingBookmark?.asSuraAyah(): SuraAyah? {
-    return if (this is AyahReadingBookmark) {
-      SuraAyah(this.sura, this.ayah)
-    } else {
-      null
     }
   }
 }

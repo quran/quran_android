@@ -28,7 +28,6 @@ internal class FakeHighlightsDao : HighlightsDao {
   val highlights = MutableStateFlow<List<Highlight>>(emptyList())
 
   override fun highlightsFlow() = highlights
-  override fun highlightsFlow(currentAyah: SuraAyah) = unused()
 
   override suspend fun setHighlight(ayah: SuraAyah, color: HighlightColor) {
     highlights.update { list ->
@@ -83,6 +82,11 @@ internal class FakeBookmarksDao : BookmarksDao {
   override suspend fun removeBookmarks(bookmarks: List<Bookmark>) = unused()
   override suspend fun deleteAyahBookmark(suraAyah: SuraAyah) = unused()
   override suspend fun isSuraAyahBookmarked(suraAyah: SuraAyah) = unused()
+  override suspend fun setAyahBookmarkInCollection(
+    suraAyah: SuraAyah,
+    collectionId: String,
+    isMember: Boolean
+  ) = unused()
   override suspend fun replaceAyahBookmarkCollections(suraAyah: SuraAyah, collectionIds: Set<String>) = unused()
 }
 

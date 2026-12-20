@@ -239,6 +239,17 @@ class FakeBookmarksDao(
     return true
   }
 
+  override suspend fun setAyahBookmarkInCollection(
+    suraAyah: SuraAyah,
+    collectionId: String,
+    isMember: Boolean
+  ): Boolean {
+    val ids = bookmarks().firstOrNull { it.sura == suraAyah.sura && it.ayah == suraAyah.ayah }
+      ?.tags.orEmpty().toSet()
+    replaceAyahBookmarkCollections(suraAyah, if (isMember) ids + collectionId else ids - collectionId)
+    return true
+  }
+
   override suspend fun replaceAyahBookmarkCollections(
     suraAyah: SuraAyah,
     collectionIds: Set<String>

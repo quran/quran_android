@@ -1672,13 +1672,12 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     val ayahBookmarkWrapper = AyahBookmarkWrapper(
       context = this,
       currentAyah = suraAyah,
-      onCollectionCreated = { signInReminder.showAfterCreatingCollection(this, bottomToastHost) },
-      onDismissed = {
-        overlay.removeAllViews()
-        overlay.visibility = View.GONE
-        toggleActionBarVisibility(true)
-      }
-    )
+      onCollectionCreated = { signInReminder.showAfterCreatingCollection(this, bottomToastHost) }
+    ) {
+      overlay.removeAllViews()
+      overlay.visibility = View.GONE
+      toggleActionBarVisibility(true)
+    }
     overlay.removeAllViews()
     overlay.addView(
       ayahBookmarkWrapper,

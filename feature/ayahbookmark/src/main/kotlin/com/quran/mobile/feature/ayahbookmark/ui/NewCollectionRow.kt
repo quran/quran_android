@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,6 +49,7 @@ internal fun NewCollectionTriggerRow(
     modifier = modifier
       .fillMaxWidth()
       .clickable { onClick() }
+      .heightIn(min = 48.dp)
       .padding(horizontal = 22.dp, vertical = 13.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -94,7 +96,7 @@ internal fun NewCollectionInputRow(
     PlusGlyph(color = MaterialTheme.colorScheme.primary)
 
     Column(modifier = Modifier.weight(1f)) {
-      Box {
+      Box(contentAlignment = Alignment.CenterStart) {
         BasicTextField(
           value = textFieldValue.value,
           onValueChange = { newValue ->
@@ -111,6 +113,7 @@ internal fun NewCollectionInputRow(
           keyboardActions = KeyboardActions(onDone = { onCreate(textFieldValue.value.text) }),
           modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .focusRequester(focusRequester)
             .drawBehind {
               drawLine(
@@ -120,7 +123,7 @@ internal fun NewCollectionInputRow(
                 strokeWidth = strokeWidth
               )
             }
-            .padding(vertical = 5.dp)
+            .padding(vertical = 12.dp)
         )
         if (textFieldValue.value.text.isEmpty()) {
           Text(
@@ -141,18 +144,9 @@ internal fun NewCollectionInputRow(
       }
     }
 
-    Text(
-      text = stringResource(R.string.ayahbookmark_cancel),
-      style = MaterialTheme.typography.labelLarge,
-      color = if (isSubmitting) {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-      } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-      },
-      modifier = Modifier
-        .clickable(enabled = !isSubmitting) { onCancel() }
-        .padding(6.dp)
-    )
+    TextButton(onClick = onCancel, enabled = !isSubmitting) {
+      Text(stringResource(R.string.ayahbookmark_cancel))
+    }
 
     TextButton(onClick = { onCreate(textFieldValue.value.text) }, enabled = !isSubmitting) {
       if (isSubmitting) {

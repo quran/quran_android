@@ -243,6 +243,31 @@ class BookmarksDaoImpl(
     }
   }
 
+  override suspend fun setAyahBookmarkInCollection(
+    suraAyah: SuraAyah,
+    collectionId: String,
+    isMember: Boolean
+  ): Boolean {
+    return withContext(Dispatchers.IO) {
+      try {
+        if (isMember) {
+          collectionBookmarksRepository.addAyahBookmarkToCollection(
+            collectionId, suraAyah.sura, suraAyah.ayah, timestampProvider.now()
+          )
+        } else {
+          collectionBookmarksRepository.removeAyahBookmarkFromCollection(
+            collectionId, "${suraAyah.sura}:${suraAyah.ayah}"
+          )
+        }
+        true
+      } catch (exception: CancellationException) {
+        throw exception
+      } catch (_: IllegalArgumentException) {
+        false
+      }
+    }
+  }
+
   override suspend fun replaceAyahBookmarkCollections(
     suraAyah: SuraAyah,
     collectionIds: Set<String>

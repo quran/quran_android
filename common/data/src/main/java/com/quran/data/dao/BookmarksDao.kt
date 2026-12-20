@@ -43,6 +43,14 @@ interface BookmarksDao {
   suspend fun removeBookmarks(bookmarks: List<Bookmark>)
   suspend fun deleteAyahBookmark(suraAyah: SuraAyah): Boolean
   suspend fun isSuraAyahBookmarked(suraAyah: SuraAyah): Boolean
+
+  /** Returns true for a successful or already satisfied request. Other memberships and dates are unchanged. */
+  suspend fun setAyahBookmarkInCollection(
+    suraAyah: SuraAyah,
+    collectionId: String,
+    isMember: Boolean
+  ): Boolean
+
   suspend fun replaceAyahBookmarkCollections(
     suraAyah: SuraAyah,
     collectionIds: Set<String>
