@@ -52,6 +52,12 @@ class SettingsImpl @Inject constructor(
     // https://github.com/Kotlin/kotlinx.coroutines/issues/1061.
     .shareIn(scope, SharingStarted.WhileSubscribed())
 
+  override var syncRecordingUntilMillis: Long
+    get() = quranSettings.syncRecordingUntilMillis
+    set(value) {
+      quranSettings.syncRecordingUntilMillis = value
+    }
+
   override suspend fun setVersion(version: Int) {
     quranSettings.version = version
   }

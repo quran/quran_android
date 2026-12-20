@@ -25,6 +25,7 @@ class FakeSettings : Settings {
     preferencesSharedFlow.emit(key)
   }
 
+  override var syncRecordingUntilMillis = 0L
   override suspend fun setVersion(version: Int) {}
   override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) {}
   override suspend fun lastPage(): Int = 1

@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.core.app.LocaleManagerCompat
 import androidx.core.content.edit
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.quran.data.dao.Settings
 import com.quran.data.di.AppScope
 import com.quran.mobile.di.qualifier.ApplicationContext
 import com.quran.shared.auth.di.AuthFlowFactoryProvider
@@ -59,7 +60,8 @@ import java.util.UUID
 @SingleIn(AppScope::class)
 @Inject
 class QuranSyncManager(
-  @param:ApplicationContext private val context: Context
+  @param:ApplicationContext private val context: Context,
+  settings: Settings
 ) {
   private val config = QuranSyncConfig(context)
   private val authActionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -76,13 +78,20 @@ class QuranSyncManager(
     Context.MODE_PRIVATE
   )
   private val tokenStore = AndroidSettingsTokenStore(context)
+  internal val diagnostics = SyncDiagnostics(
+    environment = config.appEnvironment.name,
+    history = { quranDataService.syncHistory.first() },
+    status = { quranDataService.syncStatus.value },
+    initialDeadlineMillis = settings.syncRecordingUntilMillis,
+    saveDeadline = { settings.syncRecordingUntilMillis = it }
+  )
   private val graph: AppGraph = createGraph()
 
   private val syncNowInProgressState = MutableStateFlow(false)
   private var pendingLogin: Deferred<Unit>? = null
   private val hasPendingLoginState = MutableStateFlow(false)
 
-  internal val quranDataService = graph.quranDataService
+  internal val quranDataService get() = graph.quranDataService
 
   val syncNowInProgress: StateFlow<Boolean> = syncNowInProgressState.asStateFlow()
 
@@ -98,6 +107,16 @@ class QuranSyncManager(
     authActionScope,
     syncPreferences.getInt(KEY_AUTH_SESSION, 0)
   ) { session -> syncPreferences.edit { putInt(KEY_AUTH_SESSION, session) } }
+
+  init {
+    authActionScope.launch {
+      var previous: Int? = null
+      signedInSession.collect { session ->
+        if (previous != null && previous != session) diagnostics.clear(endSession = true)
+        previous = session
+      }
+    }
+  }
 
   internal val hasSignedInBefore: Boolean
     get() = syncPreferences.getInt(KEY_AUTH_SESSION, 0) > 0
@@ -284,8 +303,7 @@ class QuranSyncManager(
     if (syncNowInProgressState.compareAndSet(expect = false, update = true)) {
       authActionScope.launch {
         try {
-          val result = graph.quranDataService.syncNow()
-          Timber.d("Sync now finished: %s", result)
+          graph.quranDataService.syncNow()
         } catch (exception: CancellationException) {
           throw exception
         } catch (exception: Exception) {
@@ -300,7 +318,10 @@ class QuranSyncManager(
   fun startForegroundSync() {
     if (isConfigured) {
       ProcessLifecycleOwner.get().lifecycle.addObserver(
-        ForegroundSync(graph.quranDataService::syncOnForeground)
+        ForegroundSync {
+          diagnostics.checkExpiry()
+          graph.quranDataService.syncOnForeground()
+        }
       )
     }
   }
@@ -373,6 +394,7 @@ class QuranSyncManager(
     val pendingProcessId = syncPreferences.getString(KEY_LOGOUT_PENDING_PROCESS_ID, null) ?: return
     if (pendingProcessId == logoutRecoveryProcessId) return
 
+    diagnostics.clear(endSession = true)
     runBlocking(Dispatchers.IO) {
       tokenStore.removeTokens()
     }

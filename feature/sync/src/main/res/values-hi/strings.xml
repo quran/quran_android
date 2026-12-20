@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">अभी नहीं</string>
   <string name="quran_welcome_orbit_phone">फ़ोन</string>
   <string name="quran_welcome_orbit_tablet">टैबलेट</string>
+  <string name="quran_sync_diagnostics">सिंक की जाँच</string>
+  <string name="quran_sync_report_summary">हाल के सिंक के नतीजे और ऐप की जानकारी देखें। अपने आप कुछ भी नहीं भेजा जाता।</string>
+  <string name="quran_sync_review_report">रिपोर्ट देखें</string>
+  <string name="quran_sync_share_report">रिपोर्ट शेयर करें</string>
+  <string name="quran_sync_review_recording">निजी रिकॉर्डिंग की समीक्षा करें</string>
+  <string name="quran_sync_record_help">इसमें आपके नोट, बुकमार्क, नाम, ईमेल और अन्य संवेदनशील जानकारी रिकॉर्ड हो सकती है। इसे केवल किसी भरोसेमंद व्यक्ति के साथ साझा करें। ऐप दोबारा शुरू करने पर बचे हुए समय के लिए रिकॉर्डिंग जारी रहेगी, लेकिन पिछली घटनाएँ मिट जाएँगी।</string>
+  <string name="quran_sync_record_start">15 मिनट के लिए सिंक रिकॉर्ड करें</string>
+  <string name="quran_sync_record_stop">रिकॉर्डिंग रोकें</string>
+  <string name="quran_sync_record_delete">रिकॉर्डिंग मिटाएँ</string>
 </resources>

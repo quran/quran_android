@@ -29,6 +29,7 @@ public class QuranSettings implements PageThemeSettings {
 
   private static final String LEGACY_BOOKMARK_PAGE_TYPE = "legacyBookmarkPageType";
   private static final String LEGACY_BOOKMARKS_DAMAGED_SEEN = "legacyBookmarksDamagedSeen";
+  private static final String SYNC_RECORDING_UNTIL_MILLIS = "sync_full_logging_until_ms";
 
   private static QuranSettings instance;
 
@@ -485,6 +486,18 @@ public class QuranSettings implements PageThemeSettings {
 
   SharedPreferences perInstallationPreferences() {
     return perInstallationPrefs;
+  }
+
+  long getSyncRecordingUntilMillis() {
+    return perInstallationPrefs.getLong(SYNC_RECORDING_UNTIL_MILLIS, 0L);
+  }
+
+  void setSyncRecordingUntilMillis(long deadlineMillis) {
+    if (deadlineMillis == 0L) {
+      perInstallationPrefs.edit().remove(SYNC_RECORDING_UNTIL_MILLIS).apply();
+    } else {
+      perInstallationPrefs.edit().putLong(SYNC_RECORDING_UNTIL_MILLIS, deadlineMillis).apply();
+    }
   }
 
   public void setActiveTranslations(Set<String> activeTranslations) {

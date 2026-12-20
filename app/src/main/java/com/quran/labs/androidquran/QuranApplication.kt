@@ -8,6 +8,7 @@ import com.quran.data.di.AppCoroutineScope
 import com.quran.labs.androidquran.common.audio.util.AudioDecoderCapabilities
 import com.quran.labs.androidquran.core.worker.QuranWorkerFactory
 import com.quran.labs.androidquran.di.component.application.ApplicationComponent
+import com.quran.labs.androidquran.ui.deleteExpiredSyncReports
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.RecordingLogTree
 import com.quran.labs.androidquran.util.ThemeUtil
@@ -44,6 +45,7 @@ open class QuranApplication : Application(), QuranApplicationComponentProvider, 
     quranSyncManager.startForegroundSync()
     initializeWorkManager()
     bookmarksWidgetSubscriber.subscribeBookmarksWidgetIfNecessary()
+    appCoroutineScope.launch { deleteExpiredSyncReports(this@QuranApplication) }
 
     // Warm up the (lazy, cached) decoder-capability probe off the main thread so the first
     // playback doesn't pay the MediaCodecList query cost synchronously.

@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Ei nyt</string>
   <string name="quran_welcome_orbit_phone">Puhelin</string>
   <string name="quran_welcome_orbit_tablet">Tabletti</string>
+  <string name="quran_sync_diagnostics">Synkronoinnin diagnostiikka</string>
+  <string name="quran_sync_report_summary">Tarkista viimeisimmät synkronointitulokset ja sovelluksen tiedot. Mitään ei lähetetä automaattisesti.</string>
+  <string name="quran_sync_review_report">Tarkista raportti</string>
+  <string name="quran_sync_share_report">Jaa raportti</string>
+  <string name="quran_sync_review_recording">Tarkista yksityinen tallenne</string>
+  <string name="quran_sync_record_help">Tallenne voi sisältää muistiinpanosi, kirjanmerkkisi, nimesi, sähköpostiosoitteesi ja muita arkaluonteisia tietoja. Jaa se vain luotettavalle henkilölle. Jos käynnistät sovelluksen uudelleen, tallennus jatkuu jäljellä olevan ajan, mutta aiemmat tapahtumat menetetään.</string>
+  <string name="quran_sync_record_start">Tallenna synkronointia 15 minuuttia</string>
+  <string name="quran_sync_record_stop">Lopeta tallennus</string>
+  <string name="quran_sync_record_delete">Poista tallenne</string>
 </resources>

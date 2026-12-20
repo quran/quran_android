@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">এখন নয়</string>
   <string name="quran_welcome_orbit_phone">ফোন</string>
   <string name="quran_welcome_orbit_tablet">ট্যাবলেট</string>
+  <string name="quran_sync_diagnostics">সিঙ্কের সমস্যা নির্ণয়</string>
+  <string name="quran_sync_report_summary">সাম্প্রতিক সিঙ্কের ফলাফল ও অ্যাপের তথ্য দেখুন। স্বয়ংক্রিয়ভাবে কিছু পাঠানো হয় না।</string>
+  <string name="quran_sync_review_report">রিপোর্ট দেখুন</string>
+  <string name="quran_sync_share_report">রিপোর্ট শেয়ার করুন</string>
+  <string name="quran_sync_review_recording">ব্যক্তিগত রেকর্ডিং পর্যালোচনা করুন</string>
+  <string name="quran_sync_record_help">এতে আপনার নোট, বুকমার্ক, নাম, ইমেইল ও অন্যান্য সংবেদনশীল তথ্য রেকর্ড হতে পারে। শুধু বিশ্বস্ত কারও সঙ্গে শেয়ার করুন। অ্যাপটি আবার চালু করলে বাকি সময়ের জন্য রেকর্ডিং চলবে, তবে আগের ঘটনাগুলো মুছে যাবে।</string>
+  <string name="quran_sync_record_start">১৫ মিনিট সিঙ্ক রেকর্ড করুন</string>
+  <string name="quran_sync_record_stop">রেকর্ডিং বন্ধ করুন</string>
+  <string name="quran_sync_record_delete">রেকর্ডিং মুছুন</string>
 </resources>

@@ -91,6 +91,10 @@
         android:configChanges="keyboardHidden|orientation|screenSize"
         android:exported="false"/>
     <activity
+        android:name=".ui.SyncDiagnosticsActivity"
+        android:theme="@style/QuranToolBarDayNight"
+        android:exported="false"/>
+    <activity
         android:name=".QuranAdvancedPreferenceActivity"
         android:theme="@style/QuranToolBarDayNight"
         android:configChanges="keyboardHidden|orientation|screenSize"

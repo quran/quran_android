@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Most nem</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Szinkronizálási diagnosztika</string>
+  <string name="quran_sync_report_summary">Nézd át a legutóbbi szinkronizálások eredményeit és az alkalmazás adatait. Semmit sem küldünk el automatikusan.</string>
+  <string name="quran_sync_review_report">Jelentés áttekintése</string>
+  <string name="quran_sync_share_report">Jelentés megosztása</string>
+  <string name="quran_sync_review_recording">Privát felvétel áttekintése</string>
+  <string name="quran_sync_record_help">A felvétel tartalmazhatja a jegyzeteidet, könyvjelzőidet, nevedet, e-mail-címedet és más érzékeny adatokat. Csak olyan személlyel oszd meg, akiben megbízol. Az alkalmazás újraindításakor a rögzítés a hátralévő ideig folytatódik, de a korábbi események elvesznek.</string>
+  <string name="quran_sync_record_start">Szinkronizálás rögzítése 15 percig</string>
+  <string name="quran_sync_record_stop">Rögzítés leállítása</string>
+  <string name="quran_sync_record_delete">Felvétel törlése</string>
 </resources>

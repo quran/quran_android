@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Şimdi değil</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Senkronizasyon tanılaması</string>
+  <string name="quran_sync_report_summary">Son senkronizasyon sonuçlarını ve uygulama ayrıntılarını inceleyin. Hiçbir şey otomatik olarak gönderilmez.</string>
+  <string name="quran_sync_review_report">Raporu incele</string>
+  <string name="quran_sync_share_report">Raporu paylaş</string>
+  <string name="quran_sync_review_recording">Özel kaydı incele</string>
+  <string name="quran_sync_record_help">Bu kayıt notlarınızı, yer işaretlerinizi, adınızı, e-postanızı ve diğer hassas bilgilerinizi içerebilir. Yalnızca güvendiğiniz kişilerle paylaşın. Uygulamayı yeniden başlatırsanız kayıt kalan süre boyunca devam eder ancak önceki olaylar kaybolur.</string>
+  <string name="quran_sync_record_start">Senkronizasyonu 15 dakika kaydet</string>
+  <string name="quran_sync_record_stop">Kaydı durdur</string>
+  <string name="quran_sync_record_delete">Kaydı sil</string>
 </resources>

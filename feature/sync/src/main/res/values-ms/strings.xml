@@ -124,4 +124,13 @@
   <string name="quran_welcome_not_now">Bukan sekarang</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Diagnostik penyegerakan</string>
+  <string name="quran_sync_report_summary">Semak hasil penyegerakan terkini dan butiran aplikasi. Tiada apa-apa dihantar secara automatik.</string>
+  <string name="quran_sync_review_report">Semak laporan</string>
+  <string name="quran_sync_share_report">Kongsi laporan</string>
+  <string name="quran_sync_review_recording">Semak rakaman peribadi</string>
+  <string name="quran_sync_record_help">Rakaman ini mungkin mengandungi nota, penanda buku, nama, e-mel dan data sensitif anda yang lain. Kongsi hanya dengan orang yang anda percayai. Jika apl dimulakan semula, rakaman disambung sepanjang baki masa, tetapi peristiwa terdahulu akan hilang.</string>
+  <string name="quran_sync_record_start">Rakam penyegerakan selama 15 minit</string>
+  <string name="quran_sync_record_stop">Hentikan rakaman</string>
+  <string name="quran_sync_record_delete">Padam rakaman</string>
 </resources>

@@ -140,4 +140,13 @@
   <string name="quran_welcome_not_now">Ahora no</string>
   <string name="quran_welcome_orbit_phone">Teléfono</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Diagnóstico de sincronización</string>
+  <string name="quran_sync_report_summary">Revisa los últimos resultados de sincronización y los datos de la aplicación. No se envía nada automáticamente.</string>
+  <string name="quran_sync_review_report">Revisar informe</string>
+  <string name="quran_sync_share_report">Compartir informe</string>
+  <string name="quran_sync_review_recording">Revisar registro privado</string>
+  <string name="quran_sync_record_help">Puede incluir tus notas, marcadores, nombre, correo y otros datos confidenciales. Compártelo solo con alguien de confianza. Si reinicias la aplicación, el registro se reanuda durante el tiempo restante, pero se pierden los eventos anteriores.</string>
+  <string name="quran_sync_record_start">Registrar la sincronización durante 15 minutos</string>
+  <string name="quran_sync_record_stop">Detener el registro</string>
+  <string name="quran_sync_record_delete">Eliminar el registro</string>
 </resources>

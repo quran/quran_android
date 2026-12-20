@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Қазір емес</string>
   <string name="quran_welcome_orbit_phone">Телефон</string>
   <string name="quran_welcome_orbit_tablet">Планшет</string>
+  <string name="quran_sync_diagnostics">Синхрондау диагностикасы</string>
+  <string name="quran_sync_report_summary">Соңғы синхрондау нәтижелері мен қолданба мәліметтерін тексеріңіз. Ештеңе автоматты түрде жіберілмейді.</string>
+  <string name="quran_sync_review_report">Есепті қарау</string>
+  <string name="quran_sync_share_report">Есепті бөлісу</string>
+  <string name="quran_sync_review_recording">Жеке жазбаны қарап шығу</string>
+  <string name="quran_sync_record_help">Жазбада ескертпелеріңіз, бетбелгілеріңіз, атыңыз, электрондық поштаңыз және басқа да құпия деректер болуы мүмкін. Оны тек сенімді адаммен бөлісіңіз. Қолданбаны қайта іске қосқанда жазу қалған уақытқа жалғасады, бірақ алдыңғы оқиғалар жоғалады.</string>
+  <string name="quran_sync_record_start">Синхрондауды 15 минут жазу</string>
+  <string name="quran_sync_record_stop">Жазуды тоқтату</string>
+  <string name="quran_sync_record_delete">Жазбаны жою</string>
 </resources>

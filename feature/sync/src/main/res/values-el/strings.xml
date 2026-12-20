@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Όχι τώρα</string>
   <string name="quran_welcome_orbit_phone">Τηλέφωνο</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Διαγνωστικά συγχρονισμού</string>
+  <string name="quran_sync_report_summary">Δείτε τα πρόσφατα αποτελέσματα συγχρονισμού και τα στοιχεία της εφαρμογής. Δεν αποστέλλεται τίποτα αυτόματα.</string>
+  <string name="quran_sync_review_report">Έλεγχος αναφοράς</string>
+  <string name="quran_sync_share_report">Κοινοποίηση αναφοράς</string>
+  <string name="quran_sync_review_recording">Έλεγχος ιδιωτικής καταγραφής</string>
+  <string name="quran_sync_record_help">Η καταγραφή ενδέχεται να περιλαμβάνει σημειώσεις, σελιδοδείκτες, όνομα, email και άλλα ευαίσθητα δεδομένα σας. Κοινοποιήστε τη μόνο σε άτομο που εμπιστεύεστε. Αν επανεκκινήσετε την εφαρμογή, η καταγραφή θα συνεχιστεί για τον υπόλοιπο χρόνο, αλλά τα προηγούμενα συμβάντα θα χαθούν.</string>
+  <string name="quran_sync_record_start">Καταγραφή συγχρονισμού για 15 λεπτά</string>
+  <string name="quran_sync_record_stop">Διακοπή καταγραφής</string>
+  <string name="quran_sync_record_delete">Διαγραφή καταγραφής</string>
 </resources>

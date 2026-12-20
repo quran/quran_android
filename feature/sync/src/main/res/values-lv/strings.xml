@@ -140,4 +140,13 @@
   <string name="quran_welcome_not_now">Ne tagad</string>
   <string name="quran_welcome_orbit_phone">Tālrunis</string>
   <string name="quran_welcome_orbit_tablet">Planšete</string>
+  <string name="quran_sync_diagnostics">Sinhronizācijas diagnostika</string>
+  <string name="quran_sync_report_summary">Pārskatiet jaunākos sinhronizācijas rezultātus un lietotnes datus. Nekas netiek sūtīts automātiski.</string>
+  <string name="quran_sync_review_report">Pārskatīt pārskatu</string>
+  <string name="quran_sync_share_report">Kopīgot pārskatu</string>
+  <string name="quran_sync_review_recording">Pārskatīt privāto ierakstu</string>
+  <string name="quran_sync_record_help">Ierakstā var būt jūsu piezīmes, grāmatzīmes, vārds, e-pasts un citi sensitīvi dati. Kopīgojiet to tikai ar uzticamu personu. Restartējot lietotni, ierakstīšana turpinās atlikušo laiku, bet iepriekšējie notikumi tiek zaudēti.</string>
+  <string name="quran_sync_record_start">Ierakstīt sinhronizāciju 15 minūtes</string>
+  <string name="quran_sync_record_stop">Apturēt ierakstīšanu</string>
+  <string name="quran_sync_record_delete">Dzēst ierakstu</string>
 </resources>

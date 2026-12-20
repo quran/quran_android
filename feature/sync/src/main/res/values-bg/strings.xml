@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Не сега</string>
   <string name="quran_welcome_orbit_phone">Телефон</string>
   <string name="quran_welcome_orbit_tablet">Таблет</string>
+  <string name="quran_sync_diagnostics">Диагностика на синхронизирането</string>
+  <string name="quran_sync_report_summary">Прегледайте последните резултати от синхронизирането и данните за приложението. Нищо не се изпраща автоматично.</string>
+  <string name="quran_sync_review_report">Преглед на отчета</string>
+  <string name="quran_sync_share_report">Споделяне на отчета</string>
+  <string name="quran_sync_review_recording">Преглед на личния запис</string>
+  <string name="quran_sync_record_help">Записът може да съдържа бележки, отметки, име, имейл и други чувствителни данни. Споделяйте го само с доверен човек. При рестартиране на приложението записът продължава за оставащото време, но предишните събития се губят.</string>
+  <string name="quran_sync_record_start">Запис на синхронизирането за 15 минути</string>
+  <string name="quran_sync_record_stop">Спиране на записа</string>
+  <string name="quran_sync_record_delete">Изтриване на записа</string>
 </resources>

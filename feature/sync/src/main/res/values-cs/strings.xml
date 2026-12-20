@@ -148,4 +148,13 @@
   <string name="quran_welcome_not_now">Teď ne</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_sync_diagnostics">Diagnostika synchronizace</string>
+  <string name="quran_sync_report_summary">Zkontrolujte poslední výsledky synchronizace a údaje o aplikaci. Nic se neodesílá automaticky.</string>
+  <string name="quran_sync_review_report">Zkontrolovat hlášení</string>
+  <string name="quran_sync_share_report">Sdílet hlášení</string>
+  <string name="quran_sync_review_recording">Zkontrolovat soukromý záznam</string>
+  <string name="quran_sync_record_help">Záznam může obsahovat vaše poznámky, záložky, jméno, e-mail a další citlivé údaje. Sdílejte ho jen s někým, komu důvěřujete. Po restartu aplikace bude záznam po zbývající dobu pokračovat, ale předchozí události se ztratí.</string>
+  <string name="quran_sync_record_start">Zaznamenávat synchronizaci 15 minut</string>
+  <string name="quran_sync_record_stop">Zastavit záznam</string>
+  <string name="quran_sync_record_delete">Smazat záznam</string>
 </resources>

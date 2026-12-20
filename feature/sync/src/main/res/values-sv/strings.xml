@@ -132,4 +132,13 @@
   <string name="quran_welcome_not_now">Inte nu</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Surfplatta</string>
+  <string name="quran_sync_diagnostics">Synkroniseringsdiagnostik</string>
+  <string name="quran_sync_report_summary">Granska de senaste synkroniseringsresultaten och appinformationen. Inget skickas automatiskt.</string>
+  <string name="quran_sync_review_report">Granska rapport</string>
+  <string name="quran_sync_share_report">Dela rapport</string>
+  <string name="quran_sync_review_recording">Granska privat inspelning</string>
+  <string name="quran_sync_record_help">Inspelningen kan innehålla dina anteckningar, bokmärken, namn, e-postadress och andra känsliga uppgifter. Dela den bara med någon du litar på. Om du startar om appen fortsätter inspelningen under den återstående tiden, men tidigare händelser går förlorade.</string>
+  <string name="quran_sync_record_start">Spela in synkronisering i 15 minuter</string>
+  <string name="quran_sync_record_stop">Stoppa inspelning</string>
+  <string name="quran_sync_record_delete">Ta bort inspelning</string>
 </resources>
