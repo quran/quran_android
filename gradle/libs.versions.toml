@@ -7,7 +7,7 @@ ksp = "2.3.15"
 
 # required within the Gradle convention plugins - not unused
 composeBomVersion = "2026.12.00"
-media3ExoplayerVersion = "1.11.1"
+media3ExoplayerVersion = "1.11.2"
 okhttpBomVersion = "5.5.1"
 firebaseBomVersion = "35.3.0"
 
