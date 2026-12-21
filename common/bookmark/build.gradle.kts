@@ -29,9 +29,9 @@ dependencies {
   implementation(libs.sqldelight.coroutines.extensions)
   implementation(libs.sqldelight.primitive.adapters)
 
-  //mobile-sync
-  implementation(libs.quran.mobile.sync)
-  implementation(libs.quran.mobile.sync.engine)
+  // mobile-core
+  implementation(libs.quran.mobile.core)
+  implementation(libs.quran.mobile.core.syncengine)
 
   // testing
   testImplementation(project(":common:test-utils"))
