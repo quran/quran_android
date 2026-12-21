@@ -10,7 +10,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
   repositories {
-    maven("https://quran.github.io/mobile-sync/maven") {
+    maven("https://quran.github.io/mobile-core-artifacts/maven") {
       content { includeGroup("com.quran") }
     }
     google()

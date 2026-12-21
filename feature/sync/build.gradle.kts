@@ -39,8 +39,8 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.kotlinx.collections.immutable)
-  implementation(libs.quran.mobile.sync)
-  implementation(libs.quran.mobile.sync.logging)
+  implementation(libs.quran.mobile.core)
+  implementation(libs.quran.mobile.core.logging)
   implementation(libs.timber)
 
   testImplementation(libs.junit)
