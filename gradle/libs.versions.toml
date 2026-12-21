@@ -61,7 +61,7 @@ materialComponentsVersion = "1.14.0"
 numberPickerVersion = "2.4.13"
 reorderableComposeVersion = "0.9.6"
 richEditorVersion = "1.3.0"
-markdownVersion = "0.7.16"
+markdownVersion = "0.7.18"
 molecule = "2.3.0"
 
 # recitations
