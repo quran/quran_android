@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.notes.presenter
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.launchMolecule
 import app.cash.molecule.moleculeFlow
@@ -34,6 +35,7 @@ class NotesPresenterTest {
   private val arabic = FakeUthmaniSource()
   private val opened = mutableListOf<String>()
   private val shared = mutableListOf<List<Note>>()
+  private var closed = false
   private var share: suspend (List<Note>) -> Unit = { shared += it }
   private val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
   private val first = Note("a", "First note", listOf(range), Instant.fromEpochSeconds(1))
@@ -402,12 +404,104 @@ class NotesPresenterTest {
     assertThat(dao.deletes).containsExactly(first.id, second.id)
   }
 
-  private fun TestScope.presenter() =
-    NotesPresenter(NotesSession(dao, backgroundScope), arabic, opened::add, {}, { share(it) }, {})
-
-  private fun TestScope.states() = presenter().let { presenter ->
-    moleculeFlow(RecompositionMode.Immediate) { presenter.present() }
+  @Test fun `each result carries its query and a blank query restores DAO order`() = runTest {
+    val note = first.copy(body = "**Ṣabr** and gratitude")
+    val list = open(second, note)
+    list.send(NotesEvent.Search)
+    list.type("  SABR and ")
+    val found = list.state
+    assertThat(found.notes).containsExactly(note)
+    list.type("**")
+    assertThat(found.query).isEqualTo("SABR and")
+    assertThat(list.state.notes).isEmpty()
+    assertThat(list.state.noMatches).isTrue()
+    list.type("   ")
+    assertThat(list.state.notes).containsExactly(second, note).inOrder()
+    list.type("second")
+    assertThat(list.state.notes).containsExactly(second)
+    dao.notes.value = listOf(second.copy(body = "Edited"), note)
+    runCurrent()
+    assertThat(list.state.notes).isEmpty()
   }
+
+  @Test fun `sura matches include later ranges and the middle of a cross-sura range`() = runTest {
+    val extra = NoteRange(SuraAyah(3, 1), SuraAyah(3, 2))
+    val later = first.copy(ranges = listOf(range, extra))
+    val across = second.copy(ranges = listOf(NoteRange(SuraAyah(2, 286), SuraAyah(4, 1))))
+    val body = first.copy(id = "c", body = "See Imran")
+    val other = second.copy(id = "d")
+    val list = open(later, other, across, body)
+    list.send(NotesEvent.Search)
+    list.type(" Imran ")
+    assertThat(list.state.notes).containsExactly(later, across, body).inOrder()
+  }
+
+  @Test fun `Back leaves selection with its query then closes search then the screen`() = runTest {
+    val list = open(first, second)
+    list.send(NotesEvent.Search)
+    list.type("First")
+    list.send(NotesEvent.LongPress(first.id))
+    assertThat(list.state.selectedIds).containsExactly(first.id)
+    list.send(NotesEvent.Back)
+    assertThat(list.state.selectedIds).isEmpty()
+    assertThat(list.state.query).isEqualTo("First")
+    assertThat(list.state.notes).containsExactly(first)
+    list.send(NotesEvent.Back)
+    assertThat(list.state.search).isNull()
+    assertThat(list.state.query).isEmpty()
+    assertThat(list.state.notes).containsExactly(first, second).inOrder()
+    assertThat(closed).isFalse()
+    list.send(NotesEvent.Back)
+    assertThat(closed).isTrue()
+  }
+
+  @Test fun `selection delete and swipe Undo restore only matches in order`() = runTest {
+    val last = first.copy(id = "c")
+    val list = open(first, second, last)
+    list.send(NotesEvent.Search)
+    list.type("first")
+    list.send(NotesEvent.LongPress(first.id))
+    list.send(NotesEvent.Delete)
+    assertThat(list.state.notes).containsExactly(last)
+    list.send(NotesEvent.DeleteNote(last.id))
+    assertThat(list.state.pendingCount).isEqualTo(2)
+    assertThat(list.state.noMatches).isTrue()
+    list.send(NotesEvent.Undo)
+    assertThat(list.state.notes).containsExactly(first, last).inOrder()
+    assertThat(list.state.query).isEqualTo("first")
+    list.send(NotesEvent.ShareAll)
+    assertThat(shared).isEmpty()
+  }
+
+  @Test fun `a new presenter on the same session restores search before loading notes`() = runTest {
+    val session = NotesSession(dao, backgroundScope)
+    dao.notes.value = listOf(first, second)
+    states(session).test {
+      awaitItem()
+      awaitItem().eventSink(NotesEvent.Search)
+      checkNotNull(awaitItem().search).setTextAndPlaceCursorAtEnd("second")
+      assertThat(awaitItem().notes).containsExactly(second)
+    }
+    states(session).test {
+      assertThat(awaitItem().query).isEqualTo("second")
+      assertThat(awaitItem().notes).containsExactly(second)
+    }
+  }
+
+  private fun TestScope.presenter(session: NotesSession = NotesSession(dao, backgroundScope)) =
+    NotesPresenter(
+      session, arabic,
+      matchingSuras = { if (it == "Imran") setOf(3) else emptySet() },
+      onOpenNote = opened::add,
+      onOpenAyah = {},
+      onShare = { share(it) },
+      onBack = { closed = true }
+    )
+
+  private fun TestScope.states(session: NotesSession = NotesSession(dao, backgroundScope)) =
+    presenter(session).let { presenter ->
+      moleculeFlow(RecompositionMode.Immediate) { presenter.present() }
+    }
 
   private fun TestScope.open(vararg notes: Note): Host {
     dao.notes.value = notes.toList()
@@ -423,6 +517,11 @@ class NotesPresenterTest {
     }
 
     val state get() = states.value
+
+    fun type(query: String) {
+      checkNotNull(state.search).setTextAndPlaceCursorAtEnd(query)
+      test.runCurrent()
+    }
 
     fun send(event: NotesEvent) {
       state.eventSink(event)

@@ -2,23 +2,29 @@ package com.quran.mobile.feature.notes
 
 import android.graphics.Typeface
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -44,6 +50,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import androidx.appcompat.R as AppCompatR
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "en")
@@ -55,6 +62,64 @@ class NotesScreenTest {
   private val note = Note("example", "**Review** this", listOf(range), Clock.System.now() - 2.hours)
   private val verse = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
   private var notes by mutableStateOf<List<Note>?>(null)
+
+  @Test fun `opening search shows the keyboard and the Search action hides it`() {
+    var state by mutableStateOf(NotesState(listOf(note), emptyMap(), eventSink = events::add))
+    var visible = false
+    val keyboard = object : SoftwareKeyboardController {
+      override fun show() { visible = true }
+      override fun hide() { visible = false }
+    }
+    compose.setContent {
+      CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
+        QuranTheme {
+          NotesScreen(state, PreviewQuranNaming) { Typeface.SERIF }
+        }
+      }
+    }
+    val label = compose.activity.getString(AppCompatR.string.abc_searchview_description_search)
+    compose.onNodeWithContentDescription(label).performClick()
+    state = state.copy(search = TextFieldState())
+    val field = compose.onNode(hasSetTextAction()).assertIsFocused()
+    compose.runOnIdle { assertThat(visible).isTrue() }
+    field.performImeAction()
+    compose.runOnIdle { assertThat(visible).isFalse() }
+  }
+
+  @Test fun `a long query is isolated and ellipsized in the empty results title`() {
+    val query = "مراجعة ".repeat(80)
+    val state = NotesState(
+      notes = emptyList(),
+      arabicText = emptyMap(),
+      search = TextFieldState(query),
+      query = query,
+      noMatches = true,
+      eventSink = events::add
+    )
+    compose.setContent {
+      QuranTheme {
+        NotesScreen(state, PreviewQuranNaming) { Typeface.SERIF }
+      }
+    }
+    val title = layoutFor("No notes match")
+    assertThat(title.layoutInput.text.text).isEqualTo("No notes match “\u2068$query\u2069”")
+    assertThat(title.lineCount).isEqualTo(3)
+    assertThat(title.isLineEllipsized(2)).isTrue()
+  }
+
+  @Test fun `a right-to-left query starts at the far edge of the field`() {
+    val state = NotesState(listOf(note), emptyMap(), search = TextFieldState("الأعراف"), eventSink = events::add)
+    compose.setContent {
+      QuranTheme {
+        NotesScreen(state, PreviewQuranNaming) { Typeface.SERIF }
+      }
+    }
+    val field = compose.onNode(hasSetTextAction())
+    val results = mutableListOf<TextLayoutResult>()
+    field.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+    val width = field.fetchSemanticsNode().size.width
+    assertThat(results.single().getLineRight(0)).isWithin(4f).of(width.toFloat())
+  }
 
   @Test fun `the row merges its text for accessibility and the book is separately clickable`() {
     show(listOf(note))

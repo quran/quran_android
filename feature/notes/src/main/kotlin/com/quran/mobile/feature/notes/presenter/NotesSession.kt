@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.notes.presenter
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,6 +18,7 @@ internal class NotesSession(
   private val appScope: CoroutineScope
 ) {
   var selectedIds by mutableStateOf(emptySet<String>())
+  var search by mutableStateOf<TextFieldState?>(null)
   var deleteFailed by mutableStateOf(false)
   private var pendingIds by mutableStateOf(emptySet<String>())
   private var deletingIds by mutableStateOf(emptySet<String>())

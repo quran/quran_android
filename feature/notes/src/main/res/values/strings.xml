@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Notes</string>
+  <string name="notes_search_placeholder">Search your notes</string>
+  <string name="notes_search_empty_title">No notes match “%1$s”</string>
+  <string name="notes_search_empty_hint">Try a different word from a note you saved, or a surah name.</string>
   <string name="notes_selected">%1$d selected</string>
   <string name="notes_share">Share</string>
   <string name="notes_share_all">Share all notes</string>
