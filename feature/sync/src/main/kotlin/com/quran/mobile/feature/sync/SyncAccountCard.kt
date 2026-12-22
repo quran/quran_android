@@ -43,7 +43,6 @@ import coil3.compose.AsyncImage
 import com.quran.labs.androidquran.common.ui.core.LocalQuranColors
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
-import com.quran.labs.androidquran.common.ui.core.modifier.autoMirror
 import com.quran.mobile.feature.sync.state.AccountProfile
 import com.quran.mobile.feature.sync.state.SyncActivityState
 import com.quran.mobile.feature.sync.state.SyncActivityState.Status
@@ -122,8 +121,7 @@ private fun ProfileRow(profile: AccountProfile, onClick: () -> Unit) {
     Icon(
       imageVector = QuranIcons.ChevronRight,
       contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.autoMirror()
+      tint = MaterialTheme.colorScheme.onSurfaceVariant
     )
   }
 }
@@ -282,9 +280,7 @@ private fun ReviewHeldItemsRow(onClick: () -> Unit) {
         imageVector = QuranIcons.ChevronRight,
         contentDescription = null,
         tint = caution,
-        modifier = Modifier
-          .autoMirror()
-          .size(20.dp)
+        modifier = Modifier.size(20.dp)
       )
     }
   }
