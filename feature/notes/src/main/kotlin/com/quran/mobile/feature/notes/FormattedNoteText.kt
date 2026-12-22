@@ -24,8 +24,10 @@ import com.mohamedrejeb.richeditor.paragraph.type.OrderedListStyleType
 import com.mohamedrejeb.richeditor.ui.material3.RichText
 import com.quran.common.search.NoteTextIndex
 import com.quran.common.search.NoteTextQuery
+import java.text.BreakIterator
 
 private const val PREVIEW_LENGTH = 512
+private const val CHARS_PER_LINE = 30
 
 @Composable
 internal fun FormattedNoteText(
@@ -34,15 +36,21 @@ internal fun FormattedNoteText(
   maxLines: Int = Int.MAX_VALUE,
   query: NoteTextQuery? = null
 ) {
-  val state = remember(body, maxLines) {
-    if (maxLines == Int.MAX_VALUE) readNote(body) else preview(body, maxLines)
+  val note = remember(body) { readNote(body) }
+  val fullIndex by remember(note) { lazy { NoteTextIndex(note.annotatedString.text) } }
+  val start = remember(note, query, maxLines) {
+    val match = query?.let { fullIndex.firstMatchStart(it) }
+    if (match == null) 0 else note.previewStart(match, maxLines)
+  }
+  val state = remember(note, start, maxLines) {
+    if (maxLines == Int.MAX_VALUE) note else note.preview(start, maxLines)
   }
   val colors = MaterialTheme.colorScheme
   state.highlights = if (query == null) {
     emptyList()
   } else {
     val text = state.annotatedString.text
-    val index = remember(text) { NoteTextIndex(text) }
+    val index = remember(text) { if (state === note) fullIndex else NoteTextIndex(text) }
     remember(index, query, colors) {
       val style = SpanStyle(color = colors.onTertiaryContainer, background = colors.tertiaryContainer)
       index.matchRanges(query).map { RichTextHighlight(TextRange(it.first, it.last + 1), style) }
@@ -58,13 +66,16 @@ internal fun FormattedNoteText(
   )
 }
 
-private fun readNote(body: String) = RichTextState().apply {
+private fun noteState() = RichTextState().apply {
   config.features = setOf(
     RichTextFeature.Bold, RichTextFeature.Italic, RichTextFeature.UnorderedList, RichTextFeature.OrderedList
   )
   // Latin markers on nested items would turn Arabic paragraphs left to right.
   config.orderedListStyleType = OrderedListStyleType.Decimal
   config.autoLinkEnabled = false
+}
+
+private fun readNote(body: String) = noteState().apply {
   val imported = try {
     setMarkdown(body)
     annotatedString.isNotBlank() || body.isBlank()
@@ -77,27 +88,45 @@ private fun readNote(body: String) = RichTextState().apply {
   if (!imported) setText(body)
 }
 
-private fun preview(body: String, maxLines: Int): RichTextState {
-  val state = readNote(body)
-  val blocks = state.toRichTextDocument().blocks
-  val limit = maxLines + 1
-  if (blocks.size <= limit && blocks.none { it.text.length > PREVIEW_LENGTH }) return state
-  return state.setRichTextDocument(RichTextDocument(blocks.take(limit).map { it.clipped() }))
+private fun RichTextState.previewStart(match: Int, maxLines: Int): Int {
+  val before = annotatedString.paragraphStyles.takeWhile { it.end <= match }
+  val start = before.lastOrNull()?.end ?: 0
+  val lines = before.sumOf {
+    val length = it.end - it.start - 1 // The editor includes a separator space.
+    ((length + CHARS_PER_LINE - 1) / CHARS_PER_LINE).coerceAtLeast(1)
+  }
+  if (lines + (match - start) / CHARS_PER_LINE < maxLines) return 0
+  if (match - start <= CHARS_PER_LINE) return start
+  val cut = match - CHARS_PER_LINE
+  val space = (cut until match).firstOrNull { annotatedString[it].isWhitespace() }
+  return space?.plus(1) ?: annotatedString.text.safeCut(cut)
 }
 
-private fun RichTextBlock.clipped(): RichTextBlock {
-  if (text.length <= PREVIEW_LENGTH) return this
-  val end = if (text[PREVIEW_LENGTH - 1].isHighSurrogate()) PREVIEW_LENGTH - 1 else PREVIEW_LENGTH
+private fun RichTextState.preview(start: Int, maxLines: Int): RichTextState {
+  val document = if (start == 0) toRichTextDocument() else toRichTextDocument(TextRange(start, annotatedString.length))
+  val blocks = document.blocks
+  val limit = maxLines + 1
+  if (start == 0 && blocks.size <= limit && blocks.none { it.text.length > PREVIEW_LENGTH }) return this
+  val clipped = blocks.take(limit).mapIndexed { i, block -> block.clipped(if (i == 0 && start > 0) "…" else "") }
+  return noteState().setRichTextDocument(RichTextDocument(clipped))
+}
+
+private fun String.safeCut(offset: Int) =
+  BreakIterator.getCharacterInstance().apply { setText(this@safeCut) }.preceding(offset + 1)
+
+private fun RichTextBlock.clipped(prefix: String): RichTextBlock {
+  if (prefix.isEmpty() && text.length <= PREVIEW_LENGTH) return this
+  val end = if (text.length <= PREVIEW_LENGTH) text.length else text.safeCut(PREVIEW_LENGTH)
   val marks = spans.mapNotNull { mark ->
     if (mark.range.first >= end) return@mapNotNull null
-    val range = mark.range.first..minOf(mark.range.last, end - 1)
+    val range = (mark.range.first + prefix.length)..(minOf(mark.range.last, end - 1) + prefix.length)
     when (mark) {
       is Bold -> Bold(range)
       is Italic -> Italic(range)
       else -> null
     }
   }
-  return copy(text = text.take(end) + "…", spans = marks)
+  return copy(text = prefix + text.take(end) + if (end < text.length) "…" else "", spans = marks)
 }
 
 internal fun plainNoteText(body: String): String {
