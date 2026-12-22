@@ -388,7 +388,7 @@ internal class EditorData : NotesDao, ArabicShareTextSource {
   }
 
   override suspend fun hasArabicSearchDatabase() = installed
-  override suspend fun readAyahTexts(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
-  override suspend fun readVerses(start: SuraAyah, end: SuraAyah) =
+  override suspend fun getSharedVerses(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
+  override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah) =
     verses.filter { SuraAyah(it.sura, it.ayah) in start..end }
 }

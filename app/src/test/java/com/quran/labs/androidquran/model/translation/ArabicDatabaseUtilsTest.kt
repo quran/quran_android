@@ -59,8 +59,8 @@ class ArabicDatabaseUtilsTest {
       requested += SuraAyah(1, 8)
       requested += SuraAyah(115, 1)
       val first = SuraAyah(2, 1)
-      assertThat(source.readAyahTexts(requested)).containsExactly(
-        first, source.readVerses(first, first).single().text,
+      assertThat(source.getSharedVerses(requested)).containsExactly(
+        first, source.getSharedVerses(first, first).single().text,
         last, "one two three four five"
       )
     } finally {

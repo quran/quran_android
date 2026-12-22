@@ -60,7 +60,7 @@ class AyahSharer @Inject internal constructor(
       return AyahShareText.Ready(formatTranslatedAyah(translation, reference))
     }
 
-    val verses = source.readVerses(start, end)
+    val verses = source.getSharedVerses(start, end)
     if (verses.isEmpty()) return AyahShareText.Empty
     return AyahShareText.Ready(naming.formatArabicVerses(context, verses))
   }
