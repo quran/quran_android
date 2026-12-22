@@ -215,7 +215,7 @@ def merged(current, exported, english_names, language):
                 repo_items = value(element)
                 meaning = tuple(
                     item if item[1] or index >= len(repo_items) else repo_items[index] for index, item in enumerate(meaning)
-                )
+                ) + repo_items[len(meaning):]
             if comparable(value(element)) != comparable(meaning):
                 indent = text[text.rfind("\n", 0, start) + 1 : start]
                 indent = indent if indent.strip() == "" else "  "
