@@ -24,6 +24,7 @@
   <string name="notes_range_separator">"، "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">بند کریں</string>
+  <string name="notes_edit">ترمیم کریں</string>
   <string name="notes_save">محفوظ کریں</string>
   <string name="notes_edited">آخری ترمیم: %1$s</string>
   <string name="notes_placeholder">اپنا نوٹ لکھیں</string>

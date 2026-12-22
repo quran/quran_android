@@ -20,10 +20,11 @@ import com.quran.mobile.feature.notes.state.NoteEditorState
 import com.quran.mobile.feature.notes.state.NoteEditorTarget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.take
 
 /**
  * Call in the activity composition before launchMolecule, passing AppCoroutineScope for writes.
- * Rotation retains the session. Process recreation restores only the draft.
+ * Only edits are saved. A reader reloads the current note after process recreation.
  */
 @Composable
 internal fun rememberNoteEditorPresenter(
@@ -45,22 +46,21 @@ internal class NoteEditorPresenter(
   private val uthmaniSource: UthmaniAyahTextSource
 ) {
   private var draft by draft
+  private var readingNote by mutableStateOf<NoteEditorDraft?>(null)
+  private val currentNote: NoteEditorDraft?
+    get() = draft ?: readingNote.takeUnless { session.error == NoteEditorError.NoteMissing }
+  private val canLoad: Boolean
+    get() = draft == null && !session.isWriting && session.result == null && session.error == null
 
   @Composable
   fun present(): NoteEditorState {
-    LaunchedEffect(Unit) {
-      if (draft != null || session.error != null || session.result != null) return@LaunchedEffect
-      try {
-        draft = session.load()
-        if (draft == null) session.error = NoteEditorError.NoteMissing
-      } catch (exception: CancellationException) {
-        throw exception
-      } catch (_: Exception) {
-        session.error = NoteEditorError.LoadFailed
-      }
+    val target = session.target
+    val isReading = target is NoteEditorTarget.Existing && target.startReading && draft == null
+    if (canLoad) {
+      LaunchedEffect(Unit) { load(isReading) }
     }
 
-    val current = draft
+    val current = currentNote
     val ranges = current?.ranges.orEmpty()
     var arabicText by remember(ranges) { mutableStateOf<String?>(null) }
     LaunchedEffect(ranges) {
@@ -79,15 +79,39 @@ internal class NoteEditorPresenter(
       ranges = ranges,
       updatedAt = current?.updatedAt,
       arabicText = arabicText,
-      isNew = session.target is NoteEditorTarget.New,
+      isNew = target is NoteEditorTarget.New,
+      isReading = isReading,
       isWriting = session.isWriting,
       result = session.result,
-      canSave = !session.isWriting && session.result == null && session.dialog == null && current?.canSave == true,
-      minimumLengthHint = current?.minimumLengthHint,
+      canSave = !session.isWriting && session.result == null && session.dialog == null && draft?.canSave == true,
+      minimumLengthHint = draft?.minimumLengthHint,
       dialog = session.dialog,
       error = session.error,
       eventSink = ::handleEvent
     )
+  }
+
+  private suspend fun load(isReading: Boolean) {
+    try {
+      val drafts = session.drafts()
+      val source = if (isReading) drafts else drafts.take(1)
+      source.collect { note ->
+        // Edit or Delete can arrive before recomposition cancels this collection.
+        if (!canLoad) return@collect
+        if (isReading) readingNote = note else draft = note
+        if (note == null) {
+          session.dialog = null
+          session.error = NoteEditorError.NoteMissing
+        }
+      }
+    } catch (exception: CancellationException) {
+      throw exception
+    } catch (_: Exception) {
+      if (!canLoad) return
+      readingNote = null
+      session.dialog = null
+      session.error = NoteEditorError.LoadFailed
+    }
   }
 
   private fun handleEvent(event: NoteEditorEvent) {
@@ -105,16 +129,17 @@ internal class NoteEditorPresenter(
       return
     }
 
-    val current = draft
+    val current = currentNote
     when (event) {
       NoteEditorEvent.Close -> {
-        if (current?.hasChanges == true) {
+        if (draft?.hasChanges == true) {
           session.dialog = NoteEditorDialog.DiscardChanges
         } else {
           session.result = NoteEditorResult.Closed
         }
       }
-      NoteEditorEvent.Save -> if (current?.canSave == true) session.save(current.body)
+      NoteEditorEvent.Edit -> draft = current
+      NoteEditorEvent.Save -> draft?.takeIf { it.canSave }?.let { session.save(it.body) }
       NoteEditorEvent.Delete -> if (current != null && session.target is NoteEditorTarget.Existing) {
         if (current.minimumLengthHint == null) session.dialog = NoteEditorDialog.DeleteNote
       }

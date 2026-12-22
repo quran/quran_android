@@ -5,23 +5,29 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Insets
 import android.view.WindowInsets
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.WindowCompat
 import androidx.test.core.app.ActivityScenario
@@ -37,6 +43,7 @@ import kotlinx.coroutines.CompletableDeferred
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -108,9 +115,60 @@ class NoteEditorActivityTest {
     assertThat(handled and rotation).isEqualTo(rotation)
   }
 
-  @Test fun `an existing note opens without taking focus`() {
+  @Test fun `direct Edit opens an existing note without taking focus`() {
     ActivityScenario.launch<NoteEditorActivity>(NoteEditorActivity.editNoteIntent(app, app.data.note.id)).use {
       compose.onNode(hasSetTextAction()).assertIsNotFocused()
+    }
+  }
+
+  @Test fun `rotation keeps reading and then the unsaved edit in the same activity`() {
+    val intent = NoteEditorActivity.readNoteIntent(app, app.data.note.id)
+    Robolectric.buildActivity(NoteEditorActivity::class.java, intent).setup().use { controller ->
+      val activity = controller.get()
+      val portrait = Configuration(activity.resources.configuration)
+      val landscape = Configuration(portrait).apply { orientation = Configuration.ORIENTATION_LANDSCAPE }
+      val field = compose.onNode(hasSetTextAction())
+      compose.onNodeWithText("Edit").assertIsDisplayed()
+      controller.configurationChange(landscape).windowFocusChanged(true)
+      field.assertDoesNotExist()
+      compose.onNodeWithText("Edit").performClick()
+      field.assertIsFocused().performTextInput(" changed")
+      controller.configurationChange(portrait)
+      assertThat(controller.get()).isSameInstanceAs(activity)
+      field.assertTextEquals("First note changed")
+      compose.onNodeWithText("Save").assertIsEnabled()
+    }
+  }
+
+  @Test fun `recreation keeps reading until Edit then keeps the unfocused draft`() {
+    val intent = NoteEditorActivity.readNoteIntent(app, app.data.note.id)
+    ActivityScenario.launch<NoteEditorActivity>(intent).use { scenario ->
+      val field = compose.onNode(hasSetTextAction())
+      val edit = compose.onNodeWithText("Edit")
+      edit.assertIsDisplayed()
+      field.assertDoesNotExist()
+      scenario.recreate()
+      field.assertDoesNotExist()
+      edit.performClick()
+      field.assertIsFocused().performTextInput(" changed")
+      scenario.recreate()
+      field.assertIsNotFocused().assertTextEquals("First note changed")
+      compose.onNodeWithText("Save").assertIsEnabled()
+      scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+      compose.onNodeWithText("Discard changes?").assertIsDisplayed()
+    }
+  }
+
+  @Test fun `recreation keeps the place in a long note`() {
+    app.data.note = app.data.note.copy(body = List(200) { "Line $it" }.joinToString("\n"))
+    ActivityScenario.launch<NoteEditorActivity>(NoteEditorActivity.readNoteIntent(app, app.data.note.id)).use { scenario ->
+      val body = compose.onNodeWithText("Line 0", substring = true)
+      val top = body.getUnclippedBoundsInRoot().top
+      compose.onNode(hasScrollAction()).performTouchInput { swipeUp() }
+      val scrolled = body.getUnclippedBoundsInRoot().top
+      assertThat(scrolled).isLessThan(top)
+      scenario.recreate()
+      assertThat(body.getUnclippedBoundsInRoot().top).isEqualTo(scrolled)
     }
   }
 

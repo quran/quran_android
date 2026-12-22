@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Stäng</string>
+  <string name="notes_edit">Redigera</string>
   <string name="notes_save">Spara</string>
   <string name="notes_edited">Redigerad: %1$s</string>
   <string name="notes_placeholder">Skriv din anteckning</string>

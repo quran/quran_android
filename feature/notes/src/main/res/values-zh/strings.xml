@@ -23,6 +23,7 @@
   <string name="notes_range_separator">"、"</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">关闭</string>
+  <string name="notes_edit">编辑</string>
   <string name="notes_save">保存</string>
   <string name="notes_edited">上次编辑：%1$s</string>
   <string name="notes_placeholder">写下你的笔记</string>

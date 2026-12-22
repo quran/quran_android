@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Mbyll</string>
+  <string name="notes_edit">Redakto</string>
   <string name="notes_save">Ruaj</string>
   <string name="notes_edited">Redaktuar: %1$s</string>
   <string name="notes_placeholder">Shkruaj shënimin tënd</string>

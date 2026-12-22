@@ -15,7 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -28,25 +30,33 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -69,7 +79,6 @@ import com.quran.mobile.feature.notes.state.NoteEditorTarget
 import com.quran.page.common.data.UthmaniTypefaceProvider
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,6 +87,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import androidx.appcompat.R as AppCompatR
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "en")
@@ -87,10 +97,132 @@ class NoteEditorScreenTest {
   private val data = EditorData()
   private val preview = "${data.ayah} ٣٣ وَإِذْ قُلْنَا لِلْمَلَائِكَةِ ٣٤ وَقُلْنَا يَا آدَمُ ٣٥"
   private val existing = NoteEditorTarget.Existing(data.note.id)
+  private val reading = existing.copy(startReading = true)
   private val field get() = compose.onNode(hasSetTextAction())
   private val save get() = compose.onNodeWithText("Save")
   private val delete get() = compose.onNodeWithContentDescription("Delete note")
   private var result: NoteEditorResult? = null
+  private val keyboard = object : SoftwareKeyboardController {
+    var requests = 0
+    override fun show() { requests++ }
+    override fun hide() = Unit
+  }
+
+  @Test fun `reading renders Markdown and Edit opens the original text at the end for an exact save`() {
+    val body = "**Review** this\n- First\n- _Second_"
+    data.note = data.note.copy(body = body)
+    show(reading)
+    compose.onNodeWithText("Surah Al-Baqarah, Ayahs 33–35").assertIsDisplayed()
+    compose.onNodeWithText("Edited 2 hours ago").assertIsDisplayed()
+    compose.onNodeWithText(preview).assertIsDisplayed()
+    val up = compose.onNodeWithContentDescription(
+      compose.activity.getString(AppCompatR.string.abc_action_bar_up_description)
+    )
+    up.assertIsDisplayed()
+    field.assertDoesNotExist()
+    save.assertDoesNotExist()
+    val rendered = compose.onNodeWithText("Review this", substring = true)
+      .assertIsDisplayed().textLayout().layoutInput.text
+    assertThat(rendered.text).doesNotContain("*")
+    assertThat(rendered.spanStyles.any { it.start == 0 && it.item.fontWeight == FontWeight.Bold }).isTrue()
+
+    compose.onNodeWithText("Edit").performClick()
+    up.assertDoesNotExist()
+    compose.onNodeWithContentDescription("Close").assertIsDisplayed()
+    save.assertIsNotEnabled()
+    field.assertIsFocused().assertTextEquals(body).performTextInput(" **now**  ")
+    save.assertIsEnabled().performClick()
+    compose.runOnIdle {
+      assertThat(data.updated).isEqualTo(data.note.id to "$body **now**  ")
+      assertThat(result).isEqualTo(NoteEditorResult.Closed)
+    }
+  }
+
+  @Test fun `reading follows the latest text ranges and date until Edit`() {
+    show(reading)
+    compose.onNodeWithText("First note").assertIsDisplayed()
+    val updated = data.note.copy(
+      body = "**New** version",
+      ranges = listOf(NoteRange(data.range.start, data.range.start)),
+      updatedAt = Clock.System.now() - 5.hours
+    )
+    compose.runOnIdle { data.note = updated }
+    compose.onNodeWithText("New version").assertIsDisplayed()
+    compose.onNodeWithText("Surah Al-Baqarah, Ayah 33").assertIsDisplayed()
+    compose.onNodeWithText(data.ayah).assertIsDisplayed()
+    compose.onNodeWithText("Edited 5 hours ago").assertIsDisplayed()
+    compose.onNodeWithText("Edit").performClick()
+    field.assertTextEquals(updated.body).performTextInput(" local")
+    compose.runOnIdle { data.note = data.note.copy(body = "Later change") }
+    field.assertTextEquals("${updated.body} local")
+    save.assertIsEnabled()
+  }
+
+  @Test fun `the reader keeps list numbers and only Edit copies the note with its line breaks`() {
+    val source = "# Title\nLine one\nLine two\n1. First\n2. Last"
+    data.note = data.note.copy(body = source)
+    show(reading)
+    val body = compose.onNodeWithText("Title", substring = true)
+    val layout = body.textLayout()
+    val lines = (0 until layout.lineCount).map {
+      layout.layoutInput.text.text.substring(layout.getLineStart(it), layout.getLineEnd(it)).trimEnd()
+    }
+    assertThat(lines).containsExactly("Title", "Line one", "Line two", "1. First", "2. Last").inOrder()
+    val clipboard = checkNotNull(compose.activity.getSystemService(ClipboardManager::class.java))
+    compose.runOnIdle { clipboard.setPrimaryClip(ClipData.newPlainText("", "Unchanged")) }
+    body.performMouseInput { doubleClick(layout.getBoundingBox(1).center) }
+    body.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
+    compose.runOnIdle { assertThat(clipboard.primaryClip?.getItemAt(0)?.text.toString()).isEqualTo("Unchanged") }
+
+    compose.onNodeWithText("Edit").performClick()
+    field.performTextInputSelection(TextRange(0, source.length))
+    field.performSemanticsAction(SemanticsActions.CopyText)
+    compose.runOnIdle {
+      assertThat(clipboard.primaryClip?.getItemAt(0)?.text.toString()).isEqualTo(source)
+    }
+  }
+
+  @Test fun `the header scrolls away and the last line of a long note comes into view`() {
+    data.note = data.note.copy(body = "Another line\n".repeat(80) + "**Last line**")
+    show(reading)
+    val body = compose.onNodeWithText("Last line", substring = true)
+    val bottom = delete.assertIsDisplayed().getUnclippedBoundsInRoot().top
+    assertThat(body.getUnclippedBoundsInRoot().bottom).isGreaterThan(bottom)
+    val layout = body.textLayout()
+    assertThat(layout.hasVisualOverflow).isFalse()
+    val bodyHeight = layout.size.height.toFloat()
+    compose.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
+      check(scroll(0f, bodyHeight))
+    }
+    compose.onNodeWithText("Edit").assertIsNotDisplayed()
+    assertThat(body.assertIsDisplayed().getUnclippedBoundsInRoot().bottom).isAtMost(bottom)
+  }
+
+  @Test fun `Back while reading closes immediately`() {
+    show(reading)
+    compose.onNodeWithText("Edit").assertIsDisplayed()
+    compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+    compose.runOnIdle { assertThat(result).isEqualTo(NoteEditorResult.Closed) }
+  }
+
+  @Test fun `Delete while reading asks first then deletes the note and closes`() {
+    show(reading)
+    val edit = compose.onNodeWithText("Edit")
+    edit.assertIsDisplayed()
+    field.assertDoesNotExist()
+    delete.performClick()
+    compose.onNodeWithText("Delete note?").assertIsDisplayed()
+    compose.onNodeWithText("Cancel").performClick()
+    edit.assertIsDisplayed().assertIsEnabled()
+    field.assertDoesNotExist()
+    compose.runOnIdle { assertThat(data.deleted).isNull() }
+    delete.performClick()
+    compose.onNodeWithText("Delete").performClick()
+    compose.runOnIdle {
+      assertThat(data.deleted).isEqualTo(data.note.id)
+      assertThat(result).isEqualTo(NoteEditorResult.Closed)
+    }
+  }
 
   @Test fun `new note focuses the empty field without an Arabic database and enables Save at six characters`() {
     data.installed = false
@@ -148,14 +280,25 @@ class NoteEditorScreenTest {
     field.assertTextEquals("Original")
   }
 
-  @Test fun `restoring a draft keeps the typed Markdown selection and original change baseline`() {
-    val restoration = show(existing)
+  @Test fun `restoration keeps reading or the edited draft and only Edit opens the keyboard`() {
+    val restoration = StateRestorationTester(compose)
+    restoration.setContent {
+      CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) { Editor(reading) }
+    }
+    compose.onNodeWithText(data.note.body).assertIsDisplayed()
+    restoration.emulateSavedInstanceStateRestore()
+    field.assertDoesNotExist()
+    compose.runOnIdle { assertThat(keyboard.requests).isEqualTo(0) }
+    compose.onNodeWithText("Edit").performClick()
+    field.assertIsFocused()
+    compose.runOnIdle { assertThat(keyboard.requests).isEqualTo(1) }
     save.assertIsNotEnabled()
     field.performTextReplacement("_Fresh_ **draft**")
     field.performTextInputSelection(TextRange(1, 6))
     save.assertIsEnabled()
     restoration.emulateSavedInstanceStateRestore()
-    field.assertTextEquals("_Fresh_ **draft**")
+    field.assertIsNotFocused().assertTextEquals("_Fresh_ **draft**")
+    compose.runOnIdle { assertThat(keyboard.requests).isEqualTo(1) }
     assertThat(field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]).isEqualTo(TextRange(1, 6))
     save.assertIsEnabled()
     field.performTextReplacement(data.note.body)
@@ -266,11 +409,6 @@ class NoteEditorScreenTest {
     val window = object : WindowInfo {
       override var isWindowFocused by mutableStateOf(false)
     }
-    var requests = 0
-    val keyboard = object : SoftwareKeyboardController {
-      override fun show() { requests++ }
-      override fun hide() = Unit
-    }
     compose.setContent {
       CompositionLocalProvider(LocalWindowInfo provides window, LocalSoftwareKeyboardController provides keyboard) {
         Editor(NoteEditorTarget.New(data.range))
@@ -278,13 +416,13 @@ class NoteEditorScreenTest {
     }
     field.assertIsNotFocused()
     compose.runOnIdle {
-      assertThat(requests).isEqualTo(0)
+      assertThat(keyboard.requests).isEqualTo(0)
       window.isWindowFocused = true
     }
     field.assertIsFocused()
     compose.runOnIdle { window.isWindowFocused = false }
     compose.runOnIdle { window.isWindowFocused = true }
-    compose.runOnIdle { assertThat(requests).isEqualTo(1) }
+    compose.runOnIdle { assertThat(keyboard.requests).isEqualTo(1) }
   }
 
   @Test fun `the input connection requests sentence capitalization`() {
@@ -348,10 +486,8 @@ class NoteEditorScreenTest {
     }
   }
 
-  private fun show(target: NoteEditorTarget = NoteEditorTarget.New(data.range)): StateRestorationTester {
-    val restoration = StateRestorationTester(compose)
-    restoration.setContent { Editor(target) }
-    return restoration
+  private fun show(target: NoteEditorTarget = NoteEditorTarget.New(data.range)) {
+    compose.setContent { Editor(target) }
   }
 
   @Composable
@@ -365,7 +501,7 @@ class NoteEditorScreenTest {
 
 internal class EditorData : NotesDao, ArabicShareTextSource, UthmaniAyahTextSource {
   val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
-  val note = Note("example", "First note", listOf(range), Clock.System.now() - 2.hours)
+  var note by mutableStateOf(Note("example", "First note", listOf(range), Clock.System.now() - 2.hours))
   val ayah = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
   private val verses = listOf(
     QuranText(2, 33, ayah),
@@ -375,10 +511,11 @@ internal class EditorData : NotesDao, ArabicShareTextSource, UthmaniAyahTextSour
   var installed = true
   var failure: Exception? = null
   val added = mutableListOf<Pair<String, NoteRange>>()
+  var updated: Pair<String, String>? = null
   var deleted: String? = null
   var gate: CompletableDeferred<Unit>? = null
 
-  override fun notesFlow() = flowOf(listOf(note))
+  override fun notesFlow() = snapshotFlow { listOf(note) }
 
   override suspend fun addNote(body: String, start: SuraAyah, end: SuraAyah) {
     added += body to NoteRange(start, end)
@@ -387,6 +524,7 @@ internal class EditorData : NotesDao, ArabicShareTextSource, UthmaniAyahTextSour
 
   override suspend fun updateNote(id: String, body: String) {
     failure?.let { throw it }
+    updated = id to body
   }
 
   override suspend fun deleteNote(id: String): Boolean {

@@ -25,6 +25,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Aizvērt</string>
+  <string name="notes_edit">Rediģēt</string>
   <string name="notes_save">Saglabāt</string>
   <string name="notes_edited">Rediģēts: %1$s</string>
   <string name="notes_placeholder">Rakstiet piezīmi</string>

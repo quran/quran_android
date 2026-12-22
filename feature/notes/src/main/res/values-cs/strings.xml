@@ -26,6 +26,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Zavřít</string>
+  <string name="notes_edit">Upravit</string>
   <string name="notes_save">Uložit</string>
   <string name="notes_edited">Upraveno: %1$s</string>
   <string name="notes_placeholder">Napište poznámku</string>

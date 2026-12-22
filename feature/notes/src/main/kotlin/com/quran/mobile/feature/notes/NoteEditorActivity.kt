@@ -69,7 +69,9 @@ class NoteEditorActivity : AppCompatActivity() {
   }
 
   private fun target(): NoteEditorTarget? {
-    intent.getStringExtra(EXTRA_ID)?.let { return NoteEditorTarget.Existing(it) }
+    intent.getStringExtra(EXTRA_ID)?.let {
+      return NoteEditorTarget.Existing(it, startReading = intent.getBooleanExtra(EXTRA_READ, false))
+    }
     val start = IntentCompat.getSerializableExtra(intent, EXTRA_START, SuraAyah::class.java) ?: return null
     val end = IntentCompat.getSerializableExtra(intent, EXTRA_END, SuraAyah::class.java) ?: return null
     return NoteEditorTarget.New(NoteRange(start, end))
@@ -79,6 +81,7 @@ class NoteEditorActivity : AppCompatActivity() {
     private const val EXTRA_START = "start"
     private const val EXTRA_END = "end"
     private const val EXTRA_ID = "noteId"
+    private const val EXTRA_READ = "read"
 
     /** Returns RESULT_OK only when a new note was saved for the inclusive range. */
     fun newNoteIntent(context: Context, start: SuraAyah, end: SuraAyah): Intent =
@@ -86,6 +89,9 @@ class NoteEditorActivity : AppCompatActivity() {
 
     fun editNoteIntent(context: Context, id: String): Intent =
       Intent(context, NoteEditorActivity::class.java).putExtra(EXTRA_ID, id)
+
+    internal fun readNoteIntent(context: Context, id: String): Intent =
+      editNoteIntent(context, id).putExtra(EXTRA_READ, true)
   }
 }
 

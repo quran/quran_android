@@ -67,7 +67,7 @@ class NotesActivity : AppCompatActivity() {
             session,
             uthmaniSource,
             matchingSuras = { findSuraNameMatches(this, it).keys },
-            onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
+            onOpenNote = { startActivity(NoteEditorActivity.readNoteIntent(this, it)) },
             onOpenAyah = { navigator.openAyah(this, it) },
             onShare = { notes ->
               val send = notesShareIntent(this, notes, arabicSource, quranNaming) { file ->

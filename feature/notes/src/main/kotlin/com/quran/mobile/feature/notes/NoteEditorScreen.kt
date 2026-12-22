@@ -63,6 +63,7 @@ import com.quran.mobile.feature.notes.state.NoteEditorState
 import com.quran.page.common.data.QuranNaming
 import com.quran.page.common.data.UthmaniTypefaceProvider
 import kotlinx.coroutines.flow.first
+import androidx.appcompat.R as AppCompatR
 
 @Composable
 internal fun NoteEditorScreen(
@@ -71,6 +72,8 @@ internal fun NoteEditorScreen(
   typefaceProvider: UthmaniTypefaceProvider
 ) {
   val scroll = rememberScrollState()
+  // Only new notes and an explicit Edit from the reader should request focus.
+  val focusOnOpen = remember { state.isNew || state.isReading }
   var focused by remember { mutableStateOf(false) }
   LaunchedEffect(focused) {
     if (focused) snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) }
@@ -83,23 +86,34 @@ internal fun NoteEditorScreen(
         .displayCutoutPadding()
         .imePadding()
     ) {
-      Layout(
-        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
-        content = {
+      val page = Modifier.weight(1f).fillMaxWidth()
+      if (state.isReading) {
+        // Scrolling before the note loads would lose a restored position.
+        Column(if (state.text == null) page else page.verticalScroll(scroll)) {
           NoteHeader(state, quranNaming, typefaceProvider)
-          Box(Modifier.onFocusChanged { focused = it.hasFocus }) {
-            state.text?.let { NoteField(it, state.isNew, state.isEditable) }
+          state.text?.let { text ->
+            FormattedNoteText(text.text.toString(), Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
           }
         }
-      ) { (header, field), constraints ->
-        val heading = header.measure(constraints.copy(minHeight = 0))
-        // Let the header scroll away in short windows. The field scrolls its own cursor into view.
-        val viewport = constraints.minHeight
-        val height = (viewport - heading.height).coerceAtLeast(minOf(viewport, 96.dp.roundToPx()))
-        val editor = field.measure(constraints.copy(minHeight = height, maxHeight = height))
-        layout(constraints.maxWidth, heading.height + height) {
-          heading.placeRelative(0, 0)
-          editor.placeRelative(0, heading.height)
+      } else {
+        Layout(
+          modifier = page.verticalScroll(scroll),
+          content = {
+            NoteHeader(state, quranNaming, typefaceProvider)
+            Box(Modifier.onFocusChanged { focused = it.hasFocus }) {
+              state.text?.let { NoteField(it, focusOnOpen, state.isEditable) }
+            }
+          }
+        ) { (header, field), constraints ->
+          val heading = header.measure(constraints.copy(minHeight = 0))
+          // Let the header scroll away in short windows. The field scrolls its own cursor into view.
+          val viewport = constraints.minHeight
+          val height = (viewport - heading.height).coerceAtLeast(minOf(viewport, 96.dp.roundToPx()))
+          val editor = field.measure(constraints.copy(minHeight = height, maxHeight = height))
+          layout(constraints.maxWidth, heading.height + height) {
+            heading.placeRelative(0, 0)
+            editor.placeRelative(0, heading.height)
+          }
         }
       }
       HorizontalDivider()
@@ -132,7 +146,11 @@ private fun NoteHeader(
       verticalAlignment = Alignment.CenterVertically
     ) {
       IconButton(onClick = { state.eventSink(NoteEditorEvent.Close) }, enabled = !state.isWriting) {
-        Icon(QuranIcons.Close, stringResource(R.string.notes_close))
+        if (state.isReading) {
+          Icon(QuranIcons.ArrowBack, stringResource(AppCompatR.string.abc_action_bar_up_description))
+        } else {
+          Icon(QuranIcons.Close, stringResource(R.string.notes_close))
+        }
       }
       Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
         Text(
@@ -147,8 +165,14 @@ private fun NoteHeader(
           )
         }
       }
-      TextButton(onClick = { state.eventSink(NoteEditorEvent.Save) }, enabled = state.canSave) {
-        Text(stringResource(R.string.notes_save))
+      if (state.isReading) {
+        TextButton(onClick = { state.eventSink(NoteEditorEvent.Edit) }, enabled = state.isEditable) {
+          Text(stringResource(R.string.notes_edit))
+        }
+      } else {
+        TextButton(onClick = { state.eventSink(NoteEditorEvent.Save) }, enabled = state.canSave) {
+          Text(stringResource(R.string.notes_save))
+        }
       }
     }
     state.arabicText?.let {
@@ -188,11 +212,11 @@ internal fun NoteVerse(
 }
 
 @Composable
-private fun NoteField(text: TextFieldState, isNew: Boolean, editable: Boolean) {
+private fun NoteField(text: TextFieldState, focusOnOpen: Boolean, editable: Boolean) {
   val focus = remember { FocusRequester() }
   val keyboard = LocalSoftwareKeyboardController.current
   val window = LocalWindowInfo.current
-  var openKeyboard by rememberSaveable { mutableStateOf(isNew) }
+  var openKeyboard by rememberSaveable { mutableStateOf(focusOnOpen) }
   LaunchedEffect(text) {
     if (editable && openKeyboard) {
       snapshotFlow { window.isWindowFocused }.first { it }

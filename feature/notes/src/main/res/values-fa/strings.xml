@@ -24,6 +24,7 @@
   <string name="notes_range_separator">"، "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">بستن</string>
+  <string name="notes_edit">ویرایش</string>
   <string name="notes_save">ذخیره</string>
   <string name="notes_edited">آخرین ویرایش: %1$s</string>
   <string name="notes_placeholder">یادداشت خود را بنویسید</string>
