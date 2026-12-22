@@ -103,6 +103,14 @@ class LokaliseTests(unittest.TestCase):
         exported = "<resources><string-array name=\"a\"><item>A2</item><item></item></string-array></resources>"
         self.assertEqual(lokalise_files.values(lokalise_files.merged(current, exported, ["a"], "de"))["a"], (("", "A2"), ("", "B")))
 
+    def test_merged_keeps_trailing_repo_array_items_when_lokalise_exports_fewer(self):
+        current = "<resources>\n  <string-array name=\"a\">\n    <item>A</item>\n    <item>B</item>\n    <item>C</item>\n  </string-array>\n</resources>\n"
+        exported = "<resources><string-array name=\"a\"><item>A2</item><item></item></string-array></resources>"
+        self.assertEqual(
+            lokalise_files.values(lokalise_files.merged(current, exported, ["a"], "de"))["a"],
+            (("", "A2"), ("", "B"), ("", "C")),
+        )
+
     def test_plurals_need_every_whole_number_form(self):
         self.assertTrue(lokalise_files.incomplete_plural((("one", "a"), ("few", "b")), "ar"))
         self.assertFalse(lokalise_files.incomplete_plural((("one", "a"), ("few", "b"), ("many", "c")), "pl"))
