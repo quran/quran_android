@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.data.model.note.Note
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
-import com.quran.labs.androidquran.common.ui.core.modifier.autoMirror
 import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesState
 import com.quran.page.common.data.QuranNaming
@@ -80,8 +79,7 @@ internal fun NotesScreen(
               imageVector = QuranIcons.ArrowBack,
               contentDescription = stringResource(
                 if (state.isSelecting) R.string.notes_close else AppCompatR.string.abc_action_bar_up_description
-              ),
-              modifier = Modifier.autoMirror()
+              )
             )
           }
         },
