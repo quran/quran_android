@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Notizen</string>
+  <string name="notes_search_placeholder">Deine Notizen durchsuchen</string>
+  <string name="notes_search_empty_title">Keine Treffer für „%1$s“ in deinen Notizen</string>
+  <string name="notes_search_empty_hint">Probiere ein anderes Wort aus einer deiner gespeicherten Notizen oder den Namen einer Sure.</string>
   <string name="notes_selected">%1$d ausgewählt</string>
   <string name="notes_share">Teilen</string>
   <string name="notes_share_all">Alle Notizen teilen</string>

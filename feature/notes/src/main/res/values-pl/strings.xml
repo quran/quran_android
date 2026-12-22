@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Notatki</string>
+  <string name="notes_search_placeholder">Przeszukaj swoje notatki</string>
+  <string name="notes_search_empty_title">Żadna notatka nie pasuje do zapytania „%1$s”</string>
+  <string name="notes_search_empty_hint">Spróbuj wpisać inne słowo z zapisanej notatki lub nazwę sury.</string>
   <string name="notes_selected">Wybrano: %1$d</string>
   <string name="notes_share">Udostępnij</string>
   <string name="notes_share_all">Udostępnij wszystkie notatki</string>

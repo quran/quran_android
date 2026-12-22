@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Napomene</string>
+  <string name="notes_search_placeholder">Pretražite svoje napomene</string>
+  <string name="notes_search_empty_title">Nijedna napomena ne odgovara upitu „%1$s“</string>
+  <string name="notes_search_empty_hint">Pokušajte s drugom rečju iz napomene koju ste sačuvali ili s nazivom sure.</string>
   <string name="notes_selected">Izabrano: %1$d</string>
   <string name="notes_share">Podeli</string>
   <string name="notes_share_all">Podeli sve napomene</string>

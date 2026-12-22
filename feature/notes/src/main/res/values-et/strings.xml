@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Märkmed</string>
+  <string name="notes_search_placeholder">Otsige oma märkmetest</string>
+  <string name="notes_search_empty_title">Otsingule „%1$s“ vastavaid märkmeid ei leitud</string>
+  <string name="notes_search_empty_hint">Proovige mõnda muud sõna oma salvestatud märkmest või suura nime.</string>
   <string name="notes_selected">Valitud: %1$d</string>
   <string name="notes_share">Jaga</string>
   <string name="notes_share_all">Jaga kõiki märkmeid</string>

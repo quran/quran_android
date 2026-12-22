@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Poznámky</string>
+  <string name="notes_search_placeholder">Prehľadajte svoje poznámky</string>
+  <string name="notes_search_empty_title">Výrazu „%1$s“ nezodpovedá žiadna poznámka</string>
+  <string name="notes_search_empty_hint">Skúste iné slovo z uloženej poznámky alebo názov súry.</string>
   <string name="notes_selected">Vybrané: %1$d</string>
   <string name="notes_share">Zdieľať</string>
   <string name="notes_share_all">Zdieľať všetky poznámky</string>

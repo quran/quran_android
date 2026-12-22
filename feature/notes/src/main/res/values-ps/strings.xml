@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">یادښتونه</string>
+  <string name="notes_search_placeholder">په خپلو یادښتونو کې ولټوئ</string>
+  <string name="notes_search_empty_title">هېڅ یادښت له “%1$s” سره سمون نه لري</string>
+  <string name="notes_search_empty_hint">د خپل یوه خوندي شوي یادښت بله کلمه یا د یوه سورت نوم وازمویئ.</string>
   <string name="notes_selected">ټاکل شوي: %1$d</string>
   <string name="notes_share">شریکول</string>
   <string name="notes_share_all">ټول یادښتونه شریکول</string>

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">メモ</string>
+  <string name="notes_search_placeholder">メモを検索</string>
+  <string name="notes_search_empty_title">「%1$s」に一致するメモはありません</string>
+  <string name="notes_search_empty_hint">保存したメモにある別の単語か、スーラの名前をお試しください。</string>
   <string name="notes_selected">%1$d件選択中</string>
   <string name="notes_share">共有</string>
   <string name="notes_share_all">すべてのメモを共有</string>

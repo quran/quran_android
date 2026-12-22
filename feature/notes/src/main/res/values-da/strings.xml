@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Noter</string>
+  <string name="notes_search_placeholder">Søg i dine noter</string>
+  <string name="notes_search_empty_title">Ingen noter matcher ”%1$s”</string>
+  <string name="notes_search_empty_hint">Prøv et andet ord fra en af dine gemte noter eller navnet på en sura.</string>
   <string name="notes_selected">%1$d valgt</string>
   <string name="notes_share">Del</string>
   <string name="notes_share_all">Del alle noter</string>

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">โน้ต</string>
+  <string name="notes_search_placeholder">ค้นหาในโน้ตของคุณ</string>
+  <string name="notes_search_empty_title">ไม่พบโน้ตที่ตรงกับ “%1$s”</string>
+  <string name="notes_search_empty_hint">ลองใช้คำอื่นจากโน้ตที่คุณบันทึกไว้ หรือชื่อซูเราะห์</string>
   <string name="notes_selected">เลือกแล้ว %1$d รายการ</string>
   <string name="notes_share">แชร์</string>
   <string name="notes_share_all">แชร์โน้ตทั้งหมด</string>

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">نوٹس</string>
+  <string name="notes_search_placeholder">اپنے نوٹس میں تلاش کریں</string>
+  <string name="notes_search_empty_title">کوئی نوٹ “%1$s” سے مطابقت نہیں رکھتا</string>
+  <string name="notes_search_empty_hint">اپنے کسی محفوظ کردہ نوٹ کا کوئی اور لفظ یا کسی سورت کا نام آزمائیں۔</string>
   <string name="notes_selected">منتخب نوٹس: %1$d</string>
   <string name="notes_share">اشتراک کریں</string>
   <string name="notes_share_all">تمام نوٹس کا اشتراک کریں</string>

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Notes</string>
+  <string name="notes_search_placeholder">Rechercher dans vos notes</string>
+  <string name="notes_search_empty_title">Aucune note ne correspond à « %1$s »</string>
+  <string name="notes_search_empty_hint">Essayez un autre mot tiré d’une note que vous avez enregistrée ou le nom d’une sourate.</string>
   <string name="notes_selected">Sélection : %1$d</string>
   <string name="notes_share">Partager</string>
   <string name="notes_share_all">Partager toutes les notes</string>

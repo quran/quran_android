@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Note</string>
+  <string name="notes_search_placeholder">Cerca nelle tue note</string>
+  <string name="notes_search_empty_title">Nessuna nota corrisponde a «%1$s»</string>
+  <string name="notes_search_empty_hint">Prova con un\'altra parola di una nota che hai salvato o con il nome di una sura.</string>
   <string name="notes_selected">Note selezionate: %1$d</string>
   <string name="notes_share">Condividi</string>
   <string name="notes_share_all">Condividi tutte le note</string>

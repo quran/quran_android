@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">الملاحظات</string>
+  <string name="notes_search_placeholder">ابحث في ملاحظاتك</string>
+  <string name="notes_search_empty_title">لا توجد ملاحظات تطابق «%1$s»</string>
+  <string name="notes_search_empty_hint">جرّب كلمة أخرى من ملاحظة حفظتها، أو اسم سورة.</string>
   <string name="notes_selected">تم تحديد %1$d</string>
   <string name="notes_share">مشاركة</string>
   <string name="notes_share_all">مشاركة كل الملاحظات</string>

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Notlar</string>
+  <string name="notes_search_placeholder">Notlarınızda arayın</string>
+  <string name="notes_search_empty_title">“%1$s” ile eşleşen not yok</string>
+  <string name="notes_search_empty_hint">Kaydettiğiniz bir nottaki başka bir kelimeyi veya bir sure adını deneyin.</string>
   <string name="notes_selected">%1$d not seçildi</string>
   <string name="notes_share">Paylaş</string>
   <string name="notes_share_all">Tüm notları paylaş</string>

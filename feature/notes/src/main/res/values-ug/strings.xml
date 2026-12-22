@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">خاتىرىلەر</string>
+  <string name="notes_search_placeholder">خاتىرىلىرىڭىزدىن ئىزدەش</string>
+  <string name="notes_search_empty_title">سىز ئىزدىگەن «%1$s» سۆزىگە ماس كېلىدىغان خاتىرە يوق</string>
+  <string name="notes_search_empty_hint">ساقلىغان خاتىرىڭىزدىكى باشقا سۆزنى ياكى سۈرە نامىنى سىناپ كۆرۈڭ.</string>
   <string name="notes_selected">%1$d خاتىرە تاللاندى</string>
   <string name="notes_share">ھەمبەھىرلەش</string>
   <string name="notes_share_all">بارلىق خاتىرىلەرنى ھەمبەھىرلەش</string>

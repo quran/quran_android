@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Нотатки</string>
+  <string name="notes_search_placeholder">Пошук у нотатках</string>
+  <string name="notes_search_empty_title">За запитом «%1$s» нотаток не знайдено</string>
+  <string name="notes_search_empty_hint">Спробуйте інше слово зі збереженої нотатки або назву сури.</string>
   <string name="notes_selected">Вибрано: %1$d</string>
   <string name="notes_share">Поділитися</string>
   <string name="notes_share_all">Поділитися всіма нотатками</string>

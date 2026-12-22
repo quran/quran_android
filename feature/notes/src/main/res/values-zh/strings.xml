@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">笔记</string>
+  <string name="notes_search_placeholder">搜索你的笔记</string>
+  <string name="notes_search_empty_title">没有与“%1$s”匹配的笔记</string>
+  <string name="notes_search_empty_hint">试试你保存的笔记中的其他词语或章名。</string>
   <string name="notes_selected">已选中 %1$d 条</string>
   <string name="notes_share">分享</string>
   <string name="notes_share_all">分享所有笔记</string>

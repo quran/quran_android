@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Pastabos</string>
+  <string name="notes_search_placeholder">Ieškokite savo pastabose</string>
+  <string name="notes_search_empty_title">Nė viena pastaba neatitinka užklausos „%1$s“</string>
+  <string name="notes_search_empty_hint">Pabandykite įvesti kitą žodį iš savo išsaugotos pastabos arba suros pavadinimą.</string>
   <string name="notes_selected">Pasirinkta: %1$d</string>
   <string name="notes_share">Bendrinti</string>
   <string name="notes_share_all">Bendrinti visas pastabas</string>

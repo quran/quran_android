@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Qeydlər</string>
+  <string name="notes_search_placeholder">Qeydlərinizdə axtarın</string>
+  <string name="notes_search_empty_title">“%1$s” sorğusuna uyğun qeyd tapılmadı</string>
+  <string name="notes_search_empty_hint">Yadda saxladığınız qeyddəki başqa bir sözü və ya surə adını sınayın.</string>
   <string name="notes_selected">%1$d qeyd seçildi</string>
   <string name="notes_share">Paylaşın</string>
   <string name="notes_share_all">Bütün qeydləri paylaşın</string>

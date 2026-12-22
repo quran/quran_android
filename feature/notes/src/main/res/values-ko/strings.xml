@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">메모</string>
+  <string name="notes_search_placeholder">내 메모 검색</string>
+  <string name="notes_search_empty_title">‘%1$s’ 검색어와 일치하는 메모가 없습니다</string>
+  <string name="notes_search_empty_hint">저장한 메모에 있는 다른 단어나 수라 이름으로 검색해 보세요.</string>
   <string name="notes_selected">%1$d개 선택됨</string>
   <string name="notes_share">공유</string>
   <string name="notes_share_all">모든 메모 공유</string>

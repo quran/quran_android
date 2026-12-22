@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">&#x2067;تێبینییەکان&#x2069;</string>
+  <string name="notes_search_placeholder">&#x2067;گەڕان لە تێبینییەکانتدا&#x2069;</string>
+  <string name="notes_search_empty_title">&#x2067;هیچ تێبینییەک بۆ «%1$s» نەدۆزرایەوە&#x2069;</string>
+  <string name="notes_search_empty_hint">&#x2067;وشەیەکی تر لە تێبینییەک کە پاشەکەوتت کردووە یان ناوی سورەتێک تاقی بکەرەوە.&#x2069;</string>
   <string name="notes_selected">&#x2067;هەڵبژێردراو: %1$d&#x2069;</string>
   <string name="notes_share">&#x2067;ناردن&#x2069;</string>
   <string name="notes_share_all">&#x2067;ناردنی هەموو تێبینییەکان&#x2069;</string>

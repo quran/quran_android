@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Catatan</string>
+  <string name="notes_search_placeholder">Cari dalam catatan Anda</string>
+  <string name="notes_search_empty_title">Tidak ada catatan yang cocok dengan “%1$s”</string>
+  <string name="notes_search_empty_hint">Coba kata lain dari catatan yang Anda simpan atau nama surat.</string>
   <string name="notes_selected">%1$d dipilih</string>
   <string name="notes_share">Bagikan</string>
   <string name="notes_share_all">Bagikan semua catatan</string>

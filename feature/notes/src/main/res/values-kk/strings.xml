@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Жазбалар</string>
+  <string name="notes_search_placeholder">Жазбаларыңыздан іздеу</string>
+  <string name="notes_search_empty_title">«%1$s» сұрауына сәйкес келетін жазба жоқ</string>
+  <string name="notes_search_empty_hint">Сақтаған жазбаңыздағы басқа сөзді немесе сүре атауын қолданып көріңіз.</string>
   <string name="notes_selected">%1$d жазба таңдалды</string>
   <string name="notes_share">Бөлісу</string>
   <string name="notes_share_all">Барлық жазбалармен бөлісу</string>

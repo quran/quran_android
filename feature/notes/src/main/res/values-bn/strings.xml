@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">নোট</string>
+  <string name="notes_search_placeholder">আপনার নোটে খুঁজুন</string>
+  <string name="notes_search_empty_title">“%1$s” দিয়ে খুঁজে কোনো নোট পাওয়া যায়নি</string>
+  <string name="notes_search_empty_hint">আপনার সংরক্ষিত কোনো নোট থেকে অন্য একটি শব্দ বা কোনো সূরার নাম দিয়ে চেষ্টা করুন।</string>
   <string name="notes_selected">%1$dটি নির্বাচিত</string>
   <string name="notes_share">শেয়ার করুন</string>
   <string name="notes_share_all">সব নোট শেয়ার করুন</string>
