@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -24,6 +25,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.source.ArabicShareTextSource
 import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.labs.androidquran.common.ui.core.findSuraNameMatches
 import com.quran.mobile.di.QuranApplicationComponentProvider
 import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesPresenter
@@ -64,6 +66,7 @@ class NotesActivity : AppCompatActivity() {
           NotesPresenter(
             session,
             uthmaniSource,
+            matchingSuras = { findSuraNameMatches(this, it).keys },
             onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
             onOpenAyah = { navigator.openAyah(this, it) },
             onShare = { notes ->
@@ -80,8 +83,12 @@ class NotesActivity : AppCompatActivity() {
         val scope = rememberCoroutineScope()
         val states = remember { scope.launchMolecule(RecompositionMode.ContextClock) { presenter.present() } }
         val state by states.collectAsState()
+        val focusManager = LocalFocusManager.current
         LifecycleStartEffect(Unit) {
-          onStopOrDispose { state.eventSink(NotesEvent.Stop) }
+          onStopOrDispose {
+            if (state.search != null) focusManager.clearFocus()
+            state.eventSink(NotesEvent.Stop)
+          }
         }
         NotesScreen(state, quranNaming, typefaceProvider)
       }

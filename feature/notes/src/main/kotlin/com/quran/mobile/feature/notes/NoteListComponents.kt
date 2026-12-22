@@ -29,11 +29,12 @@ import com.quran.data.model.note.Note
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 
 @Composable
-internal fun rememberNotesListState(notes: List<Note>, headerCount: Int = 0): LazyListState {
+internal fun rememberNotesListState(notes: List<Note>, headerCount: Int = 0, query: String = ""): LazyListState {
   val state = rememberLazyListState()
-  val seenIds = remember { mutableSetOf<String>() }
+  val seenIds = remember(query) { mutableSetOf<String>() }
+  var previousQuery by remember { mutableStateOf(query) }
   var previous by remember { mutableStateOf(notes) }
-  SideEffect(notes) {
+  SideEffect(notes, query) {
     fun restored(id: String?) = id != null && id in seenIds && previous.none { it.id == id }
 
     val index = state.firstVisibleItemIndex
@@ -41,7 +42,10 @@ internal fun rememberNotesListState(notes: List<Note>, headerCount: Int = 0): La
     val oldId = previous.getOrNull(noteIndex)?.id
     val newId = notes.getOrNull(noteIndex)?.id
     // Keyed scrolling can hide a restored row or pass a deleted row's offset to its successor.
-    if (!state.canScrollForward && restored(notes.lastOrNull()?.id)) {
+    if (query != previousQuery) {
+      state.requestScrollToItem(0)
+      previousQuery = query
+    } else if (!state.canScrollForward && restored(notes.lastOrNull()?.id)) {
       state.requestScrollToItem(headerCount + notes.lastIndex)
     } else if (oldId != null && oldId != newId) {
       val atTop = index == 0 && state.firstVisibleItemScrollOffset == 0

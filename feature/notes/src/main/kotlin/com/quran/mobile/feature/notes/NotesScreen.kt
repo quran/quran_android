@@ -10,11 +10,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -35,16 +41,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.data.model.note.Note
@@ -53,6 +68,7 @@ import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesState
 import com.quran.page.common.data.QuranNaming
 import com.quran.page.common.data.UthmaniTypefaceProvider
+import kotlinx.coroutines.flow.first
 import androidx.appcompat.R as AppCompatR
 
 @Composable
@@ -61,16 +77,23 @@ internal fun NotesScreen(
   quranNaming: QuranNaming,
   typefaceProvider: UthmaniTypefaceProvider
 ) {
-  BackHandler(enabled = state.isSelecting) { state.eventSink(NotesEvent.Back) }
+  var focusSearch by remember { mutableStateOf(false) }
+  BackHandler(enabled = state.isSelecting || state.search != null) { state.eventSink(NotesEvent.Back) }
   Scaffold(
+    modifier = Modifier.imePadding(),
     snackbarHost = { NotesSnackbar(state) },
     topBar = {
       TopAppBar(
         title = {
-          if (state.isSelecting) {
-            Text(stringResource(R.string.notes_selected, state.selectedIds.size))
-          } else {
-            Text(stringResource(R.string.notes_title))
+          when {
+            state.isSelecting -> Text(stringResource(R.string.notes_selected, state.selectedIds.size))
+            state.search != null -> NotesSearchField(
+              search = state.search,
+              focusOnOpen = focusSearch,
+              onFocused = { focusSearch = false },
+              onClear = { state.eventSink(NotesEvent.ClearSearch) }
+            )
+            else -> Text(stringResource(R.string.notes_title))
           }
         },
         navigationIcon = {
@@ -91,7 +114,13 @@ internal fun NotesScreen(
             IconButton(onClick = { state.eventSink(NotesEvent.Delete) }) {
               Icon(QuranIcons.Close, stringResource(R.string.notes_delete))
             }
-          } else if (!state.notes.isNullOrEmpty()) {
+          } else if (state.search == null && !state.notes.isNullOrEmpty()) {
+            IconButton(onClick = {
+              focusSearch = true
+              state.eventSink(NotesEvent.Search)
+            }) {
+              Icon(QuranIcons.Search, stringResource(AppCompatR.string.abc_searchview_description_search))
+            }
             NotesMenu { state.eventSink(NotesEvent.ShareAll) }
           }
         }
@@ -100,9 +129,13 @@ internal fun NotesScreen(
   ) { padding ->
     val notes = state.notes ?: return@Scaffold
     if (notes.isEmpty()) {
-      EmptyNotes(Modifier.padding(padding))
+      EmptyNotes(Modifier.padding(padding), state.query.takeIf { state.noMatches })
     } else {
-      LazyColumn(modifier = Modifier.fillMaxSize(), state = rememberNotesListState(notes), contentPadding = padding) {
+      LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = rememberNotesListState(notes, query = state.query),
+        contentPadding = padding
+      ) {
         itemsIndexed(notes, key = { _, note -> note.id }) { index, note ->
           SwipeToDeleteNote(
             enabled = !state.isSelecting,
@@ -112,6 +145,65 @@ internal fun NotesScreen(
           }
           if (index < notes.lastIndex) HorizontalDivider()
         }
+      }
+    }
+  }
+}
+
+@Composable
+private fun NotesSearchField(
+  search: TextFieldState,
+  focusOnOpen: Boolean,
+  onFocused: () -> Unit,
+  onClear: () -> Unit
+) {
+  val focus = remember { FocusRequester() }
+  val keyboard = LocalSoftwareKeyboardController.current
+  val window = LocalWindowInfo.current
+  LaunchedEffect(focusOnOpen) {
+    if (focusOnOpen) {
+      snapshotFlow { window.isWindowFocused }.first { it }
+      focus.requestFocus()
+      keyboard?.show()
+      onFocused()
+    }
+  }
+  val style = MaterialTheme.typography.bodyLarge.copy(
+    color = MaterialTheme.colorScheme.onSurface,
+    textDirection = TextDirection.Content
+  )
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    BasicTextField(
+      state = search,
+      modifier = Modifier.weight(1f).heightIn(min = 48.dp).focusRequester(focus),
+      lineLimits = TextFieldLineLimits.SingleLine,
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+      onKeyboardAction = { keyboard?.hide() },
+      textStyle = style,
+      cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+      decorator = { field ->
+        Box(contentAlignment = Alignment.CenterStart) {
+          if (search.text.isEmpty()) {
+            Text(
+              text = stringResource(R.string.notes_search_placeholder),
+              style = style,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis
+            )
+          }
+          // Otherwise the field is only ten letters wide, which misplaces right-to-left text.
+          Box(modifier = Modifier.fillMaxWidth(), propagateMinConstraints = true) { field() }
+        }
+      }
+    )
+    if (search.text.isNotEmpty()) {
+      IconButton(onClick = {
+        onClear()
+        focus.requestFocus()
+        keyboard?.show()
+      }) {
+        Icon(QuranIcons.Close, stringResource(AppCompatR.string.abc_searchview_description_clear))
       }
     }
   }
@@ -225,26 +317,32 @@ private fun NoteRow(
 }
 
 @Composable
-private fun EmptyNotes(modifier: Modifier) {
+private fun EmptyNotes(modifier: Modifier, query: String?) {
   Column(
     modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
   ) {
     Icon(
-      imageVector = QuranIcons.Chat,
+      imageVector = if (query == null) QuranIcons.Chat else QuranIcons.Search,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.size(28.dp)
     )
     Text(
-      text = stringResource(R.string.notes_empty_title),
+      text = if (query == null) {
+        stringResource(R.string.notes_empty_title)
+      } else {
+        stringResource(R.string.notes_search_empty_title, "\u2068$query\u2069")
+      },
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.Bold,
+      maxLines = 3,
+      overflow = TextOverflow.Ellipsis,
       textAlign = TextAlign.Center
     )
     Text(
-      text = stringResource(R.string.notes_empty_hint),
+      text = stringResource(if (query == null) R.string.notes_empty_hint else R.string.notes_search_empty_hint),
       style = MaterialTheme.typography.bodyMedium,
       textAlign = TextAlign.Center
     )

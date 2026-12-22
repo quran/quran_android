@@ -5,7 +5,8 @@
         android:name=".NotesActivity"
         android:exported="false"
         android:launchMode="singleTop"
-        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+        android:windowSoftInputMode="adjustResize" />
     <activity
         android:name=".NoteEditorActivity"
         android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"

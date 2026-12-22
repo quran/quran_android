@@ -10,6 +10,7 @@ dependencies {
   implementation(project(":common:data"))
   implementation(project(":common:di"))
   implementation(project(":common:pages"))
+  implementation(project(":common:search"))
   implementation(project(":common:ui:core"))
 
   implementation(libs.androidx.activity.compose)

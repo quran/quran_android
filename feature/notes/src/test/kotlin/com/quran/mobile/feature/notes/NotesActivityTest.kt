@@ -4,16 +4,22 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Insets
 import android.os.Looper
+import android.view.WindowInsets
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -22,8 +28,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -44,6 +53,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
+import androidx.appcompat.R as AppCompatR
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "en", application = NotesActivityTest.TestApplication::class)
@@ -51,6 +61,135 @@ import java.time.Duration
 class NotesActivityTest {
   @get:Rule val compose = createEmptyComposeRule()
   private val app get() = ApplicationProvider.getApplicationContext<TestApplication>()
+  private val search get() = compose.onNodeWithContentDescription(
+    app.getString(AppCompatR.string.abc_searchview_description_search)
+  )
+  private val field get() = compose.onNode(hasSetTextAction())
+  private val clear get() = compose.onNodeWithContentDescription(
+    app.getString(AppCompatR.string.abc_searchview_description_clear)
+  )
+
+  @Test fun `search filters by text or sura and Clear keeps focus and shows all notes`() {
+    val note = app.data.note
+    app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use {
+      val menu = compose.onNodeWithContentDescription("More options", substring = true)
+      assertThat(search.getUnclippedBoundsInRoot().left).isLessThan(menu.getUnclippedBoundsInRoot().left)
+      search.performClick()
+      menu.assertDoesNotExist()
+      compose.onNodeWithText("Search your notes").assertIsDisplayed()
+      clear.assertDoesNotExist()
+      field.assertIsFocused().performTextInput("FIRST")
+      compose.onNodeWithText(note.body).assertIsDisplayed()
+      compose.onNodeWithText("Another note").assertDoesNotExist()
+      field.performTextReplacement("البقرة")
+      compose.onNodeWithText("Another note").assertIsDisplayed()
+      field.performTextReplacement("مراجعة")
+      compose.onNodeWithText("No notes match “\u2068مراجعة\u2069”").assertIsDisplayed()
+      compose.onNodeWithText("Try a different word from a note you saved, or a surah name.").assertIsDisplayed()
+      compose.onNodeWithText("No notes yet").assertDoesNotExist()
+      clear.performClick()
+      clear.assertDoesNotExist()
+      field.assertIsFocused()
+      compose.onNodeWithText("Search your notes").assertIsDisplayed()
+      compose.onNodeWithText(note.body).assertIsDisplayed()
+      compose.onNodeWithText("Another note").assertIsDisplayed()
+    }
+  }
+
+  @Test fun `selection and returning from the editor leave search unfocused and Back exits in order`() {
+    val note = app.data.note
+    app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
+      search.performClick()
+      field.performTextInput("First")
+      val row = compose.onNodeWithText(note.body)
+      row.performClick()
+      scenario.moveToState(Lifecycle.State.CREATED)
+      scenario.moveToState(Lifecycle.State.RESUMED)
+      field.assertTextEquals("First").assertIsNotFocused()
+      row.performTouchInput { longClick() }
+      field.assertDoesNotExist()
+      search.assertDoesNotExist()
+      compose.onNodeWithText("1 selected").assertIsDisplayed()
+      scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+      field.assertTextEquals("First").assertIsNotFocused()
+      compose.onNodeWithText("Another note").assertDoesNotExist()
+      clear.performClick()
+      field.assertIsFocused().performTextInput("Another")
+      val up = app.getString(AppCompatR.string.abc_action_bar_up_description)
+      compose.onNodeWithContentDescription(up).performClick()
+      row.assertIsDisplayed()
+      search.performClick()
+      compose.onNodeWithText("Search your notes").assertIsDisplayed()
+      field.assertIsFocused()
+      row.performTouchInput { longClick() }
+      scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+      field.assertIsNotFocused()
+      scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+      compose.onNodeWithText("Notes").assertIsDisplayed()
+      scenario.onActivity { assertThat(it.isFinishing).isFalse() }
+    }
+  }
+
+  @Test fun `recreation keeps the filtered position but changing or clearing the query returns to the top`() {
+    val examples = List(24) { app.data.note.copy(id = "$it", body = "Example $it") }
+    app.dao.notes.value = listOf(app.data.note) + examples + app.data.note.copy(id = "end", body = "Last note")
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
+      val list = compose.onNode(hasScrollToIndexAction())
+      search.performClick()
+      field.performTextInput("Exam")
+      val first = compose.onNodeWithText("Example 0")
+      val top = first.assertIsDisplayed().getUnclippedBoundsInRoot().top
+      list.performScrollToIndex(10)
+      val row = compose.onNodeWithText("Example 10")
+      val before = row.assertIsDisplayed().getUnclippedBoundsInRoot().top
+      scenario.recreate()
+      field.assertTextEquals("Exam").assertIsNotFocused()
+      assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(before)
+      field.performTextReplacement("Example")
+      assertThat(first.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(top)
+      list.performScrollToIndex(examples.lastIndex)
+      clear.performClick()
+      assertThat(compose.onNodeWithText(app.data.note.body).getUnclippedBoundsInRoot().top).isEqualTo(top)
+    }
+  }
+
+  @Test fun `Undo keeps the first and last filtered rows visible above the keyboard`() {
+    val examples = List(24) { app.data.note.copy(id = "$it", body = "Example $it") }
+    app.dao.notes.value = listOf(app.data.note) + examples
+    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
+      search.performClick()
+      field.performTextInput("Example")
+      val list = compose.onNode(hasScrollToIndexAction())
+      val bottom = list.getUnclippedBoundsInRoot().bottom - 180.dp
+      scenario.onActivity { activity ->
+        val height = with(compose.density) { 180.dp.roundToPx() }
+        activity.window.decorView.dispatchApplyWindowInsets(
+          WindowInsets.Builder()
+            .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, height))
+            .setVisible(WindowInsets.Type.ime(), true)
+            .build()
+        )
+      }
+      val undo = compose.onNodeWithText("Undo")
+      val first = compose.onNodeWithText(examples.first().body)
+      val top = first.getUnclippedBoundsInRoot().top
+      first.performTouchInput { swipeLeft() }
+      first.assertDoesNotExist()
+      assertThat(undo.assertIsDisplayed().getUnclippedBoundsInRoot().bottom).isAtMost(bottom)
+      undo.performClick()
+      assertThat(first.getUnclippedBoundsInRoot().top).isEqualTo(top)
+      list.performScrollToIndex(examples.lastIndex)
+      val last = compose.onNodeWithText(examples.last().body)
+      val end = last.assertIsDisplayed().getUnclippedBoundsInRoot().bottom
+      assertThat(end).isAtMost(bottom)
+      last.performTouchInput { swipeLeft() }
+      last.assertDoesNotExist()
+      undo.performClick()
+      assertThat(last.assertIsDisplayed().getUnclippedBoundsInRoot().bottom).isEqualTo(end)
+    }
+  }
 
   @Test fun `the list displays Uthmani text but shares the system font text`() {
     app.data.installed = true
@@ -95,6 +234,7 @@ class NotesActivityTest {
       app.dao.notes.value = emptyList()
       compose.onNodeWithText("No notes yet").assertIsDisplayed()
       menu.assertDoesNotExist()
+      search.assertDoesNotExist()
     }
   }
 
