@@ -1,6 +1,7 @@
 package com.quran.labs.androidquran.common.search
 
 import com.google.common.truth.Truth.assertThat
+import com.quran.common.search.NoteTextIndex
 import com.quran.common.search.NoteTextQuery
 import com.quran.common.search.foldNoteTextForSearch
 import org.junit.Test
@@ -73,8 +74,37 @@ class NoteTextSearchTest {
 
   @Test
   fun `a query folded to nothing never matches`() {
+    val text = NoteTextIndex("text")
     for (query in listOf("", "   ", "**_ـ", "َّ", "\u0301")) {
       assertThat(NoteTextQuery(query).matches("text")).isFalse()
+      assertThat(text.matchRanges(NoteTextQuery(query))).isEmpty()
     }
+  }
+
+  @Test
+  fun `original ranges include composed and combining accents through the end of the text`() {
+    val text = NoteTextIndex("🌙 **Café** CAFE\u0301")
+    assertThat(text.matchRanges(NoteTextQuery("café"))).containsExactly(5..8, 12..16).inOrder()
+  }
+
+  @Test
+  fun `a match starts at its first letter and keeps its vowels and trailing tatweel`() {
+    val text = NoteTextIndex("وَصَـبْرٌّـ!")
+    assertThat(text.matchRanges(NoteTextQuery("صبر"))).containsExactly(2..10)
+    assertThat(text.matchRanges(NoteTextQuery("ب"))).containsExactly(5..6)
+    assertThat(text.matchRanges(NoteTextQuery("و"))).containsExactly(0..1)
+  }
+
+  @Test
+  fun `a match keeps the vowel sign of its last letter in other scripts`() {
+    assertThat(NoteTextIndex("किताब").matchRanges(NoteTextQuery("कित"))).containsExactly(0..3)
+    assertThat(NoteTextIndex("কিতাব").matchRanges(NoteTextQuery("কিত"))).containsExactly(0..3)
+  }
+
+  @Test
+  fun `matches are non-overlapping and exclude adjacent direction marks and emphasis`() {
+    val text = NoteTextIndex("\u200fAaA_aA\u200e")
+    assertThat(text.matchRanges(NoteTextQuery("aa"))).containsExactly(1..2, 3..5).inOrder()
+    assertThat(text.matchRanges(NoteTextQuery("b"))).isEmpty()
   }
 }

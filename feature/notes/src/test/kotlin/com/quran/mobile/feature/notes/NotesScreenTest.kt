@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -39,6 +40,9 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteRange
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.labs.androidquran.common.ui.core.darkOnTertiaryContainer
+import com.quran.labs.androidquran.common.ui.core.darkTertiaryContainer
+import com.quran.labs.androidquran.common.ui.core.lightTertiaryContainer
 import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesState
 import com.quran.mobile.feature.notes.sheet.PreviewQuranNaming
@@ -62,6 +66,51 @@ class NotesScreenTest {
   private val note = Note("example", "**Review** this", listOf(range), Clock.System.now() - 2.hours)
   private val verse = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
   private var notes by mutableStateOf<List<Note>?>(null)
+  private var search by mutableStateOf<TextFieldState?>(null)
+
+  @Test fun `matches across Markdown are marked without changing its bold and clear when search closes`() {
+    search = TextFieldState("sabr and")
+    show(listOf(note.copy(body = "Read **Ṣabr** and sabr and")))
+    val text = layoutFor("Read Ṣabr").layoutInput.text
+    assertThat(text.text).isEqualTo("Read Ṣabr and sabr and")
+    val highlights = text.spanStyles.filter { it.item.background != Color.Unspecified }
+    assertThat(highlights.map { it.start until it.end }).containsExactly(5..12, 14..21).inOrder()
+    val bold = text.spanStyles.filter { it.item.fontWeight != null }
+    assertThat(bold.map { it.start until it.end to it.item.fontWeight }).containsExactly(5..8 to FontWeight.Bold)
+    assertThat(highlights.map { it.item.background }.distinct()).containsExactly(lightTertiaryContainer)
+
+    compose.runOnIdle { search = null }
+    val cleared = layoutFor("Read Ṣabr").layoutInput.text
+    assertThat(cleared.spanStyles.filter { it.item.background != Color.Unspecified }).isEmpty()
+  }
+
+  @Test
+  @Config(sdk = [33], qualifiers = "en-night")
+  fun `selected list matches use displayed offsets after markers and earlier Markdown`() {
+    search = TextFieldState("listen")
+    show(listOf(note.copy(body = "- **Read**\n- Listen\n- Listen")), selectedIds = setOf(note.id))
+    val layout = layoutFor("• Read")
+    val text = layout.layoutInput.text
+    val highlights = text.spanStyles.filter { it.item.background != Color.Unspecified }
+    assertThat(highlights.map { it.start }).containsExactly(layout.getLineStart(1) + 2, layout.getLineStart(2) + 2)
+      .inOrder()
+    for (span in highlights) {
+      assertThat(text.text.substring(span.start, span.end)).isEqualTo("Listen")
+      assertThat(span.item.background).isEqualTo(darkTertiaryContainer)
+      assertThat(span.item.color).isEqualTo(darkOnTertiaryContainer)
+    }
+  }
+
+  @Test fun `switching to a sura-only match leaves both the body and the sura name plain`() {
+    search = TextFieldState("review")
+    show(listOf(note))
+    fun backgrounds(text: String) = layoutFor(text).layoutInput.text.spanStyles
+      .filter { it.item.background != Color.Unspecified }
+    assertThat(backgrounds("Review this")).hasSize(1)
+    compose.runOnIdle { search = TextFieldState("Baqarah") }
+    assertThat(backgrounds("Review this")).isEmpty()
+    assertThat(backgrounds("Surah Al-Baqarah")).isEmpty()
+  }
 
   @Test fun `opening search shows the keyboard and the Search action hides it`() {
     var state by mutableStateOf(NotesState(listOf(note), emptyMap(), eventSink = events::add))
@@ -284,11 +333,17 @@ class NotesScreenTest {
     return results.single()
   }
 
-  private fun show(initial: List<Note>?, verseText: String = verse) {
+  private fun show(initial: List<Note>?, verseText: String = verse, selectedIds: Set<String> = emptySet()) {
     notes = initial
     compose.setContent {
       QuranTheme {
-        val state = NotesState(notes, mapOf(note.ranges to verseText), eventSink = events::add)
+        val state = NotesState(
+          notes, mapOf(note.ranges to verseText),
+          search = search,
+          query = search?.text?.toString().orEmpty(),
+          selectedIds = selectedIds,
+          eventSink = events::add
+        )
         NotesScreen(state, PreviewQuranNaming) { Typeface.SERIF }
       }
     }
