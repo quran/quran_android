@@ -82,7 +82,7 @@ internal fun SwipeToDeleteNote(
           .padding(end = 20.dp),
         contentAlignment = Alignment.CenterEnd
       ) {
-        Icon(QuranIcons.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+        Icon(QuranIcons.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
       }
     }
   ) {

@@ -249,7 +249,7 @@ private fun NoteBottomBar(state: NoteEditorState) {
         enabled = state.isEditable,
         modifier = Modifier.size(48.dp)
       ) {
-        Icon(QuranIcons.Delete, stringResource(R.string.notes_delete_note), tint = MaterialTheme.colorScheme.error)
+        Icon(QuranIcons.Close, stringResource(R.string.notes_delete_note), tint = MaterialTheme.colorScheme.error)
       }
     }
   }

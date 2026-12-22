@@ -76,15 +76,13 @@ internal fun NotesScreen(
         },
         navigationIcon = {
           IconButton(onClick = { state.eventSink(NotesEvent.Back) }) {
-            if (state.isSelecting) {
-              Icon(QuranIcons.Close, stringResource(R.string.notes_close))
-            } else {
-              Icon(
-                imageVector = QuranIcons.ArrowBack,
-                contentDescription = stringResource(AppCompatR.string.abc_action_bar_up_description),
-                modifier = Modifier.autoMirror()
-              )
-            }
+            Icon(
+              imageVector = QuranIcons.ArrowBack,
+              contentDescription = stringResource(
+                if (state.isSelecting) R.string.notes_close else AppCompatR.string.abc_action_bar_up_description
+              ),
+              modifier = Modifier.autoMirror()
+            )
           }
         },
         actions = {
@@ -93,7 +91,7 @@ internal fun NotesScreen(
               Icon(QuranIcons.Share, stringResource(R.string.notes_share))
             }
             IconButton(onClick = { state.eventSink(NotesEvent.Delete) }) {
-              Icon(QuranIcons.Delete, stringResource(R.string.notes_delete))
+              Icon(QuranIcons.Close, stringResource(R.string.notes_delete))
             }
           } else if (!state.notes.isNullOrEmpty()) {
             NotesMenu { state.eventSink(NotesEvent.ShareAll) }
