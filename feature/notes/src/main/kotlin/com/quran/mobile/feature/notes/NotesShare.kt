@@ -81,7 +81,7 @@ private suspend fun writeNotes(
   val installed = readArabic { source.hasArabicSearchDatabase() } == true
   for ((index, note) in notes.withIndex()) {
     if (index > 0) write("\n\n\n\n")
-    write(plainNoteText(note.body).trim('\n'))
+    write(note.body)
     if (note.ranges.isEmpty()) continue
     if (!installed) {
       write("\n\n")
