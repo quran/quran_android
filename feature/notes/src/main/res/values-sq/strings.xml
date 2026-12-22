@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Shënimet</string>
+  <string name="notes_search_placeholder">Kërko në shënimet e tua</string>
+  <string name="notes_search_empty_title">Asnjë shënim nuk përputhet me “%1$s”</string>
+  <string name="notes_search_empty_hint">Provo një fjalë tjetër nga një shënim që ke ruajtur ose emrin e një sureje.</string>
   <string name="notes_selected">Të zgjedhura: %1$d</string>
   <string name="notes_share">Ndaj</string>
   <string name="notes_share_all">Ndaj të gjitha shënimet</string>

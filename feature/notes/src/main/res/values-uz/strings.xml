@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Eslatmalar</string>
+  <string name="notes_search_placeholder">Eslatmalaringizdan izlang</string>
+  <string name="notes_search_empty_title">“%1$s” so‘roviga mos eslatma topilmadi</string>
+  <string name="notes_search_empty_hint">Saqlagan eslatmangizdagi boshqa so‘zni yoki sura nomini sinab ko‘ring.</string>
   <string name="notes_selected">%1$d ta eslatma tanlandi</string>
   <string name="notes_share">Ulashish</string>
   <string name="notes_share_all">Barcha eslatmalarni ulashish</string>

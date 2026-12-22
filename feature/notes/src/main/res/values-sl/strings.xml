@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Opombe</string>
+  <string name="notes_search_placeholder">Iščite po svojih opombah</string>
+  <string name="notes_search_empty_title">Nobena opomba se ne ujema z iskalnim izrazom »%1$s«</string>
+  <string name="notes_search_empty_hint">Poskusite z drugo besedo iz opombe, ki ste jo shranili, ali z imenom sure.</string>
   <string name="notes_selected">Izbrano: %1$d</string>
   <string name="notes_share">Deljenje</string>
   <string name="notes_share_all">Deli vse opombe</string>

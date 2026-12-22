@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Бележки</string>
+  <string name="notes_search_placeholder">Търсете в бележките си</string>
+  <string name="notes_search_empty_title">Няма съвпадения за „%1$s“ в бележките</string>
+  <string name="notes_search_empty_hint">Опитайте с друга дума от бележка, която сте запазили, или с име на сура.</string>
   <string name="notes_selected">Избрани бележки: %1$d</string>
   <string name="notes_share">Споделяне</string>
   <string name="notes_share_all">Споделяне на всички бележки</string>

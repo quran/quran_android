@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">یادداشت‌ها</string>
+  <string name="notes_search_placeholder">جستجو در یادداشت‌هایتان</string>
+  <string name="notes_search_empty_title">هیچ یادداشتی با «%1$s» مطابقت ندارد</string>
+  <string name="notes_search_empty_hint">کلمهٔ دیگری از یادداشتی که ذخیره کرده‌اید یا نام یک سوره را امتحان کنید.</string>
   <string name="notes_selected">%1$d مورد انتخاب شد</string>
   <string name="notes_share">اشتراک‌گذاری</string>
   <string name="notes_share_all">اشتراک‌گذاری همهٔ یادداشت‌ها</string>

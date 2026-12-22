@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Jegyzetek</string>
+  <string name="notes_search_placeholder">Keresés a jegyzeteidben</string>
+  <string name="notes_search_empty_title">„%1$s” – nincs találat a jegyzetekben</string>
+  <string name="notes_search_empty_hint">Próbálkozz egy másik szóval valamelyik mentett jegyzetedből vagy egy szúra nevével.</string>
   <string name="notes_selected">%1$d kijelölve</string>
   <string name="notes_share">Megosztás</string>
   <string name="notes_share_all">Összes jegyzet megosztása</string>

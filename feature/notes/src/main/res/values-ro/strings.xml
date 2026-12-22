@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Note</string>
+  <string name="notes_search_placeholder">Caută în notele tale</string>
+  <string name="notes_search_empty_title">Nicio notă nu corespunde căutării „%1$s”</string>
+  <string name="notes_search_empty_hint">Încearcă un alt cuvânt dintr-o notă pe care ai salvat-o sau numele unei sure.</string>
   <string name="notes_selected">Note selectate: %1$d</string>
   <string name="notes_share">Trimite</string>
   <string name="notes_share_all">Trimite toate notele</string>

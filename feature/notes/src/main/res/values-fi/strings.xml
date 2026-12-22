@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Muistiinpanot</string>
+  <string name="notes_search_placeholder">Hae muistiinpanoistasi</string>
+  <string name="notes_search_empty_title">Yksikään muistiinpano ei vastaa hakua ”%1$s”</string>
+  <string name="notes_search_empty_hint">Kokeile toista sanaa tallentamastasi muistiinpanosta tai suuran nimeä.</string>
   <string name="notes_selected">Valittu: %1$d</string>
   <string name="notes_share">Jaa</string>
   <string name="notes_share_all">Jaa kaikki muistiinpanot</string>

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">नोट</string>
+  <string name="notes_search_placeholder">अपने नोट खोजें</string>
+  <string name="notes_search_empty_title">“%1$s” से मेल खाने वाला कोई नोट नहीं मिला</string>
+  <string name="notes_search_empty_hint">अपने किसी सहेजे हुए नोट का कोई और शब्द या किसी सूरह का नाम आज़माएँ।</string>
   <string name="notes_selected">चुने गए नोट: %1$d</string>
   <string name="notes_share">शेयर करें</string>
   <string name="notes_share_all">सभी नोट शेयर करें</string>

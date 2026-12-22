@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Nota</string>
+  <string name="notes_search_placeholder">Cari dalam nota anda</string>
+  <string name="notes_search_empty_title">Tiada nota yang sepadan dengan “%1$s”</string>
+  <string name="notes_search_empty_hint">Cuba perkataan lain daripada nota yang anda simpan atau nama surah.</string>
   <string name="notes_selected">%1$d dipilih</string>
   <string name="notes_share">Kongsi</string>
   <string name="notes_share_all">Kongsi semua nota</string>

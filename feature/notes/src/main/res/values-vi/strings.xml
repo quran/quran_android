@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Ghi chú</string>
+  <string name="notes_search_placeholder">Tìm trong ghi chú của bạn</string>
+  <string name="notes_search_empty_title">Không có ghi chú nào khớp với “%1$s”</string>
+  <string name="notes_search_empty_hint">Hãy thử một từ khác trong ghi chú bạn đã lưu hoặc tên một Surah.</string>
   <string name="notes_selected">Đã chọn %1$d</string>
   <string name="notes_share">Chia sẻ</string>
   <string name="notes_share_all">Chia sẻ tất cả ghi chú</string>

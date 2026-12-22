@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Notities</string>
+  <string name="notes_search_placeholder">Doorzoek je notities</string>
+  <string name="notes_search_empty_title">Geen notities gevonden voor ‘%1$s’</string>
+  <string name="notes_search_empty_hint">Probeer een ander woord uit een van je opgeslagen notities of de naam van een soera.</string>
   <string name="notes_selected">%1$d geselecteerd</string>
   <string name="notes_share">Deel</string>
   <string name="notes_share_all">Deel alle notities</string>

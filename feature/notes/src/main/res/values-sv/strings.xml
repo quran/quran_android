@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Anteckningar</string>
+  <string name="notes_search_placeholder">Sök i dina anteckningar</string>
+  <string name="notes_search_empty_title">Inga anteckningar matchar ”%1$s”</string>
+  <string name="notes_search_empty_hint">Prova ett annat ord från en av dina sparade anteckningar eller namnet på en surah.</string>
   <string name="notes_selected">Antal markerade: %1$d</string>
   <string name="notes_share">Dela</string>
   <string name="notes_share_all">Dela alla anteckningar</string>

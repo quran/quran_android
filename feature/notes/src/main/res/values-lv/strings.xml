@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Piezīmes</string>
+  <string name="notes_search_placeholder">Meklēt savās piezīmēs</string>
+  <string name="notes_search_empty_title">Neviena piezīme neatbilst vaicājumam “%1$s”</string>
+  <string name="notes_search_empty_hint">Izmēģiniet citu vārdu no savas saglabātās piezīmes vai sūras nosaukumu.</string>
   <string name="notes_selected">Atlasīts: %1$d</string>
   <string name="notes_share">Kopīgot</string>
   <string name="notes_share_all">Kopīgot visas piezīmes</string>

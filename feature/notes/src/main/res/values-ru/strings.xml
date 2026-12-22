@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Заметки</string>
+  <string name="notes_search_placeholder">Поиск по заметкам</string>
+  <string name="notes_search_empty_title">По запросу «%1$s» заметок не найдено</string>
+  <string name="notes_search_empty_hint">Попробуйте другое слово из сохранённой заметки или название суры.</string>
   <string name="notes_selected">Выбрано: %1$d</string>
   <string name="notes_share">Поделиться</string>
   <string name="notes_share_all">Поделиться всеми заметками</string>

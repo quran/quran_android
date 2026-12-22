@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="notes_title">Σημειώσεις</string>
+  <string name="notes_search_placeholder">Ψάξτε στις σημειώσεις σας</string>
+  <string name="notes_search_empty_title">Καμία σημείωση δεν ταιριάζει με τον όρο «%1$s»</string>
+  <string name="notes_search_empty_hint">Δοκιμάστε μια άλλη λέξη από μια σημείωση που αποθηκεύσατε ή το όνομα μιας σούρας.</string>
   <string name="notes_selected">Επιλεγμένες: %1$d</string>
   <string name="notes_share">Κοινοποίηση</string>
   <string name="notes_share_all">Κοινοποίηση όλων των σημειώσεων</string>
