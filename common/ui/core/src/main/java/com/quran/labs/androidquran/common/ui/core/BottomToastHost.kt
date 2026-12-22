@@ -16,21 +16,25 @@ import androidx.core.view.updatePadding
 class BottomToastHost(private val activity: Activity, private val bottomBar: View? = null) {
   private val root: ViewGroup get() = activity.findViewById(android.R.id.content)
   private var toast: View? = null
+  private var frame: FrameLayout? = null
   private var barListener: View.OnLayoutChangeListener? = null
 
   val isShowing: Boolean get() = toast != null
 
   fun show(view: View) {
     toast?.let(::dismiss)
+    // Compose replaces a ComposeView's own insets listener, so the margin goes on a plain frame around it
+    val frame = FrameLayout(activity).apply { addView(view, MATCH_PARENT, WRAP_CONTENT) }
     toast = view
-    root.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
+    this.frame = frame
+    root.addView(frame, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
     // the sliding panel that hosts the rest of the reading UI claims every touch within its
     // collapsed (audio bar) region for its own drag/tap handling, regardless of what's drawn on
     // top of it there - so rather than fight that, sit the toast just above the audio bar (when
     // one is visible, its own height already accounts for the navigation bar inset) or above the
     // navigation bar directly (when it isn't, e.g. three-button navigation in edge-to-edge mode).
     // side padding covers landscape three-button navigation and display cutouts.
-    ViewCompat.setOnApplyWindowInsetsListener(view) { toastView, windowInsets ->
+    ViewCompat.setOnApplyWindowInsetsListener(frame) { toastView, windowInsets ->
       val insets = windowInsets.getInsets(
         WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
       )
@@ -45,11 +49,11 @@ class BottomToastHost(private val activity: Activity, private val bottomBar: Vie
     }
     // the bar can appear after the toast, e.g. when a result reaches a reader that is being recreated
     bottomBar?.let { bar ->
-      val listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> ViewCompat.requestApplyInsets(view) }
+      val listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> ViewCompat.requestApplyInsets(frame) }
       bar.addOnLayoutChangeListener(listener)
       barListener = listener
     }
-    ViewCompat.requestApplyInsets(view)
+    ViewCompat.requestApplyInsets(frame)
   }
 
   /** Does nothing if another toast has replaced [view]. */
@@ -57,7 +61,9 @@ class BottomToastHost(private val activity: Activity, private val bottomBar: Vie
     if (toast === view) {
       barListener?.let { bottomBar?.removeOnLayoutChangeListener(it) }
       barListener = null
-      root.removeView(view)
+      frame?.let(root::removeView)
+      frame?.removeView(view)
+      frame = null
       toast = null
     }
   }
