@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quran.common.search.NoteTextQuery
 import com.quran.data.model.note.Note
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.mobile.feature.notes.presenter.NotesEvent
@@ -131,6 +132,7 @@ internal fun NotesScreen(
     if (notes.isEmpty()) {
       EmptyNotes(Modifier.padding(padding), state.query.takeIf { state.noMatches })
     } else {
+      val query = remember(state.query) { state.query.takeIf { it.isNotEmpty() }?.let(::NoteTextQuery) }
       LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = rememberNotesListState(notes, query = state.query),
@@ -141,7 +143,7 @@ internal fun NotesScreen(
             enabled = !state.isSelecting,
             onDelete = { state.eventSink(NotesEvent.DeleteNote(note.id)) }
           ) { modifier ->
-            NoteRow(note, state, quranNaming, typefaceProvider, modifier)
+            NoteRow(note, state, query, quranNaming, typefaceProvider, modifier)
           }
           if (index < notes.lastIndex) HorizontalDivider()
         }
@@ -256,6 +258,7 @@ private fun NotesSnackbar(state: NotesState) {
 private fun NoteRow(
   note: Note,
   state: NotesState,
+  query: NoteTextQuery?,
   quranNaming: QuranNaming,
   typefaceProvider: UthmaniTypefaceProvider,
   modifier: Modifier
@@ -307,7 +310,7 @@ private fun NoteRow(
         NoteVerse(text = it, typefaceProvider = typefaceProvider, maxLines = 2, modifier = Modifier.fillMaxWidth())
       }
     }
-    FormattedNoteText(note.body, maxLines = 3)
+    FormattedNoteText(note.body, maxLines = 3, query = query)
     Text(
       text = noteRelativeDate(note.updatedAt),
       style = MaterialTheme.typography.bodySmall,

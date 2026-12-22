@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
@@ -16,16 +18,35 @@ import com.mohamedrejeb.richeditor.document.RichTextDocument
 import com.mohamedrejeb.richeditor.document.RichTextSpanMark.Bold
 import com.mohamedrejeb.richeditor.document.RichTextSpanMark.Italic
 import com.mohamedrejeb.richeditor.model.RichTextFeature
+import com.mohamedrejeb.richeditor.model.RichTextHighlight
 import com.mohamedrejeb.richeditor.model.RichTextState
 import com.mohamedrejeb.richeditor.paragraph.type.OrderedListStyleType
 import com.mohamedrejeb.richeditor.ui.material3.RichText
+import com.quran.common.search.NoteTextIndex
+import com.quran.common.search.NoteTextQuery
 
 private const val PREVIEW_LENGTH = 512
 
 @Composable
-internal fun FormattedNoteText(body: String, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
+internal fun FormattedNoteText(
+  body: String,
+  modifier: Modifier = Modifier,
+  maxLines: Int = Int.MAX_VALUE,
+  query: NoteTextQuery? = null
+) {
   val state = remember(body, maxLines) {
     if (maxLines == Int.MAX_VALUE) readNote(body) else preview(body, maxLines)
+  }
+  val colors = MaterialTheme.colorScheme
+  state.highlights = if (query == null) {
+    emptyList()
+  } else {
+    val text = state.annotatedString.text
+    val index = remember(text) { NoteTextIndex(text) }
+    remember(index, query, colors) {
+      val style = SpanStyle(color = colors.onTertiaryContainer, background = colors.tertiaryContainer)
+      index.matchRanges(query).map { RichTextHighlight(TextRange(it.first, it.last + 1), style) }
+    }
   }
   RichText(
     state = state,
@@ -33,7 +54,7 @@ internal fun FormattedNoteText(body: String, modifier: Modifier = Modifier, maxL
     maxLines = maxLines,
     overflow = TextOverflow.Ellipsis,
     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-    color = MaterialTheme.colorScheme.onSurface
+    color = colors.onSurface
   )
 }
 
