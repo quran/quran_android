@@ -23,6 +23,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Đóng</string>
+  <string name="notes_edit">Sửa</string>
   <string name="notes_save">Lưu</string>
   <string name="notes_edited">Sửa lần cuối: %1$s</string>
   <string name="notes_placeholder">Viết ghi chú của bạn</string>

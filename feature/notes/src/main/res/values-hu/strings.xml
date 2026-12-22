@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Bezárás</string>
+  <string name="notes_edit">Szerkesztés</string>
   <string name="notes_save">Mentés</string>
   <string name="notes_edited">Szerkesztve: %1$s</string>
   <string name="notes_placeholder">Írd ide a jegyzeted</string>

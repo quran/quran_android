@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Sulje</string>
+  <string name="notes_edit">Muokkaa</string>
   <string name="notes_save">Tallenna</string>
   <string name="notes_edited">Muokattu: %1$s</string>
   <string name="notes_placeholder">Kirjoita muistiinpano</string>

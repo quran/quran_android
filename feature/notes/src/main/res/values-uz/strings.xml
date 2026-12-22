@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Yopish</string>
+  <string name="notes_edit">Tahrirlash</string>
   <string name="notes_save">Saqlash</string>
   <string name="notes_edited">Oxirgi tahrir: %1$s</string>
   <string name="notes_placeholder">Eslatmangizni yozing</string>

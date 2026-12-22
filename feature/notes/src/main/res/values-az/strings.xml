@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Bağlayın</string>
+  <string name="notes_edit">Redaktə edin</string>
   <string name="notes_save">Yadda saxlayın</string>
   <string name="notes_edited">Son redaktə: %1$s</string>
   <string name="notes_placeholder">Qeydinizi yazın</string>

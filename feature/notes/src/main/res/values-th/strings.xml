@@ -23,6 +23,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">ปิด</string>
+  <string name="notes_edit">แก้ไข</string>
   <string name="notes_save">บันทึก</string>
   <string name="notes_edited">แก้ไขล่าสุด: %1$s</string>
   <string name="notes_placeholder">เขียนโน้ตของคุณ</string>

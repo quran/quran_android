@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Κλείσιμο</string>
+  <string name="notes_edit">Επεξεργασία</string>
   <string name="notes_save">Αποθήκευση</string>
   <string name="notes_edited">Τελευταία επεξεργασία: %1$s</string>
   <string name="notes_placeholder">Γράψτε τη σημείωσή σας</string>

@@ -56,9 +56,97 @@ class NoteEditorPresenterTest {
     "one", "Original", listOf(range, NoteRange(SuraAyah(1, 7), SuraAyah(1, 7))), Instant.fromEpochSeconds(123)
   )
   private val existing = NoteEditorTarget.Existing(saved.id)
+  private val reading = existing.copy(startReading = true)
   private val new = NoteEditorTarget.New(range)
   private val dao = FakeNotesDao()
   private val arabic = FakeUthmaniSource()
+
+  @Test fun `reading ignores other notes and Edit stops following even before the first keystroke`() = runTest {
+    val other = saved.copy(id = "other")
+    dao.notes.value = listOf(saved, other)
+    val host = open(reading)
+    val original = host.editor
+    dao.notes.value = listOf(other.copy(body = "Changed"), saved.copy())
+    runCurrent()
+    assertThat(host.editor).isSameInstanceAs(original)
+
+    val updated = saved.copy(body = "Latest version")
+    dao.notes.value = listOf(updated)
+    runCurrent()
+    val latest = host.editor
+    assertThat(latest.text.toString()).isEqualTo(updated.body)
+    host.state.eventSink(NoteEditorEvent.Edit)
+    dao.notes.value = emptyList()
+    runCurrent()
+    assertThat(dao.notes.subscriptionCount.value).isEqualTo(0)
+    assertThat(host.state.error).isNull()
+    assertThat(host.editor).isSameInstanceAs(latest)
+    assertThat(host.state.canSave).isFalse()
+  }
+
+  @Test fun `a note removed elsewhere while reading dismisses the delete dialog and reports it missing`() = runTest {
+    val host = open(reading)
+    host.send(NoteEditorEvent.Delete)
+    dao.notes.value = emptyList()
+    runCurrent()
+    assertThat(host.state.text).isNull()
+    assertThat(host.state.dialog).isNull()
+    assertThat(host.state.error).isEqualTo(NoteEditorError.NoteMissing)
+    host.send(NoteEditorEvent.DismissError)
+    assertThat(host.state.result).isEqualTo(NoteEditorResult.Closed)
+    assertThat(dao.writes).isEqualTo(0)
+  }
+
+  @Test fun `a remote removal racing with Delete reports the missing note just once`() = runTest {
+    val host = open(reading)
+    host.send(NoteEditorEvent.Delete)
+    dao.notes.value = emptyList()
+    host.send(NoteEditorEvent.ConfirmDelete)
+    assertThat(dao.deletes).containsExactly(saved.id)
+    assertThat(host.state.error).isEqualTo(NoteEditorError.NoteMissing)
+    assertThat(host.state.text).isNull()
+    host.send(NoteEditorEvent.DismissError)
+    assertThat(host.state.result).isEqualTo(NoteEditorResult.Closed)
+  }
+
+  @Test fun `the reader's own deletion closes without reporting the note missing`() = runTest {
+    val gate = CompletableDeferred<Unit>()
+    dao.gate = gate
+    val host = open(reading)
+    host.send(NoteEditorEvent.Delete)
+    assertThat(dao.notes.subscriptionCount.value).isEqualTo(1)
+    // The removal can arrive before the screen redraws.
+    dao.onDelete = { dao.notes.value = emptyList() }
+    host.send(NoteEditorEvent.ConfirmDelete)
+    assertThat(host.state.isWriting).isTrue()
+    assertThat(host.state.error).isNull()
+    gate.complete(Unit)
+    runCurrent()
+    assertThat(host.state.result).isEqualTo(NoteEditorResult.Closed)
+    assertThat(host.state.error).isNull()
+    assertThat(dao.deletes).containsExactly(saved.id)
+  }
+
+  @Test fun `process recreation reloads a reader but keeps the editor's unsaved draft`() = runTest {
+    val savedReader = open(reading).destroy()
+    dao.notes.value = null
+    val reader = Host(this, reading, savedReader)
+    assertThat(reader.state.isReading).isTrue()
+    assertThat(reader.state.text).isNull()
+    dao.notes.value = listOf(saved.copy(body = "Current version"))
+    runCurrent()
+    assertThat(reader.editor.text.toString()).isEqualTo("Current version")
+
+    reader.send(NoteEditorEvent.Edit)
+    reader.editor.edit { append(" local") }
+    val savedEditor = reader.destroy()
+    dao.notes.value = listOf(saved.copy(body = "Later version"))
+    val editor = Host(this, reading, savedEditor)
+    assertThat(editor.state.isReading).isFalse()
+    assertThat(editor.editor.text.toString()).isEqualTo("Current version local")
+    assertThat(editor.state.canSave).isTrue()
+    assertThat(dao.loads).isEqualTo(2)
+  }
 
   @Test fun `a new note starts empty and saves one inclusive range only on request`() = runTest {
     val host = open(new)
@@ -564,6 +652,7 @@ class NoteEditorPresenterTest {
     val writes get() = adds.size + edits.size + deletes.size
     var loads = 0
     var gate: CompletableDeferred<Unit>? = null
+    var onDelete = {}
     var failure: Exception? = null
     var loadFailure: Exception? = null
 
@@ -585,8 +674,10 @@ class NoteEditorPresenterTest {
 
     override suspend fun deleteNote(id: String): Boolean {
       deletes += id
+      val existed = notes.value.orEmpty().any { it.id == id }
+      onDelete()
       write()
-      return notes.value.orEmpty().any { it.id == id }
+      return existed
     }
 
     private suspend fun write() {

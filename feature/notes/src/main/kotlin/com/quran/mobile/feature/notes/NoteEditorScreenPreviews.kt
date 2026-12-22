@@ -19,16 +19,24 @@ import kotlin.time.Duration.Companion.hours
 @Preview("Arabic", widthDp = 360, heightDp = 640, locale = "ar")
 @Preview("Large text", widthDp = 360, heightDp = 480, fontScale = 2f)
 @Composable
-private fun NoteEditorScreenPreview() {
+private fun NoteEditorScreenPreview() = NotePreview(isReading = false)
+
+@Preview("Reading", widthDp = 360, heightDp = 640)
+@Composable
+private fun ReadingNotePreview() = NotePreview(isReading = true)
+
+@Composable
+private fun NotePreview(isReading: Boolean) {
   val state = NoteEditorState(
     text = rememberTextFieldState("**Review** these ayahs before the next lesson.\nأراجع هذه الآيات مع التفسير."),
     ranges = listOf(NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))),
     updatedAt = Clock.System.now() - 2.hours,
     arabicText = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ",
     isNew = false,
+    isReading = isReading,
     isWriting = false,
     result = null,
-    canSave = true,
+    canSave = !isReading,
     minimumLengthHint = null,
     dialog = null,
     error = null,

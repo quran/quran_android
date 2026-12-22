@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">बंद करें</string>
+  <string name="notes_edit">संपादित करें</string>
   <string name="notes_save">सहेजें</string>
   <string name="notes_edited">आख़िरी बदलाव: %1$s</string>
   <string name="notes_placeholder">अपना नोट लिखें</string>

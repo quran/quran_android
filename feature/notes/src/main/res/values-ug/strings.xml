@@ -24,6 +24,7 @@
   <string name="notes_range_separator">"، "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">تاقاش</string>
+  <string name="notes_edit">تەھرىرلەش</string>
   <string name="notes_save">ساقلاش</string>
   <string name="notes_edited">ئاخىرقى تەھرىرلەش ۋاقتى: %1$s</string>
   <string name="notes_placeholder">خاتىرىڭىزنى يېزىڭ</string>

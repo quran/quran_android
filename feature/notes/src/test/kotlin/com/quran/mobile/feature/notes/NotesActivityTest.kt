@@ -97,7 +97,7 @@ class NotesActivityTest {
     }
   }
 
-  @Test fun `selection and returning from the editor leave search unfocused and Back exits in order`() {
+  @Test fun `selection and returning from a note leave search unfocused and Back exits in order`() {
     val note = app.data.note
     app.dao.notes.value = listOf(note, note.copy(id = "other", body = "Another note"))
     ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
@@ -501,7 +501,7 @@ class NotesActivityTest {
     }
   }
 
-  @Test fun `private list opens the first ayah or the editor by id and stays on the stack`() {
+  @Test fun `private list opens the first ayah or a note for reading by id and stays on the stack`() {
     val intent = NotesActivity.intent(app)
     val name = ComponentName(app, NotesActivity::class.java)
     assertThat(intent.component).isEqualTo(name)
@@ -517,6 +517,7 @@ class NotesActivityTest {
         val editor = shadowOf(activity).nextStartedActivity
         assertThat(editor.component).isEqualTo(ComponentName(app, NoteEditorActivity::class.java))
         assertThat(editor.getStringExtra("noteId")).isEqualTo(app.data.note.id)
+        assertThat(editor.getBooleanExtra("read", false)).isTrue()
         assertThat(activity.isFinishing).isFalse()
       }
     }

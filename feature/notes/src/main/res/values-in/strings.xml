@@ -23,6 +23,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Tutup</string>
+  <string name="notes_edit">Edit</string>
   <string name="notes_save">Simpan</string>
   <string name="notes_edited">Terakhir diedit: %1$s</string>
   <string name="notes_placeholder">Tulis catatan Anda</string>

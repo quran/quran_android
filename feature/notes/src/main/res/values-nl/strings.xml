@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Sluiten</string>
+  <string name="notes_edit">Bewerken</string>
   <string name="notes_save">Opslaan</string>
   <string name="notes_edited">Bewerkt: %1$s</string>
   <string name="notes_placeholder">Schrijf je notitie</string>

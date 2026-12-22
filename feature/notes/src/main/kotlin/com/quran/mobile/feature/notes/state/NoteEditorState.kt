@@ -6,7 +6,7 @@ import kotlin.time.Instant
 
 internal sealed interface NoteEditorTarget {
   data class New(val range: NoteRange) : NoteEditorTarget
-  data class Existing(val id: String) : NoteEditorTarget
+  data class Existing(val id: String, val startReading: Boolean = false) : NoteEditorTarget
 }
 
 internal data class NoteEditorState(
@@ -15,6 +15,7 @@ internal data class NoteEditorState(
   val updatedAt: Instant?,
   val arabicText: String?,
   val isNew: Boolean,
+  val isReading: Boolean,
   val isWriting: Boolean,
   val result: NoteEditorResult?,
   val canSave: Boolean,
@@ -53,6 +54,7 @@ internal sealed interface NoteEditorError {
 
 internal sealed interface NoteEditorEvent {
   data object Close : NoteEditorEvent
+  data object Edit : NoteEditorEvent
   data object Save : NoteEditorEvent
   data object Delete : NoteEditorEvent
   data object ConfirmDiscard : NoteEditorEvent

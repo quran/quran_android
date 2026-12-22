@@ -26,6 +26,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Zamknij</string>
+  <string name="notes_edit">Edytuj</string>
   <string name="notes_save">Zapisz</string>
   <string name="notes_edited">Edytowano: %1$s</string>
   <string name="notes_placeholder">Napisz notatkę</string>

@@ -23,6 +23,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">닫기</string>
+  <string name="notes_edit">편집</string>
   <string name="notes_save">저장</string>
   <string name="notes_edited">마지막 수정: %1$s</string>
   <string name="notes_placeholder">메모를 입력하세요</string>

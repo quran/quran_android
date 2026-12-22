@@ -28,6 +28,7 @@
   <string name="notes_range_separator">"، "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">إغلاق</string>
+  <string name="notes_edit">تعديل</string>
   <string name="notes_save">حفظ</string>
   <string name="notes_edited">آخر تعديل: %1$s</string>
   <string name="notes_placeholder">اكتب ملاحظتك</string>

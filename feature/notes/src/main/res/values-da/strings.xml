@@ -24,6 +24,7 @@
   <string name="notes_range_separator">", "</string>
   <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Luk</string>
+  <string name="notes_edit">Rediger</string>
   <string name="notes_save">Gem</string>
   <string name="notes_edited">Redigeret: %1$s</string>
   <string name="notes_placeholder">Skriv din note</string>

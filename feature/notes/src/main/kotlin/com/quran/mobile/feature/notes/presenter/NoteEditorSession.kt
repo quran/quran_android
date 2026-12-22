@@ -12,7 +12,10 @@ import com.quran.mobile.feature.notes.state.NoteEditorResult
 import com.quran.mobile.feature.notes.state.NoteEditorTarget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 internal class NoteEditorSession(
@@ -26,14 +29,12 @@ internal class NoteEditorSession(
   var isWriting by mutableStateOf(false)
     private set
 
-  suspend fun load(): NoteEditorDraft? {
-    return when (target) {
-      is NoteEditorTarget.New -> NoteEditorDraft("", listOf(target.range), null)
-      is NoteEditorTarget.Existing -> {
-        val note = notesDao.notesFlow().first().find { it.id == target.id } ?: return null
-        NoteEditorDraft(note.body, note.ranges, note.updatedAt)
-      }
-    }
+  fun drafts(): Flow<NoteEditorDraft?> = when (target) {
+    is NoteEditorTarget.New -> flowOf(NoteEditorDraft("", listOf(target.range), null))
+    is NoteEditorTarget.Existing -> notesDao.notesFlow()
+      .map { notes -> notes.find { it.id == target.id } }
+      .distinctUntilChanged()
+      .map { note -> note?.let { NoteEditorDraft(it.body, it.ranges, it.updatedAt) } }
   }
 
   fun save(body: String) = write(NoteEditorError.SaveFailed) {
