@@ -57,6 +57,7 @@ private inline fun String.forEachFoldedChar(emit: (sourceIndex: Int, folded: Cha
       'ς' -> 'σ'
       'أ', 'إ', 'آ', 'ٱ' -> 'ا'
       'ؤ' -> 'و'
+      'ة' -> 'ه'
       'ئ', 'ى', 'ی' -> 'ي'
       'ک' -> 'ك'
       'ۂ' -> 'ہ'

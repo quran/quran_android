@@ -23,6 +23,9 @@ class SuraNameSearchTest {
   fun `matches Arabic without vowel marks and with normalized alifs`() {
     assertThat(findSurasByName("البقرة", names)).containsExactly(2)
     assertThat(findSurasByName("بَقَرَة", names)).containsExactly(2)
+    assertThat(findSurasByName("البقره", names)).containsExactly(2)
+    assertThat(findSurasByName("البقره", names, exactMatch = true)).containsExactly(2)
+    assertThat(findSurasByName("البقرة", listOf(listOf("البقره")))).containsExactly(1)
     assertThat(findSurasByName("آل عمران", names)).containsExactly(3)
     assertThat(findSurasByName("الشورا", listOf(listOf("الشُّورَىٰ")))).containsExactly(1)
     assertThat(findSurasByName("مومنون", listOf(listOf("المُؤْمِنُونَ")))).containsExactly(1)
