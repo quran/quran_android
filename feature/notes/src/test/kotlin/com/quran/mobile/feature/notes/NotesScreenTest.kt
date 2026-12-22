@@ -20,6 +20,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.em
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
@@ -68,6 +70,82 @@ class NotesScreenTest {
   private val verse = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
   private var notes by mutableStateOf<List<Note>?>(null)
   private var search by mutableStateOf<TextFieldState?>(null)
+
+  @Test fun `each heading level is bold at its note size`() {
+    val body = (1..6).joinToString("\n") { "#".repeat(it) + " Title$it" }
+    compose.setContent { FormattedNoteText(body) }
+    val text = layoutFor("Title1").layoutInput.text
+    assertThat(text.text).doesNotContain("#")
+    listOf(1.4.em, 1.25.em, 1.15.em, 1.05.em, 1.em, 1.em).forEachIndexed { index, size ->
+      val start = text.text.indexOf("Title${index + 1}")
+      val heading = text.spanStyles.single { it.start <= start && it.end > start && it.item.fontSize.isEm }
+      assertThat(heading.item.fontSize).isEqualTo(size)
+      assertThat(heading.item.fontWeight).isEqualTo(FontWeight.Bold)
+    }
+  }
+
+  @Test fun `heading markers need a space and stop at six hashes`() {
+    show(listOf(note.copy(body = "# Title\n#hashtag\n#1 first\n####### seven")))
+    val text = layoutFor("Title").layoutInput.text
+    assertThat(text.text).isEqualTo("Title #hashtag #1 first ####### seven")
+    val heading = text.spanStyles.single { it.item.fontSize.isEm && it.start < it.end }
+    assertThat(text.text.substring(heading.start, heading.end).trimEnd()).isEqualTo("Title")
+
+    for (body in listOf("#", "# ")) {
+      compose.runOnIdle { notes = listOf(note.copy(body = body)) }
+      assertThat(layoutFor("#").layoutInput.text.text).isEqualTo(body)
+    }
+  }
+
+  @Test fun `a preview starting at a heading or the paragraph after it highlights only the match`() {
+    val body = "First\nSecond\nThird\n## Title here\nBody below"
+    search = TextFieldState("title")
+    show(listOf(note.copy(body = body)))
+    val title = layoutFor("Title here").layoutInput.text
+    assertThat(title.text).startsWith("…Title here")
+    val heading = title.spanStyles.single { it.item.fontSize == 1.25.em && it.start < it.end }
+    assertThat(title.text.substring(heading.start, heading.end).trimEnd()).isEqualTo("…Title here")
+    val match = title.spanStyles.single { it.item.background != Color.Unspecified }
+    assertThat(title.text.substring(match.start, match.end)).isEqualTo("Title")
+
+    compose.runOnIdle { search = TextFieldState("below") }
+    val after = layoutFor("Body below").layoutInput.text
+    assertThat(after.text).isEqualTo("…Body below")
+    assertThat(after.spanStyles.filter { it.item.fontSize.isEm }).isEmpty()
+    val highlight = after.spanStyles.single { it.item.background != Color.Unspecified }
+    assertThat(after.text.substring(highlight.start, highlight.end)).isEqualTo("below")
+  }
+
+  @Test fun `a search preview inside a clipped heading keeps emphasis and highlight`() {
+    val body = "# " + "before ".repeat(90) + "remember _the_ **Signal** now" + " after".repeat(120)
+    search = TextFieldState("signal")
+    show(listOf(note.copy(body = body)))
+    val layout = layoutFor("Signal now")
+    val text = layout.layoutInput.text
+    assertThat(text.text).startsWith("…before remember the Signal now")
+    assertThat(text.text).endsWith("…")
+    val highlight = text.spanStyles.single { it.item.background != Color.Unspecified }
+    assertThat(text.text.substring(highlight.start, highlight.end)).isEqualTo("Signal")
+    assertThat(highlight.end).isAtMost(layout.getLineEnd(2, visibleEnd = true))
+    val italic = text.spanStyles.single { it.item.fontStyle == FontStyle.Italic }
+    assertThat(text.text.substring(italic.start, italic.end)).isEqualTo("the")
+    assertThat(text.spanStyles.any {
+      it.start <= highlight.start && it.end >= highlight.end &&
+        it.item.fontSize == 1.4.em && it.item.fontWeight == FontWeight.Bold
+    }).isTrue()
+  }
+
+  @Test fun `a match after a heading long enough to wrap stays visible`() {
+    search = TextFieldState("signal")
+    show(emptyList())
+    val bodies = listOf("# " + "before ".repeat(11) + "Signal now", "# Remember the Day of Judgment\nReflection\nSignal")
+    for (body in bodies) {
+      compose.runOnIdle { notes = listOf(note.copy(body = body)) }
+      val layout = layoutFor("Signal")
+      val highlight = layout.layoutInput.text.spanStyles.single { it.item.background != Color.Unspecified }
+      assertThat(highlight.end).isAtMost(layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
+    }
+  }
 
   @Test fun `a far match moves the preview but the first match on a short third line leaves it intact`() {
     val body = "First\nSecond\nThird target\nFourth\nFifth\nLast target\nNext\nMore\nOverflow\nHidden"
@@ -248,7 +326,8 @@ class NotesScreenTest {
     show(emptyList())
     for (marker in listOf("> ", "- ")) {
       compose.runOnIdle { notes = listOf(note.copy(id = marker, body = marker.repeat(4800) + "hello")) }
-      compose.onNodeWithText("Surah Al-Baqarah", substring = true).assertIsDisplayed()
+      val shown = hasText("hello", substring = true) or hasText(marker.repeat(20), substring = true)
+      compose.onNode(shown).assertIsDisplayed()
     }
   }
 
