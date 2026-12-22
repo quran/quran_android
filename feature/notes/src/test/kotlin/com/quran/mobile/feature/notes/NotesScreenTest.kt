@@ -32,6 +32,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -67,6 +68,79 @@ class NotesScreenTest {
   private val verse = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
   private var notes by mutableStateOf<List<Note>?>(null)
   private var search by mutableStateOf<TextFieldState?>(null)
+
+  @Test fun `a far match moves the preview but the first match on a short third line leaves it intact`() {
+    val body = "First\nSecond\nThird target\nFourth\nFifth\nLast target\nNext\nMore\nOverflow\nHidden"
+    search = TextFieldState("last")
+    show(listOf(note.copy(body = body)))
+    val far = layoutFor("Last target").layoutInput.text
+    assertThat(far.text).startsWith("…Last target")
+    assertThat(far.text).endsWith("Overflow")
+    assertThat(far.spanStyles.filter { it.item.background != Color.Unspecified }.map { it.start until it.end })
+      .containsExactly(1..4)
+
+    compose.runOnIdle { search = TextFieldState("target") }
+    val early = layoutFor("Third target")
+    assertThat(early.layoutInput.text.text).startsWith("First")
+    assertThat(early.layoutInput.text.text.substring(early.getLineStart(2))).startsWith("Third target")
+    assertThat(early.layoutInput.text.text).endsWith("Fourth")
+  }
+
+  @Test fun `a deep match keeps whole words and the remaining bold and italic spans`() {
+    search = TextFieldState("signal")
+    val body = "**" + "before ".repeat(90) + "remember _the_ Signal now**" + " after".repeat(120)
+    show(listOf(note.copy(body = body)))
+    val layout = layoutFor("Signal now")
+    val text = layout.layoutInput.text
+    assertThat(text.text).startsWith("…before before remember the Signal now after")
+    assertThat(text.text).endsWith("…")
+    assertThat(text.length).isAtMost(514)
+    val highlight = text.spanStyles.single { it.item.background != Color.Unspecified }
+    assertThat(text.text.substring(highlight.start, highlight.end)).isEqualTo("Signal")
+    assertThat(highlight.end).isAtMost(layout.getLineEnd(2, visibleEnd = true))
+    assertThat(text.spanStyles.any {
+      it.item.fontWeight == FontWeight.Bold && it.start <= highlight.start && it.end >= highlight.end
+    }).isTrue()
+    val italic = text.spanStyles.single { it.item.fontStyle == FontStyle.Italic }
+    assertThat(text.text.substring(italic.start, italic.end)).isEqualTo("the")
+  }
+
+  @Test fun `the estimate rounds each preceding paragraph up and a sura-only query restores the start`() {
+    val line = "i".repeat(30)
+    search = TextFieldState("signal")
+    show(listOf(note.copy(body = "$line\nSecond\nSignal here")))
+    assertThat(layoutFor("Signal here").layoutInput.text.text).startsWith(line)
+    compose.runOnIdle { notes = listOf(note.copy(body = "${line}i\nSecond\nSignal here")) }
+    assertThat(layoutFor("Signal here").layoutInput.text.text).isEqualTo("…Signal here")
+    compose.runOnIdle { search = TextFieldState("Baqarah") }
+    assertThat(layoutFor("Signal here").layoutInput.text.text).startsWith(line)
+  }
+
+  @Test fun `a preview starting at the seventh nested item keeps its number and level`() {
+    search = TextFieldState("seventh")
+    val body = "1. Root\n" + "   1. Child\n".repeat(6) + "   1. Seventh\n   1. Eighth\n2. End"
+    show(listOf(note.copy(body = body)))
+    val layout = layoutFor("Seventh")
+    val text = layout.layoutInput.text
+    assertThat(text.text).startsWith("7. …Seventh")
+    assertThat(text.text.substring(layout.getLineStart(1))).startsWith("8. Eighth")
+    val indents = text.paragraphStyles.map { checkNotNull(it.item.textIndent).restLine.value }
+    assertThat(indents[0]).isGreaterThan(indents[2])
+    val highlight = text.spanStyles.single { it.item.background != Color.Unspecified }
+    assertThat(text.text.substring(highlight.start, highlight.end)).isEqualTo("Seventh")
+  }
+
+  @Test fun `a cut without spaces keeps the first character intact and highlights all the vowel marks`() {
+    search = TextFieldState("صبر")
+    show(listOf(note.copy(body = "بَ".repeat(65) + "وصَبْرٌ")))
+    val text = layoutFor("صَبْرٌ").layoutInput.text
+    assertThat(text.text).startsWith("…بَ")
+    val highlight = text.spanStyles.single { it.item.background != Color.Unspecified }
+    assertThat(text.text.substring(highlight.start, highlight.end)).isEqualTo("صَبْرٌ")
+
+    compose.runOnIdle { notes = listOf(note.copy(body = "🌙".repeat(65) + "وصَبْرٌ")) }
+    assertThat(layoutFor("صَبْرٌ").layoutInput.text.text).startsWith("…🌙")
+  }
 
   @Test fun `matches across Markdown are marked without changing its bold and clear when search closes`() {
     search = TextFieldState("sabr and")

@@ -82,6 +82,14 @@ class NoteTextSearchTest {
   }
 
   @Test
+  fun `first match starts in the original text after dropped marks and emphasis`() {
+    val text = NoteTextIndex("وَ**صَبْرٌ** وصبر")
+    assertThat(text.firstMatchStart(NoteTextQuery("صبر"))).isEqualTo(4)
+    assertThat(text.firstMatchStart(NoteTextQuery("شكر"))).isNull()
+    assertThat(text.firstMatchStart(NoteTextQuery("ـَ"))).isNull()
+  }
+
+  @Test
   fun `original ranges include composed and combining accents through the end of the text`() {
     val text = NoteTextIndex("🌙 **Café** CAFE\u0301")
     assertThat(text.matchRanges(NoteTextQuery("café"))).containsExactly(5..8, 12..16).inOrder()

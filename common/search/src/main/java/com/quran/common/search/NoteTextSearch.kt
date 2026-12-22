@@ -19,6 +19,10 @@ class NoteTextIndex(private val text: String) {
     }
   }
 
+  /** UTF-16 offset of the first match in the original text, or null if there is none. */
+  fun firstMatchStart(query: NoteTextQuery): Int? =
+    if (query.needle.isEmpty()) null else offsets.getOrNull(folded.indexOf(query.needle))
+
   /** Non-overlapping UTF-16 ranges in reading order, including marks on the last matched letter. */
   fun matchRanges(query: NoteTextQuery): List<IntRange> {
     val needle = query.needle
