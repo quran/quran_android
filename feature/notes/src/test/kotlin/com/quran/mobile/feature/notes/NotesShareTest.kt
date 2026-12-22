@@ -41,7 +41,7 @@ class NotesShareTest {
   @Test fun `formatted notes share every range with the same ayah numbering and references as Share Ayah Text`() = runTest {
     val source = object : ArabicShareTextSource by data {
       override suspend fun hasArabicSearchDatabase() = true
-      override suspend fun readVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
+      override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
         assertThat(Looper.myLooper()).isNotEqualTo(Looper.getMainLooper())
         return when (NoteRange(start, end)) {
           crossing -> listOf(QuranText(1, 7, "الأخيرة"), QuranText(2, 1, "$AR_BASMALLAH الم"))
@@ -82,7 +82,7 @@ class NotesShareTest {
   @Test fun `a range only partly in this mushaf is named instead of quoted in part`() = runTest {
     val source = object : ArabicShareTextSource by data {
       override suspend fun hasArabicSearchDatabase() = true
-      override suspend fun readVerses(start: SuraAyah, end: SuraAyah) = listOf(QuranText(5, 120, "لِلَّهِ"))
+      override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah) = listOf(QuranText(5, 120, "لِلَّهِ"))
     }
     val partial = note.copy(ranges = listOf(NoteRange(SuraAyah(5, 120), SuraAyah(5, 122))))
     val send = notesShareIntent(context, listOf(partial), source, naming) { error("Unexpected file") }
@@ -129,7 +129,7 @@ class NotesShareTest {
     val started = CompletableDeferred<Unit>()
     val source = object : ArabicShareTextSource by data {
       override suspend fun hasArabicSearchDatabase() = true
-      override suspend fun readVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
+      override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
         started.complete(Unit)
         awaitCancellation()
       }

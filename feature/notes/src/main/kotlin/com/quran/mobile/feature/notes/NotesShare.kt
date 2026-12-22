@@ -90,7 +90,7 @@ private suspend fun writeNotes(
     }
     for (range in note.ranges) {
       write("\n\n")
-      val verses = readArabic { source.readVerses(range.start, range.end) }
+      val verses = readArabic { source.getSharedVerses(range.start, range.end) }
       // Another mushaf's counting can hold only part of the range.
       val found = verses?.map { SuraAyah(it.sura, it.ayah) }.orEmpty()
       if (verses == null || found.firstOrNull() != range.start || found.last() != range.end) {

@@ -603,9 +603,9 @@ class NoteEditorPresenterTest {
     val requests = mutableListOf<NoteRange>()
 
     override suspend fun hasArabicSearchDatabase() = installed
-    override suspend fun readAyahTexts(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
+    override suspend fun getSharedVerses(ayahs: Set<SuraAyah>) = error("Unexpected batch read")
 
-    override suspend fun readVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
+    override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
       requests += NoteRange(start, end)
       failure?.let { throw it }
       return verses.filter { SuraAyah(it.sura, it.ayah) in start..end }

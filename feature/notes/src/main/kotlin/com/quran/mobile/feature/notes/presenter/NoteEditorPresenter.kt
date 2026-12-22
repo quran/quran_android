@@ -68,7 +68,7 @@ internal class NoteEditorPresenter(
       if (ranges.isEmpty()) return@LaunchedEffect
       try {
         if (arabicSource.hasArabicSearchDatabase()) {
-          val verses = ranges.flatMap { arabicSource.readVerses(it.start, it.end) }
+          val verses = ranges.flatMap { arabicSource.getSharedVerses(it.start, it.end) }
           arabicText = joinArabicVerses(verses).take(MAX_PREVIEW_CHARS).ifEmpty { null }
         }
       } catch (exception: CancellationException) {

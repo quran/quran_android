@@ -52,11 +52,11 @@ open class ArabicDatabaseUtils @Inject internal constructor(
     quranFileUtils.hasArabicSearchDatabase()
   }
 
-  override suspend fun readVerses(start: SuraAyah, end: SuraAyah): List<QuranText> = withContext(Dispatchers.IO) {
+  override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah): List<QuranText> = withContext(Dispatchers.IO) {
     queryVerses(start, end)
   }
 
-  override suspend fun readAyahTexts(ayahs: Set<SuraAyah>): Map<SuraAyah, String> = withContext(Dispatchers.IO) {
+  override suspend fun getSharedVerses(ayahs: Set<SuraAyah>): Map<SuraAyah, String> = withContext(Dispatchers.IO) {
     // An ayah past the end of a sura would otherwise use an id in the next sura.
     val ids = ayahs.filter { it.ayah in 1..quranInfo.getNumberOfAyahs(it.sura) }.map { it.id(quranInfo) }
     if (ids.isEmpty()) return@withContext emptyMap()

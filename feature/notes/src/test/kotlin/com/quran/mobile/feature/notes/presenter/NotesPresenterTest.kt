@@ -318,9 +318,9 @@ class NotesPresenterTest {
     val result = CompletableDeferred<Map<SuraAyah, String>>()
 
     override suspend fun hasArabicSearchDatabase() = installed
-    override suspend fun readVerses(start: SuraAyah, end: SuraAyah) = error("Unexpected range read")
+    override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah) = error("Unexpected range read")
 
-    override suspend fun readAyahTexts(ayahs: Set<SuraAyah>): Map<SuraAyah, String> {
+    override suspend fun getSharedVerses(ayahs: Set<SuraAyah>): Map<SuraAyah, String> {
       requests += ayahs
       return result.await()
     }

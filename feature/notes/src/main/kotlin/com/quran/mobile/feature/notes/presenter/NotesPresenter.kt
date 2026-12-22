@@ -62,7 +62,7 @@ internal class NotesPresenter(
     val arabicText by produceState<Map<SuraAyah, String>>(emptyMap(), ayahs) {
       value = try {
         if (ayahs.isNotEmpty() && arabicSource.hasArabicSearchDatabase()) {
-          arabicSource.readAyahTexts(ayahs)
+          arabicSource.getSharedVerses(ayahs)
         } else {
           emptyMap()
         }
