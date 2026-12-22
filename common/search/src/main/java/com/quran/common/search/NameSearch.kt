@@ -11,5 +11,6 @@ fun normalizeNameForSearch(name: String): String {
   return Normalizer.normalize(name, Normalizer.Form.NFKD)
     .lowercase()
     .replace('ى', 'ا')
+    .replace('ة', 'ه')
     .filter { it.isLetterOrDigit() && it != 'ʿ' && it != 'ʾ' && it != 'ـ' }
 }

@@ -65,7 +65,10 @@ private fun stripSuraPrefix(query: String): String? {
   val words = query.trim().split(Regex("\\s+"), limit = 2)
   val prefix = words.first()
   // Match English keywords literally so Turkish "Şûrâ" remains a sura name.
-  return if (prefix.lowercase() in setOf("sura", "surah") || normalizeNameForSearch(prefix) == "سورة") {
+  return if (
+    prefix.lowercase() in setOf("sura", "surah") ||
+    normalizeNameForSearch(prefix) == normalizeNameForSearch("سورة")
+  ) {
     words.getOrElse(1) { "" }
   } else {
     null

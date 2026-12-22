@@ -778,6 +778,7 @@ class BrowsableSurahBuilderTest {
       Triple("Surah Qaf", "Qaf", 50),
       Triple("  SURA QĀF  ", "Qaf", 50),
       Triple("سورة البقرة", "البقرة", 2),
+      Triple("سوره البقره", "البقرة", 2),
       Triple("سُورَة قٓ", "ق", 50),
     )) {
       assertThat(builder.search(query).map { it.mediaId })

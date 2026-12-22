@@ -50,8 +50,15 @@ class NoteTextSearchTest {
   }
 
   @Test
+  fun `ta marbuta and ha match in either direction`() {
+    assertThat(NoteTextQuery("رحمه").matches(foldNoteTextForSearch("رَحْمَةٌ واسعة"))).isTrue()
+    assertThat(NoteTextQuery("رحمة").matches(foldNoteTextForSearch("رحمه واسعه"))).isTrue()
+    assertThat(NoteTextIndex("رَحْمَةٌ واسعة").matchRanges(NoteTextQuery("رحمه"))).containsExactly(0..7)
+  }
+
+  @Test
   fun `other Arabic script letters and punctuation remain distinct`() {
-    val letters = "ء ة ه ت پ چ ژ گ ے ٹ ڈ ڑ ھ ں ہ ە ۆ ۇ ۈ ڭ نۇھ،"
+    val letters = "ء ه ت پ چ ژ گ ے ٹ ڈ ڑ ھ ں ہ ە ۆ ۇ ۈ ڭ نۇھ،"
     assertThat(foldNoteTextForSearch(letters)).isEqualTo(letters)
     assertThat(NoteTextQuery("نه").matches(foldNoteTextForSearch("نۇھ"))).isFalse()
   }
