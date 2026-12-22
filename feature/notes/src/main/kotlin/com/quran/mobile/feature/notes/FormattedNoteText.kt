@@ -9,13 +9,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.em
 import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
 import com.mohamedrejeb.richeditor.document.RichTextBlock
 import com.mohamedrejeb.richeditor.document.RichTextDocument
 import com.mohamedrejeb.richeditor.document.RichTextSpanMark.Bold
 import com.mohamedrejeb.richeditor.document.RichTextSpanMark.Italic
+import com.mohamedrejeb.richeditor.model.HeadingStyle
 import com.mohamedrejeb.richeditor.model.RichTextFeature
 import com.mohamedrejeb.richeditor.model.RichTextHighlight
 import com.mohamedrejeb.richeditor.model.RichTextState
@@ -27,6 +31,14 @@ import java.text.BreakIterator
 
 private const val PREVIEW_LENGTH = 512
 private const val CHARS_PER_LINE = 30
+
+private val headingStyles = listOf(1.4f, 1.25f, 1.15f, 1.05f, 1f, 1f).map {
+  TextStyle(fontSize = it.em, fontWeight = FontWeight.Bold)
+}
+
+internal fun noteHeadingStyle(level: Int) = headingStyles[level - 1]
+
+private val headingTextStyles = (1..6).associate { HeadingStyle.fromLevel(it) to noteHeadingStyle(it) }
 
 @Composable
 internal fun FormattedNoteText(
@@ -67,8 +79,10 @@ internal fun FormattedNoteText(
 
 private fun noteState() = RichTextState().apply {
   config.features = setOf(
-    RichTextFeature.Bold, RichTextFeature.Italic, RichTextFeature.UnorderedList, RichTextFeature.OrderedList
+    RichTextFeature.Bold, RichTextFeature.Italic, RichTextFeature.Heading,
+    RichTextFeature.UnorderedList, RichTextFeature.OrderedList
   )
+  config.headingTextStyles = headingTextStyles
   // Latin markers on nested items would turn Arabic paragraphs left to right.
   config.orderedListStyleType = OrderedListStyleType.Decimal
   config.autoLinkEnabled = false
@@ -88,15 +102,21 @@ private fun readNote(body: String) = noteState().apply {
 }
 
 private fun RichTextState.previewStart(match: Int, maxLines: Int): Int {
+  val headings = annotatedString.spanStyles.filter { it.item.fontSize.isEm }
+    .associate { it.start to it.item.fontSize.value }
+  fun charsPerLine(offset: Int) = (CHARS_PER_LINE / (headings[offset] ?: 1f)).toInt()
+
   val before = annotatedString.paragraphStyles.takeWhile { it.end <= match }
   val start = before.lastOrNull()?.end ?: 0
   val lines = before.sumOf {
     val length = it.end - it.start - 1 // The editor includes a separator space.
-    ((length + CHARS_PER_LINE - 1) / CHARS_PER_LINE).coerceAtLeast(1)
+    val width = charsPerLine(it.start)
+    ((length + width - 1) / width).coerceAtLeast(1)
   }
-  if (lines + (match - start) / CHARS_PER_LINE < maxLines) return 0
-  if (match - start <= CHARS_PER_LINE) return start
-  val cut = match - CHARS_PER_LINE
+  val width = charsPerLine(start)
+  if (lines + (match - start) / width < maxLines) return 0
+  if (match - start <= width) return start
+  val cut = match - width
   val space = (cut until match).firstOrNull { annotatedString[it].isWhitespace() }
   return space?.plus(1) ?: annotatedString.text.safeCut(cut)
 }
