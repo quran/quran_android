@@ -244,6 +244,14 @@ class NotesScreenTest {
     assertThat(results.single().getLineRight(0)).isWithin(4f).of(width.toFloat())
   }
 
+  @Test fun `deeply nested quotes and lists still show if the parser runs out of stack`() {
+    show(emptyList())
+    for (marker in listOf("> ", "- ")) {
+      compose.runOnIdle { notes = listOf(note.copy(id = marker, body = marker.repeat(4800) + "hello")) }
+      compose.onNodeWithText("Surah Al-Baqarah", substring = true).assertIsDisplayed()
+    }
+  }
+
   @Test fun `the row merges its text for accessibility and the book is separately clickable`() {
     show(listOf(note))
     compose.onNodeWithText("Review this")

@@ -38,7 +38,7 @@ class NotesShareTest {
   private val single = NoteRange(SuraAyah(2, 3), SuraAyah(2, 3))
   private val note = data.note.copy(ranges = listOf(crossing, single))
 
-  @Test fun `formatted notes share every range with the same ayah numbering and references as Share Ayah Text`() = runTest {
+  @Test fun `notes share the text as typed and every range with the same ayah numbering and references as Share Ayah Text`() = runTest {
     val source = object : ArabicShareTextSource {
       override suspend fun hasArabicSearchDatabase() = true
       override suspend fun getSharedVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
@@ -51,32 +51,14 @@ class NotesShareTest {
       }
     }
     val first = note.copy(body = "**Review** _today_\n- **Read**\n* اسمع\n1. *أولاً*\n2. Repeat")
-    val second = data.note.copy(body = "\n2 * 3\n\nمراجعة\n")
+    val second = data.note.copy(body = "# 2*3*4\n[Quran](https://quran.com)")
     val send = notesShareIntent(context, listOf(first, second), source, naming) { error("Unexpected file") }
     assertThat(send.getStringExtra(Intent.EXTRA_TEXT)).isEqualTo(
-      "Review today\n• Read\n• اسمع\n1. أولاً\n2. Repeat\n\n" +
+      "**Review** _today_\n- **Read**\n* اسمع\n1. *أولاً*\n2. Repeat\n\n" +
         "{ الأخيرة (7) الم (1) }\n[Surah 1: 7 - Surah 2: 1]\n\n" +
         "{ الَّذِينَ يُؤْمِنُونَ }\n[Surah 2: 3]\n\n\n\n" +
-        "2 * 3\n\nمراجعة\n\nSurah 2, Ayahs 33–35"
+        "# 2*3*4\n[Quran](https://quran.com)\n\nSurah 2, Ayahs 33–35"
     )
-  }
-
-  @Test fun `nested lists keep their indentation`() = runTest {
-    val nested = note.copy(body = "1. Parent\n   1. **Child**\n   - مثال\n2. Next", ranges = emptyList())
-    val send = notesShareIntent(context, listOf(nested), data, naming) { error("Unexpected file") }
-    assertThat(send.getStringExtra(Intent.EXTRA_TEXT)).isEqualTo("1. Parent\n   1. Child\n   ◦ مثال\n2. Next")
-  }
-
-  @Test fun `deeply nested quotes and lists keep the original text if the parser runs out of stack`() {
-    for ((marker, parsed) in listOf("> " to "hello", "- " to "▪ hello")) {
-      val body = marker.repeat(4800) + "hello"
-      assertThat(plainNoteText(body)).isAnyOf(parsed, body)
-    }
-  }
-
-  @Test fun `a carriage return in code does not shift list indentation`() {
-    val body = "hello `a\rb`\n1. Other\n   - End"
-    assertThat(plainNoteText(body)).isEqualTo("hello a\rb\n1. Other\n   ◦ End")
   }
 
   @Test fun `a range only partly in this mushaf is named instead of quoted in part`() = runTest {
