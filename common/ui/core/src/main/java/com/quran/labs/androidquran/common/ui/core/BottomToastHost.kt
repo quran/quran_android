@@ -16,6 +16,7 @@ import androidx.core.view.updatePadding
 class BottomToastHost(private val activity: Activity, private val bottomBar: View? = null) {
   private val root: ViewGroup get() = activity.findViewById(android.R.id.content)
   private var toast: View? = null
+  private var barListener: View.OnLayoutChangeListener? = null
 
   val isShowing: Boolean get() = toast != null
 
@@ -35,9 +36,18 @@ class BottomToastHost(private val activity: Activity, private val bottomBar: Vie
       )
       toastView.updatePadding(left = insets.left, right = insets.right)
       val params = toastView.layoutParams as FrameLayout.LayoutParams
-      params.bottomMargin = bottomBar?.takeIf { it.isVisible }?.height ?: insets.bottom
-      toastView.layoutParams = params
+      val margin = bottomBar?.takeIf { it.isVisible }?.height ?: insets.bottom
+      if (params.bottomMargin != margin) {
+        params.bottomMargin = margin
+        toastView.layoutParams = params
+      }
       windowInsets
+    }
+    // the bar can appear after the toast, e.g. when a result reaches a reader that is being recreated
+    bottomBar?.let { bar ->
+      val listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> ViewCompat.requestApplyInsets(view) }
+      bar.addOnLayoutChangeListener(listener)
+      barListener = listener
     }
     ViewCompat.requestApplyInsets(view)
   }
@@ -45,6 +55,8 @@ class BottomToastHost(private val activity: Activity, private val bottomBar: Vie
   /** Does nothing if another toast has replaced [view]. */
   fun dismiss(view: View) {
     if (toast === view) {
+      barListener?.let { bottomBar?.removeOnLayoutChangeListener(it) }
+      barListener = null
       root.removeView(view)
       toast = null
     }
