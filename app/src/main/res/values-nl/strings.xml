@@ -25,9 +25,7 @@
   <string name="menu_sort">Sorteer</string>
   <string name="menu_sort_date">Datum Toegevoegd</string>
   <string name="menu_sort_location">Locatie in de Koran</string>
-  <string name="menu_sort_group_by_tags">Groeperen op tags</string>
   <string name="menu_show_recents" translatable="false">@string/recent_pages</string>
-  <string name="menu_show_date">Datum tonen</string>
   <string name="menu_translation">Toon vertaling</string>
   <string name="menu_back_to_page">Toon Koran</string>
   <string name="menu_help">Hulp</string>

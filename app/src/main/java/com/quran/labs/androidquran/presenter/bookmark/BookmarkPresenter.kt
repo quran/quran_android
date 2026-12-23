@@ -60,11 +60,7 @@ class BookmarkPresenter @Inject internal constructor(
   private val highlightsDao: HighlightsDao,
   private val quranSettings: QuranSettings,
 ) : Presenter<BookmarkView> {
-  var isGroupedByTags: Boolean = quranSettings.bookmarksGroupedByTags
-    private set
   var isShowingRecents: Boolean = quranSettings.showRecents
-    private set
-  var isDateShowing: Boolean = quranSettings.showDate
     private set
 
   private var isHighlightsCollapsed: Boolean = quranSettings.isHighlightsCollapsed(true)
@@ -92,26 +88,10 @@ class BookmarkPresenter @Inject internal constructor(
       .launchIn(presenterScope)
   }
 
-  fun getSortOrder(): Int = quranSettings.bookmarksSortOrder
-
-  fun setSortOrder(sortOrder: Int) {
-    quranSettings.bookmarksSortOrder = sortOrder
-  }
-
-  fun toggleGroupByTags() {
-    isGroupedByTags = !isGroupedByTags
-    quranSettings.bookmarksGroupedByTags = isGroupedByTags
-  }
-
   fun toggleShowRecents() {
     isShowingRecents = !isShowingRecents
     quranSettings.showRecents = isShowingRecents
     requestData(false)
-  }
-
-  fun toggleShowDate() {
-    isDateShowing = !isDateShowing
-    quranSettings.showDate = isDateShowing
   }
 
   fun toggleHighlightsCollapsed() {

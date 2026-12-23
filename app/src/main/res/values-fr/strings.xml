@@ -18,7 +18,6 @@
   <string name="menu_sort">Trier</string>
   <string name="menu_sort_date">Par date d\'ajout</string>
   <string name="menu_sort_location">Selon l\'ordre dans le coran</string>
-  <string name="menu_sort_group_by_tags">Par Tag</string>
   <string name="menu_translation">Afficher la traduction</string>
   <string name="menu_back_to_page">Afficher le coran</string>
   <string name="menu_help">Aide</string>
@@ -294,7 +293,6 @@
   <string name="storage_permission_please_restart">Redémarrez l\'application pour appliquer les changements.</string>
 
   <!-- audio manager -->
-  <string name="menu_show_date">" Afficher la date"</string>
   <string name="about_furqan_summary">Police de caractères Ottoman et explication en arabe</string>
   <string name="prefs_category_advanced_summary">Importer/exporter des signets, définir le répertoire des données, etc.</string>
   <string name="prefs_import_title">Importer</string>

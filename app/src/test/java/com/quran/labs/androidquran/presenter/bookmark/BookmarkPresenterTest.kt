@@ -2,7 +2,6 @@ package com.quran.labs.androidquran.presenter.bookmark
 
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.dao.RecentPagesDao
@@ -218,6 +217,30 @@ class BookmarkPresenterTest {
   }
 
   @Test
+  fun `toggling recent pages shows the last page or all pages and remembers the choice`() = runTest {
+    fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
+    val presenter = makeBookmarkPresenter()
+    presenter.bind(view)
+    try {
+      val all = updates.receive()
+      assertThat(all.filterIsInstance<BookmarkRowData.RecentPage>()).hasSize(RECENT_PAGES.size)
+
+      presenter.toggleShowRecents()
+      val collapsed = updates.receive()
+      assertThat(collapsed).contains(BookmarkRowData.RecentPageHeader(1))
+      assertThat(collapsed.filterIsInstance<BookmarkRowData.RecentPage>())
+        .containsExactly(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
+      assertThat(quranSettings.showRecents).isFalse()
+
+      presenter.toggleShowRecents()
+      assertThat(updates.receive()).isEqualTo(all)
+      assertThat(quranSettings.showRecents).isTrue()
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
   fun `renders reading bookmark ahead of recent pages`() {
     val readingBookmark = PageReadingBookmark(ReadingBookmarkType.ORANGE, 42, Instant.fromEpochSeconds(300))
     fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
@@ -413,11 +436,6 @@ class BookmarkPresenterTest {
       BookmarkRowData.CollectionItem(TAGS[0], 1)
     )
     assertThat(presenter.rows(presenter.loadBookmarks())).isEqualTo(expected)
-
-    presenter.toggleGroupByTags()
-    presenter.setSortOrder(BookmarkSortOrder.SORT_LOCATION)
-    presenter.toggleShowDate()
-    assertThat(presenter.rows(presenter.loadBookmarks())).isEqualTo(expected)
   }
 
   @Test
@@ -530,17 +548,6 @@ class BookmarkPresenterTest {
     fakeBookmarksDao.setTags(listOf(system))
     fakeBookmarksDao.setBookmarks(listOf(AYAH_BOOKMARKS.first().copy(tags = listOf(system.id))))
     assertThat(presenter.oldPageBookmarksToExplain(rows(presenter))).isNull()
-  }
-
-  @Test
-  fun `group by tags toggles setting`() {
-    quranSettings.bookmarksGroupedByTags = true
-    val presenter = makeBookmarkPresenter()
-
-    presenter.toggleGroupByTags()
-
-    assertThat(presenter.isGroupedByTags).isFalse()
-    assertThat(quranSettings.bookmarksGroupedByTags).isFalse()
   }
 
   private fun makeBookmarkPresenter(

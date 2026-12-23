@@ -7,7 +7,6 @@
   <string name="menu_settings">Impostazioni</string>
   <string name="menu_bookmarks">Segnalibri</string>
   <string name="menu_sort">Ordina</string>
-  <string name="menu_show_date">Mostra la data</string>
   <string name="menu_translation">Mostra la traduzione</string>
   <string name="menu_back_to_page">Mostra il Corano</string>
   <string name="menu_help">Aiuto</string>
@@ -89,7 +88,6 @@
   <string name="menu_other_apps">Altre applicazioni</string>
   <string name="menu_jump_last_page">Ultima pagina</string>
   <string name="menu_sort_date">Data di aggiunta</string>
-  <string name="menu_sort_group_by_tags">Raggruppa per tag</string>
   <string name="downloadPrompt_title">Scaricare i file necessari?</string>
   <string name="menu_sort_location">Posizione nel Corano</string>
   <string name="menu_get_translations">Ottenere traduzioni</string>

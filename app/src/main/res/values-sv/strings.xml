@@ -19,8 +19,6 @@
   <string name="menu_sort">Sortera</string>
   <string name="menu_sort_date">Datum som lagts till</string>
   <string name="menu_sort_location">Plats i Koranen</string>
-  <string name="menu_sort_group_by_tags">Gruppera efter taggar</string>
-  <string name="menu_show_date">Datum för visning</string>
   <string name="menu_translation">Visa översättning</string>
   <string name="menu_back_to_page">Visa Koranen</string>
   <string name="menu_help">Hjälp</string>

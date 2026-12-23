@@ -284,8 +284,6 @@
     <string name="play">قويۇش</string>
   <string name="pause">ۋاقتىنچە توختاش</string>
   <string name="menu_other_apps">باشقا ئەپلەر</string>
-  <string name="menu_sort_group_by_tags">بەلگە بويىچە گۇرۇپپىلا</string>
-  <string name="menu_show_date">چېسلانى كۆرسەت</string>
   <string name="please_wait">سەل كۈتۈڭ…</string>
   <string name="search_full_results">تولۇق نەتىجە</string>
   <string name="search_entire_mushaf">پۈتكۈل سەھىپەدىن ئىزدە</string>

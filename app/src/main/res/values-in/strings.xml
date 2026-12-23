@@ -17,8 +17,6 @@
   <string name="menu_sort">Urutkan</string>
   <string name="menu_sort_date">Tanggal Ditambahkan</string>
   <string name="menu_sort_location">Lokasi dalam Al-Qur\'an</string>
-  <string name="menu_sort_group_by_tags">Kelompokkan Berdasarkan Label</string>
-  <string name="menu_show_date">Tampilkan Tanggal</string>
   <string name="menu_translation">Tampilan Terjemahan</string>
   <string name="menu_back_to_page">Tampilan Mushaf</string>
   <string name="menu_help">Bantuan</string>

@@ -19,8 +19,6 @@
   <string name="menu_sort">Renditja</string>
   <string name="menu_sort_date">Data e shtuar</string>
   <string name="menu_sort_location">Vendndodhja në Kuran</string>
-  <string name="menu_sort_group_by_tags">Grup nga Tags</string>
-  <string name="menu_show_date">Shfaq datën</string>
   <string name="menu_translation">Shfaq përkthimin</string>
   <string name="menu_back_to_page">Shfaq Kuranin</string>
   <string name="menu_help">Ndihmë</string>

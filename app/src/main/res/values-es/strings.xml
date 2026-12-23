@@ -161,8 +161,6 @@
   <string name="bookmarks_list_empty">Sin Favoritos</string>
     <string name="about_quran_enc" translatable="false">Enciclopedia del Sagrado Corán</string>
   <string name="menu_other_apps">Otras aplicaciones</string>
-  <string name="menu_sort_group_by_tags">Agrupar por etiquetas</string>
-  <string name="menu_show_date">Fecha del espectáculo</string>
   <string name="please_wait">Por favor, espere...</string>
   <string name="about_description">Corán para Android es una aplicación gratuita de Corán. Por favor, no se olvide de los contribuyentes en sus oraciones.</string>
   <string name="about_data_sources">Fuentes de datos</string>

@@ -227,10 +227,6 @@ public class QuranRow {
     return isReadingBookmark() && readingBookmarkType != null;
   }
 
-  public boolean isAyahBookmark() {
-    return rowType == AYAH_BOOKMARK || rowType == AYAH_READING_BOOKMARK;
-  }
-
   public boolean isHighlightColor() {
     return rowType == HIGHLIGHT_COLOR;
   }

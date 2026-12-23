@@ -207,14 +207,6 @@ public class QuranSettings implements PageThemeSettings {
     prefs.edit().putInt(Constants.PREF_SORT_BOOKMARKS, sortOrder).apply();
   }
 
-  public boolean getBookmarksGroupedByTags() {
-    return prefs.getBoolean(Constants.PREF_GROUP_BOOKMARKS_BY_TAG, false);
-  }
-
-  public void setBookmarksGroupedByTags(boolean groupedByTags) {
-    prefs.edit().putBoolean(Constants.PREF_GROUP_BOOKMARKS_BY_TAG, groupedByTags).apply();
-  }
-
   public String getPageType() {
     return prefs.getString(Constants.PREF_PAGE_TYPE, null);
   }
@@ -255,14 +247,6 @@ public class QuranSettings implements PageThemeSettings {
 
   public void setShowRecents(boolean minimizeRecents) {
     prefs.edit().putBoolean(Constants.PREF_SHOW_RECENTS, minimizeRecents).apply();
-  }
-
-  public boolean getShowDate() {
-    return prefs.getBoolean(Constants.PREF_SHOW_DATE, false);
-  }
-
-  public void setShowDate(boolean isDateShown) {
-    prefs.edit().putBoolean(Constants.PREF_SHOW_DATE, isDateShown).apply();
   }
 
   public boolean isHighlightsCollapsed(boolean defaultValue) {

@@ -25,8 +25,6 @@
   <string name="menu_sort">Sắp xếp</string>
   <string name="menu_sort_date">Ngày Thêm</string>
   <string name="menu_sort_location">Vị trí ở Quran</string>
-  <string name="menu_sort_group_by_tags">Nhóm theo Thẻ</string>
-  <string name="menu_show_date">Hiện Ngày</string>
   <string name="menu_translation">Hiện Bản dịch</string>
   <string name="menu_back_to_page">Hiện Quran</string>
   <string name="menu_help">Trợ giúp</string>

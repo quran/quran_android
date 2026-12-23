@@ -6,7 +6,8 @@
     android:background="@drawable/list_header_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp">
+    android:paddingStart="16dp"
+    android:paddingEnd="0dp">
 
   <TextView
       android:id="@+id/title"

@@ -19,8 +19,6 @@
   <string name="menu_sort">Сортувати</string>
   <string name="menu_sort_date">Дата додавання</string>
   <string name="menu_sort_location">Розташування в Корані</string>
-  <string name="menu_sort_group_by_tags">Групування за тегами</string>
-  <string name="menu_show_date">Показати дату</string>
   <string name="menu_translation">Показати переклад</string>
   <string name="menu_back_to_page">Показати Коран</string>
   <string name="menu_help">Допомога</string>
