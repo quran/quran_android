@@ -17,7 +17,7 @@
       android:layout_height="wrap_content"
       android:layout_gravity="center_vertical"
       android:scaleType="center"
-      android:src="@drawable/highlight_color_swatch"
+      tools:src="@drawable/highlight_color_swatch"
       android:contentDescription="@null" />
 
   <TextView
@@ -28,6 +28,7 @@
       android:layout_marginStart="16dp"
       android:ellipsize="end"
       android:maxLines="1"
+      android:textAlignment="viewStart"
       android:textAppearance="@style/TitleText"
       tools:text="Blue" />
 

@@ -30,7 +30,6 @@ import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.model.Page
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Tag
-import com.quran.data.model.collection.OldPageBookmarksCollection
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
@@ -38,6 +37,7 @@ import com.quran.labs.androidquran.dao.bookmark.BookmarkListMode
 import com.quran.labs.androidquran.dao.bookmark.BookmarkListRowData
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkListPresenter
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkPresenter
+import com.quran.labs.androidquran.presenter.bookmark.isOldPageBookmarks
 import com.quran.labs.androidquran.ui.fragment.AddTagDialog
 import com.quran.labs.androidquran.ui.fragment.OldPageBookmarksExplanation
 import com.quran.labs.androidquran.ui.fragment.TagBookmarkDialog
@@ -131,7 +131,6 @@ class BookmarkListActivity : AppCompatActivity(),
 
     val adapter = QuranListAdapter(this, recyclerView, emptyArray(), true)
     adapter.setQuranTouchListener(this)
-    adapter.setShowTags(mode == BookmarkListMode.SavedAyahs)
     // rows load after the first layout, which would drop the saved scroll position
     adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
     this.adapter = adapter
@@ -223,9 +222,7 @@ class BookmarkListActivity : AppCompatActivity(),
       when (row) {
         is BookmarkListRowData.SuraHeader -> quranRowFactory.fromSuraHeader(this, row.sura)
         is BookmarkListRowData.BookmarkItem ->
-          quranRowFactory.fromBookmark(
-            this, row.bookmark, row.collectionId, row.mark, showRelativeDate = true
-          )
+          quranRowFactory.fromBookmark(this, row.bookmark, row.mark, showRelativeDate = true)
 
         is BookmarkListRowData.HighlightItem ->
           quranRowFactory.fromHighlight(this, row.highlight, row.ayahText, showRelativeDate = true)
@@ -236,7 +233,6 @@ class BookmarkListActivity : AppCompatActivity(),
       finishActionMode()
     }
     adapter?.setElements(quranRows.toTypedArray(), tagMap)
-    adapter?.notifyDataSetChanged()
     emptyStateView?.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
     updateExplanation()
   }
@@ -245,7 +241,7 @@ class BookmarkListActivity : AppCompatActivity(),
     val explanationAdapter = explanationAdapter ?: return
     val recyclerView = recyclerView ?: return
     val isShown = rowData.isNotEmpty() &&
-        collection?.let { OldPageBookmarksCollection.matches(it.name) } == true
+        collection?.isOldPageBookmarks() == true
     if (explanationAdapter.isShown != isShown) {
       val isAtTop = recyclerView.childCount > 0 && !recyclerView.canScrollVertically(-1)
       explanationAdapter.isShown = isShown

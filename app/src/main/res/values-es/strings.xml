@@ -13,7 +13,6 @@
   <string name="menu_settings">Ajustes</string>
   <string name="menu_jump_last_page">Última página</string>
   <string name="menu_bookmarks">Favoritos</string>
-  <string name="menu_bookmarks_page">Página de favoritos</string>
   <string name="menu_sort">Ordenar</string>
   <string name="menu_sort_date">Fecha agregada</string>
   <string name="menu_sort_location">Ubicación en el Corán</string>
@@ -252,13 +251,11 @@
   <string name="reading_bookmark">Marcador de lectura</string>
   <string name="reading_bookmarks">Marcadores de lectura</string>
   <string name="highlights">Resaltados</string>
-  <string name="ayahs">Versículos</string>
   <string name="saved_ayahs">Versículos guardados</string>
   <string name="highlights_empty">Aún no hay versículos resaltados con este color.</string>
   <string name="collection_empty">Aún no hay favoritos en esta colección.</string>
   <string name="expand_collection">Expandir</string>
   <string name="collapse_collection">Contraer</string>
-  <string name="open_collection">Abrir</string>
   <plurals name="removed_highlights">
     <item quantity="one">Se ha quitado un resaltado</item>
     <item quantity="many">Se han quitado %d resaltados</item>

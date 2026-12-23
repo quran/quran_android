@@ -18,7 +18,6 @@
   <string name="menu_settings">Баптау</string>
   <string name="menu_jump_last_page">Соңғы бет</string>
   <string name="menu_bookmarks">Бетбелгілер</string>
-  <string name="menu_bookmarks_page">Бет белгілері</string>
   <string name="menu_sort">Сұрыптау</string>
   <string name="menu_sort_date">Қосылған күні бойынша</string>
   <string name="menu_sort_location">Құрандағы реті бойынша</string>
@@ -298,13 +297,11 @@
   <string name="reading_bookmark">Оқу бетбелгісі</string>
   <string name="reading_bookmarks">Оқу бетбелгілері</string>
   <string name="highlights">Бөлектеулер</string>
-  <string name="ayahs">Аяттар</string>
   <string name="saved_ayahs">Сақталған аяттар</string>
   <string name="highlights_empty">Бұл түспен бөлектелген аяттар әлі жоқ.</string>
   <string name="collection_empty">Бұл жинақта әлі бетбелгілер жоқ.</string>
   <string name="expand_collection">Жаю</string>
   <string name="collapse_collection">Жию</string>
-  <string name="open_collection">Ашу</string>
   <plurals name="removed_highlights">
     <item quantity="one">Бір бөлектеу жойылды</item>
     <item quantity="other">%d бөлектеу жойылды</item>

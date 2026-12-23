@@ -22,7 +22,6 @@
   <string name="menu_settings">Postavke</string>
   <string name="menu_jump_last_page">Poslednja stranica</string>
   <string name="menu_bookmarks">Oznake</string>
-  <string name="menu_bookmarks_page">Zabeležene stranice</string>
   <string name="menu_sort">Sortiraj</string>
   <string name="menu_sort_date">Datum dodavanja</string>
   <string name="menu_sort_location">Lokacija u Kur\'anu</string>
@@ -312,13 +311,11 @@
   <string name="reading_bookmark">Marker čitanja</string>
   <string name="reading_bookmarks">Markeri čitanja</string>
   <string name="highlights">Isticanja</string>
-  <string name="ayahs">Ajeti</string>
   <string name="saved_ayahs">Sačuvani ajeti</string>
   <string name="highlights_empty">Još nema ajeta istaknutih ovom bojom.</string>
   <string name="collection_empty">Još nema beleški u ovoj kolekciji.</string>
   <string name="expand_collection">Proširi</string>
   <string name="collapse_collection">Skupi</string>
-  <string name="open_collection">Otvori</string>
   <plurals name="removed_highlights">
     <item quantity="one">Uklonjeno %d isticanje</item>
     <item quantity="few">Uklonjena %d isticanja</item>

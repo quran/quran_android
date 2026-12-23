@@ -12,7 +12,6 @@
   <string name="menu_settings">设置</string>
   <string name="menu_jump_last_page">上次的页面</string>
   <string name="menu_bookmarks">收藏</string>
-  <string name="menu_bookmarks_page">页面收藏</string>
   <string name="menu_sort">排序</string>
   <string name="menu_sort_date">按添加日期</string>
   <string name="menu_sort_location">按章节位置</string>
@@ -282,13 +281,11 @@
   <string name="reading_bookmark">阅读书签</string>
   <string name="reading_bookmarks">阅读书签</string>
   <string name="highlights">高亮</string>
-  <string name="ayahs">经文</string>
   <string name="saved_ayahs">已保存的经文</string>
   <string name="highlights_empty">还没有用此颜色高亮的经文。</string>
   <string name="collection_empty">此收藏集中暂无收藏。</string>
   <string name="expand_collection">展开</string>
   <string name="collapse_collection">收起</string>
-  <string name="open_collection">打开</string>
   <plurals name="removed_highlights">
     <item quantity="other">已移除 %d 个高亮</item>
   </plurals>

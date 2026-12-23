@@ -19,7 +19,6 @@
     <string name="menu_settings">Beállítások</string>
     <string name="menu_jump_last_page">Legutóbbi lap</string>
     <string name="menu_bookmarks">Könyvjelzők</string>
-    <string name="menu_bookmarks_page">Oldal könyvjelzők</string>
     <string name="menu_sort">Rendezés</string>
     <string name="menu_sort_date">Hozzáadása ideje szerint</string>
     <string name="menu_sort_location">Koránban való hely szerint</string>
@@ -309,13 +308,11 @@
   <string name="reading_bookmark">Olvasójelző</string>
   <string name="reading_bookmarks">Olvasójelzők</string>
   <string name="highlights">Kiemelések</string>
-  <string name="ayahs">Áják</string>
   <string name="saved_ayahs">Mentett áják</string>
   <string name="highlights_empty">Még nincs ezzel a színnel kiemelt ája.</string>
   <string name="collection_empty">Még nincs könyvjelző ebben a gyűjteményben.</string>
   <string name="expand_collection">Kibontás</string>
   <string name="collapse_collection">Összecsukás</string>
-  <string name="open_collection">Megnyitás</string>
   <plurals name="removed_highlights">
     <item quantity="one">Egy kiemelés eltávolítva</item>
     <item quantity="other">%d kiemelés eltávolítva</item>

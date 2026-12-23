@@ -23,7 +23,6 @@
   <string name="menu_settings">Настройки</string>
   <string name="menu_jump_last_page">Последняя страница</string>
   <string name="menu_bookmarks">Закладки</string>
-  <string name="menu_bookmarks_page">Закладки страниц</string>
   <string name="menu_sort">Сортировать</string>
   <string name="menu_sort_date">По дате добавления</string>
   <string name="menu_sort_location">По расположению в Коране</string>
@@ -351,13 +350,11 @@
   <string name="reading_bookmark">Закладка чтения</string>
   <string name="reading_bookmarks">Закладки чтения</string>
   <string name="highlights">Выделения</string>
-  <string name="ayahs">Аяты</string>
   <string name="saved_ayahs">Сохранённые аяты</string>
   <string name="highlights_empty">Пока нет аятов, выделенных этим цветом.</string>
   <string name="collection_empty">В этой коллекции пока нет закладок.</string>
   <string name="expand_collection">Развернуть</string>
   <string name="collapse_collection">Свернуть</string>
-  <string name="open_collection">Открыть</string>
   <plurals name="removed_highlights">
     <item quantity="one">Удалено %d выделение</item>
     <item quantity="few">Удалено %d выделения</item>

@@ -22,17 +22,12 @@ class BookmarksContextualModePresenter @Inject constructor() : Presenter<Bookmar
     return actionMode != null
   }
 
-  private fun startActionMode() {
-    activity?.let {
-      actionMode = it.startSupportActionMode(ModeCallback())
-    }
-  }
-
-  fun invalidateActionMode(startIfStopped: Boolean) {
-    if (actionMode != null) {
-      actionMode!!.invalidate()
-    } else if (startIfStopped) {
-      startActionMode()
+  fun updateActionMode() {
+    val mode = actionMode
+    if (mode == null) {
+      actionMode = activity?.startSupportActionMode(ModeCallback())
+    } else {
+      mode.invalidate()
     }
   }
 

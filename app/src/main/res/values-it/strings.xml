@@ -58,13 +58,11 @@
   <string name="reading_bookmark">Segnalibro di lettura</string>
   <string name="reading_bookmarks">Segnalibri di lettura</string>
   <string name="highlights">Evidenziazioni</string>
-  <string name="ayahs">Ayah</string>
   <string name="saved_ayahs">Ayah salvati</string>
   <string name="highlights_empty">Ancora nessun ayah evidenziato con questo colore.</string>
   <string name="collection_empty">Ancora nessun segnalibro in questa raccolta.</string>
   <string name="expand_collection">Espandi</string>
   <string name="collapse_collection">Comprimi</string>
-  <string name="open_collection">Apri</string>
   <plurals name="removed_highlights">
     <item quantity="one">Rimossa un\'evidenziazione</item>
     <item quantity="many">Rimosse %d evidenziazioni</item>
@@ -92,7 +90,6 @@
   <string name="menu_about">Chi siamo</string>
   <string name="menu_other_apps">Altre applicazioni</string>
   <string name="menu_jump_last_page">Ultima pagina</string>
-  <string name="menu_bookmarks_page">Segnalibri della pagina</string>
   <string name="menu_sort_date">Data di aggiunta</string>
   <string name="menu_sort_group_by_tags">Raggruppa per tag</string>
   <string name="downloadPrompt_title">Scaricare i file necessari?</string>

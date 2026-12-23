@@ -15,7 +15,6 @@
   <string name="menu_settings">Paramètres</string>
   <string name="menu_jump_last_page">Dernière page</string>
   <string name="menu_bookmarks">Favoris</string>
-  <string name="menu_bookmarks_page">Pages en favoris</string>
   <string name="menu_sort">Trier</string>
   <string name="menu_sort_date">Par date d\'ajout</string>
   <string name="menu_sort_location">Selon l\'ordre dans le coran</string>
@@ -282,13 +281,11 @@
   <string name="reading_bookmark">Signet de lecture</string>
   <string name="reading_bookmarks">Signets de lecture</string>
   <string name="highlights">Surlignages</string>
-  <string name="ayahs">Ayas</string>
   <string name="saved_ayahs">Ayas enregistrées</string>
   <string name="highlights_empty">Aucune aya surlignée dans cette couleur pour le moment.</string>
   <string name="collection_empty">Aucun favori dans cette collection pour le moment.</string>
   <string name="expand_collection">Développer</string>
   <string name="collapse_collection">Réduire</string>
-  <string name="open_collection">Ouvrir</string>
   <plurals name="removed_highlights">
     <item quantity="one">%d surlignage retiré</item>
     <item quantity="many">%d surlignages retirés</item>

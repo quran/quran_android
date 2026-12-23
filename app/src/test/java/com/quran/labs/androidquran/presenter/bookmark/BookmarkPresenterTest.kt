@@ -1,11 +1,7 @@
 package com.quran.labs.androidquran.presenter.bookmark
 
-import android.content.Context
-import android.hardware.display.DisplayManager
-import android.view.Display
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.ReadingBookmarksDao
@@ -21,22 +17,13 @@ import com.quran.data.model.bookmark.RecentPage
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
-import com.quran.data.source.DisplaySize
 import com.quran.labs.androidquran.base.TestApplication
-import com.quran.labs.androidquran.dao.bookmark.AyahMark
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
-import com.quran.labs.androidquran.database.DatabaseHandler
 import com.quran.labs.androidquran.fakes.FakeBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeHighlightsDao
-import com.quran.labs.androidquran.fakes.FakePageProvider
 import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeRecentPagesDao
-import com.quran.labs.androidquran.model.translation.ArabicDatabaseUtils
-import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.ui.helpers.QuranRow
-import com.quran.labs.androidquran.util.QuranFileUtils
-import com.quran.labs.androidquran.util.QuranScreenInfo
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.test.RxSchedulerRule
 import com.quran.labs.test.TestDispatcherRule
@@ -46,7 +33,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -67,7 +53,7 @@ class BookmarkPresenterTest {
   @get:Rule val dispatcherRule = TestDispatcherRule()
   @get:Rule val rxRule = RxSchedulerRule()
 
-  private val updates = Channel<BookmarkRawResult>(Channel.UNLIMITED)
+  private val updates = Channel<List<BookmarkRowData>>(Channel.UNLIMITED)
   private val view = BookmarkView { updates.trySend(it) }
 
   private lateinit var quranSettings: QuranSettings
@@ -93,7 +79,6 @@ class BookmarkPresenterTest {
 
   @Test
   fun `first notifications after rebind refresh recents pins and highlights independently`() = runTest {
-    quranSettings.bookmarksGroupedByTags = false
     val recents = MutableSharedFlow<List<RecentPage>>()
     val pins = MutableSharedFlow<List<ReadingBookmark>>()
     val highlights = MutableSharedFlow<List<Highlight>>()
@@ -124,16 +109,16 @@ class BookmarkPresenterTest {
       // Each save commits after the initial read but before that observer's first notification.
       fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
       recents.emit(RECENT_PAGES)
-      assertThat(updates.receive().rows).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
+      assertThat(updates.receive()).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
 
       val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
       fakeReadingBookmarksDao.setReadingBookmark(pin)
       pins.emit(listOf(pin))
-      assertThat(updates.receive().rows).contains(BookmarkRowData.ReadingBookmarkItem(pin))
+      assertThat(updates.receive()).contains(BookmarkRowData.ReadingBookmarkItem(pin))
 
       fakeHighlightsDao.setHighlights(HIGHLIGHTS)
       highlights.emit(HIGHLIGHTS)
-      assertThat(updates.receive().rows).contains(BookmarkRowData.HighlightedAyahItem(HIGHLIGHTS.first()))
+      assertThat(updates.receive()).contains(BookmarkRowData.HighlightColorItem(HighlightColor.BLUE, 2))
     } finally {
       presenter.unbind(view)
     }
@@ -152,14 +137,14 @@ class BookmarkPresenterTest {
     presenter.bind(view)
     try {
       val row = BookmarkRowData.ReadingBookmarkItem(pin)
-      assertThat(updates.receive().rows).contains(row)
+      assertThat(updates.receive()).contains(row)
       presenter.deleteAfterSomeTime(listOf(readingBookmarkRow(pin.slot)))
-      assertThat(updates.receive().rows).doesNotContain(row)
+      assertThat(updates.receive()).doesNotContain(row)
       timer.advanceTimeBy(BookmarkPresenter.DELAY_DELETION_DURATION_IN_MS.toLong(), TimeUnit.MILLISECONDS)
       assertThat(fakeReadingBookmarksDao.readingBookmarks()).isEmpty()
-      assertThat(updates.receive().rows).doesNotContain(row)
-      presenter.toggleShowDate()
-      assertThat(updates.receive().rows).doesNotContain(row)
+      assertThat(updates.receive()).doesNotContain(row)
+      presenter.requestData(false)
+      assertThat(updates.receive()).doesNotContain(row)
     } finally {
       presenter.unbind(view)
     }
@@ -183,10 +168,10 @@ class BookmarkPresenterTest {
       updates.receive()
       assertThat(attempts).isEqualTo(2)
       fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
-      assertThat(updates.receive().rows).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
+      assertThat(updates.receive()).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
       val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
       fakeReadingBookmarksDao.setReadingBookmark(pin)
-      assertThat(updates.receive().rows).contains(BookmarkRowData.ReadingBookmarkItem(pin))
+      assertThat(updates.receive()).contains(BookmarkRowData.ReadingBookmarkItem(pin))
     } finally {
       presenter.unbind(view)
     }
@@ -208,7 +193,7 @@ class BookmarkPresenterTest {
     try {
       started.await()
       fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
-      assertThat(updates.receive().rows).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
+      assertThat(updates.receive()).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
       release.complete(Unit)
       testScheduler.runCurrent()
       assertThat(updates.tryReceive().isFailure).isTrue()
@@ -219,42 +204,13 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `renders ayah bookmarks with inline tag data`() {
-    fakeBookmarksDao.setTags(TAGS)
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
-
-    // the default collection is a tag like any other now, so it is in the map too
-    assertThat(result.tagMap).containsAtLeast("tag-1", TAGS[0], "tag-2", TAGS[1])
-    assertThat(result.tagMap.values.single { it.isDefault }.name).isEqualTo("Favorites")
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.AyahBookmarksHeader>()).hasSize(1)
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.BookmarkItem>()).hasSize(2)
-  }
-
-  @Test
-  fun `page bookmarks are not rendered`() {
-    fakeBookmarksDao.setBookmarks(listOf(PAGE_BOOKMARK) + AYAH_BOOKMARKS.take(1))
-
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
-
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.PageBookmarksHeader>()).isEmpty()
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.BookmarkItem>())
-      .containsExactly(
-        BookmarkRowData.BookmarkItem(
-          taggedBookmark(AYAH_BOOKMARKS.first()), null, AyahMark.Unhighlighted
-        )
-      )
-  }
-
-  @Test
-  fun `renders recent pages ahead of ayah bookmarks`() {
+  fun `renders recent pages ahead of collections`() {
     fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
 
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
+    val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.rows.take(3)).containsExactly(
+    assertThat(result.take(3)).containsExactly(
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
       BookmarkRowData.RecentPage(RECENT_PAGES[1])
@@ -268,9 +224,9 @@ class BookmarkPresenterTest {
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
     fakeReadingBookmarksDao.setReadingBookmark(readingBookmark)
 
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
+    val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.rows.take(5)).containsExactly(
+    assertThat(result.take(5)).containsExactly(
       BookmarkRowData.ReadingBookmarkHeader(1),
       BookmarkRowData.ReadingBookmarkItem(readingBookmark),
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
@@ -291,9 +247,9 @@ class BookmarkPresenterTest {
     )
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
 
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
+    val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.rows.take(4)).containsExactly(
+    assertThat(result.take(4)).containsExactly(
       BookmarkRowData.ReadingBookmarkHeader(2),
       BookmarkRowData.ReadingBookmarkItem(teal),
       BookmarkRowData.ReadingBookmarkItem(red),
@@ -308,212 +264,9 @@ class BookmarkPresenterTest {
     )
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
 
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
+    val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.rows.first()).isEqualTo(BookmarkRowData.RecentPageHeader(RECENT_PAGES.size))
-  }
-
-  @Test
-  fun `ayah bookmarks carry their ayah text`() {
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS + PAGE_BOOKMARK)
-
-    val presenter = makeBookmarkPresenter(fakeArabicDatabaseUtils())
-    val result = getBookmarkResultByDateAndValidate(presenter)
-
-    val quranInfo = QuranInfo(MadaniDataSource())
-    assertThat(
-      result.rows.filterIsInstance<BookmarkRowData.BookmarkItem>()
-        .associate { it.bookmark.id to it.bookmark.ayahText }
-    ).containsExactly(
-      "bookmark-42", "verse ${quranInfo.getAyahId(46, 1)}",
-      "bookmark-2", "verse ${quranInfo.getAyahId(2, 4)}"
-    )
-  }
-
-  @Test
-  fun `ayah bookmarks fall back to sura and ayah without the arabic database`() {
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-
-    // the default presenter's arabic database throws, as a missing one would
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
-
-    assertThat(
-      result.rows.filterIsInstance<BookmarkRowData.BookmarkItem>().map { it.bookmark.ayahText }
-    ).containsExactly(null, null)
-  }
-
-  @Test
-  fun `renders grouped tag rows`() {
-    fakeBookmarksDao.setTags(TAGS)
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-
-    val result = getBookmarkResultAndValidate(makeBookmarkPresenter(), BookmarkSortOrder.SORT_DATE_ADDED, true)
-
-    assertThat(result.rows).containsAtLeast(
-      BookmarkRowData.TagHeader(TAGS[0], 1, false),
-      BookmarkRowData.BookmarkItem(taggedBookmark(AYAH_BOOKMARKS[0]), "tag-1"),
-      BookmarkRowData.TagHeader(TAGS[1], 1, false),
-      BookmarkRowData.BookmarkItem(taggedBookmark(AYAH_BOOKMARKS[0]), "tag-2"),
-    ).inOrder()
-  }
-
-  @Test
-  fun `grouped rows sort by when each ayah joined that collection`() {
-    fakeBookmarksDao.setTags(listOf(TAGS[0]))
-    fakeBookmarksDao.setBookmarks(
-      listOf(
-        Bookmark("bookmark-1", 2, 4, 2, 100, listOf("tag-1")),
-        Bookmark("bookmark-2", 46, 1, 502, 200, listOf("tag-1"))
-      )
-    )
-    fakeBookmarksDao.setAddedDate("bookmark-1", "tag-1", timestamp = 300)
-
-    val rows = getBookmarkResultAndValidate(
-      makeBookmarkPresenter(), BookmarkSortOrder.SORT_DATE_ADDED, groupByTags = true
-    ).rows.filterIsInstance<BookmarkRowData.BookmarkItem>()
-
-    assertThat(rows.filter { it.tagId == "tag-1" }.map { it.bookmark.id })
-      .containsExactly("bookmark-1", "bookmark-2").inOrder()
-    assertThat(rows.filter { it.tagId == "fake-default" }.map { it.bookmark.id })
-      .containsExactly("bookmark-2", "bookmark-1").inOrder()
-  }
-
-  @Test
-  fun `a sort order changed on another screen applies when the tab returns`() = runTest {
-    quranSettings.bookmarksGroupedByTags = false
-    fakeBookmarksDao.setBookmarks(
-      listOf(Bookmark("first", 2, 4, 2, 100), Bookmark("second", 46, 1, 502, 200))
-    )
-    val presenter = makeBookmarkPresenter()
-    suspend fun boundIds(): List<String> {
-      presenter.bind(view)
-      val rows = updates.receive().rows
-      presenter.unbind(view)
-      return rows.filterIsInstance<BookmarkRowData.BookmarkItem>().map { it.bookmark.id }
-    }
-
-    assertThat(boundIds()).containsExactly("second", "first").inOrder()
-    quranSettings.bookmarksSortOrder = BookmarkSortOrder.SORT_LOCATION
-    assertThat(boundIds()).containsExactly("first", "second").inOrder()
-    assertThat(presenter.getSortOrder()).isEqualTo(BookmarkSortOrder.SORT_LOCATION)
-  }
-
-  @Test
-  fun `default collection is an ordinary header, listed above the named collections`() {
-    fakeBookmarksDao.setTags(TAGS)
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-
-    val result = getBookmarkResultAndValidate(
-      makeBookmarkPresenter(), BookmarkSortOrder.SORT_DATE_ADDED, true
-    )
-
-    val headers = result.rows.filterIsInstance<BookmarkRowData.TagHeader>()
-    assertThat(headers.map { it.tag.name })
-      .containsExactly("Favorites", "Review", "Important")
-      .inOrder()
-    assertThat(headers.first().tag.isDefault).isTrue()
-    assertThat(headers.first().tag.isSystem).isTrue()
-    // every ayah bookmark is in the default collection in the fake, so nothing is left over
-    assertThat(headers.first().count).isEqualTo(2)
-  }
-
-  @Test
-  fun `system collection headers offer no rename or delete`() {
-    val presenter = makeBookmarkPresenter()
-
-    val systemHeader = presenter.getContextualOperationsForItems(
-      listOf(
-        QuranRow.Builder()
-          .withType(QuranRow.BOOKMARK_HEADER)
-          .withTagId("fake-default")
-          .withReadOnlyCollection(true)
-          .build()
-      )
-    )
-
-    assertThat(systemHeader.asList()).containsExactly(false, false, false).inOrder()
-  }
-
-  @Test
-  fun `collapsed collection hides its bookmarks but keeps its header and count`() {
-    fakeBookmarksDao.setTags(TAGS)
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-    val presenter = makeBookmarkPresenter()
-
-    presenter.toggleCollectionCollapsed("tag-1")
-    val result = getBookmarkResultAndValidate(
-      presenter, BookmarkSortOrder.SORT_DATE_ADDED, true
-    )
-
-    assertThat(result.rows).containsAtLeast(
-      BookmarkRowData.TagHeader(TAGS[0], 1, true),
-      BookmarkRowData.TagHeader(TAGS[1], 1, false),
-      BookmarkRowData.BookmarkItem(taggedBookmark(AYAH_BOOKMARKS[0]), "tag-2"),
-    ).inOrder()
-    assertThat(result.rows).doesNotContain(
-      BookmarkRowData.BookmarkItem(taggedBookmark(AYAH_BOOKMARKS[0]), "tag-1")
-    )
-    assertThat(quranSettings.collapsedCollections).containsExactly("tag-1")
-  }
-
-  @Test
-  fun `deleting a bookmark drops the collection count while the undo window is open`() {
-    fakeBookmarksDao.setTags(TAGS)
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-    quranSettings.bookmarksGroupedByTags = true
-    val presenter = makeBookmarkPresenter()
-    val current = getBookmarkResultAndValidate(
-      presenter, BookmarkSortOrder.SORT_DATE_ADDED, true
-    )
-
-    val preview = presenter.previewAfterDeletion(
-      current,
-      listOf(
-        QuranRow.Builder()
-          .withType(QuranRow.AYAH_BOOKMARK)
-          .withBookmark(taggedBookmark(AYAH_BOOKMARKS[0]))
-          .withTagId("tag-1")
-          .build()
-      )
-    )
-
-    assertThat(preview.rows).contains(BookmarkRowData.TagHeader(TAGS[0], 0, false))
-    assertThat(preview.rows).contains(BookmarkRowData.TagHeader(TAGS[1], 1, false))
-    assertThat(preview.rows).doesNotContain(
-      BookmarkRowData.BookmarkItem(taggedBookmark(AYAH_BOOKMARKS[0]), "tag-1")
-    )
-  }
-
-  @Test
-  fun `a selected reading bookmark can only be deleted, alone or alongside other rows`() {
-    val presenter = makeBookmarkPresenter()
-    val readingBookmark = readingBookmarkRow(ReadingBookmarkType.TEAL)
-
-    val alone = presenter.getContextualOperationsForItems(listOf(readingBookmark))
-    val withBookmark = presenter.getContextualOperationsForItems(
-      listOf(readingBookmark, QuranRow.Builder().withType(QuranRow.AYAH_BOOKMARK).build())
-    )
-    val withHeader = presenter.getContextualOperationsForItems(
-      listOf(
-        readingBookmark,
-        QuranRow.Builder().withType(QuranRow.BOOKMARK_HEADER).withTagId("tag-1").build()
-      )
-    )
-
-    assertThat(alone.asList()).containsExactly(false, true, false).inOrder()
-    assertThat(withBookmark.asList()).containsExactly(false, true, false).inOrder()
-    assertThat(withHeader.asList()).containsExactly(false, true, false).inOrder()
-  }
-
-  @Test
-  fun `an unplaced reading bookmark row offers nothing`() {
-    val presenter = makeBookmarkPresenter()
-
-    val result = presenter.getContextualOperationsForItems(
-      listOf(QuranRow.Builder().withType(QuranRow.PAGE_READING_BOOKMARK).build())
-    )
-
-    assertThat(result.asList()).containsExactly(false, false, false).inOrder()
+    assertThat(result.first()).isEqualTo(BookmarkRowData.RecentPageHeader(RECENT_PAGES.size))
   }
 
   @Test
@@ -523,13 +276,13 @@ class BookmarkPresenterTest {
     fakeReadingBookmarksDao = FakeReadingBookmarksDao(teal, red)
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
     val presenter = makeBookmarkPresenter()
-    val current = getBookmarkResultByDateAndValidate(presenter)
+    val current = runBlocking { presenter.loadBookmarks() }
 
-    val preview = presenter.previewAfterDeletion(
+    val preview = presenter.rows(
       current, listOf(readingBookmarkRow(ReadingBookmarkType.TEAL))
     )
 
-    assertThat(preview.rows.take(3)).containsExactly(
+    assertThat(preview.take(3)).containsExactly(
       BookmarkRowData.ReadingBookmarkHeader(1),
       BookmarkRowData.ReadingBookmarkItem(red),
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size)
@@ -542,15 +295,15 @@ class BookmarkPresenterTest {
     fakeReadingBookmarksDao = FakeReadingBookmarksDao(teal)
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
     val presenter = makeBookmarkPresenter()
-    val current = getBookmarkResultByDateAndValidate(presenter)
+    val current = runBlocking { presenter.loadBookmarks() }
 
-    val preview = presenter.previewAfterDeletion(
+    val preview = presenter.rows(
       current, listOf(readingBookmarkRow(ReadingBookmarkType.TEAL))
     )
 
-    assertThat(preview.rows.filterIsInstance<BookmarkRowData.ReadingBookmarkHeader>()).isEmpty()
-    assertThat(preview.rows.filterIsInstance<BookmarkRowData.ReadingBookmarkItem>()).isEmpty()
-    assertThat(preview.rows.first()).isEqualTo(BookmarkRowData.RecentPageHeader(RECENT_PAGES.size))
+    assertThat(preview.filterIsInstance<BookmarkRowData.ReadingBookmarkHeader>()).isEmpty()
+    assertThat(preview.filterIsInstance<BookmarkRowData.ReadingBookmarkItem>()).isEmpty()
+    assertThat(preview.first()).isEqualTo(BookmarkRowData.RecentPageHeader(RECENT_PAGES.size))
   }
 
   @Test
@@ -571,77 +324,14 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `a selected highlighted ayah can only be deleted, alone or alongside other rows`() {
-    val presenter = makeBookmarkPresenter()
-    val highlight = highlightRow(HIGHLIGHTS[0])
-
-    val alone = presenter.getContextualOperationsForItems(listOf(highlight))
-    val withBookmark = presenter.getContextualOperationsForItems(
-      listOf(highlight, QuranRow.Builder().withType(QuranRow.AYAH_BOOKMARK).build())
-    )
-
-    assertThat(alone.asList()).containsExactly(false, true, false).inOrder()
-    assertThat(withBookmark.asList()).containsExactly(false, true, false).inOrder()
-  }
-
-  @Test
-  fun `deleting a highlighted ayah drops it and its color count while the undo window is open`() {
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-    fakeHighlightsDao.setHighlights(HIGHLIGHTS)
-    val presenter = makeBookmarkPresenter()
-    val current = getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_LOCATION)
-
-    val preview = presenter.previewAfterDeletion(current, listOf(highlightRow(HIGHLIGHTS[0])))
-
-    assertThat(preview.rows).containsAtLeast(
-      BookmarkRowData.HighlightColorItem(HighlightColor.GREEN, 1),
-      BookmarkRowData.HighlightColorItem(HighlightColor.BLUE, 1)
-    ).inOrder()
-    assertThat(preview.rows.filterIsInstance<BookmarkRowData.HighlightedAyahItem>())
-      .containsExactly(
-        BookmarkRowData.HighlightedAyahItem(HIGHLIGHTS[1]),
-        BookmarkRowData.HighlightedAyahItem(HIGHLIGHTS[2])
-      ).inOrder()
-    assertThat(preview.rows.filterIsInstance<BookmarkRowData.BookmarkItem>()).hasSize(2)
-  }
-
-  @Test
-  fun `deleting the last ayah row takes the ayahs header with it`() {
-    fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
-    fakeHighlightsDao.setHighlights(listOf(HIGHLIGHTS[2]))
-    val presenter = makeBookmarkPresenter()
-    val current = getBookmarkResultByDateAndValidate(presenter)
-    assertThat(current.rows).contains(BookmarkRowData.AyahBookmarksHeader)
-
-    val preview = presenter.previewAfterDeletion(current, listOf(highlightRow(HIGHLIGHTS[2])))
-
-    assertThat(preview.rows).doesNotContain(BookmarkRowData.AyahBookmarksHeader)
-    assertThat(preview.rows).contains(BookmarkRowData.HighlightColorItem(HighlightColor.GREEN, 0))
-  }
-
-  @Test
-  fun `removing a highlighted ayah clears only its highlight`() {
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-    fakeHighlightsDao.setHighlights(HIGHLIGHTS)
-    val presenter = makeBookmarkPresenter()
-
-    runBlocking { presenter.removeItems(listOf(highlightRow(HIGHLIGHTS[0]))) }
-
-    assertThat(runBlocking { fakeHighlightsDao.highlightsFlow().first() })
-      .containsExactly(HIGHLIGHTS[1], HIGHLIGHTS[2])
-    assertThat(fakeBookmarksDao.currentBookmarks().map { it.id })
-      .containsExactly("bookmark-42", "bookmark-2")
-  }
-
-  @Test
   fun `renders highlights after recent pages, with every color and its count`() {
     fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
     fakeHighlightsDao.setHighlights(HIGHLIGHTS)
 
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
+    val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.rows.take(9)).containsExactly(
+    assertThat(result.take(9)).containsExactly(
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
       BookmarkRowData.RecentPage(RECENT_PAGES[1]),
@@ -655,164 +345,176 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `ungrouped list has one row per ayah, highlighted or bookmarked`() {
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-    fakeHighlightsDao.setHighlights(HIGHLIGHTS)
-
-    val result = getBookmarkResultAndValidate(
-      makeBookmarkPresenter(), BookmarkSortOrder.SORT_LOCATION
-    )
-
-    val ayahRows = result.rows.dropWhile { row -> row !is BookmarkRowData.AyahBookmarksHeader }
-    assertThat(ayahRows.first()).isInstanceOf(BookmarkRowData.AyahBookmarksHeader::class.java)
-    assertThat(ayahRows.drop(1)).containsExactly(
-      // 2:4 is bookmarked, the other four ayat are highlighted, and none is both
-      BookmarkRowData.BookmarkItem(taggedBookmark(AYAH_BOOKMARKS[1]), null, AyahMark.Unhighlighted),
-      BookmarkRowData.HighlightedAyahItem(HIGHLIGHTS[0]),
-      BookmarkRowData.HighlightedAyahItem(HIGHLIGHTS[1]),
-      BookmarkRowData.BookmarkItem(taggedBookmark(AYAH_BOOKMARKS[0]), null, AyahMark.Unhighlighted),
-      BookmarkRowData.HighlightedAyahItem(HIGHLIGHTS[2])
-    ).inOrder()
-  }
-
-  @Test
-  fun `highlighted ayat in the ungrouped list carry their ayah text, like the bookmarks`() {
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-    fakeHighlightsDao.setHighlights(HIGHLIGHTS)
-
-    val presenter = makeBookmarkPresenter(fakeArabicDatabaseUtils())
-    val result = getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_LOCATION)
-
-    val quranInfo = QuranInfo(MadaniDataSource())
-    assertThat(
-      result.rows.filterIsInstance<BookmarkRowData.HighlightedAyahItem>()
-        .associate { it.highlight.suraAyah to it.ayahText }
-    ).containsExactly(
-      SuraAyah(2, 255), "verse ${quranInfo.getAyahId(2, 255)}",
-      SuraAyah(3, 93), "verse ${quranInfo.getAyahId(3, 93)}",
-      SuraAyah(50, 44), "verse ${quranInfo.getAyahId(50, 44)}"
-    )
-  }
-
-  @Test
-  fun `a bookmarked ayah that is also highlighted is one row carrying the mark`() {
-    val bookmark = Bookmark("bookmark-99", 2, 255, 42, 500)
-    fakeBookmarksDao.setBookmarks(listOf(bookmark))
-    fakeHighlightsDao.setHighlights(listOf(HIGHLIGHTS[0]))
-
-    val result = getBookmarkResultAndValidate(
-      makeBookmarkPresenter(), BookmarkSortOrder.SORT_LOCATION
-    )
-
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.HighlightedAyahItem>()).isEmpty()
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.BookmarkItem>()).containsExactly(
-      BookmarkRowData.BookmarkItem(
-        taggedBookmark(bookmark), null, AyahMark.Highlighted(HighlightColor.BLUE)
-      )
-    )
-  }
-
-  @Test
-  fun `grouped rows say nothing about highlights, since collections are the axis there`() {
-    val bookmark = Bookmark("bookmark-99", 2, 255, 42, 500, listOf("tag-1"))
-    fakeBookmarksDao.setTags(TAGS)
-    fakeBookmarksDao.setBookmarks(listOf(bookmark))
-    fakeHighlightsDao.setHighlights(listOf(HIGHLIGHTS[0]))
-    quranSettings.bookmarksGroupedByTags = true
-    val presenter = makeBookmarkPresenter()
-
-    val result = getBookmarkResultAndValidate(
-      presenter, BookmarkSortOrder.SORT_DATE_ADDED, true
-    )
-
-    assertThat(result.rows).contains(
-      BookmarkRowData.BookmarkItem(taggedBookmark(bookmark), "tag-1", AyahMark.Bookmark)
-    )
-    // and the collection names are already in the headers, so the rows do not repeat them
-    assertThat(presenter.isGroupedByTags).isTrue()
-    assertThat(presenter.shouldShowInlineTags()).isFalse()
-  }
-
-  @Test
   fun `highlights section is there but collapsed when there are no highlights`() {
     fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
 
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
+    val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.rows.first())
+    assertThat(result.first())
       .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = true))
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
+    assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
   }
 
   @Test
   fun `an expanded highlights section stays expanded with no highlights left`() {
     fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
     val presenter = makeBookmarkPresenter()
-    getBookmarkResultByDateAndValidate(presenter)
+    rows(presenter)
 
     presenter.toggleHighlightsCollapsed()
-    val result = getBookmarkResultByDateAndValidate(presenter)
+    val result = rows(presenter)
 
-    assertThat(result.rows.first())
+    assertThat(result.first())
       .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = false))
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.HighlightColorItem>()).hasSize(5)
+    assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).hasSize(5)
   }
 
   @Test
-  fun `a collapsed highlights section keeps its count and hides its colors`() {
+  fun `a collapsed highlights section hides its colors`() {
     fakeHighlightsDao.setHighlights(HIGHLIGHTS)
     val presenter = makeBookmarkPresenter()
-    getBookmarkResultByDateAndValidate(presenter)
+    rows(presenter)
 
     presenter.toggleHighlightsCollapsed()
-    val result = getBookmarkResultByDateAndValidate(presenter)
+    val result = rows(presenter)
 
-    assertThat(result.rows.first())
+    assertThat(result.first())
       .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = true))
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
+    assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
   }
 
   @Test
   fun `an empty tab has no rows at all, so its empty state can show`() {
-    val result = getBookmarkResultByDateAndValidate(makeBookmarkPresenter())
+    val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.rows).isEmpty()
+    assertThat(result).isEmpty()
   }
 
   @Test
-  fun `old page bookmarks are explained until dismissed, however the list is grouped`() {
-    fakeBookmarksDao.setTags(TAGS + OLD_PAGE_BOOKMARKS)
-    fakeBookmarksDao.setBookmarks(listOf(AYAH_BOOKMARKS[0].copy(tags = listOf(OLD_PAGE_BOOKMARKS.id))))
+  fun `collections follow saved ayahs, favorites and old pages in name order`() = runTest {
+    val favorites = fakeBookmarksDao.tags().single()
+    val alpha = Tag("alpha", "alpha")
+    val readOnly = Tag("blue", "Blue", isReadOnly = true)
+    fakeBookmarksDao.setTags(TAGS + listOf(readOnly, OLD_PAGE_BOOKMARKS, alpha))
+    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS + PAGE_BOOKMARK.copy(tags = listOf(alpha.id)))
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 1), setOf(OLD_PAGE_BOOKMARKS.id))
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 6), setOf(OLD_PAGE_BOOKMARKS.id, alpha.id))
     val presenter = makeBookmarkPresenter()
-    presenter.toggleCollectionCollapsed(OLD_PAGE_BOOKMARKS.id)
-    val results = listOf(false, true).map { grouped ->
-      getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_DATE_ADDED, grouped)
-    }
 
-    // the collection can also come from another device
-    assertThat(results.map(presenter::oldPageBookmarksToExplain)).containsExactly(null, null)
+    val expected = listOf(
+      BookmarkRowData.HighlightsHeader(true),
+      BookmarkRowData.CollectionsHeader,
+      BookmarkRowData.SavedAyahs(3),
+      BookmarkRowData.CollectionItem(favorites, 2),
+      BookmarkRowData.CollectionItem(OLD_PAGE_BOOKMARKS, 2),
+      BookmarkRowData.CollectionItem(alpha, 1),
+      BookmarkRowData.CollectionItem(readOnly, 0),
+      BookmarkRowData.CollectionItem(TAGS[1], 1),
+      BookmarkRowData.CollectionItem(TAGS[0], 1)
+    )
+    assertThat(presenter.rows(presenter.loadBookmarks())).isEqualTo(expected)
+
+    presenter.toggleGroupByTags()
+    presenter.setSortOrder(BookmarkSortOrder.SORT_LOCATION)
+    presenter.toggleShowDate()
+    assertThat(presenter.rows(presenter.loadBookmarks())).isEqualTo(expected)
+  }
+
+  @Test
+  fun `an empty user collection keeps the tab visible until it is deleted`() = runTest {
+    val favorites = fakeBookmarksDao.tags().single()
+    val tag = TAGS.first()
+    fakeBookmarksDao.setTags(listOf(tag))
+    val presenter = makeBookmarkPresenter()
+    val data = presenter.loadBookmarks()
+
+    assertThat(presenter.rows(data)).containsExactly(
+      BookmarkRowData.HighlightsHeader(true),
+      BookmarkRowData.CollectionsHeader,
+      BookmarkRowData.SavedAyahs(0),
+      BookmarkRowData.CollectionItem(favorites, 0),
+      BookmarkRowData.CollectionItem(tag, 0)
+    ).inOrder()
+    assertThat(presenter.rows(data, listOf(collectionRow(tag)))).isEmpty()
+  }
+
+  @Test
+  fun `deletion preview counts remaining memberships and undo restores the collections`() = runTest {
+    val timer = TestScheduler()
+    RxJavaPlugins.setComputationSchedulerHandler { timer }
+    val (review, important) = TAGS
+    val kept = Tag("kept", "Kept")
+    fakeBookmarksDao.setTags(TAGS + listOf(kept, OLD_PAGE_BOOKMARKS))
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 1), setOf(review.id, important.id))
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 2), setOf(review.id, kept.id))
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 3), setOf(important.id, OLD_PAGE_BOOKMARKS.id))
+    val presenter = makeBookmarkPresenter()
+    presenter.bind(view)
+    try {
+      val original = updates.receive()
+      assertThat(original).contains(BookmarkRowData.SavedAyahs(3))
+      presenter.deleteAfterSomeTime(TAGS.map(::collectionRow))
+      val preview = updates.receive()
+      assertThat(preview).contains(BookmarkRowData.SavedAyahs(1))
+      assertThat(preview.filterIsInstance<BookmarkRowData.CollectionItem>().map { it.tag.id })
+        .containsExactly("fake-default", OLD_PAGE_BOOKMARKS.id, kept.id).inOrder()
+
+      presenter.requestData(false)
+      assertThat(updates.receive()).isEqualTo(preview)
+      presenter.cancelDeletion()
+      presenter.requestData(true)
+      assertThat(updates.receive()).isEqualTo(original)
+      timer.advanceTimeBy(BookmarkPresenter.DELAY_DELETION_DURATION_IN_MS.toLong(), TimeUnit.MILLISECONDS)
+      assertThat(fakeBookmarksDao.currentTags()).containsAtLeastElementsIn(TAGS)
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
+  fun `committing collection deletion leaves read-only collections alone`() = runTest {
+    val protected = Tag("green", "Green", isReadOnly = true)
+    fakeBookmarksDao.setTags(TAGS + protected)
+    val presenter = makeBookmarkPresenter()
+
+    presenter.removeItems((TAGS + protected).map(::collectionRow))
+
+    assertThat(fakeBookmarksDao.currentTags()).containsExactly(protected)
+  }
+
+  @Test
+  fun `old page bookmarks are explained until dismissed or removed`() = runTest {
+    fakeBookmarksDao.setTags(listOf(OLD_PAGE_BOOKMARKS))
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 1), setOf(OLD_PAGE_BOOKMARKS.id))
+    val presenter = makeBookmarkPresenter()
+    val data = presenter.loadBookmarks()
+    val rows = presenter.rows(data)
+    assertThat(rows).contains(BookmarkRowData.SavedAyahs(0))
+    assertThat(presenter.oldPageBookmarksToExplain(rows)).isNull()
 
     quranSettings.offerOldPageBookmarksCard()
-    assertThat(results.map(presenter::oldPageBookmarksToExplain))
-      .containsExactly(OLD_PAGE_BOOKMARKS, OLD_PAGE_BOOKMARKS)
+    assertThat(presenter.oldPageBookmarksToExplain(rows)).isEqualTo(OLD_PAGE_BOOKMARKS)
+    val preview = presenter.rows(data, listOf(collectionRow(OLD_PAGE_BOOKMARKS)))
+    assertThat(presenter.oldPageBookmarksToExplain(preview)).isNull()
 
     presenter.dismissOldPageBookmarksCard()
-    assertThat(results.map(presenter::oldPageBookmarksToExplain)).containsExactly(null, null)
+    assertThat(presenter.oldPageBookmarksToExplain(rows)).isNull()
   }
 
   @Test
-  fun `an empty or missing old page bookmarks collection is not explained`() {
+  fun `an empty, missing or system collection never triggers the old page card`() {
     quranSettings.offerOldPageBookmarksCard()
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
     val presenter = makeBookmarkPresenter()
-
+    val system = OLD_PAGE_BOOKMARKS.copy(isSystem = true)
+    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
     for (tags in listOf(TAGS, TAGS + OLD_PAGE_BOOKMARKS)) {
       fakeBookmarksDao.setTags(tags)
-      for (grouped in listOf(false, true)) {
-        val result = getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_DATE_ADDED, grouped)
-        assertThat(presenter.oldPageBookmarksToExplain(result)).isNull()
-      }
+      assertThat(presenter.oldPageBookmarksToExplain(rows(presenter))).isNull()
     }
+
+    fakeBookmarksDao.setTags(listOf(system))
+    fakeBookmarksDao.setBookmarks(listOf(AYAH_BOOKMARKS.first().copy(tags = listOf(system.id))))
+    assertThat(presenter.oldPageBookmarksToExplain(rows(presenter))).isNull()
   }
 
   @Test
@@ -826,54 +528,7 @@ class BookmarkPresenterTest {
     assertThat(quranSettings.bookmarksGroupedByTags).isFalse()
   }
 
-  @Test
-  fun `contextual actions allow editing one tag header and tagging bookmark rows`() {
-    val presenter = makeBookmarkPresenter()
-    val tagHeaderResult = presenter.getContextualOperationsForItems(
-      listOf(QuranRow.Builder().withType(QuranRow.BOOKMARK_HEADER).withTagId("tag-1").build())
-    )
-    val bookmarkResult = presenter.getContextualOperationsForItems(
-      listOf(
-        QuranRow.Builder().withType(QuranRow.AYAH_BOOKMARK).build()
-      )
-    )
-
-    assertThat(tagHeaderResult.asList()).containsExactly(true, true, false).inOrder()
-    assertThat(bookmarkResult.asList()).containsExactly(false, true, true).inOrder()
-  }
-
-  @Test
-  fun `contextual actions ignore non-tag collection header`() {
-    val presenter = makeBookmarkPresenter()
-    val result = presenter.getContextualOperationsForItems(
-      listOf(
-        QuranRow.Builder()
-          .withType(QuranRow.BOOKMARK_HEADER)
-          .build()
-      )
-    )
-
-    assertThat(result.asList()).containsExactly(false, false, false).inOrder()
-  }
-
-  @Test
-  fun `location sort delegates to bookmarks dao`() {
-    fakeBookmarksDao.setBookmarks(
-      listOf(
-        Bookmark("bookmark-1", 4, 1, 75, 2),
-        Bookmark("bookmark-2", 2, 255, 42, 1)
-      )
-    )
-
-    val result = getBookmarkResultAndValidate(makeBookmarkPresenter(), BookmarkSortOrder.SORT_LOCATION)
-
-    assertThat(result.rows.filterIsInstance<BookmarkRowData.BookmarkItem>().map { it.bookmark.id })
-      .containsExactly("bookmark-2", "bookmark-1")
-      .inOrder()
-  }
-
   private fun makeBookmarkPresenter(
-    arabicDatabaseUtils: ArabicDatabaseUtils? = null,
     recentPagesDao: RecentPagesDao = fakeRecentPagesDao,
     readingBookmarksDao: ReadingBookmarksDao = fakeReadingBookmarksDao,
     highlightsDao: HighlightsDao = fakeHighlightsDao
@@ -883,46 +538,16 @@ class BookmarkPresenterTest {
       recentPagesDao,
       readingBookmarksDao,
       highlightsDao,
-      quranSettings,
-      {
-        arabicDatabaseUtils ?: throw IllegalStateException("ArabicDatabaseUtils not wired up in test")
-      },
+      quranSettings
     )
   }
 
-  private fun fakeArabicDatabaseUtils(): ArabicDatabaseUtils {
-    val context = ApplicationProvider.getApplicationContext<Context>()
-    val pageProvider = FakePageProvider()
-    val display = context.getSystemService(DisplayManager::class.java)
-      .getDisplay(Display.DEFAULT_DISPLAY)!!
-    val quranScreenInfo = QuranScreenInfo(
-      context, display, pageProvider.getPageSizeCalculator(DisplaySize(0, 0))
-    )
-    return object : ArabicDatabaseUtils(
-      context,
-      QuranInfo(MadaniDataSource()),
-      QuranFileUtils(context, pageProvider, quranScreenInfo)
-    ) {
-      override fun getArabicDatabaseHandler(): DatabaseHandler? = null
-
-      override fun getAyahTextForAyat(ayat: List<Int>): Map<Int, String> =
-        ayat.associateWith { ayahId -> "verse $ayahId" }
-    }
+  private fun rows(presenter: BookmarkPresenter): List<BookmarkRowData> = runBlocking {
+    presenter.rows(presenter.loadBookmarks())
   }
 
-  private fun getBookmarkResultByDateAndValidate(presenter: BookmarkPresenter): BookmarkRawResult {
-    return getBookmarkResultAndValidate(presenter, BookmarkSortOrder.SORT_DATE_ADDED)
-  }
-
-  private fun getBookmarkResultAndValidate(
-    presenter: BookmarkPresenter,
-    sortOrder: Int,
-    groupByTags: Boolean = false
-  ): BookmarkRawResult {
-    return runBlocking {
-      presenter.getBookmarksList(sortOrder, groupByTags)
-    }
-  }
+  private fun collectionRow(tag: Tag): QuranRow =
+    QuranRow.Builder().withType(QuranRow.COLLECTION).withCollection(tag).build()
 
   /** A placed pin's row, as the factory builds it; only the slot matters for removing it. */
   private fun readingBookmarkRow(slot: ReadingBookmarkType): QuranRow =
@@ -931,18 +556,6 @@ class BookmarkPresenterTest {
       .withPage(77)
       .withReadingBookmarkType(slot)
       .build()
-
-  private fun highlightRow(highlight: Highlight): QuranRow =
-    QuranRow.Builder()
-      .withType(QuranRow.HIGHLIGHTED_AYAH)
-      .withSura(highlight.suraAyah.sura)
-      .withAyah(highlight.suraAyah.ayah)
-      .withHighlightColor(highlight.color)
-      .build()
-
-  /** The fake puts every ayah bookmark in the default collection, the way the dao does. */
-  private fun taggedBookmark(bookmark: Bookmark): Bookmark =
-    bookmark.copy(tags = bookmark.tags + "fake-default")
 
   private companion object {
     private val TAGS = listOf(

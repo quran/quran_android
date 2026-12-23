@@ -16,7 +16,6 @@
   <string name="menu_settings">Rregullimet</string>
   <string name="menu_jump_last_page">Faqja e fundit</string>
   <string name="menu_bookmarks">Libërshënues</string>
-  <string name="menu_bookmarks_page">Libërshënues faqesh</string>
   <string name="menu_sort">Renditja</string>
   <string name="menu_sort_date">Data e shtuar</string>
   <string name="menu_sort_location">Vendndodhja në Kuran</string>
@@ -301,13 +300,11 @@
   <string name="reading_bookmark">Shënues leximi</string>
   <string name="reading_bookmarks">Shënues leximi</string>
   <string name="highlights">Theksimet</string>
-  <string name="ayahs">Ajetet</string>
   <string name="saved_ayahs">Ajetet e ruajtura</string>
   <string name="highlights_empty">Ende nuk ka ajete të theksuara me këtë ngjyrë.</string>
   <string name="collection_empty">Ende nuk ka libërshënues në këtë koleksion.</string>
   <string name="expand_collection">Zgjero</string>
   <string name="collapse_collection">Palos</string>
-  <string name="open_collection">Hap</string>
   <plurals name="removed_highlights">
     <item quantity="one">U hoq një theksim</item>
     <item quantity="other">U hoqën %d theksime</item>

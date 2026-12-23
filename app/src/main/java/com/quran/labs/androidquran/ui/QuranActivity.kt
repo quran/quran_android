@@ -53,8 +53,6 @@ import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.labs.androidquran.ui.fragment.JumpFragment
 import com.quran.labs.androidquran.ui.fragment.JuzListFragment
 import com.quran.labs.androidquran.ui.fragment.SuraListFragment
-import com.quran.labs.androidquran.ui.fragment.TagBookmarkDialog
-import com.quran.labs.androidquran.ui.fragment.TagBookmarkDialog.OnBookmarkTagsUpdateListener
 import com.quran.labs.androidquran.ui.helpers.JumpDestination
 import com.quran.labs.androidquran.ui.helpers.QuranNavigator
 import com.quran.labs.androidquran.ui.helpers.QuranRow
@@ -90,7 +88,6 @@ import com.quran.mobile.feature.notes.R as NotesR
  *  * [ShortcutsActivity]
  */
 class QuranActivity : AppCompatActivity(),
-    OnBookmarkTagsUpdateListener,
     JumpDestination {
   @Inject lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
   private var migrationDialog: AlertDialog? = null
@@ -546,33 +543,6 @@ class QuranActivity : AppCompatActivity(),
       val addTagDialog = newInstance(id, name!!)
       addTagDialog.show(fm, AddTagDialog.TAG)
     }
-  }
-
-  fun tagBookmarks(ids: Array<String>?) {
-    if (ids != null && ids.size == 1) {
-      tagBookmark(ids[0])
-      return
-    }
-
-    if (!isPaused) {
-      val fm = supportFragmentManager
-      val tagBookmarkDialog = TagBookmarkDialog.newInstance(ids)
-      tagBookmarkDialog.show(fm, TagBookmarkDialog.TAG)
-    }
-  }
-
-  private fun tagBookmark(id: String) {
-    if (!isPaused) {
-      val fm = supportFragmentManager
-      val tagBookmarkDialog = TagBookmarkDialog.newInstance(id)
-      tagBookmarkDialog.show(fm, TagBookmarkDialog.TAG)
-    }
-  }
-
-  override fun onAddTagSelected() {
-    val fm = supportFragmentManager
-    val dialog = AddTagDialog()
-    dialog.show(fm, AddTagDialog.TAG)
   }
 
   private inner class PagerAdapter(fm: FragmentManager) :

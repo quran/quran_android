@@ -22,7 +22,6 @@
   <string name="menu_settings">Cài đặt</string>
   <string name="menu_jump_last_page">Trang cuối</string>
   <string name="menu_bookmarks">Đánh dấu</string>
-  <string name="menu_bookmarks_page">Dấu Trang</string>
   <string name="menu_sort">Sắp xếp</string>
   <string name="menu_sort_date">Ngày Thêm</string>
   <string name="menu_sort_location">Vị trí ở Quran</string>
@@ -325,13 +324,11 @@
   <string name="reading_bookmark">Dấu trang đọc</string>
   <string name="reading_bookmarks">Dấu trang đọc</string>
   <string name="highlights">Tô sáng</string>
-  <string name="ayahs">Ayah</string>
   <string name="saved_ayahs">Ayah đã lưu</string>
   <string name="highlights_empty">Chưa có ayah nào được tô sáng bằng màu này.</string>
   <string name="collection_empty">Chưa có dấu trang nào trong bộ sưu tập này.</string>
   <string name="expand_collection">Mở rộng</string>
   <string name="collapse_collection">Thu gọn</string>
-  <string name="open_collection">Mở</string>
   <plurals name="removed_highlights">
     <item quantity="other">Đã xóa %d phần tô sáng</item>
   </plurals>

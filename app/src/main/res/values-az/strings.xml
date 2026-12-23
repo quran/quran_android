@@ -187,7 +187,6 @@
   <string name="timing_database">Gerekli dosyalar</string>
   <string name="page_description">sayfa  %1$s, cüz %2$s</string>
 
-  <string name="menu_bookmarks_page">Sayfa işaretleri</string>
   <string name="menu_sort_date">Eklendiği tarih</string>
   <string name="menu_sort_location">"Kur'an'daki yeri"</string>
   <string name="menu_sort">Sırala</string>
@@ -293,13 +292,11 @@
   <string name="reading_bookmark">Oxu əlfəcini</string>
   <string name="reading_bookmarks">Oxu əlfəcinləri</string>
   <string name="highlights">Vurğulamalar</string>
-  <string name="ayahs">Ayələr</string>
   <string name="saved_ayahs">Saxlanılmış ayələr</string>
   <string name="highlights_empty">Hələ bu rənglə vurğulanmış ayə yoxdur.</string>
   <string name="collection_empty">Hələ bu kolleksiyada əlfəcin yoxdur.</string>
   <string name="expand_collection">Genişləndir</string>
   <string name="collapse_collection">Yığ</string>
-  <string name="open_collection">Aç</string>
   <plurals name="removed_highlights">
     <item quantity="one">Bir vurğulama silindi</item>
     <item quantity="other">%d vurğulama silindi</item>

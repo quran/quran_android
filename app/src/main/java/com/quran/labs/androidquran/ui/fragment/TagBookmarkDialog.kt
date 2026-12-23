@@ -216,10 +216,6 @@ open class TagBookmarkDialog : DialogFragment() {
   companion object {
     const val TAG = "TagBookmarkDialog"
     private const val EXTRA_BOOKMARK_IDS = "bookmark_ids"
-    fun newInstance(bookmarkId: String): TagBookmarkDialog {
-      return newInstance(arrayOf(bookmarkId))
-    }
-
     fun newInstance(bookmarkIds: Array<String>?): TagBookmarkDialog {
       val args = Bundle()
       args.putStringArray(EXTRA_BOOKMARK_IDS, bookmarkIds)
