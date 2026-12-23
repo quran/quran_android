@@ -21,7 +21,8 @@
   <string name="highlight_color_blue">蓝色</string>
   <string name="highlight_color_pink">粉色</string>
   <string name="highlight_color_purple">紫色</string>
-  <string name="reading_bookmark_teal">阅读书签1</string>
-  <string name="reading_bookmark_orange">阅读书签2</string>
-  <string name="reading_bookmark_red">阅读书签3</string>
+  <string name="reading_bookmark_teal">蓝绿色</string>
+  <string name="reading_bookmark_orange">橙色</string>
+  <string name="reading_bookmark_red">红色</string>
+  <string name="reading_bookmark_accessibility">阅读书签：%1$s</string>
 </resources>

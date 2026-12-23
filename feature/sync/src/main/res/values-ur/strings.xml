@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">ترمیم کریں</string>
   <string name="quran_sync_held_edit_accessibility">ترمیم کریں، %1$s</string>
   <string name="quran_sync_rename">نام تبدیل کریں</string>
-  <string name="quran_sync_bookmark_name">%1$s کا نام</string>
+  <string name="quran_sync_bookmark_name">%1$s بُک مارک کا نام</string>
   <string name="quran_welcome_title">آپ کا قرآن، ہمیشہ جڑا ہوا</string>
   <string name="quran_welcome_every_device_title">ہر ڈیوائس پر آپ کے پڑھنے کی جگہ</string>
   <string name="quran_welcome_every_device_subtitle">اپنے فون، ٹیبلٹ اور Quran.com پر اپنے بُک مارکس اور پڑھنے کی پیش رفت دیکھیں</string>

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -50,12 +51,13 @@ class AyahMenuRowsTest {
   @Test
   fun `an unused pin shows Set here and tapping its name places it`() {
     showBookmarks(EmptyReadingBookmark(ReadingBookmarkType.ORANGE, timestamp))
-    val name = compose.onNodeWithText("Reading Bookmark 2", useUnmergedTree = true)
+    val name = compose.onNodeWithText("Orange", useUnmergedTree = true)
+      .assertContentDescriptionEquals("Reading bookmark: Orange")
       .getUnclippedBoundsInRoot()
     val action = compose.onNodeWithText("Set here", useUnmergedTree = true).getUnclippedBoundsInRoot()
     assertThat(action.bottom > name.top && name.bottom > action.top).isTrue()
 
-    compose.onNodeWithText("Reading Bookmark 2").performClick()
+    compose.onNodeWithText("Orange").performClick()
     compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.PlaceReadingBookmark) }
   }
 
@@ -73,8 +75,9 @@ class AyahMenuRowsTest {
   fun `only the Clear button clears a pin on this ayah`() {
     showBookmarks(placed, isHere = true)
 
-    compose.onNodeWithText("Reading Bookmark 2")
+    compose.onNodeWithText("Orange")
       .assert(hasText("On this ayah"))
+      .assertContentDescriptionEquals("Reading bookmark: Orange")
       .assertHasNoClickAction()
       .performTouchInput { click() }
     compose.runOnIdle { assertThat(events).isEmpty() }

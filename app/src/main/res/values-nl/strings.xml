@@ -396,9 +396,9 @@
   <string name="reading_bookmark_movable_education_title">Dit is een verplaatsbare leesbladwijzer</string>
   <string name="reading_bookmark_movable_education_body">Het opslaan van een leesbladwijzer vervangt de oude. Houd een Ayah ingedrukt en voeg deze toe aan een collectie om meerdere Ayahs op te slaan.</string>
   <string name="reading_bookmark_moved_from">Verplaatst van %1$s</string>
-  <string name="reading_bookmark_moved_to_title">%1$s verplaatst naar %2$s</string>
-  <string name="reading_bookmark_placed_title">%1$s geplaatst bij %2$s</string>
-  <string name="reading_bookmark_cleared_title">%1$s gewist</string>
+  <string name="reading_bookmark_moved_to_title">Bladwijzer ‘%1$s’ verplaatst naar %2$s</string>
+  <string name="reading_bookmark_placed_title">Bladwijzer ‘%1$s’ geplaatst bij %2$s</string>
+  <string name="reading_bookmark_cleared_title">Bladwijzer ‘%1$s’ gewist</string>
   <string name="reading_bookmark_was_at">Was bij %1$s</string>
   <string name="reading_bookmark_dismiss_education">Sluiten</string>
   <string name="reading_bookmark">Leesbladwijzer</string>

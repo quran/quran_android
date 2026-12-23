@@ -140,7 +140,7 @@
   <string name="quran_sync_held_edit">Upravit</string>
   <string name="quran_sync_held_edit_accessibility">Upravit, %1$s</string>
   <string name="quran_sync_rename">Přejmenovat</string>
-  <string name="quran_sync_bookmark_name">Název pro „%1$s“</string>
+  <string name="quran_sync_bookmark_name">Název záložky %1$s</string>
   <string name="quran_welcome_title">Váš Korán, vždy propojený</string>
   <string name="quran_welcome_every_device_title">Vaše místo na každém zařízení</string>
   <string name="quran_welcome_every_device_subtitle">Prohlížejte si své záložky a postup čtení v telefonu, tabletu i na Quran.com</string>

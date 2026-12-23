@@ -183,11 +183,10 @@ private fun heldItemTitle(title: Title, verses: QuranVerses): String = when (tit
     CollectionNames.displayName(title.name, title.isDefault)
   )
   is Title.Bookmark -> stringResource(R.string.quran_sync_held_bookmark, verseName(title.verse, verses))
-  is Title.ReadingBookmark -> if (title.name.isNullOrBlank()) {
-    ReadingBookmarkSlots.displayName(title.slot.type, null)
-  } else {
-    stringResource(R.string.quran_sync_held_reading_bookmark, title.name)
-  }
+  is Title.ReadingBookmark -> stringResource(
+    R.string.quran_sync_held_reading_bookmark,
+    ReadingBookmarkSlots.displayName(title.slot.type, title.name)
+  )
   Title.ReadingProgress -> stringResource(R.string.quran_sync_held_reading_progress)
   Title.DeletedNote -> stringResource(R.string.quran_sync_held_deleted_note)
   Title.DeletedCollection -> stringResource(R.string.quran_sync_held_deleted_collection)

@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">Rediger</string>
   <string name="quran_sync_held_edit_accessibility">Rediger, %1$s</string>
   <string name="quran_sync_rename">Omdøb</string>
-  <string name="quran_sync_bookmark_name">Navn på %1$s</string>
+  <string name="quran_sync_bookmark_name">Navn på bogmærket %1$s</string>
   <string name="quran_welcome_title">Din Koran, altid forbundet</string>
   <string name="quran_welcome_every_device_title">Dit sted på alle enheder</string>
   <string name="quran_welcome_every_device_subtitle">Se dine bogmærker og din læsefremgang på din telefon, tablet og Quran.com</string>

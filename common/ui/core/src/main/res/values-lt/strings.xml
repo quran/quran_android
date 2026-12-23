@@ -22,7 +22,8 @@
   <string name="highlight_color_blue">Mėlyna</string>
   <string name="highlight_color_pink">Rožinė</string>
   <string name="highlight_color_purple">Violetinė</string>
-  <string name="reading_bookmark_teal">Skaitymo žyma 1</string>
-  <string name="reading_bookmark_orange">Skaitymo žyma 2</string>
-  <string name="reading_bookmark_red">Skaitymo žyma 3</string>
+  <string name="reading_bookmark_teal">Žalsvai mėlyna</string>
+  <string name="reading_bookmark_orange">Oranžinė</string>
+  <string name="reading_bookmark_red">Raudona</string>
+  <string name="reading_bookmark_accessibility">Skaitymo žyma: %1$s</string>
 </resources>

@@ -262,7 +262,7 @@ class BookmarkUIConverterTest {
   }
 
   @Test
-  fun `a pin announces its custom name or its numbered default when blank`() {
+  fun `a renamed pin is announced by its own name, not its slot colour`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
     val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
@@ -279,7 +279,7 @@ class BookmarkUIConverterTest {
       context,
       PageReadingBookmark(ReadingBookmarkType.TEAL, 42, timestamp, name = "   ")
     )
-    assertThat(blank.imageContentDescription).isEqualTo("Reading Bookmark 1")
+    assertThat(blank.imageContentDescription).isEqualTo("Teal")
   }
 
   @Test
@@ -322,17 +322,16 @@ class BookmarkUIConverterTest {
     assertThat(teal.imageResource).isEqualTo(R.drawable.ic_bookmark_filled_24)
     assertThat(teal.imageFilterColorResource).isEqualTo(CoreR.color.reading_bookmark_teal)
     // the colour is what tells pins apart on screen, so the name is what a screen reader says
-    assertThat(teal.imageContentDescription).isEqualTo("Reading Bookmark 1")
+    assertThat(teal.imageContentDescription).isEqualTo("Teal")
 
     assertThat(red.text).isEqualTo("Surah Al-Isrāʾ, Al-Kahf")
     assertThat(red.metadata).isEqualTo("Juz' 15 · 4 minutes ago")
     assertThat(red.page).isEqualTo(293)
     assertThat(red.imageFilterColorResource).isEqualTo(CoreR.color.reading_bookmark_red)
-    assertThat(red.imageContentDescription).isEqualTo("Reading Bookmark 3")
+    assertThat(red.imageContentDescription).isEqualTo("Red")
 
     // rather than "0 minutes ago"
     assertThat(justPlaced.metadata).isEqualTo("Juz' 3 · 1 minute ago")
-    assertThat(justPlaced.imageContentDescription).isEqualTo("Reading Bookmark 2")
   }
 
   @Test
@@ -413,10 +412,6 @@ class BookmarkUIConverterTest {
         factory.fromReadingBookmark(context, PageReadingBookmark(slot, 42, timestamp))
           .imageContentDescription
       }
-    ).containsExactly(
-      "إشارة القراءة المرجعية ١",
-      "إشارة القراءة المرجعية ٢",
-      "إشارة القراءة المرجعية ٣"
-    ).inOrder()
+    ).containsExactly("أزرق مخضر", "برتقالي", "أحمر").inOrder()
   }
 }

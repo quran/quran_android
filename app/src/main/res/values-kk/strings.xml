@@ -290,9 +290,9 @@
   <string name="reading_bookmark_movable_education_title">Бұл жылжымалы оқу бетбелгісі</string>
   <string name="reading_bookmark_movable_education_body">Оқу бетбелгісін сақтау ескісін алмастырады. Бірнеше аятты сақтау үшін аятты басып тұрып, оны жинаққа қосыңыз.</string>
   <string name="reading_bookmark_moved_from">%1$s дегеннен жылжытылды</string>
-  <string name="reading_bookmark_moved_to_title">%1$s мына жерге жылжытылды: %2$s</string>
-  <string name="reading_bookmark_placed_title">%1$s мына жерге қойылды: %2$s</string>
-  <string name="reading_bookmark_cleared_title">%1$s жойылды</string>
+  <string name="reading_bookmark_moved_to_title">«%1$s» бетбелгісі мына жерге жылжытылды: %2$s</string>
+  <string name="reading_bookmark_placed_title">«%1$s» бетбелгісі мына жерге қойылды: %2$s</string>
+  <string name="reading_bookmark_cleared_title">«%1$s» бетбелгісі жойылды</string>
   <string name="reading_bookmark_was_at">Бұрынғы орны: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Жабу</string>
   <string name="reading_bookmark">Оқу бетбелгісі</string>

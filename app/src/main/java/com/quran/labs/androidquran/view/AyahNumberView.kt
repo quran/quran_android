@@ -25,7 +25,8 @@ class AyahNumberView @JvmOverloads constructor(
     @DrawableRes val icon: Int,
     @ColorInt val color: Int,
     val label: String,
-    val isReadingBookmark: Boolean
+    val isReadingBookmark: Boolean,
+    val accessibilityLabel: String = label
   )
 
   private val density = resources.displayMetrics.density
@@ -74,7 +75,7 @@ class AyahNumberView @JvmOverloads constructor(
     if (suraAyah != this.suraAyah || indicators != this.indicators) {
       this.suraAyah = suraAyah
       this.indicators = indicators
-      contentDescription = (listOf(suraAyah) + indicators.map { it.label }).joinToString()
+      contentDescription = (listOf(suraAyah) + indicators.map { it.accessibilityLabel }).joinToString()
       layoutBox()
       invalidate()
     }

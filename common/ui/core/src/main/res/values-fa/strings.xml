@@ -23,7 +23,8 @@
   <string name="highlight_color_blue">آبی</string>
   <string name="highlight_color_pink">صورتی</string>
   <string name="highlight_color_purple">بنفش</string>
-  <string name="reading_bookmark_teal">نشانک مطالعه ۱</string>
-  <string name="reading_bookmark_orange">نشانک مطالعه ۲</string>
-  <string name="reading_bookmark_red">نشانک مطالعه ۳</string>
+  <string name="reading_bookmark_teal">سبزآبی</string>
+  <string name="reading_bookmark_orange">نارنجی</string>
+  <string name="reading_bookmark_red">قرمز</string>
+  <string name="reading_bookmark_accessibility">نشانک مطالعه: %1$s</string>
 </resources>

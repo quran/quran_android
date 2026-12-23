@@ -23,7 +23,8 @@
   <string name="highlight_color_blue">Kék</string>
   <string name="highlight_color_pink">Rózsaszín</string>
   <string name="highlight_color_purple">Lila</string>
-  <string name="reading_bookmark_teal">Olvasójelző 1</string>
-  <string name="reading_bookmark_orange">Olvasójelző 2</string>
-  <string name="reading_bookmark_red">Olvasójelző 3</string>
+  <string name="reading_bookmark_teal">Kékeszöld</string>
+  <string name="reading_bookmark_orange">Narancssárga</string>
+  <string name="reading_bookmark_red">Piros</string>
+  <string name="reading_bookmark_accessibility">Olvasójelző: %1$s</string>
 </resources>

@@ -132,7 +132,7 @@
   <string name="quran_sync_held_edit">Editar</string>
   <string name="quran_sync_held_edit_accessibility">Editar, %1$s</string>
   <string name="quran_sync_rename">Renomear</string>
-  <string name="quran_sync_bookmark_name">Nome para “%1$s”</string>
+  <string name="quran_sync_bookmark_name">Nome do marcador %1$s</string>
   <string name="quran_welcome_title">Seu Alcorão, conectado</string>
   <string name="quran_welcome_every_device_title">Seu ponto de leitura em todos os dispositivos</string>
   <string name="quran_welcome_every_device_subtitle">Veja seus marcadores e seu progresso de leitura no seu celular, tablet e Quran.com</string>

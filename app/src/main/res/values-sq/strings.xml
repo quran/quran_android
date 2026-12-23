@@ -293,9 +293,9 @@
   <string name="reading_bookmark_movable_education_title">Ky është një libërshënues leximi i lëvizshëm</string>
   <string name="reading_bookmark_movable_education_body">Ruajtja e një libërshënuesi leximi zëvendëson të vjetrin. Për të ruajtur disa ajete, shtyp gjatë mbi një ajet dhe shtoje në një koleksion.</string>
   <string name="reading_bookmark_moved_from">Zhvendosur nga %1$s</string>
-  <string name="reading_bookmark_moved_to_title">%1$s u zhvendos te %2$s</string>
-  <string name="reading_bookmark_placed_title">%1$s u vendos te %2$s</string>
-  <string name="reading_bookmark_cleared_title">%1$s u hoq</string>
+  <string name="reading_bookmark_moved_to_title">Libërshënuesi “%1$s” u zhvendos te %2$s</string>
+  <string name="reading_bookmark_placed_title">Libërshënuesi “%1$s” u vendos te %2$s</string>
+  <string name="reading_bookmark_cleared_title">Libërshënuesi “%1$s” u hoq</string>
   <string name="reading_bookmark_was_at">Ishte te %1$s</string>
   <string name="reading_bookmark_dismiss_education">Hiqe</string>
   <string name="reading_bookmark">Shënues leximi</string>

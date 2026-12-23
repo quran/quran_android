@@ -132,7 +132,7 @@
   <string name="quran_sync_held_edit">Uredi</string>
   <string name="quran_sync_held_edit_accessibility">Uredi, %1$s</string>
   <string name="quran_sync_rename">Preimenuj</string>
-  <string name="quran_sync_bookmark_name">Naziv za „%1$s“</string>
+  <string name="quran_sync_bookmark_name">Naziv oznake %1$s</string>
   <string name="quran_welcome_title">Vaš Kur\'an, uvijek povezan</string>
   <string name="quran_welcome_every_device_title">Vaše mjesto na svakom uređaju</string>
   <string name="quran_welcome_every_device_subtitle">Pogledajte svoje oznake i napredak čitanja na telefonu, tabletu i Quran.com</string>

@@ -18,7 +18,8 @@
   <string name="highlight_color_blue">Син</string>
   <string name="highlight_color_pink">Розов</string>
   <string name="highlight_color_purple">Лилав</string>
-  <string name="reading_bookmark_teal">Маркер за четене 1</string>
-  <string name="reading_bookmark_orange">Маркер за четене 2</string>
-  <string name="reading_bookmark_red">Маркер за четене 3</string>
+  <string name="reading_bookmark_teal">Синьо-зелен</string>
+  <string name="reading_bookmark_orange">Оранжев</string>
+  <string name="reading_bookmark_red">Червен</string>
+  <string name="reading_bookmark_accessibility">Маркер за четене: %1$s</string>
 </resources>

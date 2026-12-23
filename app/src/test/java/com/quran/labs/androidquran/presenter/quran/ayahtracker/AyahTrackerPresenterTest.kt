@@ -109,26 +109,26 @@ class AyahTrackerPresenterTest {
     val first = translationView(1, 7)
     val second = translationView(2, 1)
     bookmarks.setBookmarks(listOf(Bookmark("bookmark", 1, 7, 1)))
-    readingBookmarks.setReadingBookmark(AyahReadingBookmark(ReadingBookmarkType.TEAL, 1, 7, timestamp, "Reading"))
+    readingBookmarks.setReadingBookmark(AyahReadingBookmark(ReadingBookmarkType.TEAL, 1, 7, timestamp))
     presenter.unbind(page)
     page.items = arrayOf(
       AyahTranslationTrackerItem(1, quranInfo, first),
       AyahTranslationTrackerItem(2, quranInfo, second)
     )
     presenter.bind(page)
-    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading, Favorites")
+    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading bookmark: Teal, Favorites")
 
     val range = NoteRange(SuraAyah(1, 7), SuraAyah(2, 1))
     val note = Note("a", "Text", listOf(range), timestamp)
     notes.value = listOf(note)
-    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading, Favorites, Note")
+    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading bookmark: Teal, Favorites, Note")
     assertThat(second.ayahDescription()).isEqualTo("2:1, Note")
 
     notes.value = listOf(note, note.copy(id = "b"))
-    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading, Favorites, 2 notes")
+    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading bookmark: Teal, Favorites, 2 notes")
 
     notes.value = listOf(note.copy(body = "Edited", ranges = listOf(NoteRange(range.end, range.end))))
-    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading, Favorites")
+    assertThat(first.ayahDescription()).isEqualTo("1:7, Reading bookmark: Teal, Favorites")
     assertThat(second.ayahDescription()).isEqualTo("2:1, Note")
 
     notes.value = emptyList()

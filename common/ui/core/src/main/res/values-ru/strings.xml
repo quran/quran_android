@@ -27,7 +27,8 @@
   <string name="highlight_color_blue">Синий</string>
   <string name="highlight_color_pink">Розовый</string>
   <string name="highlight_color_purple">Фиолетовый</string>
-  <string name="reading_bookmark_teal">Закладка чтения 1</string>
-  <string name="reading_bookmark_orange">Закладка чтения 2</string>
-  <string name="reading_bookmark_red">Закладка чтения 3</string>
+  <string name="reading_bookmark_teal">Бирюзовый</string>
+  <string name="reading_bookmark_orange">Оранжевый</string>
+  <string name="reading_bookmark_red">Красный</string>
+  <string name="reading_bookmark_accessibility">Закладка чтения: %1$s</string>
 </resources>

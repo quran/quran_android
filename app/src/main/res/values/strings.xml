@@ -377,9 +377,9 @@
   <string name="reading_bookmark_movable_education_body">Saving a reading bookmark replaces your old one. To save multiple ayahs, long press an ayah and add it to a collection.</string>
   <string name="reading_bookmark_moved_from">Moved from %1$s</string>
   <!-- the toast that confirms a reading bookmark pin moved, and offers to undo it -->
-  <string name="reading_bookmark_moved_to_title">Moved %1$s to %2$s</string>
-  <string name="reading_bookmark_placed_title">Placed %1$s at %2$s</string>
-  <string name="reading_bookmark_cleared_title">Cleared %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Moved bookmark “%1$s” to %2$s</string>
+  <string name="reading_bookmark_placed_title">Placed bookmark “%1$s” at %2$s</string>
+  <string name="reading_bookmark_cleared_title">Cleared bookmark “%1$s”</string>
   <string name="reading_bookmark_was_at">Was at %1$s</string>
   <string name="reading_bookmark_dismiss_education">Dismiss</string>
 

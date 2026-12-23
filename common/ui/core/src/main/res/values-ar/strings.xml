@@ -32,7 +32,8 @@
   <string name="highlight_color_pink">وردي</string>
   <string name="highlight_color_purple">بنفسجي</string>
   <!-- names of the three reading bookmark slots -->
-  <string name="reading_bookmark_teal">إشارة القراءة المرجعية ١</string>
-  <string name="reading_bookmark_orange">إشارة القراءة المرجعية ٢</string>
-  <string name="reading_bookmark_red">إشارة القراءة المرجعية ٣</string>
+  <string name="reading_bookmark_teal">أزرق مخضر</string>
+  <string name="reading_bookmark_orange">برتقالي</string>
+  <string name="reading_bookmark_red">أحمر</string>
+  <string name="reading_bookmark_accessibility">علامة موضع القراءة: %1$s</string>
 </resources>
