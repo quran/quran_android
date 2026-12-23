@@ -326,6 +326,7 @@
   <string name="reading_bookmarks">Dấu trang đọc</string>
   <string name="highlights">Tô sáng</string>
   <string name="ayahs">Ayah</string>
+  <string name="saved_ayahs">Ayah đã lưu</string>
   <string name="highlights_empty">Chưa có ayah nào được tô sáng bằng màu này.</string>
   <string name="collection_empty">Chưa có dấu trang nào trong bộ sưu tập này.</string>
   <string name="expand_collection">Mở rộng</string>

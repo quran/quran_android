@@ -256,6 +256,7 @@
   <string name="reading_bookmarks">ئوقۇش خەتكۈچلىرى</string>
   <string name="highlights">گەۋدىلەندۈرۈشلەر</string>
   <string name="ayahs">ئايەتلەر</string>
+  <string name="saved_ayahs">ساقلانغان ئايەتلەر</string>
   <string name="highlights_empty">تېخى بۇ رەڭدە گەۋدىلەندۈرۈلگەن ئايەت يوق.</string>
   <string name="collection_empty">بۇ يىغقۇچتا تېخى خەتكۈچ يوق.</string>
   <string name="expand_collection">يېيىش</string>

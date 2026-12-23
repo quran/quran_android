@@ -305,6 +305,7 @@
   <string name="reading_bookmarks">Закладки читання</string>
   <string name="highlights">Виділення</string>
   <string name="ayahs">Аяти</string>
+  <string name="saved_ayahs">Збережені аяти</string>
   <string name="highlights_empty">Поки немає аятів, виділених цим кольором.</string>
   <string name="collection_empty">У цій колекції поки немає закладок.</string>
   <string name="expand_collection">Розгорнути</string>

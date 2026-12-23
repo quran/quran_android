@@ -302,6 +302,7 @@
   <string name="reading_bookmarks">Shënues leximi</string>
   <string name="highlights">Theksimet</string>
   <string name="ayahs">Ajetet</string>
+  <string name="saved_ayahs">Ajetet e ruajtura</string>
   <string name="highlights_empty">Ende nuk ka ajete të theksuara me këtë ngjyrë.</string>
   <string name="collection_empty">Ende nuk ka libërshënues në këtë koleksion.</string>
   <string name="expand_collection">Zgjero</string>

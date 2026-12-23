@@ -40,6 +40,7 @@ class BookmarkListPresenter @Inject constructor(
 
   fun rows(mode: BookmarkListMode, sortOrder: Int): Flow<List<BookmarkListRowData>> {
     return when (mode) {
+      BookmarkListMode.SavedAyahs -> savedAyahRows(sortOrder)
       is BookmarkListMode.Collection -> collectionRows(mode.collectionId, sortOrder)
       is BookmarkListMode.Highlights -> highlightRows(mode, sortOrder)
     }
@@ -49,6 +50,31 @@ class BookmarkListPresenter @Inject constructor(
     return bookmarksDao.tagsFlow()
       .map { tags -> tags.firstOrNull { tag -> tag.id == collectionId } }
       .distinctUntilChanged()
+  }
+
+  fun collectionLabels(): Flow<Map<String, Tag>> {
+    return bookmarksDao.tagsFlow()
+      .map { tags -> tags.filterNot { it.isDefault }.associateBy { it.id } }
+  }
+
+  private fun savedAyahRows(sortOrder: Int): Flow<List<BookmarkListRowData>> {
+    return combine(
+      bookmarksDao.bookmarksFlow(sortOrder),
+      bookmarksDao.tagsFlow(),
+      pendingRemovalKeys
+    ) { bookmarks, tags, pending ->
+      bookmarks.savedAyahs(tags).filterNot { it.id in pending }
+    }
+      .distinctUntilChanged()
+      .map(::hydrateAyahText)
+      .combine(highlightsDao.highlightsFlow()) { bookmarks, highlights ->
+        val highlightsByAyah = highlights.associateBy { it.suraAyah }
+        bookmarks.map { bookmark ->
+          BookmarkListRowData.BookmarkItem(bookmark, null, highlightsByAyah.markFor(bookmark))
+        }
+      }
+      .distinctUntilChanged()
+      .flowOn(Dispatchers.IO)
   }
 
   private fun collectionRows(
@@ -178,16 +204,25 @@ class BookmarkListPresenter @Inject constructor(
   private suspend fun commit(toRemove: List<BookmarkListRowData>) {
     withContext(NonCancellable) {
       try {
+        val bookmarks = mutableListOf<Bookmark>()
         toRemove.forEach { row ->
           when (row) {
-            is BookmarkListRowData.BookmarkItem ->
-              bookmarksDao.removeBookmarkFromTag(row.bookmark, row.collectionId)
+            is BookmarkListRowData.BookmarkItem -> {
+              if (row.collectionId == null) {
+                bookmarks += row.bookmark
+              } else {
+                bookmarksDao.removeBookmarkFromTag(row.bookmark, row.collectionId)
+              }
+            }
 
             is BookmarkListRowData.HighlightItem ->
               highlightsDao.clearHighlight(row.highlight.suraAyah)
 
             is BookmarkListRowData.SuraHeader -> Unit
           }
+        }
+        if (bookmarks.isNotEmpty()) {
+          bookmarksDao.removeBookmarks(bookmarks)
         }
       } catch (throwable: Throwable) {
         Timber.e(throwable, "Failed to remove bookmark list items")

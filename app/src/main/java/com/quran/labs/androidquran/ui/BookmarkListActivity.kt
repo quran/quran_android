@@ -54,7 +54,9 @@ import com.quran.labs.androidquran.util.QuranSettings
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 class BookmarkListActivity : AppCompatActivity(),
@@ -129,6 +131,7 @@ class BookmarkListActivity : AppCompatActivity(),
 
     val adapter = QuranListAdapter(this, recyclerView, emptyArray(), true)
     adapter.setQuranTouchListener(this)
+    adapter.setShowTags(mode == BookmarkListMode.SavedAyahs)
     // rows load after the first layout, which would drop the saved scroll position
     adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
     this.adapter = adapter
@@ -150,6 +153,7 @@ class BookmarkListActivity : AppCompatActivity(),
     val emptyStateView = findViewById<TextView>(R.id.empty_state)
     emptyStateView.setText(
       when (mode) {
+        BookmarkListMode.SavedAyahs -> R.string.bookmarks_list_empty
         is BookmarkListMode.Collection -> R.string.collection_empty
         is BookmarkListMode.Highlights -> R.string.highlights_empty
       }
@@ -165,9 +169,15 @@ class BookmarkListActivity : AppCompatActivity(),
   private fun subscribeToData() {
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
+        val labels = if (mode == BookmarkListMode.SavedAyahs) {
+          bookmarkListPresenter.collectionLabels()
+        } else {
+          flowOf(emptyMap())
+        }
         sortOrder
           .flatMapLatest { order -> bookmarkListPresenter.rows(mode, order) }
-          .collect { rows -> onNewRowData(rows) }
+          .combine(labels, ::Pair)
+          .collect { (rows, tagMap) -> onNewRowData(rows, tagMap) }
       }
     }
 
@@ -196,6 +206,8 @@ class BookmarkListActivity : AppCompatActivity(),
 
   private fun updateTitle() {
     supportActionBar?.title = when (val mode = mode) {
+      BookmarkListMode.SavedAyahs -> getString(R.string.saved_ayahs)
+
       is BookmarkListMode.Collection ->
         collection?.let { tag -> CollectionNames.displayName(this, tag) }
           ?: intent.getStringExtra(EXTRA_COLLECTION_NAME).orEmpty()
@@ -204,14 +216,16 @@ class BookmarkListActivity : AppCompatActivity(),
     }
   }
 
-  private fun onNewRowData(rows: List<BookmarkListRowData>) {
+  private fun onNewRowData(rows: List<BookmarkListRowData>, tagMap: Map<String, Tag>) {
     rowData = rows
 
     val quranRows = rows.map { row ->
       when (row) {
         is BookmarkListRowData.SuraHeader -> quranRowFactory.fromSuraHeader(this, row.sura)
         is BookmarkListRowData.BookmarkItem ->
-          quranRowFactory.fromBookmark(this, row.bookmark, row.collectionId, showRelativeDate = true)
+          quranRowFactory.fromBookmark(
+            this, row.bookmark, row.collectionId, row.mark, showRelativeDate = true
+          )
 
         is BookmarkListRowData.HighlightItem ->
           quranRowFactory.fromHighlight(this, row.highlight, row.ayahText, showRelativeDate = true)
@@ -221,7 +235,8 @@ class BookmarkListActivity : AppCompatActivity(),
     if (actionMode != null) {
       finishActionMode()
     }
-    adapter?.setElements(quranRows.toTypedArray())
+    adapter?.setElements(quranRows.toTypedArray(), tagMap)
+    adapter?.notifyDataSetChanged()
     emptyStateView?.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
     updateExplanation()
   }
@@ -375,7 +390,7 @@ class BookmarkListActivity : AppCompatActivity(),
 
       val size = toRemove.size
       val message = when (mode) {
-        is BookmarkListMode.Collection ->
+        BookmarkListMode.SavedAyahs, is BookmarkListMode.Collection ->
           resources.getQuantityString(R.plurals.bookmark_tag_deleted, size, size)
 
         is BookmarkListMode.Highlights ->
@@ -428,9 +443,10 @@ class BookmarkListActivity : AppCompatActivity(),
     override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
       // tagging only makes sense for bookmarks; a highlight is not in a collection
       menu.findItem(R.id.cab_tag_bookmark).isVisible =
-        this@BookmarkListActivity.mode is BookmarkListMode.Collection
+        this@BookmarkListActivity.mode !is BookmarkListMode.Highlights
       menu.findItem(R.id.cab_delete).setTitle(
         when (this@BookmarkListActivity.mode) {
+          BookmarkListMode.SavedAyahs -> R.string.delete
           is BookmarkListMode.Collection -> R.string.delete_tag
           is BookmarkListMode.Highlights -> R.string.remove_highlight
         }
@@ -457,9 +473,15 @@ class BookmarkListActivity : AppCompatActivity(),
   }
 
   companion object {
+    private const val EXTRA_SAVED_AYAHS = "savedAyahs"
     private const val EXTRA_COLLECTION_ID = "collectionId"
     private const val EXTRA_COLLECTION_NAME = "collectionName"
     private const val EXTRA_HIGHLIGHT_COLOR = "highlightColor"
+
+    fun savedAyahsIntent(context: Context): Intent {
+      return Intent(context, BookmarkListActivity::class.java)
+        .putExtra(EXTRA_SAVED_AYAHS, true)
+    }
 
     fun collectionIntent(context: Context, collectionId: String, name: String?): Intent {
       return Intent(context, BookmarkListActivity::class.java)
@@ -473,6 +495,10 @@ class BookmarkListActivity : AppCompatActivity(),
     }
 
     private fun modeFromIntent(intent: Intent): BookmarkListMode? {
+      if (intent.getBooleanExtra(EXTRA_SAVED_AYAHS, false)) {
+        return BookmarkListMode.SavedAyahs
+      }
+
       val collectionId = intent.getStringExtra(EXTRA_COLLECTION_ID)
       if (collectionId != null) {
         return BookmarkListMode.Collection(collectionId)

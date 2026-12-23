@@ -283,6 +283,7 @@
   <string name="reading_bookmarks">阅读书签</string>
   <string name="highlights">高亮</string>
   <string name="ayahs">经文</string>
+  <string name="saved_ayahs">已保存的经文</string>
   <string name="highlights_empty">还没有用此颜色高亮的经文。</string>
   <string name="collection_empty">此收藏集中暂无收藏。</string>
   <string name="expand_collection">展开</string>

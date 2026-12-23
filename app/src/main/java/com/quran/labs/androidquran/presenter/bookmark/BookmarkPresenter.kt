@@ -19,7 +19,6 @@ import com.quran.data.model.collection.OldPageBookmarksCollection
 import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.common.ui.core.HighlightColors
-import com.quran.labs.androidquran.dao.bookmark.AyahMark
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.BookmarkItem
@@ -606,13 +605,6 @@ class BookmarkPresenter @Inject internal constructor(
       sorted.mapTo(rows) { entry -> entry.row }
       rows
     }
-  }
-
-  private fun Bookmark.suraAyah(): SuraAyah = SuraAyah(sura!!, ayah!!)
-
-  private fun Map<SuraAyah, Highlight>.markFor(bookmark: Bookmark): AyahMark {
-    val highlight = this[bookmark.suraAyah()]
-    return if (highlight == null) AyahMark.Unhighlighted else AyahMark.Highlighted(highlight.color)
   }
 
   private class AyahEntry(

@@ -310,6 +310,7 @@
   <string name="reading_bookmarks">Olvasójelzők</string>
   <string name="highlights">Kiemelések</string>
   <string name="ayahs">Áják</string>
+  <string name="saved_ayahs">Mentett áják</string>
   <string name="highlights_empty">Még nincs ezzel a színnel kiemelt ája.</string>
   <string name="collection_empty">Még nincs könyvjelző ebben a gyűjteményben.</string>
   <string name="expand_collection">Kibontás</string>

@@ -320,6 +320,7 @@
   <string name="reading_bookmarks">Penanda bacaan</string>
   <string name="highlights">Sorotan</string>
   <string name="ayahs">Ayat</string>
+  <string name="saved_ayahs">Ayat tersimpan</string>
   <string name="highlights_empty">Belum ada ayat yang disorot dengan warna ini.</string>
   <string name="collection_empty">Belum ada penanda di koleksi ini.</string>
   <string name="expand_collection">Luaskan</string>

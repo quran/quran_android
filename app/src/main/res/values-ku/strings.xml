@@ -287,6 +287,7 @@
   <string name="reading_bookmarks">نیشانەکانی خوێندنەوە</string>
   <string name="highlights">هایلایتەکان</string>
   <string name="ayahs">ئایەتەکان</string>
+  <string name="saved_ayahs">ئایەتە هەڵگیراوەکان</string>
   <string name="highlights_empty">هێشتا هیچ ئایەتێک بەم ڕەنگە هایلایت نەکراوە.</string>
   <string name="collection_empty">هێشتا هیچ نیشانەیەک لەم کۆکراوەیەدا نییە.</string>
   <string name="expand_collection">فراوانکردن</string>

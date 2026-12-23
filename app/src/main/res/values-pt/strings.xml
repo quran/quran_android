@@ -298,6 +298,7 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="reading_bookmarks">Marcadores de leitura</string>
   <string name="highlights">Destaques</string>
   <string name="ayahs">Ayahs</string>
+  <string name="saved_ayahs">Ayahs salvas</string>
   <string name="highlights_empty">Ainda não há ayahs em destaque nesta cor.</string>
   <string name="collection_empty">Ainda não há marcadores nesta coleção.</string>
   <string name="expand_collection">Expandir</string>

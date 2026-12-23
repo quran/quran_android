@@ -395,6 +395,7 @@
   <string name="highlights">Highlights</string>
   <!-- header over the flat list of ayat, which mixes bookmarked and highlighted ayat -->
   <string name="ayahs">Ayahs</string>
+  <string name="saved_ayahs">Saved ayahs</string>
   <string name="highlights_empty">No highlighted ayahs in this color yet.</string>
   <string name="collection_empty">No bookmarks in this collection yet.</string>
   <string name="expand_collection">Expand</string>

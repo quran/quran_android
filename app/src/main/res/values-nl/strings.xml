@@ -405,6 +405,7 @@
   <string name="reading_bookmarks">Leesbladwijzers</string>
   <string name="highlights">Markeringen</string>
   <string name="ayahs">Ayahs</string>
+  <string name="saved_ayahs">Opgeslagen ayahs</string>
   <string name="highlights_empty">Nog geen ayahs met deze kleur gemarkeerd.</string>
   <string name="collection_empty">Nog geen bladwijzers in deze collectie.</string>
   <string name="expand_collection">Uitklappen</string>

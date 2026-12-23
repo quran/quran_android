@@ -302,6 +302,7 @@
   <string name="reading_bookmarks">Läsbokmärken</string>
   <string name="highlights">Markeringar</string>
   <string name="ayahs">Ayahs</string>
+  <string name="saved_ayahs">Sparade ayahs</string>
   <string name="highlights_empty">Inga ayahs markerade med den här färgen än.</string>
   <string name="collection_empty">Inga bokmärken i den här samlingen än.</string>
   <string name="expand_collection">Fäll ut</string>

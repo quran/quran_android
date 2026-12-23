@@ -310,6 +310,7 @@
   <string name="reading_bookmarks">Zakładki czytania</string>
   <string name="highlights">Podświetlenia</string>
   <string name="ayahs">Ajaty</string>
+  <string name="saved_ayahs">Zapisane ajaty</string>
   <string name="highlights_empty">Nie masz jeszcze ajatów podświetlonych tym kolorem.</string>
   <string name="collection_empty">Nie masz jeszcze zakładek w tej kolekcji.</string>
   <string name="expand_collection">Rozwiń</string>
