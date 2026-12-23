@@ -47,11 +47,12 @@ class AyahMenuRowsTest {
   @Test
   fun `an unused pin shows Set here and tapping its name places it`() {
     showBookmarks(EmptyReadingBookmark(ReadingBookmarkType.ORANGE, timestamp))
-    val name = compose.onNodeWithText("Orange", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    val name = compose.onNodeWithText("Reading Bookmark 2", useUnmergedTree = true)
+      .getUnclippedBoundsInRoot()
     val action = compose.onNodeWithText("Set here", useUnmergedTree = true).getUnclippedBoundsInRoot()
     assertThat(action.bottom > name.top && name.bottom > action.top).isTrue()
 
-    compose.onNodeWithText("Orange").performClick()
+    compose.onNodeWithText("Reading Bookmark 2").performClick()
     compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.PlaceReadingBookmark) }
   }
 
@@ -69,7 +70,7 @@ class AyahMenuRowsTest {
   fun `only the Clear button clears a pin on this ayah`() {
     showBookmarks(placed, isHere = true)
 
-    compose.onNodeWithText("Orange is here")
+    compose.onNodeWithText("Reading Bookmark 2 is here")
       .assertHasNoClickAction()
       .performTouchInput { click() }
     compose.runOnIdle { assertThat(events).isEmpty() }

@@ -30,7 +30,7 @@
   <string name="highlight_color_pink">Pink</string>
   <string name="highlight_color_purple">Purple</string>
   <!-- names of the three reading bookmark slots -->
-  <string name="reading_bookmark_teal">Teal</string>
-  <string name="reading_bookmark_orange">Orange</string>
-  <string name="reading_bookmark_red">Red</string>
+  <string name="reading_bookmark_teal">Reading Bookmark 1</string>
+  <string name="reading_bookmark_orange">Reading Bookmark 2</string>
+  <string name="reading_bookmark_red">Reading Bookmark 3</string>
 </resources>
