@@ -16,7 +16,6 @@
   <string name="menu_settings">Inställningar</string>
   <string name="menu_jump_last_page">Sista sidan</string>
   <string name="menu_bookmarks">Bokmärken</string>
-  <string name="menu_bookmarks_page">Bokmärken på sidan</string>
   <string name="menu_sort">Sortera</string>
   <string name="menu_sort_date">Datum som lagts till</string>
   <string name="menu_sort_location">Plats i Koranen</string>
@@ -301,13 +300,11 @@
   <string name="reading_bookmark">Läsbokmärke</string>
   <string name="reading_bookmarks">Läsbokmärken</string>
   <string name="highlights">Markeringar</string>
-  <string name="ayahs">Ayahs</string>
   <string name="saved_ayahs">Sparade ayahs</string>
   <string name="highlights_empty">Inga ayahs markerade med den här färgen än.</string>
   <string name="collection_empty">Inga bokmärken i den här samlingen än.</string>
   <string name="expand_collection">Fäll ut</string>
   <string name="collapse_collection">Fäll ihop</string>
-  <string name="open_collection">Öppna</string>
   <plurals name="removed_highlights">
     <item quantity="one">En markering borttagen</item>
     <item quantity="other">%d markeringar borttagna</item>

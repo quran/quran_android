@@ -19,14 +19,17 @@ internal fun List<Bookmark>.inCollection(collectionId: String, sortOrder: Int): 
   }
 }
 
+internal fun Tag.isOldPageBookmarks(): Boolean =
+  !isSystem && OldPageBookmarksCollection.matches(name)
+
 internal fun List<Bookmark>.savedAyahs(tags: List<Tag>): List<Bookmark> {
   val collectionIds = tags
-    .filterNot { !it.isSystem && OldPageBookmarksCollection.matches(it.name) }
+    .filterNot { it.isOldPageBookmarks() }
     .mapTo(mutableSetOf()) { it.id }
   return filter { !it.isPageBookmark() && it.tags.any(collectionIds::contains) }
 }
 
-internal fun Bookmark.suraAyah(): SuraAyah = SuraAyah(sura!!, ayah!!)
+private fun Bookmark.suraAyah(): SuraAyah = SuraAyah(sura!!, ayah!!)
 
 internal fun Map<SuraAyah, Highlight>.markFor(bookmark: Bookmark): AyahMark {
   val highlight = this[bookmark.suraAyah()]

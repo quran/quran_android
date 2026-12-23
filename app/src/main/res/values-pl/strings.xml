@@ -16,7 +16,6 @@
   <string name="menu_settings">Ustawienia</string>
   <string name="menu_jump_last_page">Ostatnia strona</string>
   <string name="menu_bookmarks">Zakładki</string>
-  <string name="menu_bookmarks_page">Zakładki do stron</string>
   <string name="menu_sort">Sortowanie</string>
   <string name="menu_sort_date">Data dodania</string>
   <string name="menu_sort_location">Lokalizacja w Koranie</string>
@@ -309,13 +308,11 @@
   <string name="reading_bookmark">Zakładka czytania</string>
   <string name="reading_bookmarks">Zakładki czytania</string>
   <string name="highlights">Podświetlenia</string>
-  <string name="ayahs">Ajaty</string>
   <string name="saved_ayahs">Zapisane ajaty</string>
   <string name="highlights_empty">Nie masz jeszcze ajatów podświetlonych tym kolorem.</string>
   <string name="collection_empty">Nie masz jeszcze zakładek w tej kolekcji.</string>
   <string name="expand_collection">Rozwiń</string>
   <string name="collapse_collection">Zwiń</string>
-  <string name="open_collection">Otwórz</string>
   <plurals name="removed_highlights">
     <item quantity="one">Usunięto jedno podświetlenie</item>
     <item quantity="few">Usunięto %d podświetlenia</item>

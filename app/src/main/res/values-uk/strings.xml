@@ -16,7 +16,6 @@
   <string name="menu_settings">Параметри</string>
   <string name="menu_jump_last_page">Остання сторінка</string>
   <string name="menu_bookmarks">Закладки</string>
-  <string name="menu_bookmarks_page">Закладки сторінок</string>
   <string name="menu_sort">Сортувати</string>
   <string name="menu_sort_date">Дата додавання</string>
   <string name="menu_sort_location">Розташування в Корані</string>
@@ -304,13 +303,11 @@
   <string name="reading_bookmark">Закладка читання</string>
   <string name="reading_bookmarks">Закладки читання</string>
   <string name="highlights">Виділення</string>
-  <string name="ayahs">Аяти</string>
   <string name="saved_ayahs">Збережені аяти</string>
   <string name="highlights_empty">Поки немає аятів, виділених цим кольором.</string>
   <string name="collection_empty">У цій колекції поки немає закладок.</string>
   <string name="expand_collection">Розгорнути</string>
   <string name="collapse_collection">Згорнути</string>
-  <string name="open_collection">Відкрити</string>
   <plurals name="removed_highlights">
     <item quantity="one">Видалено %d виділення</item>
     <item quantity="few">Видалено %d виділення</item>

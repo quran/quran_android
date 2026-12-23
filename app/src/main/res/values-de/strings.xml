@@ -24,7 +24,6 @@
   <string name="menu_settings">Einstellungen</string>
   <string name="menu_jump_last_page">Letzte Seite</string>
   <string name="menu_bookmarks">Lesezeichen</string>
-  <string name="menu_bookmarks_page">Seiten-Lesezeichen</string>
   <string name="menu_sort">Sortieren</string>
   <string name="menu_sort_date">Hinzufügedatum</string>
   <string name="menu_sort_location">Position im Quran</string>
@@ -383,13 +382,11 @@
   <string name="reading_bookmark">Leseposition</string>
   <string name="reading_bookmarks">Lesepositionen</string>
   <string name="highlights">Hervorhebungen</string>
-  <string name="ayahs">Verse</string>
   <string name="saved_ayahs">Gespeicherte Verse</string>
   <string name="highlights_empty">Noch keine Verse in dieser Farbe hervorgehoben.</string>
   <string name="collection_empty">Noch keine Lesezeichen in dieser Sammlung.</string>
   <string name="expand_collection">Ausklappen</string>
   <string name="collapse_collection">Einklappen</string>
-  <string name="open_collection">Öffnen</string>
   <plurals name="removed_highlights">
     <item quantity="one">Eine Hervorhebung entfernt</item>
     <item quantity="other">%d Hervorhebungen entfernt</item>

@@ -17,7 +17,6 @@
   <string name="menu_settings">Sozlamalar</string>
   <string name="menu_jump_last_page">Soʻnggi oʻqilgan sahifa</string>
   <string name="menu_bookmarks">Xatchoʻplar</string>
-  <string name="menu_bookmarks_page">Sahifa xatchoʻplari</string>
   <string name="menu_sort">Tartib</string>
   <string name="menu_sort_date">Sana</string>
   <string name="menu_sort_location">Qurʼondagi yeri</string>
@@ -334,13 +333,11 @@
   <string name="reading_bookmark">Oʻqish xatchoʻpi</string>
   <string name="reading_bookmarks">Oʻqish xatchoʻplari</string>
   <string name="highlights">Ajratilganlar</string>
-  <string name="ayahs">Oyatlar</string>
   <string name="saved_ayahs">Saqlangan oyatlar</string>
   <string name="highlights_empty">Hozircha bu rang bilan ajratilgan oyatlar yoʻq.</string>
   <string name="collection_empty">Hozircha bu toʻplamda xatchoʻplar yoʻq.</string>
   <string name="expand_collection">Yoyish</string>
   <string name="collapse_collection">Yigʻish</string>
-  <string name="open_collection">Ochish</string>
   <plurals name="removed_highlights">
     <item quantity="one">Bitta ajratish olib tashlandi</item>
     <item quantity="other">%d ta ajratish olib tashlandi</item>

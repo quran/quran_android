@@ -22,7 +22,6 @@
   <string name="menu_settings">Instellingen</string>
   <string name="menu_jump_last_page">Laatste Pagina</string>
   <string name="menu_bookmarks">Bladwijzers</string>
-  <string name="menu_bookmarks_page">Pagina Bladwijzers</string>
   <string name="menu_sort">Sorteer</string>
   <string name="menu_sort_date">Datum Toegevoegd</string>
   <string name="menu_sort_location">Locatie in de Koran</string>
@@ -404,13 +403,11 @@
   <string name="reading_bookmark">Leesbladwijzer</string>
   <string name="reading_bookmarks">Leesbladwijzers</string>
   <string name="highlights">Markeringen</string>
-  <string name="ayahs">Ayahs</string>
   <string name="saved_ayahs">Opgeslagen ayahs</string>
   <string name="highlights_empty">Nog geen ayahs met deze kleur gemarkeerd.</string>
   <string name="collection_empty">Nog geen bladwijzers in deze collectie.</string>
   <string name="expand_collection">Uitklappen</string>
   <string name="collapse_collection">Inklappen</string>
-  <string name="open_collection">Openen</string>
   <plurals name="removed_highlights">
     <item quantity="one">Eén markering verwijderd</item>
     <item quantity="other">%d markeringen verwijderd</item>

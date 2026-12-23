@@ -2,8 +2,6 @@ package com.quran.labs.androidquran.ui.helpers
 
 import android.content.Context
 import com.quran.data.core.QuranInfo
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
-import com.quran.labs.androidquran.dao.bookmark.BookmarkResult
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import dev.zacsweers.metro.Inject
 
@@ -12,8 +10,8 @@ class BookmarkUIConverter @Inject constructor(
   private val quranInfo: QuranInfo
 ) {
 
-  fun convertToUIResult(context: Context, rawResult: BookmarkRawResult): BookmarkResult {
-    val uiRows = rawResult.rows.map { rowData ->
+  fun convertToUIResult(context: Context, rows: List<BookmarkRowData>): List<QuranRow> {
+    return rows.map { rowData ->
       when (rowData) {
         is BookmarkRowData.ReadingBookmarkHeader ->
           quranRowFactory.fromReadingBookmarkHeader(context, rowData.count)
@@ -30,7 +28,7 @@ class BookmarkUIConverter @Inject constructor(
           } else {
             1
           }
-          quranRowFactory.fromCurrentPage(context, page, rowData.recentPage.timestamp.epochSeconds)
+          quranRowFactory.fromCurrentPage(context, page)
         }
 
         is BookmarkRowData.HighlightsHeader ->
@@ -39,24 +37,15 @@ class BookmarkUIConverter @Inject constructor(
         is BookmarkRowData.HighlightColorItem ->
           quranRowFactory.fromHighlightColor(context, rowData.color, rowData.count)
 
-        is BookmarkRowData.TagHeader ->
-          quranRowFactory.fromTag(context, rowData.tag, rowData.count, rowData.isCollapsed)
+        BookmarkRowData.CollectionsHeader ->
+          quranRowFactory.fromCollectionsHeader(context)
 
-        is BookmarkRowData.BookmarkItem ->
-          quranRowFactory.fromBookmark(context, rowData.bookmark, rowData.tagId, rowData.mark)
+        is BookmarkRowData.SavedAyahs ->
+          quranRowFactory.fromSavedAyahs(context, rowData.count)
 
-        is BookmarkRowData.HighlightedAyahItem ->
-          quranRowFactory.fromHighlight(context, rowData.highlight, rowData.ayahText)
-
-        is BookmarkRowData.PageBookmarksHeader ->
-          quranRowFactory.fromPageBookmarksHeader(context)
-
-        is BookmarkRowData.AyahBookmarksHeader ->
-          quranRowFactory.fromAyahBookmarksHeader(context)
-
+        is BookmarkRowData.CollectionItem ->
+          quranRowFactory.fromCollection(context, rowData.tag, rowData.count)
       }
     }
-
-    return BookmarkResult(uiRows, rawResult.tagMap)
   }
 }

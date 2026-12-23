@@ -187,7 +187,6 @@
   <string name="timing_database">Gerekli dosyalar</string>
   <string name="page_description">sayfa %1$s, cüz %2$s</string>
 
-  <string name="menu_bookmarks_page">Sayfa işaretleri</string>
   <string name="menu_sort_date">Eklendiği tarih</string>
   <string name="menu_sort_location">"Kur'an'daki yeri"</string>
   <string name="menu_sort">Sırala</string>
@@ -293,13 +292,11 @@
   <string name="reading_bookmark">Okuma yer imi</string>
   <string name="reading_bookmarks">Okuma yer imleri</string>
   <string name="highlights">Vurgular</string>
-  <string name="ayahs">Âyetler</string>
   <string name="saved_ayahs">Kaydedilen âyetler</string>
   <string name="highlights_empty">Henüz bu renkle vurgulanmış âyet yok.</string>
   <string name="collection_empty">Bu koleksiyonda henüz işaret yok.</string>
   <string name="expand_collection">Genişlet</string>
   <string name="collapse_collection">Daralt</string>
-  <string name="open_collection">Aç</string>
   <plurals name="removed_highlights">
     <item quantity="one">Bir vurgu kaldırıldı</item>
     <item quantity="other">%d vurgu kaldırıldı</item>
