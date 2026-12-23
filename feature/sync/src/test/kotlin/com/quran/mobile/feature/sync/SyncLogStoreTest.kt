@@ -142,7 +142,7 @@ class SyncLogStoreTest {
     val logs = File(directory, "private")
     val store = SyncLogStore(logs, 1024, 2)
     assertTrue(logs.mkdirs())
-    File(logs, "sync-0.log").writeText("private")
+    File(logs, "sync.log.0").writeText("private")
     assumeTrue(directory.setExecutable(false))
     try {
       assumeFalse(logs.exists()) // Privileged test runners can still traverse the parent.
@@ -161,26 +161,46 @@ class SyncLogStoreTest {
     first.append("one")
     first.append("two")
     first.close()
-    assertTrue(File(directory, "sync-2.log").isFile)
-    File(directory, "sync-0.log.1").writeText("private")
-    File(directory, "sync-12.log.34").writeText("private")
-    File(directory, "sync-0.log.bak").writeText("unrelated")
+    assertTrue(File(directory, "sync.log.2").isFile)
+    File(directory, "sync.log.0.1").writeText("private")
+    File(directory, "sync.log.12.34").writeText("private")
+    File(directory, "sync.log.0.bak").writeText("unrelated")
 
     val second = SyncLogStore(directory, 4, 2)
     assertTrue(second.clear())
-    assertEquals(listOf("sync-0.log.bak"), directory.list()?.toList())
+    assertEquals(listOf("sync.log.0.bak"), directory.list()?.toList())
     second.close()
   }
 
   @Test fun `clear reports an undeletable generation and still deletes other logs`() = runTest {
     val store = SyncLogStore(directory, 1024, 2)
-    val blocked = File(directory, "sync-3.log")
+    val blocked = File(directory, "sync.log.3")
     assertTrue(blocked.mkdirs())
     File(blocked, "child").writeText("keep")
-    val log = File(directory, "sync-0.log")
+    val log = File(directory, "sync.log.0")
     log.writeText("private")
     assertFalse(store.clear())
     assertFalse(log.exists())
+    store.close()
+  }
+
+  @Test fun `a failed owner change prevents reading or writing until cleanup succeeds`() = runTest {
+    val store = SyncLogStore(directory, 1024, 2)
+    store.selectOwner("first")
+    store.append("old account")
+    assertEquals("old account\n", store.read())
+    val blocked = File(directory, "sync.log.1")
+    assertTrue(blocked.mkdir())
+    File(blocked, "child").writeText("keep")
+    store.selectOwner("second")
+    store.append("must not be written")
+    assertEquals("", store.read())
+    assertFalse(File(directory, "sync.log.0").exists())
+
+    assertTrue(blocked.deleteRecursively())
+    store.selectOwner("second")
+    store.append("recovered")
+    assertEquals("recovered\n", store.read())
     store.close()
   }
 

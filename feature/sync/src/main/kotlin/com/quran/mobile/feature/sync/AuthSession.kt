@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-internal data class AuthSession(val state: AuthState, val session: Int)
+internal data class AuthSession(val state: AuthState, val session: Int) {
+  val signedInSession get() = session.takeIf { state is AuthState.Success }
+}
 
 /**
  * Orders Android reading-session saves and logout. The SDK protects the mutation itself,
@@ -35,24 +37,29 @@ class ReadingSessionWrites(val accountGeneration: StateFlow<Int>) {
 internal fun StateFlow<AuthState>.trackSignedInSession(
   scope: CoroutineScope,
   initialSession: Int,
+  onSession: (AuthSession) -> Unit = {},
   saveSession: (Int) -> Unit
-): StateFlow<Int?> = signedInSessions(initialSession)
+): StateFlow<Int?> = signedInSessions(initialSession, onSession)
   .onEach { session -> if (session != null && session != initialSession) saveSession(session) }
   .stateIn(scope, SharingStarted.Eagerly, null)
 
 // The first resolved account owns work started during restoration. Count subsequent transitions
 // in both directions so a guest visit cannot reappear after a sign-in followed by a logout.
 internal fun StateFlow<AuthState>.trackAccountChanges(scope: CoroutineScope): StateFlow<Int> =
-  filter { it != AuthState.Restoring }
-    .signedInSessions(initialSession = 0)
+  signedInSessions(initialSession = 0)
     .drop(1)
     .runningFold(0) { generation, _ -> generation + 1 }
     .stateIn(scope, SharingStarted.Eagerly, 0)
 
-private fun Flow<AuthState>.signedInSessions(initialSession: Int): Flow<Int?> =
-  withSessions(initialSession)
-    .map { auth -> auth.session.takeIf { auth.state is AuthState.Success } }
-    .distinctUntilChanged()
+// Notify before publishing to the UI, including when a restored session gets its user ID later.
+private fun Flow<AuthState>.signedInSessions(
+  initialSession: Int,
+  onSession: (AuthSession) -> Unit = {}
+): Flow<Int?> = filter { it != AuthState.Restoring }
+  .withSessions(initialSession)
+  .onEach(onSession)
+  .map { it.signedInSession }
+  .distinctUntilChanged()
 
 // Restoring a stored login and receiving its profile later both belong to the same session.
 // A fresh sign-in (even for the same account) or a direct account switch starts a new one.

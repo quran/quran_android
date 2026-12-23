@@ -47,6 +47,7 @@ import org.publicvalue.multiplatform.oidc.flows.CodeAuthFlowFactory
 import org.publicvalue.multiplatform.oidc.flows.EndSessionFlow
 import org.publicvalue.multiplatform.oidc.tokenstore.AndroidSettingsTokenStore
 import timber.log.Timber
+import java.io.File
 import java.util.UUID
 
 /**
@@ -78,8 +79,14 @@ class QuranSyncManager(
     Context.MODE_PRIVATE
   )
   private val tokenStore = AndroidSettingsTokenStore(context)
+  private val safeLog = SyncLogStore(
+    directory = File(context.noBackupFilesDir, "sync-logs"),
+    fileSizeBytes = 512 * 1024,
+    fileCount = 5
+  )
   internal val diagnostics = SyncDiagnostics(
     environment = config.appEnvironment.name,
+    safeLog = safeLog,
     history = { quranDataService.syncHistory.first() },
     status = { quranDataService.syncStatus.value },
     initialDeadlineMillis = settings.syncRecordingUntilMillis,
@@ -105,18 +112,9 @@ class QuranSyncManager(
 
   internal val signedInSession = authState.trackSignedInSession(
     authActionScope,
-    syncPreferences.getInt(KEY_AUTH_SESSION, 0)
+    syncPreferences.getInt(KEY_AUTH_SESSION, 0),
+    onSession = diagnostics::onSession
   ) { session -> syncPreferences.edit { putInt(KEY_AUTH_SESSION, session) } }
-
-  init {
-    authActionScope.launch {
-      var previous: Int? = null
-      signedInSession.collect { session ->
-        if (previous != null && previous != session) diagnostics.clear(endSession = true)
-        previous = session
-      }
-    }
-  }
 
   internal val hasSignedInBefore: Boolean
     get() = syncPreferences.getInt(KEY_AUTH_SESSION, 0) > 0
@@ -394,8 +392,9 @@ class QuranSyncManager(
     val pendingProcessId = syncPreferences.getString(KEY_LOGOUT_PENDING_PROCESS_ID, null) ?: return
     if (pendingProcessId == logoutRecoveryProcessId) return
 
-    diagnostics.clear(endSession = true)
+    diagnostics.clear()
     runBlocking(Dispatchers.IO) {
+      safeLog.clear()
       tokenStore.removeTokens()
     }
     clearLogoutPending()

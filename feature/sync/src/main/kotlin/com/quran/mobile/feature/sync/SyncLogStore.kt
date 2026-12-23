@@ -41,9 +41,33 @@ internal class SyncLogStore(
   private val writes = CoroutineScope(io)
   private var pendingEntries = 0
   private var pendingChars = 0
-  private val files = List(fileCount) { File(directory, "sync-$it.log") }
+  private val files = List(fileCount) { File(directory, "$LOG_FILE.$it") }
   private var handler: FileHandler? = null
   private var writerFailed = false
+  private var available = true
+
+  /**
+   * Queue the owner check between the previous and next owner's writes. If cleanup fails,
+   * suppress reads and writes until the next successful check.
+   */
+  fun selectOwner(owner: String) {
+    writes.launch {
+      available = false
+      val marker = File(directory, "owner")
+      try {
+        if (!marker.isFile || marker.readText() != owner) {
+          // An interrupted or failed cleanup must not let a later launch trust these files.
+          if (marker.exists() && !marker.delete()) return@launch
+          if (!clearFiles()) return@launch
+          directory.mkdirs()
+          marker.writeText(owner)
+        }
+        available = true
+      } catch (_: IOException) {
+        // A later session or restart can retry.
+      }
+    }
+  }
 
   @Synchronized
   fun append(message: String) {
@@ -63,6 +87,7 @@ internal class SyncLogStore(
   }
 
   private fun write(message: String) {
+    if (!available) return
     try {
       val writer = handler ?: openWriter().also { handler = it }
       writer.publish(LogRecord(Level.INFO, message))
@@ -74,7 +99,7 @@ internal class SyncLogStore(
 
   private fun openWriter(): FileHandler {
     directory.mkdirs()
-    val pattern = File(directory, "sync-%g.log").absolutePath
+    val pattern = File(directory, LOG_FILE).absolutePath
     return FileHandler(pattern, fileSizeBytes, fileCount, true).apply {
       // A failed rotation reports an error inside publish(). Close only after it returns.
       errorManager = object : ErrorManager() {
@@ -96,6 +121,7 @@ internal class SyncLogStore(
 
   /** FileHandler writes to generation zero and moves older files to higher generations. */
   suspend fun read(): String = afterWrites {
+    if (!available) return@afterWrites ""
     buildString {
       for (file in files.asReversed()) {
         if (!file.isFile) continue
@@ -112,15 +138,17 @@ internal class SyncLogStore(
    * Delete all generations, including old file counts and numeric suffixes added by FileHandler.
    * A missing directory counts as cleared. Returns false if access or deletion fails.
    */
-  suspend fun clear(): Boolean = afterWrites {
+  suspend fun clear(): Boolean = afterWrites { clearFiles() }
+
+  private fun clearFiles(): Boolean {
     closeWriter()
     val logs = directory.listFiles { _, name -> LOG_NAME.matches(name) }
-      ?: return@afterWrites isConfirmedMissing(directory.absoluteFile)
+      ?: return isConfirmedMissing(directory.absoluteFile)
     var cleared = true
     for (file in logs) {
       if (!file.delete()) cleared = false
     }
-    cleared
+    return cleared
   }
 
   // exists() also returns false on access errors. Only a readable ancestor can confirm absence.
@@ -147,6 +175,7 @@ internal class SyncLogStore(
   private companion object {
     const val MAX_PENDING_ENTRIES = 300
     const val MAX_PENDING_CHARS = 2 * 1024 * 1024
-    val LOG_NAME = Regex("""sync-\d+\.log(?:\.\d+)?""")
+    const val LOG_FILE = "sync.log"
+    val LOG_NAME = Regex("""${Regex.escape(LOG_FILE)}\.\d+(?:\.\d+)?""")
   }
 }
