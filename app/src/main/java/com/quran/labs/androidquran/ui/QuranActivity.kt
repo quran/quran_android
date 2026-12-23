@@ -101,7 +101,7 @@ class QuranActivity : AppCompatActivity(),
   private var supportActionMode: ActionMode? = null
   private val compositeDisposable = CompositeDisposable()
 
-  internal val latestPageFlow: Flow<Int> get() = latestPageTracker.latestPage
+  private val latestPageFlow: Flow<Int> get() = latestPageTracker.latestPage
 
   private var backStackListener: FragmentManager.OnBackStackChangedListener? = null
   private lateinit var searchItemCollapserCallback: OnBackPressedCallback

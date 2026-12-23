@@ -22,7 +22,6 @@ import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.data.Constants.JUZ2_COUNT
 import com.quran.labs.androidquran.data.Constants.SURAS_COUNT
 import com.quran.labs.androidquran.data.QuranDisplayData
@@ -34,8 +33,6 @@ import com.quran.labs.androidquran.ui.helpers.QuranRowFactory
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class SuraListFragment : Fragment(), QuranTouchListener {
@@ -83,23 +80,9 @@ class SuraListFragment : Fragment(), QuranTouchListener {
     }
 
     viewLifecycleOwner.lifecycleScope.launch {
-      val activity = activity as? QuranActivity ?: return@launch
-      var hadRecentPage = false
-      viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-        combine(activity.latestPageFlow, readingBookmarksDao.readingBookmarksFlow()) { page, bookmarks ->
-          updateReadingBookmarks(bookmarks)
-          // only a page change should change the scroll
-          page
-        }.distinctUntilChanged().collect { page ->
-          if (page != Constants.NO_PAGE) {
-            val sura = quranDisplayData.safelyGetSuraOnPage(page)
-            val juz = quranInfo.getJuzFromPage(page)
-            recyclerView.scrollToPosition(sura + juz - 1 + readingBookmarkOffset())
-          } else if (hadRecentPage) {
-            recyclerView.scrollToPosition(0)
-          }
-          hadRecentPage = page != Constants.NO_PAGE
-        }
+      viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        readingBookmarksDao.readingBookmarksFlow()
+          .collect { updateReadingBookmarks(it) }
       }
     }
 
