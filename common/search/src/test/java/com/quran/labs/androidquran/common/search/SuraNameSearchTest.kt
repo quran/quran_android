@@ -79,4 +79,12 @@ class SuraNameSearchTest {
     assertThat(findSurasByName("fatih", names, exactMatch = true)).isEmpty()
     assertThat(findSurasByName("al fatihah", names + names, exactMatch = true)).containsExactly(1)
   }
+
+  @Test
+  fun `keeps Indic vowel signs so Bengali names stay distinct`() {
+    val bengaliNames = listOf(listOf("আল-ফাতিহা", "আল-বাকারা", "আলে ইমরান"))
+    assertThat(findSurasByName("ফাতিহা", bengaliNames)).containsExactly(1)
+    assertThat(findSurasByName("বাকারা", bengaliNames, exactMatch = true)).isEmpty()
+    assertThat(findSurasByName("আল-বাকারা", bengaliNames, exactMatch = true)).containsExactly(2)
+  }
 }
