@@ -226,7 +226,6 @@
   <string name="playback_speed">سرعة التشغيل:</string>
 
   <string name="downloadTabletPrompt">تم تحسين الصور الخاصه بالتابلت. هل تود تحميلها الان؟</string>
-  <string name="menu_sort_group_by_tags">رتب حسب التصنيفات</string>
   <string name="about_description">هذا التطبيق مجاني. لا تنسونا من صالح دعائكم.</string>
   <string name="about_data_sources">مصادر المعلومات</string>
   <string name="about_images">الصور</string>
@@ -307,7 +306,6 @@
   <string name="previous">السابق</string>
   <string name="more_translations">المزيد من الترجمات والتفاسير</string>
   <string name="prefs_preview">معاينة</string>
-  <string name="menu_show_date">إظهار تاريخ الإضافة</string>
   <string name="pause">وقف مؤقت</string>
   <string name="prefs_category_dual_screen">تفضيلات الصفحتين المتجاورتين</string>
   <string name="prefs_split_page_and_translation_title">عرض صفحة من المصحف وأخرى من الترجمة</string>

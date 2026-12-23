@@ -17,8 +17,6 @@
   <string name="menu_sort">ประเภท</string>
   <string name="menu_sort_date">วันที่เพิ่ม</string>
   <string name="menu_sort_location">สถานที่ตั้งในอัลกุรอาน</string>
-  <string name="menu_sort_group_by_tags">จัดกลุ่มตามแท็ก</string>
-  <string name="menu_show_date">แสดงวันที่</string>
   <string name="menu_translation">แสดงการแปล</string>
   <string name="menu_back_to_page">แสดงอัลกุรอาน</string>
   <string name="menu_help">วิธีใช้</string>

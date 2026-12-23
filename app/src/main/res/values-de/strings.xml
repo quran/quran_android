@@ -292,8 +292,6 @@
     <string name="about_quran_enc" translatable="false">Die Enzyklopädie von dem heiligen Quran</string>
   <string name="about_quran_enc_summary">Übersetzungen für viele Sprachen</string>
     <string name="menu_other_apps">Andere Apps</string>
-  <string name="menu_sort_group_by_tags">Gruppieren nach Tags</string>
-  <string name="menu_show_date">Datum anzeigen</string>
   <string name="please_wait">Bitte warten...</string>
   <string name="about_description">Quran für Android ist eine kostenlose Korananwendung. Bitte vergessen Sie die Spender nicht in Ihren Gebeten.</string>
   <string name="about_data_sources">Datenquellen</string>

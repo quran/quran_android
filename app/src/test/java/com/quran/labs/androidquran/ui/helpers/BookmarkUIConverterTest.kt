@@ -53,7 +53,7 @@ class BookmarkUIConverterTest {
       verseBookmark,
       factory.fromBookmark(context, bookmark),
       verseHighlight,
-      factory.fromHighlight(context, highlight),
+      factory.fromHighlight(context, highlight, null),
       factory.fromBookmark(context, Bookmark("page", null, null, 42)),
       factory.fromReadingBookmark(context, readingBookmark),
       QuranRow.Builder().withText("Al-Baqarah").withSura(2).build(),
@@ -78,7 +78,7 @@ class BookmarkUIConverterTest {
   }
 
   @Test
-  fun `rows show a relative date only when asked`() {
+  fun `list pages show relative dates and widget bookmarks omit them`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
     val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
@@ -88,10 +88,9 @@ class BookmarkUIConverterTest {
 
     assertThat(factory.fromBookmark(context, bookmark, showRelativeDate = true).metadata)
       .endsWith(" · 5 minutes ago")
-    assertThat(factory.fromHighlight(context, highlight, showRelativeDate = true).metadata)
+    assertThat(factory.fromHighlight(context, highlight, null).metadata)
       .endsWith(" · 5 minutes ago")
     assertThat(factory.fromBookmark(context, bookmark).metadata).doesNotContain("ago")
-    assertThat(factory.fromHighlight(context, highlight).metadata).doesNotContain("ago")
   }
 
   @Test
@@ -286,15 +285,15 @@ class BookmarkUIConverterTest {
       Highlight(SuraAyah(2, 255), HighlightColor.PINK, Instant.parse("2023-11-14T22:13:20Z"))
     val colorRow = factory.fromHighlightColor(context, HighlightColor.PINK, 2)
     val withText = factory.fromHighlight(context, highlight, "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ")
-    val withoutText = factory.fromHighlight(context, highlight)
+    val withoutText = factory.fromHighlight(context, highlight, null)
 
     assertThat(colorRow.text).isEqualTo("Pink")
     assertThat(colorRow.imageFilterColorResource).isEqualTo(R.color.highlight_list_pink)
     assertThat(withText.imageFilterColorResource).isEqualTo(R.color.highlight_list_pink)
     assertThat(withText.text).isEqualTo("ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ...")
-    assertThat(withText.metadata).isEqualTo("Surah Al-Baqarah - Ayah 255, Juz' 3")
+    assertThat(withText.metadata).startsWith("Surah Al-Baqarah - Ayah 255, Juz' 3 · ")
     assertThat(withoutText.text).isEqualTo("Surah Al-Baqarah - Ayah 255")
-    assertThat(withoutText.metadata).isEqualTo("Page 42, Juz' 3")
+    assertThat(withoutText.metadata).startsWith("Page 42, Juz' 3 · ")
   }
 
   @Test

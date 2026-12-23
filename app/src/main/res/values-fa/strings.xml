@@ -190,7 +190,6 @@
   <string name="more_translations">ترجمه‌های دیگر</string>
   <string name="juz2_description">جزء %1$s</string>
   <string name="menu_other_apps">برنامه‌های دیگر</string>
-  <string name="menu_sort_group_by_tags">گروه‌بندی برچسب‌ها</string>
   <string name="need_translation">تفسیر یا ترجمه‌ای بارگذاری نشده‌ است.</string>
 
   <string name="play">پخش</string>
@@ -291,7 +290,6 @@
   </string-array>
     <string name="about_quran_enc" translatable="false">دایرة المعارف قرآن کریم</string>
     <string name="downloadTabletPrompt">ما به تازگی اضافه شده تصاویر بهبود یافته برای قرص. آیا می خواهید این تصاویر را اکنون دانلود کنید؟</string>
-  <string name="menu_show_date">تاریخ نمایش</string>
   <string name="please_wait">لطفاً منتظر بمانید...</string>
   <string name="about_naskh_images">تصاویر قرآنی برای برنامه ناسخ (با اجازه) از SHL Info Systems گرفته می شود</string>
   <string name="about_qaloon_images">تصاویر قلون با اجازه Nous-Mêmes Éditions Et Diffusion (تونس) استفاده می شود</string>

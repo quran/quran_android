@@ -289,8 +289,6 @@
   <string name="notification_channel_download">Muat turun Quran</string>
   <string name="notification_channel_audio">Pembacaan Quran</string>
   <string name="about_quran_enc" translatable="false">Ensiklopedia Alquran Alkarim</string>
-  <string name="menu_sort_group_by_tags">Kelompokkan berdasar Label</string>
-  <string name="menu_show_date">Tampilkan Tanggal</string>
   <string name="please_wait">Harap tunggu...</string>
   <string name="about_quran_enc_summary">Terjemahan untuk banyak bahasa</string>
   <string name="search_full_results">Hasil Lengkap</string>

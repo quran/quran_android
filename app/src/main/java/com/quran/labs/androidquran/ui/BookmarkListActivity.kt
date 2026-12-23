@@ -225,7 +225,7 @@ class BookmarkListActivity : AppCompatActivity(),
           quranRowFactory.fromBookmark(this, row.bookmark, row.mark, showRelativeDate = true)
 
         is BookmarkListRowData.HighlightItem ->
-          quranRowFactory.fromHighlight(this, row.highlight, row.ayahText, showRelativeDate = true)
+          quranRowFactory.fromHighlight(this, row.highlight, row.ayahText)
       }
     }
 
@@ -317,7 +317,6 @@ class BookmarkListActivity : AppCompatActivity(),
     if (sortOrder.value == order) {
       return
     }
-    // shared with the bookmarks tab, so the two screens agree on how the list is sorted
     quranSettings.bookmarksSortOrder = order
     sortOrder.value = order
   }

@@ -25,7 +25,6 @@
   <string name="menu_sort">Sortiraj</string>
   <string name="menu_sort_date">Datum dodavanja</string>
   <string name="menu_sort_location">Lokacija u Kur\'anu</string>
-  <string name="menu_sort_group_by_tags">Grupiraj po oznakama</string>
   <string name="menu_translation">Prikaži prijevod stranice</string>
   <string name="menu_back_to_page">Prikaži stranicu Kur\'ana</string>
   <string name="menu_help">Pomoć</string>
@@ -337,7 +336,6 @@
   <string name="notification_channel_download">Skidanje Kur\'ana</string>
   <string name="notification_channel_audio">Skidanje učenja Kur\'ana</string>
     <string name="about_quran_enc" translatable="false">Enciklopedija Kur\'ana</string>
-  <string name="menu_show_date">Prikaži datum</string>
   <string name="please_wait">Molim te čekaj...</string>
   <string name="about_quran_enc_summary">Prijevodi za mnoge jezike</string>
   <string name="search_full_results">Puni rezultati</string>

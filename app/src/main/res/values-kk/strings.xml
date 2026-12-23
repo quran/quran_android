@@ -21,7 +21,6 @@
   <string name="menu_sort">Сұрыптау</string>
   <string name="menu_sort_date">Қосылған күні бойынша</string>
   <string name="menu_sort_location">Құрандағы реті бойынша</string>
-  <string name="menu_sort_group_by_tags">Белгілер бойынша топтау</string>
   <string name="menu_translation">Аудармалар</string>
   <string name="menu_back_to_page">Құран</string>
   <string name="menu_help">Көмек</string>
@@ -311,7 +310,6 @@
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Бетбелгі жоқ</string>
 
-  <string name="menu_show_date">Күнді көрсету</string>
   <string name="please_wait">Күте тұршы...</string>
   <string name="about_furqan_summary">Утмани мәтіні және араб тафазері</string>
   <string name="about_quran_enc_summary">Көптеген тілдер үшін аудармалар</string>

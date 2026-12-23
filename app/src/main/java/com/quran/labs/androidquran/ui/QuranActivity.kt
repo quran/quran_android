@@ -513,7 +513,7 @@ class QuranActivity : AppCompatActivity(),
   }
 
   fun jumpTo(row: QuranRow) {
-    val location = if (row.isAyahBookmark || row.isHighlightedAyah) {
+    val location = if (row.rowType == QuranRow.AYAH_READING_BOOKMARK) {
       SuraAyah(row.sura, row.ayah)
     } else {
       Page(row.page)

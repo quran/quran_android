@@ -195,8 +195,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="bookmarks_list_empty">Sem Marcadores</string>
     <string name="about_quran_enc" translatable="false">Enciclopédia do Nobre Qur’an</string>
   <string name="menu_other_apps">Outras aplicações</string>
-  <string name="menu_sort_group_by_tags">Agrupar por Tags</string>
-  <string name="menu_show_date">Data da exposição</string>
   <string name="please_wait">Por favor, aguarde...</string>
   <string name="about_data_sources">Fontes de dados</string>
   <string name="about_images">Imagens</string>

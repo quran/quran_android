@@ -1,8 +1,10 @@
 package com.quran.labs.androidquran.ui
 
+import android.os.Looper
 import android.view.View.MeasureSpec
 import android.widget.ImageButton
 import android.widget.PopupMenu
+import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
 import com.google.common.truth.Truth.assertThat
@@ -25,6 +27,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import java.util.concurrent.TimeUnit
 import com.quran.mobile.feature.notes.R as NotesR
 
 @Config(application = TestApplication::class, sdk = [33])
@@ -73,6 +76,27 @@ class SelectedTabTest {
       assertSelected(tab)
       switchTo("en-rUS-ldltr", rtl = false)
       assertSelected(tab)
+    }
+  }
+
+  @Test
+  fun `only Bookmarks offers the recent pages toggle and it keeps its check state`() = home {
+    val toolbar = get().findViewById<Toolbar>(R.id.toolbar)
+    var checked = true
+    for (tab in listOf(suras, bookmarks, juzs, notes, bookmarks)) {
+      select(tab)
+      shadowOf(Looper.getMainLooper()).idleFor(50, TimeUnit.MILLISECONDS)
+      val menu = toolbar.menu
+      assertThat(menu.findItem(R.id.sort)).isNull()
+      val recents = menu.findItem(R.id.show_recents)
+      assertThat(recents.isVisible).isEqualTo(tab == bookmarks)
+      if (tab == bookmarks) {
+        assertThat(recents.isCheckable).isTrue()
+        assertThat(recents.isChecked).isEqualTo(checked)
+        assertThat(menu.performIdentifierAction(R.id.show_recents, 0)).isTrue()
+        checked = !checked
+        assertThat(recents.isChecked).isEqualTo(checked)
+      }
     }
   }
 

@@ -225,13 +225,7 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  @JvmOverloads
-  fun fromHighlight(
-    context: Context,
-    highlight: Highlight,
-    ayahText: String? = null,
-    showRelativeDate: Boolean = false
-  ): QuranRow {
+  fun fromHighlight(context: Context, highlight: Highlight, ayahText: String?): QuranRow {
     val sura = highlight.suraAyah.sura
     val ayah = highlight.suraAyah.ayah
     val page = quranInfo.getPageFromSuraAyah(sura, ayah).takeIf(quranInfo::isValidPage) ?: 1
@@ -250,17 +244,10 @@ class QuranRowFactory @Inject constructor(
 
     return builder
       .withType(QuranRow.HIGHLIGHTED_AYAH)
-      .withMetadata(
-        if (showRelativeDate) {
-          withRelativeDate(context, metadata, highlight.timestamp.toEpochMilliseconds())
-        } else {
-          metadata
-        }
-      )
+      .withMetadata(withRelativeDate(context, metadata, highlight.timestamp.toEpochMilliseconds()))
       .withSura(sura)
       .withAyah(ayah)
       .withPage(page)
-      .withHighlightColor(highlight.color)
       .withImageResource(ribbonFor(AyahMark.Highlighted(highlight.color)))
       .withImageOverlayColorResource(ribbonColorFor(AyahMark.Highlighted(highlight.color)))
       .build()

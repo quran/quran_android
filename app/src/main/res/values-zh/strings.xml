@@ -167,8 +167,6 @@
     <string name="downloadTabletPrompt">我们最近增加了改进的图像，用于 平板电脑。你想现在下载这些图片吗？</string>
   <string name="downloadImportantPrompt">有一个小而重要的更新 对你设备上的古兰经图像进行了一个小而重要的更新。你想下载这个 补丁吗？</string>
   <string name="menu_other_apps">其他应用程序</string>
-  <string name="menu_sort_group_by_tags">按标签分组</string>
-  <string name="menu_show_date">显示日期</string>
   <string name="please_wait">请等待...</string>
   <string name="about_description">安卓版古兰经是一款免费的古兰经应用程序。请不要在你的祈祷中忘记贡献者。</string>
   <string name="about_data_sources">数据来源</string>

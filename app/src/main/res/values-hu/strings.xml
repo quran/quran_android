@@ -215,8 +215,6 @@
     <string name="bookmarks_list_empty">Nincs könyvjelző</string>
 
   <string name="menu_other_apps">Egyéb alkalmazások</string>
-  <string name="menu_sort_group_by_tags">Csoportosítás címkék szerint</string>
-  <string name="menu_show_date">Megjelenítés dátuma</string>
   <string name="please_wait">Kérem várjon...</string>
   <string name="about_description">A Quran for Android egy ingyenes Korán alkalmazás. Kérjük, ne feledkezzen meg a közreműködőkről az imáiban.</string>
   <string name="about_data_sources">Adatforrások</string>

@@ -31,7 +31,6 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.snackbar.Snackbar
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
-import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.model.bookmark.Tag
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
@@ -57,7 +56,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private var recyclerView: RecyclerView? = null
   private var bookmarksAdapter: QuranListAdapter? = null
   private var emptyStateAdapter: SingleViewAdapter? = null
-  private var optionsMenu: Menu? = null
   private var oldPageBookmarksAdapter: SingleViewAdapter? = null
   private var oldPageBookmarks: Tag? = null
 
@@ -198,8 +196,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     super.onStart()
     bookmarkPresenter.bind(this)
     bookmarksContextualModePresenter.bind(this)
-    // a collection or highlight page can change the sort order
-    updateCheckedSortOrder()
   }
 
   override fun onStop() {
@@ -242,75 +238,17 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
 
   override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
     super.onCreateOptionsMenu(menu, inflater)
-    val sortItem = menu.findItem(R.id.sort)
-    if (sortItem != null) {
-      sortItem.isVisible = true
-      sortItem.isEnabled = true
-
-      val bookmarkPresenter = bookmarkPresenter
-      optionsMenu = menu
-      updateCheckedSortOrder()
-
-      val groupByTags = menu.findItem(R.id.group_by_tags)
-      groupByTags.isVisible = true
-      groupByTags.isEnabled = true
-      groupByTags.isChecked = bookmarkPresenter.isGroupedByTags
-
-      val showRecents = menu.findItem(R.id.show_recents)
-      showRecents.isChecked = bookmarkPresenter.isShowingRecents
-
-      val showDates = menu.findItem(R.id.show_date)
-      showDates.isChecked = bookmarkPresenter.isDateShowing
+    menu.findItem(R.id.show_recents)?.apply {
+      isVisible = true
+      isChecked = bookmarkPresenter.isShowingRecents
     }
-  }
-
-  override fun onDestroyOptionsMenu() {
-    optionsMenu = null
-    super.onDestroyOptionsMenu()
-  }
-
-  private fun updateCheckedSortOrder() {
-    val isSortedByDate = bookmarkPresenter.getSortOrder() == BookmarkSortOrder.SORT_DATE_ADDED
-    optionsMenu?.findItem(if (isSortedByDate) R.id.sort_date else R.id.sort_location)?.isChecked = true
   }
 
   override fun onOptionsItemSelected(item: MenuItem): Boolean {
-    val itemId = item.itemId
-    val bookmarkPresenter = bookmarkPresenter
-
-    when (itemId) {
-      R.id.sort_date -> {
-        bookmarkPresenter.setSortOrder(BookmarkSortOrder.SORT_DATE_ADDED)
-        item.isChecked = true
-        return true
-      }
-
-      R.id.sort_location -> {
-        bookmarkPresenter.setSortOrder(BookmarkSortOrder.SORT_LOCATION)
-        item.isChecked = true
-        return true
-      }
-
-      R.id.group_by_tags -> {
-        bookmarkPresenter.toggleGroupByTags()
-        item.isChecked = bookmarkPresenter.isGroupedByTags
-        return true
-      }
-
-      R.id.show_recents -> {
-        bookmarkPresenter.toggleShowRecents()
-        item.isChecked = bookmarkPresenter.isShowingRecents
-        return true
-      }
-
-      R.id.show_date -> {
-        bookmarkPresenter.toggleShowDate()
-        item.isChecked = bookmarkPresenter.isDateShowing
-        return true
-      }
-    }
-
-    return super.onOptionsItemSelected(item)
+    if (item.itemId != R.id.show_recents) return super.onOptionsItemSelected(item)
+    bookmarkPresenter.toggleShowRecents()
+    item.isChecked = bookmarkPresenter.isShowingRecents
+    return true
   }
 
   override fun onNewRawData(rows: List<BookmarkRowData>) {

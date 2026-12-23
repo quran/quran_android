@@ -177,8 +177,6 @@
   <string name="bookmarks_list_empty">ھیچ نیشانەکراوێک نیە</string>
     <string name="about_quran_enc" translatable="false">فرەفەرهەنگی قورئانی پیرۆز</string>
     <string name="menu_other_apps">کاربەرنامەکانی تر</string>
-  <string name="menu_sort_group_by_tags">گرووپکردن بەپێی تاگەکان</string>
-  <string name="menu_show_date">بەروار نیشان بدە</string>
   <string name="please_wait">تکایه چاوەڕوان بکه…</string>
   <string name="search_full_results">ئەنجامە تەواوەکان</string>
   <string name="search_entire_mushaf">هەموو مصحف بگەرێ</string>

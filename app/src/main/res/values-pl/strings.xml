@@ -19,8 +19,6 @@
   <string name="menu_sort">Sortowanie</string>
   <string name="menu_sort_date">Data dodania</string>
   <string name="menu_sort_location">Lokalizacja w Koranie</string>
-  <string name="menu_sort_group_by_tags">Grupuj według tagów</string>
-  <string name="menu_show_date">Pokaż datę</string>
   <string name="menu_translation">Pokaż tłumaczenie</string>
   <string name="menu_back_to_page">Pokaż Koran</string>
   <string name="menu_help">Pomoc</string>
