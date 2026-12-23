@@ -5,7 +5,6 @@ import android.os.Looper
 import android.text.format.DateUtils
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.bookmark.EmptyReadingBookmark
@@ -55,14 +54,12 @@ class LastPageNavigationTest {
   }
 
   @Test
-  fun `the menu and shortcut use the same synced page as the open lists`() {
+  fun `the menu and shortcut use the same synced page`() {
     Robolectric.buildActivity(QuranActivity::class.java).use { controller ->
       // Supply the same tracker to both activities before their lifecycle coroutines run.
       val home = controller.setup().get()
       home.latestPageTracker = tracker
-      val fragments = home.supportFragmentManager.fragments
-      val suras = fragments.filterIsInstance<SuraListFragment>().single()
-      val juzs = fragments.filterIsInstance<JuzListFragment>().single()
+      val suras = home.supportFragmentManager.fragments.filterIsInstance<SuraListFragment>().single()
       suras.readingBookmarksDao = FakeReadingBookmarksDao()
 
       val reader = RecentPagePresenter(tracker, "madani")
@@ -75,10 +72,6 @@ class LastPageNavigationTest {
       val local = dao.sessions.single().recentPage
       dao.setRecentPages(listOf(RecentPage(200, local.timestamp + 1.seconds), local))
       scheduler.runCurrent()
-      shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(32))
-      val juz = suras.quranInfo.getJuzFromPage(200)
-      suras.assertShowsRow(suras.quranInfo.getSuraOnPage(200) + juz - 1)
-      juzs.assertShowsRow((juz - 1) * 9)
 
       home.onOptionsItemSelected(RoboMenuItem(R.id.last_page))
       assertOpensPage(home, 200)
@@ -92,26 +85,29 @@ class LastPageNavigationTest {
       dao.setRecentPages(emptyList())
       home.onOptionsItemSelected(RoboMenuItem(R.id.last_page))
       assertOpensPage(home, 1)
-      shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(32))
-      suras.assertShowsRow(0)
-      juzs.assertShowsRow(0)
     }
   }
 
   @Test
-  fun `pin changes leave manual scrolling alone and the next page uses the current pin offset`() {
+  fun `the lists start at the top and pin or page changes leave them where they were`() {
     Robolectric.buildActivity(QuranActivity::class.java).use { controller ->
       val home = controller.setup().get()
       home.latestPageTracker = tracker
-      val suras = home.supportFragmentManager.fragments.filterIsInstance<SuraListFragment>().single()
+      val fragments = home.supportFragmentManager.fragments
+      val suras = fragments.filterIsInstance<SuraListFragment>().single()
+      val juzs = fragments.filterIsInstance<JuzListFragment>().single()
       val pins = FakeReadingBookmarksDao()
       suras.readingBookmarksDao = pins
       dao.setRecentPages(listOf(RecentPage(200, Instant.fromEpochSeconds(1))))
       settleLists()
+      suras.assertShowsRow(0)
+      juzs.assertShowsRow(0)
       val rowsWithoutPins = suras.list.adapter!!.itemCount
       suras.list.scrollToPosition(86)
+      juzs.list.scrollToPosition(86)
       settleLists()
       suras.assertShowsRow(86)
+      juzs.assertShowsRow(86)
 
       pins.setReadingBookmark(
         PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(2))
@@ -122,12 +118,9 @@ class LastPageNavigationTest {
 
       dao.setRecentPages(listOf(RecentPage(300, Instant.fromEpochSeconds(3))))
       settleLists()
-      val target = suras.quranInfo.getSuraOnPage(300) + suras.quranInfo.getJuzFromPage(300) - 1
-      val layout = suras.list.layoutManager as LinearLayoutManager
-      assertThat(layout.findFirstVisibleItemPosition()).isEqualTo(target + 2)
+      suras.assertShowsRow(86)
+      juzs.assertShowsRow(86)
 
-      suras.list.scrollToPosition(86)
-      settleLists()
       pins.setReadingBookmark(EmptyReadingBookmark(ReadingBookmarkType.ORANGE, Instant.fromEpochSeconds(4)))
       settleLists()
       assertThat(suras.list.adapter!!.itemCount).isEqualTo(rowsWithoutPins)
@@ -136,7 +129,7 @@ class LastPageNavigationTest {
   }
 
   @Test
-  fun `resuming with empty history preserves manual scrolling in both lists`() {
+  fun `resuming and clearing history preserve manual scrolling in both lists`() {
     Robolectric.buildActivity(QuranActivity::class.java).use { controller ->
       val home = controller.setup().get()
       home.latestPageTracker = tracker
@@ -160,13 +153,15 @@ class LastPageNavigationTest {
 
       dao.setRecentPages(listOf(RecentPage(200, Instant.fromEpochSeconds(1))))
       settleLists()
+      suras.assertShowsRow(86)
+      juzs.assertShowsRow(86)
       controller.pause()
       scheduler.runCurrent()
       dao.setRecentPages(emptyList())
       controller.resume()
       settleLists()
-      suras.assertShowsRow(0)
-      juzs.assertShowsRow(0)
+      suras.assertShowsRow(86)
+      juzs.assertShowsRow(86)
     }
   }
 

@@ -10,9 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -66,6 +64,8 @@ class JuzListFragment : Fragment() {
     }
 
     val adapter = QuranListAdapter(context, recyclerView, emptyArray(), false)
+    // some flavors load the list after the scroll position is restored
+    adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
     recyclerView.adapter = adapter
     this.recyclerView = recyclerView
     this.adapter = adapter
@@ -101,23 +101,7 @@ class JuzListFragment : Fragment() {
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    viewLifecycleOwner.lifecycleScope.launch {
-      fetchJuz2List()
-      val activity = activity as? QuranActivity
-      if (activity != null) {
-        var hadRecentPage = false
-        viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-          activity.latestPageFlow.collect { page ->
-            if (page != Constants.NO_PAGE) {
-              recyclerView?.scrollToPosition((quranInfo.getJuzFromPage(page) - 1) * 9)
-            } else if (hadRecentPage) {
-              recyclerView?.scrollToPosition(0)
-            }
-            hadRecentPage = page != Constants.NO_PAGE
-          }
-        }
-      }
-    }
+    viewLifecycleOwner.lifecycleScope.launch { fetchJuz2List() }
   }
 
   override fun onResume() {
