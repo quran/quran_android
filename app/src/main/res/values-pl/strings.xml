@@ -301,9 +301,9 @@
   <string name="reading_bookmark_movable_education_title">To jest przenośna zakładka czytania</string>
   <string name="reading_bookmark_movable_education_body">Zapisanie zakładki czytania zastępuje poprzednią. Aby zapisać kilka ajatów, przytrzymaj ajat i dodaj go do kolekcji.</string>
   <string name="reading_bookmark_moved_from">Przeniesiono z %1$s</string>
-  <string name="reading_bookmark_moved_to_title">Przeniesiono „%1$s” do: %2$s</string>
-  <string name="reading_bookmark_placed_title">Ustawiono „%1$s” na: %2$s</string>
-  <string name="reading_bookmark_cleared_title">Wyczyszczono „%1$s”</string>
+  <string name="reading_bookmark_moved_to_title">Przeniesiono zakładkę „%1$s” do: %2$s</string>
+  <string name="reading_bookmark_placed_title">Ustawiono zakładkę „%1$s” na: %2$s</string>
+  <string name="reading_bookmark_cleared_title">Wyczyszczono zakładkę „%1$s”</string>
   <string name="reading_bookmark_was_at">Poprzednio: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Odrzuć</string>
   <string name="reading_bookmark">Zakładka czytania</string>

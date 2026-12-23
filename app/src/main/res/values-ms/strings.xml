@@ -258,9 +258,9 @@
   <string name="reading_bookmark_movable_education_title">Ini ialah penanda bacaan yang boleh dipindahkan</string>
   <string name="reading_bookmark_movable_education_body">Menyimpan penanda bacaan menggantikan yang lama. Untuk menyimpan beberapa ayat, tekan lama pada ayat dan tambahkannya ke koleksi.</string>
   <string name="reading_bookmark_moved_from">Dipindahkan daripada %1$s</string>
-  <string name="reading_bookmark_moved_to_title">%1$s dipindahkan ke %2$s</string>
-  <string name="reading_bookmark_placed_title">%1$s diletakkan di %2$s</string>
-  <string name="reading_bookmark_cleared_title">%1$s dialih keluar</string>
+  <string name="reading_bookmark_moved_to_title">Penanda “%1$s” dipindahkan ke %2$s</string>
+  <string name="reading_bookmark_placed_title">Penanda “%1$s” diletakkan di %2$s</string>
+  <string name="reading_bookmark_cleared_title">Penanda “%1$s” dialih keluar</string>
   <string name="reading_bookmark_was_at">Sebelum ini di %1$s</string>
   <string name="reading_bookmark_dismiss_education">Tutup</string>
   <string name="reading_bookmark">Penanda bacaan</string>

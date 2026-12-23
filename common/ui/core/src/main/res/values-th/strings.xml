@@ -21,7 +21,8 @@
   <string name="highlight_color_blue">น้ำเงิน</string>
   <string name="highlight_color_pink">ชมพู</string>
   <string name="highlight_color_purple">ม่วง</string>
-  <string name="reading_bookmark_teal">ที่คั่นการอ่าน 1</string>
-  <string name="reading_bookmark_orange">ที่คั่นการอ่าน 2</string>
-  <string name="reading_bookmark_red">ที่คั่นการอ่าน 3</string>
+  <string name="reading_bookmark_teal">เขียวอมน้ำเงิน</string>
+  <string name="reading_bookmark_orange">ส้ม</string>
+  <string name="reading_bookmark_red">แดง</string>
+  <string name="reading_bookmark_accessibility">ที่คั่นการอ่าน: %1$s</string>
 </resources>

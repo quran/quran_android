@@ -18,7 +18,8 @@
   <string name="highlight_color_blue">Μπλε</string>
   <string name="highlight_color_pink">Ροζ</string>
   <string name="highlight_color_purple">Μοβ</string>
-  <string name="reading_bookmark_teal">Σελιδοδείκτης ανάγνωσης 1</string>
-  <string name="reading_bookmark_orange">Σελιδοδείκτης ανάγνωσης 2</string>
-  <string name="reading_bookmark_red">Σελιδοδείκτης ανάγνωσης 3</string>
+  <string name="reading_bookmark_teal">Γαλαζοπράσινο</string>
+  <string name="reading_bookmark_orange">Πορτοκαλί</string>
+  <string name="reading_bookmark_red">Κόκκινο</string>
+  <string name="reading_bookmark_accessibility">Σελιδοδείκτης ανάγνωσης: %1$s</string>
 </resources>

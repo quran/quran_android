@@ -20,7 +20,8 @@
   <string name="highlight_color_blue">Zila</string>
   <string name="highlight_color_pink">Rozā</string>
   <string name="highlight_color_purple">Violeta</string>
-  <string name="reading_bookmark_teal">Lasīšanas grāmatzīme 1</string>
-  <string name="reading_bookmark_orange">Lasīšanas grāmatzīme 2</string>
-  <string name="reading_bookmark_red">Lasīšanas grāmatzīme 3</string>
+  <string name="reading_bookmark_teal">Zilganzaļa</string>
+  <string name="reading_bookmark_orange">Oranža</string>
+  <string name="reading_bookmark_red">Sarkana</string>
+  <string name="reading_bookmark_accessibility">Lasīšanas grāmatzīme: %1$s</string>
 </resources>

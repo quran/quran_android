@@ -25,7 +25,8 @@
   <string name="highlight_color_blue">Azul</string>
   <string name="highlight_color_pink">Rosa</string>
   <string name="highlight_color_purple">Roxo</string>
-  <string name="reading_bookmark_teal">Marcador de leitura 1</string>
-  <string name="reading_bookmark_orange">Marcador de leitura 2</string>
-  <string name="reading_bookmark_red">Marcador de leitura 3</string>
+  <string name="reading_bookmark_teal">Verde-azulado</string>
+  <string name="reading_bookmark_orange">Laranja</string>
+  <string name="reading_bookmark_red">Vermelho</string>
+  <string name="reading_bookmark_accessibility">Marcador de leitura: %1$s</string>
 </resources>

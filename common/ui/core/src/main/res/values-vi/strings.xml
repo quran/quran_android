@@ -21,7 +21,8 @@
   <string name="highlight_color_blue">Xanh dương</string>
   <string name="highlight_color_pink">Hồng</string>
   <string name="highlight_color_purple">Tím</string>
-  <string name="reading_bookmark_teal">Dấu trang đọc 1</string>
-  <string name="reading_bookmark_orange">Dấu trang đọc 2</string>
-  <string name="reading_bookmark_red">Dấu trang đọc 3</string>
+  <string name="reading_bookmark_teal">Xanh mòng két</string>
+  <string name="reading_bookmark_orange">Cam</string>
+  <string name="reading_bookmark_red">Đỏ</string>
+  <string name="reading_bookmark_accessibility">Dấu trang đọc: %1$s</string>
 </resources>

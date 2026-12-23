@@ -132,7 +132,7 @@
   <string name="quran_sync_held_edit">Rediģēt</string>
   <string name="quran_sync_held_edit_accessibility">Rediģēt, %1$s</string>
   <string name="quran_sync_rename">Pārdēvēt</string>
-  <string name="quran_sync_bookmark_name">“%1$s” nosaukums</string>
+  <string name="quran_sync_bookmark_name">Grāmatzīmes %1$s nosaukums</string>
   <string name="quran_welcome_title">Jūsu Korāns, vienmēr savienots</string>
   <string name="quran_welcome_every_device_title">Jūsu vieta katrā ierīcē</string>
   <string name="quran_welcome_every_device_subtitle">Skatiet savas grāmatzīmes un lasīšanas progresu tālrunī, planšetdatorā un Quran.com</string>

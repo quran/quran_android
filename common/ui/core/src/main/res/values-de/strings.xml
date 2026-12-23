@@ -23,7 +23,8 @@
   <string name="highlight_color_blue">Blau</string>
   <string name="highlight_color_pink">Rosa</string>
   <string name="highlight_color_purple">Lila</string>
-  <string name="reading_bookmark_teal">Lesezeichen 1</string>
-  <string name="reading_bookmark_orange">Lesezeichen 2</string>
-  <string name="reading_bookmark_red">Lesezeichen 3</string>
+  <string name="reading_bookmark_teal">Petrol</string>
+  <string name="reading_bookmark_orange">Orange</string>
+  <string name="reading_bookmark_red">Rot</string>
+  <string name="reading_bookmark_accessibility">Lesezeichen: %1$s</string>
 </resources>

@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">Επεξεργασία</string>
   <string name="quran_sync_held_edit_accessibility">Επεξεργασία, %1$s</string>
   <string name="quran_sync_rename">Μετονομασία</string>
-  <string name="quran_sync_bookmark_name">Όνομα για «%1$s»</string>
+  <string name="quran_sync_bookmark_name">Όνομα σελιδοδείκτη %1$s</string>
   <string name="quran_welcome_title">Το Κοράνι σας, πάντα συνδεδεμένο</string>
   <string name="quran_welcome_every_device_title">Το σημείο σας σε κάθε συσκευή</string>
   <string name="quran_welcome_every_device_subtitle">Δείτε τους σελιδοδείκτες και την πρόοδο ανάγνωσής σας στο τηλέφωνο, στο tablet και στο Quran.com</string>

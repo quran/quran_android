@@ -439,7 +439,8 @@ internal class TranslationAdapter(
         R.drawable.ic_bookmark_filled_24,
         ContextCompat.getColor(context, if (isNightMode) type.nightColorResId else type.colorResId),
         ReadingBookmarkSlots.displayName(context, bookmark),
-        isReadingBookmark = true
+        isReadingBookmark = true,
+        accessibilityLabel = ReadingBookmarkSlots.accessibilityName(context, bookmark)
       )
     }
 

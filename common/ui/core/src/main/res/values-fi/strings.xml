@@ -18,7 +18,8 @@
   <string name="highlight_color_blue">Sininen</string>
   <string name="highlight_color_pink">Vaaleanpunainen</string>
   <string name="highlight_color_purple">Violetti</string>
-  <string name="reading_bookmark_teal">Lukumerkki 1</string>
-  <string name="reading_bookmark_orange">Lukumerkki 2</string>
-  <string name="reading_bookmark_red">Lukumerkki 3</string>
+  <string name="reading_bookmark_teal">Sinivihreä</string>
+  <string name="reading_bookmark_orange">Oranssi</string>
+  <string name="reading_bookmark_red">Punainen</string>
+  <string name="reading_bookmark_accessibility">Lukumerkki: %1$s</string>
 </resources>

@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -95,6 +96,7 @@ private fun SuggestedReadingBookmarkRow(
   onClear: () -> Unit
 ) {
   val name = ReadingBookmarkSlots.displayName(suggested.slot, suggested.name)
+  val accessibilityName = ReadingBookmarkSlots.accessibilityName(suggested.slot, suggested.name)
   val isPlaced = suggested !is EmptyReadingBookmark
   val place = Modifier
     .clip(AyahMenuItemShape)
@@ -120,7 +122,11 @@ private fun SuggestedReadingBookmarkRow(
           .padding(end = 12.dp)
           .semantics(mergeDescendants = isHere) {}
       ) {
-        Text(text = name, style = MaterialTheme.typography.labelLarge)
+        Text(
+          text = name,
+          style = MaterialTheme.typography.labelLarge,
+          modifier = Modifier.semantics { contentDescription = accessibilityName }
+        )
         if (location != null) {
           Text(
             text = location,

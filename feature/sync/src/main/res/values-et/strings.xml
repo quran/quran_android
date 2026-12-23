@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">Muuda</string>
   <string name="quran_sync_held_edit_accessibility">Muuda, %1$s</string>
   <string name="quran_sync_rename">Nimeta ümber</string>
-  <string name="quran_sync_bookmark_name">„%1$s“ nimi</string>
+  <string name="quran_sync_bookmark_name">Järjehoidja %1$s nimi</string>
   <string name="quran_welcome_title">Teie Koraan, alati ühenduses</string>
   <string name="quran_welcome_every_device_title">Teie koht igas seadmes</string>
   <string name="quran_welcome_every_device_subtitle">Vaadake oma järjehoidjaid ja lugemise edenemist oma telefonis, tahvelarvutis ja Quran.com-is</string>

@@ -25,7 +25,8 @@
   <string name="highlight_color_blue">Bleu</string>
   <string name="highlight_color_pink">Rose</string>
   <string name="highlight_color_purple">Violet</string>
-  <string name="reading_bookmark_teal">Signet de lecture 1</string>
-  <string name="reading_bookmark_orange">Signet de lecture 2</string>
-  <string name="reading_bookmark_red">Signet de lecture 3</string>
+  <string name="reading_bookmark_teal">Bleu sarcelle</string>
+  <string name="reading_bookmark_orange">Orange</string>
+  <string name="reading_bookmark_red">Rouge</string>
+  <string name="reading_bookmark_accessibility">Signet de lecture&#160;: %1$s</string>
 </resources>
