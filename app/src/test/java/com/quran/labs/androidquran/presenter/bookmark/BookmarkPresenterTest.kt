@@ -421,6 +421,21 @@ class BookmarkPresenterTest {
   }
 
   @Test
+  fun `a newly created collection appears without reopening the tab`() = runTest {
+    val presenter = makeBookmarkPresenter()
+    presenter.bind(view)
+    try {
+      assertThat(updates.receive()).isEmpty()
+
+      val id = fakeBookmarksDao.addTag("Review")
+
+      assertThat(updates.receive()).contains(BookmarkRowData.CollectionItem(Tag(id, "Review"), 0))
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
   fun `an empty user collection keeps the tab visible until it is deleted`() = runTest {
     val favorites = fakeBookmarksDao.tags().single()
     val tag = TAGS.first()

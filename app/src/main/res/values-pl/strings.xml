@@ -328,14 +328,6 @@
   <string name="old_page_bookmarks_card_open">Otwórz „%1$s”</string>
   <string name="old_page_bookmarks_explanation">Zapisano z Twoich zakładek stron. Każda strona to teraz jej pierwszy ajat.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Tag</string>
-  <string name="tag_name">Nazwa</string>
-  <string name="tag_blank_tag_error">Nazwy tagów nie mogą być puste!</string>
-  <string name="tag_duplicate_tag_error">Taki tag już istnieje!</string>
-  <string name="tag_reserved_tag_error">Ta nazwa tagu jest zastrzeżona!</string>
-  <string name="tag_too_long_tag_error">Nazwa tagu jest za długa!</string>
-
   <!-- widgets -->
   <string name="bookmarks_list_empty">Brak zakładek</string>
 

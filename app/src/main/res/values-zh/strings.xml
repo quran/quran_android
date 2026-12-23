@@ -161,10 +161,6 @@
   <string name="edit_tag">编辑标签</string>
   <string name="new_tag">新建标签</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">标签</string>
-  <string name="tag_name">标签名</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">没有收藏</string>
     <string name="about_quran_enc" translatable="false">《古兰经》合辑</string>
@@ -296,10 +292,6 @@
   <string name="old_page_bookmarks_card_text">你加入书签的每一页，现在都以该页第一节经文的形式保存在“%1$s”中。要在阅读时记住位置，请使用阅读书签。</string>
   <string name="old_page_bookmarks_card_open">打开“%1$s”</string>
   <string name="old_page_bookmarks_explanation">保存自你的页面书签。每一页现在都对应该页的第一节经文。</string>
-  <string name="tag_blank_tag_error">标签名称不能是空白的!</string>
-  <string name="tag_duplicate_tag_error">标签名称已经存在!</string>
-  <string name="tag_reserved_tag_error">此标签名称是保留名称！</string>
-  <string name="tag_too_long_tag_error">标签名称太长！</string>
   <string name="audio_updated_title">古兰经音频文件更新</string>
   <string name="audio_updated_text">几个古兰经音频文件已经更新。Quran for Android已经删除了你对这些文件的拷贝，以便在你下次回放时可以下载最新的版本。</string>
   <string name="prefs_category_dual_screen">双页偏好</string>

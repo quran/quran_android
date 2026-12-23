@@ -69,8 +69,6 @@
     <item quantity="other">Rimosse %d evidenziazioni</item>
   </plurals>
   <string name="remove_highlight">Rimuovi evidenziazione</string>
-  <string name="tag_dlg_title">Tag</string>
-  <string name="tag_name">Nome</string>
   <string name="play">Ascoltare</string>
   <string name="play_apply_and_play">Applicare e Ascoltare</string>
   <string name="makki">Meccano</string>
@@ -160,10 +158,6 @@
   <string name="old_page_bookmarks_card_text">Ogni pagina che avevi aggiunto ai segnalibri ora corrisponde al suo primo ayah, in «%1$s». Per tenere il segno durante la lettura, usa i segnalibri di lettura.</string>
   <string name="old_page_bookmarks_card_open">Apri «%1$s»</string>
   <string name="old_page_bookmarks_explanation">Salvati dai tuoi segnalibri di pagina. Ogni pagina ora corrisponde al suo primo ayah.</string>
-  <string name="tag_blank_tag_error">I nomi dei tag non possono essere vuoti!</string>
-  <string name="tag_duplicate_tag_error">Il nome del tag esiste già!</string>
-  <string name="tag_reserved_tag_error">Questo nome di tag è riservato!</string>
-  <string name="tag_too_long_tag_error">Il nome del tag è troppo lungo!</string>
   <string name="bookmarks_list_empty">Nessun segnalibro</string>
   <string name="audio_updated_title">Aggiornamento dei file audio del Corano</string>
 

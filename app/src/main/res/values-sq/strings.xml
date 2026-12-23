@@ -318,14 +318,6 @@
   <string name="old_page_bookmarks_card_open">Hap «%1$s»</string>
   <string name="old_page_bookmarks_explanation">Të ruajtur nga libërshënuesit e tu të faqeve. Çdo faqe tani është ajeti i saj i parë.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Etiketë</string>
-  <string name="tag_name">Emri</string>
-  <string name="tag_blank_tag_error">Emri i etiketës nuk mund të jetë bosh!</string>
-  <string name="tag_duplicate_tag_error">Emri i etiketës ekziston tashmë!</string>
-  <string name="tag_reserved_tag_error">Ky emër etikete është i rezervuar!</string>
-  <string name="tag_too_long_tag_error">Emri i etiketës është shumë i gjatë!</string>
-
   <!-- widgets -->
   <string name="bookmarks_list_empty">Asnjë libërshënues</string>
 

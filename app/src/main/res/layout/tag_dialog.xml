@@ -9,7 +9,7 @@
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:inputType="text"
-      android:hint="@string/tag_name"
+      android:hint="@string/ayahbookmark_collection_name_hint"
       android:textColor="@color/default_text"
       />
 </com.google.android.material.textfield.TextInputLayout>

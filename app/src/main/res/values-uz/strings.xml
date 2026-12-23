@@ -351,14 +351,6 @@
   <string name="old_page_bookmarks_card_open">“%1$s”ni ochish</string>
   <string name="old_page_bookmarks_explanation">Sahifa xatchoʻplaringizdan saqlangan. Endi har bir sahifa uning birinchi oyatiga aylandi.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Teg</string>
-  <string name="tag_name">Nom</string>
-  <string name="tag_blank_tag_error">Teg nomi boʻsh boʻlmasligi kerak!</string>
-  <string name="tag_duplicate_tag_error">Ushbu teg nom allaqachon mavjud!</string>
-  <string name="tag_reserved_tag_error">Bu teg nomi band qilingan!</string>
-  <string name="tag_too_long_tag_error">Teg nomi juda uzun!</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Xatchoʻplar mavjud emas</string>
 

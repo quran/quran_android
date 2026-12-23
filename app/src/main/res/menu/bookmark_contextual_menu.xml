@@ -9,8 +9,4 @@
           android:icon="@drawable/ic_cancel"
           android:title="@string/delete"
           app:showAsAction="ifRoom" />
-    <item android:id="@+id/cab_new_tag"
-          android:icon="@drawable/ic_new"
-          android:title="@string/new_tag"
-          app:showAsAction="ifRoom" />
 </menu>

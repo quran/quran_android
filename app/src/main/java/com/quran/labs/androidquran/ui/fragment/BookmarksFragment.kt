@@ -336,6 +336,12 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     oldPageBookmarksAdapter?.isShown = false
   }
 
+  override fun onAddCollectionClick() {
+    if (!bookmarksContextualModePresenter.isInActionMode()) {
+      (activity as? QuranActivity)?.addTag()
+    }
+  }
+
   override fun onClick(row: QuranRow, position: Int) {
     if (bookmarksContextualModePresenter.isInActionMode()) {
       toggleSelection(row, position)
@@ -406,11 +412,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
               .setBackgroundColor(res.getColor(R.color.snackbar_background_color))
             snackbar.show()
           }
-          return true
-        }
-
-        R.id.cab_new_tag -> {
-          currentActivity.addTag()
           return true
         }
 

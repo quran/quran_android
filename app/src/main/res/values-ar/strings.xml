@@ -216,10 +216,6 @@
   <string name="edit_tag">تعديل الصنف</string>
   <string name="new_tag">صنف جديد</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">صنف</string>
-  <string name="tag_name">اسم الصنف</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">لا توجد أي مرجعيات</string>
 
@@ -309,10 +305,6 @@
   <string name="notification_channel_audio">تلاوة القرآن</string>
   <string name="next">التالي</string>
   <string name="previous">السابق</string>
-  <string name="tag_blank_tag_error">لا يمكن أن يكون اسم التصنيف فارغًا</string>
-  <string name="tag_duplicate_tag_error">التصنيف مكرر، اكتب تصنيفا جديدا</string>
-  <string name="tag_reserved_tag_error">اسم التصنيف هذا محجوز</string>
-  <string name="tag_too_long_tag_error">اسم التصنيف طويل جدًا</string>
   <string name="more_translations">المزيد من الترجمات والتفاسير</string>
   <string name="prefs_preview">معاينة</string>
   <string name="menu_show_date">إظهار تاريخ الإضافة</string>

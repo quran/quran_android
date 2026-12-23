@@ -425,14 +425,6 @@
     <item quantity="other">@string/recent_pages</item>
   </plurals>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Tags</string>
-  <string name="tag_name">Naam</string>
-  <string name="tag_blank_tag_error">Tagnaam mag niet leeg zijn!</string>
-  <string name="tag_duplicate_tag_error">Tagnaam bestaat al!</string>
-  <string name="tag_reserved_tag_error">Deze tagnaam is gereserveerd!</string>
-  <string name="tag_too_long_tag_error">Tagnaam is te lang!</string>
-
   <!-- widgets -->
   <string name="bookmarks_list_empty">Geen bladwijzers</string>
 
