@@ -26,11 +26,11 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.labs.androidquran.common.ui.core.ToastTextStyles
 import kotlinx.coroutines.delay
 
 private const val ReminderTimeoutMillis = 6_000L
@@ -105,8 +105,7 @@ internal fun SignInReminderToast(
 private fun ReminderTitle(title: String) {
   Text(
     text = title,
-    style = MaterialTheme.typography.bodyMedium,
-    fontWeight = FontWeight.Bold
+    style = ToastTextStyles.title
   )
 }
 
@@ -116,10 +115,10 @@ private fun ReminderMessage(title: String, modifier: Modifier = Modifier) {
     ReminderTitle(title)
     Text(
       text = stringResource(R.string.quran_sync_reminder_subtitle),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.7f),
+      style = ToastTextStyles.body,
+      color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = ToastTextStyles.BodyAlpha),
       overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.padding(top = 3.dp)
+      modifier = Modifier.padding(top = 2.dp)
     )
   }
 }
