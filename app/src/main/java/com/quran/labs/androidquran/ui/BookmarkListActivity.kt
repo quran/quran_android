@@ -69,6 +69,7 @@ class BookmarkListActivity : AppCompatActivity(),
   private var explanationAdapter: SingleViewAdapter? = null
   private var recyclerView: RecyclerView? = null
   private var actionMode: ActionMode? = null
+  private var undoSnackbar: Snackbar? = null
   private var rowData: List<BookmarkListRowData> = emptyList()
   private var collection: Tag? = null
   private var isPaused = false
@@ -256,6 +257,8 @@ class BookmarkListActivity : AppCompatActivity(),
     isPaused = true
     // the undo window does not follow the user off the screen
     bookmarkListPresenter.flushPendingRemovals()
+    undoSnackbar?.dismiss()
+    undoSnackbar = null
     super.onStop()
   }
 
@@ -398,6 +401,7 @@ class BookmarkListActivity : AppCompatActivity(),
       snackbar.setAction(R.string.undo) { bookmarkListPresenter.cancelRemoval() }
       snackbar.setTextColor(resources.getColor(R.color.default_text))
       snackbar.view.setBackgroundColor(resources.getColor(R.color.snackbar_background_color))
+      undoSnackbar = snackbar
       snackbar.show()
     }
   }
