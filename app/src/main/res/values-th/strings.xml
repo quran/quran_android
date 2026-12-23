@@ -305,14 +305,6 @@
   <string name="old_page_bookmarks_card_open">เปิด “%1$s”</string>
   <string name="old_page_bookmarks_explanation">บันทึกจากบุ๊กมาร์กหน้าของคุณ ตอนนี้แต่ละหน้าคืออายะห์แรกของหน้านั้น</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">ฉลาก</string>
-  <string name="tag_name">ชื่อ</string>
-  <string name="tag_blank_tag_error">ชื่อแท็กต้องไม่ว่างเปล่า!</string>
-  <string name="tag_duplicate_tag_error">ชื่อแท็กมีอยู่แล้ว!</string>
-  <string name="tag_reserved_tag_error">ชื่อแท็กนี้สงวนไว้!</string>
-  <string name="tag_too_long_tag_error">ชื่อแท็กยาวเกินไป!</string>
-
   <!-- widgets -->
   <string name="bookmarks_list_empty">ไม่มีที่คั่นหน้า</string>
 

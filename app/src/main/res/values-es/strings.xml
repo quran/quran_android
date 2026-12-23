@@ -157,9 +157,6 @@
   <string name="delete">Eliminar</string>
   <string name="edit_tag">Editar Etiqueta</string>
   <string name="new_tag">Nueva Etiqueta</string>
-  <!--tag dialog-->
-  <string name="tag_dlg_title">Etiqueta</string>
-  <string name="tag_name">Nombre</string>
   <!--bookmark & tag list-->
   <string name="bookmarks_list_empty">Sin Favoritos</string>
     <string name="about_quran_enc" translatable="false">Enciclopedia del Sagrado Corán</string>
@@ -268,10 +265,6 @@
   <string name="old_page_bookmarks_card_text">Cada página que marcaste es ahora su primer versículo, en «%1$s». Para no perder tu lugar mientras lees, usa los marcadores de lectura.</string>
   <string name="old_page_bookmarks_card_open">Abrir «%1$s»</string>
   <string name="old_page_bookmarks_explanation">Guardado a partir de tus marcadores de páginas. Cada página es ahora su primer versículo.</string>
-  <string name="tag_blank_tag_error">Los nombres de las etiquetas no pueden estar en blanco.</string>
-  <string name="tag_duplicate_tag_error">El nombre de la etiqueta ya existe.</string>
-  <string name="tag_reserved_tag_error">Este nombre de etiqueta está reservado.</string>
-  <string name="tag_too_long_tag_error">El nombre de la etiqueta es demasiado largo.</string>
   <string name="audio_updated_title">Actualización de los archivos de audio del Corán</string>
   <string name="audio_updated_text">Se han actualizado varios archivos de audio del Corán. Quran para Android ha eliminado su copia de estos archivos para que las versiones más nuevas se puedan descargar la próxima vez que los reproduzca.</string>
   <string name="prefs_category_dual_screen">Preferencias de doble página</string>

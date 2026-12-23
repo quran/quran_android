@@ -15,6 +15,7 @@ import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.presenter.bookmark.AddTagDialogPresenter
 import com.quran.mobile.feature.sync.SignInReminder
 import dev.zacsweers.metro.Inject
+import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
 
 class AddTagDialog : DialogFragment() {
 
@@ -74,7 +75,7 @@ class AddTagDialog : DialogFragment() {
     val layout = inflater.inflate(R.layout.tag_dialog, null)
 
     val builder = AlertDialog.Builder(activity, R.style.QuranDialogTheme)
-    builder.setTitle(getString(R.string.tag_dlg_title))
+    builder.setTitle(if (id == null) AyahBookmarkR.string.ayahbookmark_new_collection else R.string.edit_tag)
 
     val text = layout.findViewById<TextInputEditText>(R.id.tag_name)
     if (id != null) {
@@ -91,20 +92,22 @@ class AddTagDialog : DialogFragment() {
   }
 
   fun onBlankTagName() {
-    textInputEditText?.error = activity?.getString(R.string.tag_blank_tag_error)
+    textInputEditText?.error = activity?.getString(AyahBookmarkR.string.ayahbookmark_collection_name_empty)
   }
 
-  fun onDuplicateTagName() {
-    textInputEditText?.error = activity?.getString(R.string.tag_duplicate_tag_error)
+  fun onDuplicateTagName(name: String) {
+    textInputEditText?.error =
+      activity?.getString(AyahBookmarkR.string.ayahbookmark_collection_name_duplicate, name)
   }
 
   fun onInvalidTagName(exception: CollectionNameException) {
-    val activity = activity ?: return
-    textInputEditText?.error = when (exception) {
-      is CollectionNameException.Duplicate -> activity.getString(R.string.tag_duplicate_tag_error)
-      is CollectionNameException.Reserved -> activity.getString(R.string.tag_reserved_tag_error)
-      is CollectionNameException.TooShort -> activity.getString(R.string.tag_blank_tag_error)
-      is CollectionNameException.TooLong -> activity.getString(R.string.tag_too_long_tag_error)
+    when (exception) {
+      is CollectionNameException.Duplicate -> onDuplicateTagName(exception.existingName)
+      is CollectionNameException.Reserved -> textInputEditText?.error =
+        activity?.getString(AyahBookmarkR.string.ayahbookmark_collection_name_reserved, exception.name.trim())
+      is CollectionNameException.TooShort -> onBlankTagName()
+      is CollectionNameException.TooLong -> textInputEditText?.error =
+        activity?.getString(AyahBookmarkR.string.ayahbookmark_collection_name_too_long)
     }
   }
 

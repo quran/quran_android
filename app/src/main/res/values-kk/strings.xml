@@ -308,10 +308,6 @@
   </plurals>
   <string name="remove_highlight">Бөлектеуді жою</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Белгі</string>
-  <string name="tag_name">Аты</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Бетбелгі жоқ</string>
 
@@ -345,10 +341,6 @@
   <string name="old_page_bookmarks_card_text">Бетбелгі қойған әр бет енді «%1$s» ішінде сол беттің алғашқы аяты ретінде тұр. Оқу кезінде орныңызды сақтау үшін оқу бетбелгілерін пайдаланыңыз.</string>
   <string name="old_page_bookmarks_card_open">«%1$s» ашу</string>
   <string name="old_page_bookmarks_explanation">Бет бетбелгілеріңізден сақталды. Әр бет енді оның алғашқы аяты болды.</string>
-  <string name="tag_blank_tag_error">Тег атаулары бос бола алмайды!</string>
-  <string name="tag_duplicate_tag_error">Тег атауы бұрыннан бар!</string>
-  <string name="tag_reserved_tag_error">Бұл тег атауы резервтелген!</string>
-  <string name="tag_too_long_tag_error">Тег атауы тым ұзын!</string>
   <string name="audio_updated_title">Құран дыбыс файлдарын жаңарту</string>
   <string name="audio_updated_text">Бірнеше Құран аудиофайлдары жаңартылды. Android құрылғысына арналған Құран бұл файлдардың көшірмесін жойды, осылайша ең жаңа нұсқаларды келесі рет қайта ойнатқанда жүктеп алуға болады.</string>
   <string name="prefs_category_dual_screen">Қос бет параметрлері</string>

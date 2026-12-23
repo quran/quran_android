@@ -282,10 +282,6 @@
   <string name="old_page_bookmarks_card_open">Buka %1$s</string>
   <string name="old_page_bookmarks_explanation">Disimpan daripada penanda halaman anda. Setiap halaman kini menjadi ayat pertamanya.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Label</string>
-  <string name="tag_name">Nama</string>
-
   <!-- penanda & tag list -->
   <string name="bookmarks_list_empty">Tidak ada Penanda</string>
 
@@ -320,10 +316,6 @@
   <string name="please_grant_permissions">Harap berikan izin dalam setelan aplikasi.</string>
   <string name="quran_ayah_details">%1$s - Ayat %2$s, Juz\' %3$s</string>
   <string name="sdcard_error">Tidak bisa menemukan kartu SD. Harap masukkan dan coba lagi.</string>
-  <string name="tag_blank_tag_error">Nama label tidak boleh kosong!</string>
-  <string name="tag_duplicate_tag_error">Nama label sudah dipakai</string>
-  <string name="tag_reserved_tag_error">Nama label ini terpelihara!</string>
-  <string name="tag_too_long_tag_error">Nama label terlalu panjang!</string>
   <string name="audio_updated_title">Pembaruan file Audio Quran</string>
   <string name="audio_updated_text">Beberapa file audio Quran telah diperbarui. Quran telah menghapus salinan file-file ini sehingga versi terbaru dapat diunduh saat berikutnya Anda memutarnya kembali.</string>
   <string name="prefs_category_dual_screen">Preferensi Halaman Ganda</string>

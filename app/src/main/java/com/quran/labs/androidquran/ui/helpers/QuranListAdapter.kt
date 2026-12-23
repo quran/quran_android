@@ -41,7 +41,15 @@ class QuranListAdapter(
   override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HeaderHolder {
     return when (viewType) {
       VIEW_TYPE_HEADER ->
-        HeaderHolder(inflater.inflate(R.layout.index_header_row, parent, false))
+        NumberedHolder(inflater.inflate(R.layout.index_header_row, parent, false))
+
+      VIEW_TYPE_COLLECTIONS_HEADER -> {
+        val header = inflater.inflate(R.layout.index_collections_header_row, parent, false)
+        header.findViewById<View>(R.id.add_collection).setOnClickListener {
+          touchListener?.onAddCollectionClick()
+        }
+        HeaderHolder(header)
+      }
 
       VIEW_TYPE_COUNTED_ROW ->
         CountedRowHolder(
@@ -54,7 +62,8 @@ class QuranListAdapter(
 
   override fun onBindViewHolder(holder: HeaderHolder, position: Int) {
     when (getItemViewType(position)) {
-      VIEW_TYPE_HEADER -> bindHeader(holder, position)
+      VIEW_TYPE_HEADER -> bindHeader(holder as NumberedHolder, position)
+      VIEW_TYPE_COLLECTIONS_HEADER -> holder.title.text = elements[position].text
       VIEW_TYPE_COUNTED_ROW -> bindCountedRow(holder as CountedRowHolder, position)
       else -> bindRow(holder, position)
     }
@@ -67,6 +76,7 @@ class QuranListAdapter(
   override fun getItemViewType(position: Int): Int {
     return when (elements[position].rowType) {
       QuranRow.HEADER, QuranRow.HIGHLIGHTS_HEADER -> VIEW_TYPE_HEADER
+      QuranRow.COLLECTIONS_HEADER -> VIEW_TYPE_COLLECTIONS_HEADER
       QuranRow.HIGHLIGHT_COLOR, QuranRow.SAVED_AYAHS, QuranRow.COLLECTION -> VIEW_TYPE_COUNTED_ROW
       else -> VIEW_TYPE_ROW
     }
@@ -190,7 +200,7 @@ class QuranListAdapter(
     }
   }
 
-  private fun bindHeader(holder: HeaderHolder, pos: Int) {
+  private fun bindHeader(holder: NumberedHolder, pos: Int) {
     val item = elements[pos]
     holder.title.text = item.text
     if (item.isHeader) {
@@ -246,12 +256,13 @@ class QuranListAdapter(
   }
 
   open inner class HeaderHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-    val view: View = itemView
     val title: TextView = itemView.findViewById(R.id.title)
+  }
+
+  private open inner class NumberedHolder(itemView: View) : HeaderHolder(itemView) {
     val pageNumber: TextView = itemView.findViewById(R.id.pageNumber)
 
     fun setEnabled(enabled: Boolean) {
-      view.isEnabled = true
       itemView.setOnClickListener(
         if (enabled) this@QuranListAdapter else null
       )
@@ -261,11 +272,11 @@ class QuranListAdapter(
     }
 
     fun setChecked(checked: Boolean) {
-      view.isActivated = checked
+      itemView.isActivated = checked
     }
   }
 
-  private inner class ViewHolder(itemView: View) : HeaderHolder(itemView) {
+  private inner class ViewHolder(itemView: View) : NumberedHolder(itemView) {
     val defaultTitleTypeface = title.typeface
     val metadata: TextView = itemView.findViewById(R.id.metadata)
     val number: TextView = itemView.findViewById(R.id.suraNumber)
@@ -273,18 +284,20 @@ class QuranListAdapter(
     val tags: TagsViewGroup = itemView.findViewById(R.id.tags)
   }
 
-  private inner class CountedRowHolder(itemView: View) : HeaderHolder(itemView) {
+  private inner class CountedRowHolder(itemView: View) : NumberedHolder(itemView) {
     val icon: ImageView = itemView.findViewById(R.id.rowIcon)
   }
 
   interface QuranTouchListener {
     fun onClick(row: QuranRow, position: Int)
     fun onLongClick(row: QuranRow, position: Int): Boolean
+    fun onAddCollectionClick() = Unit
   }
 
   private companion object {
     private const val VIEW_TYPE_HEADER = 0
     private const val VIEW_TYPE_ROW = 1
     private const val VIEW_TYPE_COUNTED_ROW = 2
+    private const val VIEW_TYPE_COLLECTIONS_HEADER = 3
   }
 }

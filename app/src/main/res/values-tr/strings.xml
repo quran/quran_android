@@ -310,14 +310,6 @@
   <string name="old_page_bookmarks_card_open">“%1$s” koleksiyonunu aç</string>
   <string name="old_page_bookmarks_explanation">Sayfa işaretlerinizden kaydedildi. Her sayfa artık o sayfanın ilk âyeti.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Etiket</string>
-  <string name="tag_name">İsim</string>
-  <string name="tag_blank_tag_error">Etiket adı boş bırakılamaz!</string>
-  <string name="tag_duplicate_tag_error">Etiket adı zaten var!</string>
-  <string name="tag_reserved_tag_error">Bu, ayrılmış bir etiket adı!</string>
-  <string name="tag_too_long_tag_error">Etiket adı çok uzun!</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Sayfa işareti yok</string>
 

@@ -173,10 +173,6 @@
   <string name="edit_tag">دەستکاریکردنی بڕگە</string>
   <string name="new_tag">بڕگەی نوێ</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">بڕگە</string>
-  <string name="tag_name">ناو</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">ھیچ نیشانەکراوێک نیە</string>
     <string name="about_quran_enc" translatable="false">فرەفەرهەنگی قورئانی پیرۆز</string>
@@ -301,10 +297,6 @@
   <string name="old_page_bookmarks_card_text">هەر پەڕەیەک کە نیشانەت کردبوو، ئێستا یەکەم ئایەتی ئەو پەڕەیەیە، لە «%1$s». بۆ پاراستنی شوێنەکەت لە کاتی خوێندنەوەدا، نیشانەکانی خوێندنەوە بەکاربهێنە.</string>
   <string name="old_page_bookmarks_card_open">کردنەوەی «%1$s»</string>
   <string name="old_page_bookmarks_explanation">لە نیشانەکانی پەڕەکانتەوە هەڵگیراون. هەر پەڕەیەک ئێستا یەکەم ئایەتییەتی.</string>
-  <string name="tag_blank_tag_error">ناتوانرێت ناوی تاگ بەتاڵ بێت!</string>
-  <string name="tag_duplicate_tag_error">ناوی تاگ پێشتر بوونی هەیە!</string>
-  <string name="tag_reserved_tag_error">ئەم ناوی تاگە تەرخانکراوە!</string>
-  <string name="tag_too_long_tag_error">ناوی تاگ زۆر درێژە!</string>
   <string name="audio_updated_title">بەڕۆژکردنەوەی فایلەکانی دەنگی قورئان</string>
   <string name="audio_updated_text">چەندین فایلی دەنگی قورئان نوێکرایەوە. قورئان بۆ ئەندرۆید کۆپی ئەم فایلانەی لابردووە بۆ ئەوەی نوێترین ڤێرژنەکان دابەزێنرێت بۆ جاری داهاتوو کە دووبارە یارییان دەکەیتەوە.</string>
   <string name="prefs_category_dual_screen">پەسەندەکانی پەڕەی دووانی</string>

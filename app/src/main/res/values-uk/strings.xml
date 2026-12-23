@@ -323,14 +323,6 @@
   <string name="old_page_bookmarks_card_open">Відкрити «%1$s»</string>
   <string name="old_page_bookmarks_explanation">Збережено з ваших закладок сторінок. Тепер кожна сторінка представлена своїм першим аятом.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Тег</string>
-  <string name="tag_name">Ім\'я</string>
-  <string name="tag_blank_tag_error">Імена тегів не можуть бути пустими!</string>
-  <string name="tag_duplicate_tag_error">Ім\'я тега вже існує!</string>
-  <string name="tag_reserved_tag_error">Це ім\'я тега зарезервовано!</string>
-  <string name="tag_too_long_tag_error">Ім\'я тега задовге!</string>
-
   <!-- widgets -->
   <string name="bookmarks_list_empty">Без закладок</string>
 

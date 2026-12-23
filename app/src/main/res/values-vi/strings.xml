@@ -341,14 +341,6 @@
   <string name="old_page_bookmarks_card_open">Mở “%1$s”</string>
   <string name="old_page_bookmarks_explanation">Được lưu từ các trang bạn đã đánh dấu. Mỗi trang giờ là Ayah đầu tiên của trang đó.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Thẻ</string>
-  <string name="tag_name">Tên</string>
-  <string name="tag_blank_tag_error">Tên thẻ không được để trống!</string>
-  <string name="tag_duplicate_tag_error">Tên thẻ đã tồn tại!</string>
-  <string name="tag_reserved_tag_error">Tên thẻ này được dành riêng!</string>
-  <string name="tag_too_long_tag_error">Tên thẻ quá dài!</string>
-
   <!-- widgets -->
   <string name="bookmarks_list_empty">Không có Đánh dấu</string>
 

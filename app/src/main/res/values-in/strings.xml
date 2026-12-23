@@ -335,14 +335,6 @@
   <string name="old_page_bookmarks_card_open">Buka %1$s</string>
   <string name="old_page_bookmarks_explanation">Disimpan dari penanda halaman Anda. Setiap halaman kini menjadi ayat pertamanya.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Label</string>
-  <string name="tag_name">Nama</string>
-  <string name="tag_blank_tag_error">Nama label tidak boleh kosong!</string>
-  <string name="tag_duplicate_tag_error">Nama label sudah ada!</string>
-  <string name="tag_reserved_tag_error">Nama label ini sudah dicadangkan!</string>
-  <string name="tag_too_long_tag_error">Nama label terlalu panjang!</string>
-
   <!-- widgets -->
   <string name="bookmarks_list_empty">Tidak Ada Penanda</string>
 

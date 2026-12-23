@@ -40,7 +40,7 @@ class QuranRowFactory @Inject constructor(
   fun fromCollectionsHeader(context: Context): QuranRow {
     return QuranRow.Builder()
       .withText(context.getString(AyahBookmarkR.string.ayahbookmark_collections_header))
-      .withType(QuranRow.HEADER)
+      .withType(QuranRow.COLLECTIONS_HEADER)
       .build()
   }
 

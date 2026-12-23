@@ -1,6 +1,9 @@
 package com.quran.labs.androidquran.ui
 
+import android.view.View.MeasureSpec
+import android.widget.ImageButton
 import android.widget.PopupMenu
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.bookmark.Tag
@@ -8,6 +11,7 @@ import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
+import com.quran.labs.androidquran.ui.fragment.AddTagDialog
 import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.test.TestDispatcherRule
@@ -134,6 +138,35 @@ class SelectedTabTest {
     fragment.onClick(rows[4], 4)
     fragment.prepareContextualMenu(menu)
     assertThat(menu.findItem(R.id.cab_edit_tag).isVisible).isTrue()
+  }
+
+  @Test
+  fun `the collections plus opens the dialog only outside selection mode`() = home {
+    select(bookmarks)
+    val manager = get().supportFragmentManager
+    val fragment = manager.fragments.filterIsInstance<BookmarksFragment>().single()
+    fragment.onNewRawData(listOf(
+      BookmarkRowData.CollectionsHeader,
+      BookmarkRowData.CollectionItem(Tag("1", "Review"), 0)
+    ))
+    val list = fragment.requireView().findViewById<RecyclerView>(R.id.recycler_view)
+    val size = MeasureSpec.makeMeasureSpec(800, MeasureSpec.EXACTLY)
+    list.measure(size, size)
+    list.layout(0, 0, 800, 800)
+    val add = list.findViewById<ImageButton>(R.id.add_collection)
+    assertThat(add.contentDescription.toString()).isEqualTo("New collection")
+
+    val collection = list.findViewHolderForAdapterPosition(list.adapter!!.itemCount - 1)!!
+    assertThat(collection.itemView.performLongClick()).isTrue()
+    add.performClick()
+    manager.executePendingTransactions()
+    assertThat(manager.findFragmentByTag(AddTagDialog.TAG)).isNull()
+
+    fragment.bookmarksContextualModePresenter.finishActionMode()
+    add.performClick()
+    manager.executePendingTransactions()
+    val dialog = manager.findFragmentByTag(AddTagDialog.TAG) as AddTagDialog
+    assertThat(dialog.requireDialog().isShowing).isTrue()
   }
 
   private fun home(test: ActivityController<QuranActivity>.() -> Unit) {

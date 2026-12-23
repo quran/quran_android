@@ -330,14 +330,6 @@
   <string name="old_page_bookmarks_card_open">Otvori „%1$s“</string>
   <string name="old_page_bookmarks_explanation">Spremljeno iz vaših bilješki stranica. Svaka stranica sada je njezin prvi ajet.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Oznaka</string>
-  <string name="tag_name">Ime</string>
-  <string name="tag_blank_tag_error">Imena za oznake ne mogu biti prazna!</string>
-  <string name="tag_duplicate_tag_error">Ime za oznaku već postoji!</string>
-  <string name="tag_reserved_tag_error">Ovo ime oznake je rezervirano!</string>
-  <string name="tag_too_long_tag_error">Ime oznake je predugo!</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Bez zabiljeških</string>
 

@@ -160,8 +160,9 @@ class BookmarkUIConverterTest {
       adapter.onBindViewHolder(holder, position)
       assertThat(rows[position].imageFilterColorResource).isEqualTo(R.color.unhighlighted_bookmark_color)
       assertThat(holder.title.alpha).isEqualTo(1f)
-      assertThat(holder.pageNumber.alpha).isEqualTo(1f)
-      assertThat(holder.pageNumber.text.toString()).isEqualTo("0")
+      val count = holder.itemView.findViewById<TextView>(R.id.pageNumber)
+      assertThat(count.alpha).isEqualTo(1f)
+      assertThat(count.text.toString()).isEqualTo("0")
       assertThat(holder.itemView.findViewById<ImageView>(R.id.rowIcon).alpha).isEqualTo(1f)
     }
   }

@@ -191,10 +191,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="edit_tag">Editar Tag</string>
   <string name="new_tag">Sem Tag</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Tag</string>
-  <string name="tag_name">Nome</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Sem Marcadores</string>
     <string name="about_quran_enc" translatable="false">Enciclopédia do Nobre Qur’an</string>
@@ -313,10 +309,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="old_page_bookmarks_card_text">Cada página que você marcou agora é o primeiro Ayah dela, em “%1$s”. Para guardar seu lugar durante a leitura, use os marcadores de leitura.</string>
   <string name="old_page_bookmarks_card_open">Abrir “%1$s”</string>
   <string name="old_page_bookmarks_explanation">Salvos a partir dos seus favoritos de páginas. Cada página agora é o seu primeiro Ayah.</string>
-  <string name="tag_blank_tag_error">Os nomes das etiquetas não podem estar em branco!</string>
-  <string name="tag_duplicate_tag_error">O nome da etiqueta já existe!</string>
-  <string name="tag_reserved_tag_error">Este nome de etiqueta é reservado!</string>
-  <string name="tag_too_long_tag_error">O nome da etiqueta é longo demais!</string>
   <string name="audio_updated_title">Atualização dos arquivos de áudio do Alcorão</string>
   <string name="audio_updated_text">Vários arquivos de áudio do Alcorão foram atualizados. O Alcorão para Android removeu sua cópia desses arquivos para que as versões mais recentes possam ser baixadas na próxima vez que você os reproduzir.</string>
   <string name="prefs_category_dual_screen">Preferências de página dupla</string>

@@ -242,10 +242,6 @@
   <string name="edit_tag">Modifier l\'étiquette</string>
   <string name="new_tag">Nouvelle étiquette</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Étiquette</string>
-  <string name="tag_name">Nom</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Aucun favori</string>
 
@@ -314,10 +310,6 @@
   <string name="old_page_bookmarks_card_text">Chaque page ajoutée aux favoris correspond désormais à sa première aya, dans «&#160;%1$s&#160;». Pour garder votre place pendant la lecture, utilisez les signets de lecture.</string>
   <string name="old_page_bookmarks_card_open">Ouvrir «&#160;%1$s&#160;»</string>
   <string name="old_page_bookmarks_explanation">Enregistrées depuis vos favoris de pages. Chaque page correspond désormais à sa première aya.</string>
-  <string name="tag_blank_tag_error">Le nom du tag ne peux pas être vide</string>
-  <string name="tag_duplicate_tag_error">Le nom du tag existe déjà!</string>
-  <string name="tag_reserved_tag_error">Ce nom de tag est réservé</string>
-  <string name="tag_too_long_tag_error">Le nom du tag est trop long</string>
   <string name="audio_updated_title">Mise à jour des fichiers audio du Coran</string>
   <string name="audio_updated_text">Des fichiers audio du Coran ont été mis à jour. Nous avons supprimé la copie local de ces fichiers afin de télécharger la nouvelle version la prochaine fois que vous les écouterez.</string>
   <string name="notification_channel_download">Coran : Téléchargements</string>

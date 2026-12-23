@@ -272,14 +272,6 @@
   <string name="old_page_bookmarks_card_open">«%1$s»نى ئېچىش</string>
   <string name="old_page_bookmarks_explanation">بەت خەتكۈچلىرىڭىزدىن ساقلانغان. ھەر بىر بەت ئەمدى ئۇنىڭ تۇنجى ئايىتى بولدى.</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">بەلگە</string>
-  <string name="tag_name">ئاتى</string>
-  <string name="tag_blank_tag_error">بەلگە ئاتى بوش قالمايدۇ!</string>
-  <string name="tag_duplicate_tag_error">بەلگە ئاتى مەۋجۇت!</string>
-  <string name="tag_reserved_tag_error">بۇ بەلگە ئاتى ساقلاپ قويۇلغان!</string>
-  <string name="tag_too_long_tag_error">بەلگە ئاتى بەك ئۇزۇن!</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">خەتكۈچ يوق</string>
 
