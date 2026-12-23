@@ -23,7 +23,12 @@ class TranslationPresenter @Inject internal constructor(
     verseLoader, translationListPresenter
   ) {
 
+  // the saved scroll position is only restored the first time the verses are shown. later
+  // refreshes (ex when coming back from the share sheet) keep the position the person scrolled to.
+  private var isScrollPositionRestored = false
+
   suspend fun refresh() {
+    var didShowVerses = false
     pages
       .map {
         withContext(Dispatchers.IO) {
@@ -37,9 +42,16 @@ class TranslationPresenter @Inject internal constructor(
         val screen = translationScreen
         if (screen != null && result.verses.isNotEmpty()) {
           screen.setVerses(getPage(result.verses), result.translations, result.verses)
-          screen.updateScrollPosition()
+          if (!isScrollPositionRestored) {
+            screen.updateScrollPosition()
+          }
+          didShowVerses = true
         }
       }
+
+    if (didShowVerses) {
+      isScrollPositionRestored = true
+    }
   }
 
   private fun getPage(result: List<QuranAyahInfo>): Int {
@@ -58,6 +70,10 @@ class TranslationPresenter @Inject internal constructor(
       verses: List<QuranAyahInfo>
     )
 
+    /**
+     * Restores the saved scroll position. Only called the first time verses are shown, so that
+     * refreshing the page doesn't move the list away from where the person scrolled to.
+     */
     fun updateScrollPosition()
   }
 }
