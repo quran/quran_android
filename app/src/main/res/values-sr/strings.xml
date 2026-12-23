@@ -313,6 +313,7 @@
   <string name="reading_bookmarks">Markeri čitanja</string>
   <string name="highlights">Isticanja</string>
   <string name="ayahs">Ajeti</string>
+  <string name="saved_ayahs">Sačuvani ajeti</string>
   <string name="highlights_empty">Još nema ajeta istaknutih ovom bojom.</string>
   <string name="collection_empty">Još nema beleški u ovoj kolekciji.</string>
   <string name="expand_collection">Proširi</string>

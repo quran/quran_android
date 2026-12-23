@@ -253,6 +253,7 @@
   <string name="reading_bookmarks">Marcadores de lectura</string>
   <string name="highlights">Resaltados</string>
   <string name="ayahs">Versículos</string>
+  <string name="saved_ayahs">Versículos guardados</string>
   <string name="highlights_empty">Aún no hay versículos resaltados con este color.</string>
   <string name="collection_empty">Aún no hay favoritos en esta colección.</string>
   <string name="expand_collection">Expandir</string>

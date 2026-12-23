@@ -1,7 +1,12 @@
 package com.quran.labs.androidquran.presenter.bookmark
 
 import com.quran.data.dao.BookmarkSortOrder
+import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.Tag
+import com.quran.data.model.collection.OldPageBookmarksCollection
+import com.quran.data.model.highlight.Highlight
+import com.quran.labs.androidquran.dao.bookmark.AyahMark
 
 /** The ayahs in a collection, dated by when each was added to it. */
 internal fun List<Bookmark>.inCollection(collectionId: String, sortOrder: Int): List<Bookmark> {
@@ -12,4 +17,18 @@ internal fun List<Bookmark>.inCollection(collectionId: String, sortOrder: Int): 
   } else {
     bookmarks
   }
+}
+
+internal fun List<Bookmark>.savedAyahs(tags: List<Tag>): List<Bookmark> {
+  val collectionIds = tags
+    .filterNot { !it.isSystem && OldPageBookmarksCollection.matches(it.name) }
+    .mapTo(mutableSetOf()) { it.id }
+  return filter { !it.isPageBookmark() && it.tags.any(collectionIds::contains) }
+}
+
+internal fun Bookmark.suraAyah(): SuraAyah = SuraAyah(sura!!, ayah!!)
+
+internal fun Map<SuraAyah, Highlight>.markFor(bookmark: Bookmark): AyahMark {
+  val highlight = this[bookmark.suraAyah()]
+  return if (highlight == null) AyahMark.Unhighlighted else AyahMark.Highlighted(highlight.color)
 }

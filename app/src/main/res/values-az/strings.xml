@@ -294,6 +294,7 @@
   <string name="reading_bookmarks">Oxu əlfəcinləri</string>
   <string name="highlights">Vurğulamalar</string>
   <string name="ayahs">Ayələr</string>
+  <string name="saved_ayahs">Saxlanılmış ayələr</string>
   <string name="highlights_empty">Hələ bu rənglə vurğulanmış ayə yoxdur.</string>
   <string name="collection_empty">Hələ bu kolleksiyada əlfəcin yoxdur.</string>
   <string name="expand_collection">Genişləndir</string>

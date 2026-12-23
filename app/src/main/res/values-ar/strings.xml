@@ -293,6 +293,7 @@
   <string name="reading_bookmark_dismiss_education">إغلاق</string>
   <string name="highlights">التمييزات</string>
   <string name="ayahs">الآيات</string>
+  <string name="saved_ayahs">الآيات المحفوظة</string>
   <string name="highlights_empty">لا توجد آيات مميّزة بهذا اللون بعد.</string>
   <string name="collection_empty">لا توجد مرجعيات في هذه المجموعة بعد.</string>
   <string name="expand_collection">توسيع</string>

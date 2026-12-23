@@ -294,6 +294,7 @@
   <string name="reading_bookmarks">Okuma yer imleri</string>
   <string name="highlights">Vurgular</string>
   <string name="ayahs">Âyetler</string>
+  <string name="saved_ayahs">Kaydedilen âyetler</string>
   <string name="highlights_empty">Henüz bu renkle vurgulanmış âyet yok.</string>
   <string name="collection_empty">Bu koleksiyonda henüz işaret yok.</string>
   <string name="expand_collection">Genişlet</string>

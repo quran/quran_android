@@ -290,6 +290,7 @@
   <string name="reading_bookmarks">ที่คั่นการอ่าน</string>
   <string name="highlights">ไฮไลต์</string>
   <string name="ayahs">อายะห์</string>
+  <string name="saved_ayahs">อายะห์ที่บันทึกไว้</string>
   <string name="highlights_empty">ยังไม่มีอายะห์ที่ไฮไลต์ด้วยสีนี้</string>
   <string name="collection_empty">ยังไม่มีที่คั่นหน้าในคอลเลกชันนี้</string>
   <string name="expand_collection">ขยาย</string>

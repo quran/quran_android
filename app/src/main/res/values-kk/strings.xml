@@ -299,6 +299,7 @@
   <string name="reading_bookmarks">Оқу бетбелгілері</string>
   <string name="highlights">Бөлектеулер</string>
   <string name="ayahs">Аяттар</string>
+  <string name="saved_ayahs">Сақталған аяттар</string>
   <string name="highlights_empty">Бұл түспен бөлектелген аяттар әлі жоқ.</string>
   <string name="collection_empty">Бұл жинақта әлі бетбелгілер жоқ.</string>
   <string name="expand_collection">Жаю</string>

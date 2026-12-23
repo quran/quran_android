@@ -283,6 +283,7 @@
   <string name="reading_bookmarks">Signets de lecture</string>
   <string name="highlights">Surlignages</string>
   <string name="ayahs">Ayas</string>
+  <string name="saved_ayahs">Ayas enregistrées</string>
   <string name="highlights_empty">Aucune aya surlignée dans cette couleur pour le moment.</string>
   <string name="collection_empty">Aucun favori dans cette collection pour le moment.</string>
   <string name="expand_collection">Développer</string>

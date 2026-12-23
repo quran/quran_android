@@ -335,6 +335,7 @@
   <string name="reading_bookmarks">Oʻqish xatchoʻplari</string>
   <string name="highlights">Ajratilganlar</string>
   <string name="ayahs">Oyatlar</string>
+  <string name="saved_ayahs">Saqlangan oyatlar</string>
   <string name="highlights_empty">Hozircha bu rang bilan ajratilgan oyatlar yoʻq.</string>
   <string name="collection_empty">Hozircha bu toʻplamda xatchoʻplar yoʻq.</string>
   <string name="expand_collection">Yoyish</string>

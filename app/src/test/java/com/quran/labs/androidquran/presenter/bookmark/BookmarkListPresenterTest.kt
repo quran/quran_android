@@ -1,16 +1,23 @@
 package com.quran.labs.androidquran.presenter.bookmark
 
+import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.di.AppCoroutineScope
+import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.bookmark.Tag
+import com.quran.data.model.collection.OldPageBookmarksCollection
+import com.quran.data.model.highlight.HighlightColor
+import com.quran.labs.androidquran.dao.bookmark.AyahMark
 import com.quran.labs.androidquran.dao.bookmark.BookmarkListMode
 import com.quran.labs.androidquran.dao.bookmark.BookmarkListRowData
 import com.quran.labs.androidquran.fakes.FakeBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeHighlightsDao
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -20,12 +27,96 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class BookmarkListPresenterTest {
   private val bookmarksDao = FakeBookmarksDao()
+  private val highlightsDao = FakeHighlightsDao()
+  private val appScope = AppCoroutineScope()
   private val presenter = BookmarkListPresenter(
     bookmarksDao,
-    FakeHighlightsDao(),
+    highlightsDao,
     { throw IllegalStateException("ArabicDatabaseUtils not wired up in test") },
-    AppCoroutineScope()
+    appScope
   )
+
+  @Test
+  fun `saved ayahs need a collection other than Old Page Bookmarks`() = runTest {
+    val old = Tag("old", OldPageBookmarksCollection.NAME)
+    val study = Tag("study", "Study")
+    bookmarksDao.setTags(listOf(old, study))
+    bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 1), setOf(old.id))
+    bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 6), setOf(old.id, study.id))
+    highlightsDao.setHighlight(SuraAyah(2, 7), HighlightColor.BLUE)
+
+    presenter.rows(BookmarkListMode.SavedAyahs, BookmarkSortOrder.SORT_LOCATION).test {
+      val row = awaitItem().single() as BookmarkListRowData.BookmarkItem
+      assertThat(row.bookmark.ayah).isEqualTo(6)
+      assertThat(row.bookmark.tags).containsExactly(old.id, study.id)
+      assertThat(row.mark).isEqualTo(AyahMark.Unhighlighted)
+
+      highlightsDao.setHighlight(SuraAyah(2, 6), HighlightColor.GREEN)
+      assertThat(awaitItem().single())
+        .isEqualTo(row.copy(mark = AyahMark.Highlighted(HighlightColor.GREEN)))
+
+      bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 6), setOf(old.id))
+      assertThat(awaitItem()).isEmpty()
+    }
+    assertThat(presenter.collectionLabels().first()).containsExactly(old.id, old, study.id, study)
+  }
+
+  @Test
+  fun `saved ayahs sort by location or bookmark date regardless of collection dates`() = runTest {
+    bookmarksDao.setTags(listOf(Tag("study", "Study")))
+    bookmarksDao.setBookmarks(
+      listOf(
+        Bookmark("favorite", 3, 8, 50, timestamp = 200),
+        Bookmark("both", 2, 201, 31, timestamp = 100, tags = listOf("study")),
+        Bookmark("page", null, null, 1, timestamp = 300, tags = listOf("study"))
+      )
+    )
+    bookmarksDao.setAddedDate("both", "study", timestamp = 400)
+
+    suspend fun rows(sortOrder: Int) =
+      presenter.rows(BookmarkListMode.SavedAyahs, sortOrder).first().map { row ->
+        val bookmark = (row as BookmarkListRowData.BookmarkItem).bookmark
+        bookmark.id to bookmark.timestamp
+      }
+
+    assertThat(rows(BookmarkSortOrder.SORT_DATE_ADDED))
+      .containsExactly("favorite" to 200L, "both" to 100L).inOrder()
+    assertThat(rows(BookmarkSortOrder.SORT_LOCATION))
+      .containsExactly("both" to 100L, "favorite" to 200L).inOrder()
+  }
+
+  @Test
+  fun `pending saved ayah removal hides the row until undo`() = runTest {
+    bookmarksDao.setBookmarks(listOf(Bookmark("favorite", 2, 201, 31)))
+
+    presenter.rows(BookmarkListMode.SavedAyahs, BookmarkSortOrder.SORT_DATE_ADDED).test {
+      val rows = awaitItem()
+      presenter.removeAfterSomeTime(rows, 60_000)
+      assertThat(awaitItem()).isEmpty()
+      assertThat(bookmarksDao.currentBookmarks()).hasSize(1)
+
+      presenter.cancelRemoval()
+      assertThat(awaitItem()).isEqualTo(rows)
+    }
+  }
+
+  @Test
+  fun `deleting a saved ayah removes it from every collection and keeps its highlight`() = runTest {
+    val ayah = SuraAyah(2, 201)
+    bookmarksDao.setTags(listOf(Tag("study", "Study"), Tag("duas", "Duas")))
+    bookmarksDao.setBookmarks(
+      listOf(Bookmark("saved", 2, 201, 31, tags = listOf("study", "duas")))
+    )
+    highlightsDao.setHighlight(ayah, HighlightColor.GREEN)
+    val rows = presenter.rows(BookmarkListMode.SavedAyahs, BookmarkSortOrder.SORT_LOCATION).first()
+
+    presenter.removeAfterSomeTime(rows, 60_000)
+    presenter.flushPendingRemovals()
+    appScope.coroutineContext.job.children.toList().joinAll()
+
+    assertThat(bookmarksDao.bookmarks()).isEmpty()
+    assertThat(highlightsDao.highlights().single().suraAyah).isEqualTo(ayah)
+  }
 
   @Test
   fun `a color collection older apps created is read-only, so the screen offers no rename`() =

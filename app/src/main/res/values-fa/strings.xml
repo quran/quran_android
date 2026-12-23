@@ -265,6 +265,7 @@
   <string name="reading_bookmarks">نشانک‌های مطالعه</string>
   <string name="highlights">برجسته‌سازی‌ها</string>
   <string name="ayahs">آیات</string>
+  <string name="saved_ayahs">آیات ذخیره‌شده</string>
   <string name="highlights_empty">هنوز آیه‌ای با این رنگ برجسته نشده است.</string>
   <string name="collection_empty">هنوز نشانکی در این مجموعه وجود ندارد.</string>
   <string name="expand_collection">گسترش دادن</string>

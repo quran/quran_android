@@ -384,6 +384,7 @@
   <string name="reading_bookmarks">Lesepositionen</string>
   <string name="highlights">Hervorhebungen</string>
   <string name="ayahs">Verse</string>
+  <string name="saved_ayahs">Gespeicherte Verse</string>
   <string name="highlights_empty">Noch keine Verse in dieser Farbe hervorgehoben.</string>
   <string name="collection_empty">Noch keine Lesezeichen in dieser Sammlung.</string>
   <string name="expand_collection">Ausklappen</string>

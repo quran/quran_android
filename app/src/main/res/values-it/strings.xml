@@ -59,6 +59,7 @@
   <string name="reading_bookmarks">Segnalibri di lettura</string>
   <string name="highlights">Evidenziazioni</string>
   <string name="ayahs">Ayah</string>
+  <string name="saved_ayahs">Ayah salvati</string>
   <string name="highlights_empty">Ancora nessun ayah evidenziato con questo colore.</string>
   <string name="collection_empty">Ancora nessun segnalibro in questa raccolta.</string>
   <string name="expand_collection">Espandi</string>
