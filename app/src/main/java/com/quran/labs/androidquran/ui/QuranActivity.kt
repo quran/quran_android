@@ -71,7 +71,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit.MILLISECONDS
-import kotlin.math.abs
 
 /**
  * The home screen activity for the app. Displays a toolbar and 3 fragments:
@@ -167,11 +166,8 @@ class QuranActivity : AppCompatActivity(),
     pager.adapter = pagerAdapter
     val indicator = findViewById<SlidingTabLayout>(R.id.indicator)
     indicator.setViewPager(pager)
-    jumpToPageOnResume = if (isRtl) {
-      TITLES.size - 1
-    } else {
-      0
-    }
+    val tab = savedInstanceState?.getInt(SI_SELECTED_TAB, SURA_LIST) ?: SURA_LIST
+    jumpToPageOnResume = mirrorIfRtl(tab)
 
     if (savedInstanceState != null) {
       showedTranslationUpgradeDialog = savedInstanceState.getBoolean(
@@ -351,6 +347,8 @@ class QuranActivity : AppCompatActivity(),
     return QuranUtils.isRtl()
   }
 
+  private fun mirrorIfRtl(index: Int): Int = if (isRtl) TITLES.lastIndex - index else index
+
   override fun onCreateOptionsMenu(menu: Menu): Boolean {
     super.onCreateOptionsMenu(menu)
     val inflater = menuInflater
@@ -454,6 +452,9 @@ class QuranActivity : AppCompatActivity(),
         SI_SHOWED_UPGRADE_DIALOG,
         showedTranslationUpgradeDialog
     )
+    // the tab rather than its position, since rtl flips the order
+    val position = jumpToPageOnResume ?: findViewById<ViewPager>(R.id.index_pager).currentItem
+    outState.putInt(SI_SELECTED_TAB, mirrorIfRtl(position))
     super.onSaveInstanceState(outState)
   }
 
@@ -577,11 +578,7 @@ class QuranActivity : AppCompatActivity(),
     override fun getCount() = 3
 
     override fun getItem(position: Int): Fragment {
-      var pos = position
-      if (isRtl) {
-        pos = abs(position - 2)
-      }
-      return when (pos) {
+      return when (mirrorIfRtl(position)) {
         SURA_LIST -> SuraListFragment.newInstance()
         JUZ2_LIST -> JuzListFragment.newInstance()
         BOOKMARKS_LIST -> BookmarksFragment.newInstance()
@@ -590,8 +587,7 @@ class QuranActivity : AppCompatActivity(),
     }
 
     override fun getItemId(position: Int): Long {
-      val pos = if (isRtl) abs(position - 2) else position
-      return when (pos) {
+      return when (mirrorIfRtl(position)) {
         SURA_LIST -> SURA_LIST.toLong()
         JUZ2_LIST -> JUZ2_LIST.toLong()
         BOOKMARKS_LIST -> BOOKMARKS_LIST.toLong()
@@ -618,6 +614,7 @@ class QuranActivity : AppCompatActivity(),
     )
     const val EXTRA_SHOW_TRANSLATION_UPGRADE = "transUp"
     private const val SI_SHOWED_UPGRADE_DIALOG = "si_showed_dialog"
+    private const val SI_SELECTED_TAB = "si_selected_tab"
     private const val SURA_LIST = 0
     private const val JUZ2_LIST = 1
     private const val BOOKMARKS_LIST = 2
