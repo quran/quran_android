@@ -1,9 +1,11 @@
 package com.quran.labs.androidquran.ui
 
 import android.os.Looper
+import android.view.View
 import android.view.View.MeasureSpec
 import android.widget.ImageButton
 import android.widget.PopupMenu
+import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
@@ -128,30 +130,29 @@ class SelectedTabTest {
       BookmarkRowData.CollectionItem(Tag("green", "Green", isReadOnly = true), 0),
       BookmarkRowData.CollectionItem(Tag("review", "Review"), 0)
     )
-    fragment.onNewRawData(data)
-    val rows = fragment.bookmarkUIConverter.convertToUIResult(get(), data)
-    assertThat(rows[1].text).isEqualTo("Collections")
+    val rows = fragment.layoutRows(data)
+    assertThat(rows[1].findViewById<TextView>(R.id.title).text.toString()).isEqualTo("Collections")
     val activity = shadowOf(get())
-    fragment.onClick(rows[1], 1)
+    rows[1].performClick()
     assertThat(activity.nextStartedActivity).isNull()
-    fragment.onClick(rows[0], 0)
+    rows[0].performClick()
     assertThat(activity.nextStartedActivity.getStringExtra("highlightColor")).isEqualTo("BLUE")
-    fragment.onClick(rows[2], 2)
+    rows[2].performClick()
     val saved = activity.nextStartedActivity
     assertThat(saved.component?.className).isEqualTo(BookmarkListActivity::class.java.name)
     assertThat(saved.getBooleanExtra("savedAyahs", false)).isTrue()
     listOf("favorites", "old", "green", "review").forEachIndexed { index, id ->
-      fragment.onClick(rows[index + 3], index + 3)
+      rows[index + 3].performClick()
       val intent = activity.nextStartedActivity
       assertThat(intent.component?.className).isEqualTo(BookmarkListActivity::class.java.name)
       assertThat(intent.getStringExtra("collectionId")).isEqualTo(id)
     }
 
     for (index in listOf(0, 1, 2, 3, 5)) {
-      assertThat(fragment.onLongClick(rows[index], index)).isFalse()
+      assertThat(rows[index].performLongClick()).isFalse()
     }
-    assertThat(fragment.onLongClick(rows[4], 4)).isTrue()
-    fragment.onClick(rows[6], 6)
+    assertThat(rows[4].performLongClick()).isTrue()
+    rows[6].performClick()
     assertThat(activity.nextStartedActivity).isNull()
     val menu = PopupMenu(get(), pager).menu
     get().menuInflater.inflate(R.menu.bookmark_contextual_menu, menu)
@@ -159,7 +160,7 @@ class SelectedTabTest {
     assertThat(menu.findItem(R.id.cab_delete).isVisible).isTrue()
     assertThat(menu.findItem(R.id.cab_edit_tag).isVisible).isFalse()
     assertThat(menu.findItem(R.id.cab_tag_bookmark)).isNull()
-    fragment.onClick(rows[4], 4)
+    rows[4].performClick()
     fragment.prepareContextualMenu(menu)
     assertThat(menu.findItem(R.id.cab_edit_tag).isVisible).isTrue()
   }
@@ -169,19 +170,14 @@ class SelectedTabTest {
     select(bookmarks)
     val manager = get().supportFragmentManager
     val fragment = manager.fragments.filterIsInstance<BookmarksFragment>().single()
-    fragment.onNewRawData(listOf(
+    val rows = fragment.layoutRows(listOf(
       BookmarkRowData.CollectionsHeader,
       BookmarkRowData.CollectionItem(Tag("1", "Review"), 0)
     ))
-    val list = fragment.requireView().findViewById<RecyclerView>(R.id.recycler_view)
-    val size = MeasureSpec.makeMeasureSpec(800, MeasureSpec.EXACTLY)
-    list.measure(size, size)
-    list.layout(0, 0, 800, 800)
-    val add = list.findViewById<ImageButton>(R.id.add_collection)
+    val add = rows[0].findViewById<ImageButton>(R.id.add_collection)
     assertThat(add.contentDescription.toString()).isEqualTo("New collection")
 
-    val collection = list.findViewHolderForAdapterPosition(list.adapter!!.itemCount - 1)!!
-    assertThat(collection.itemView.performLongClick()).isTrue()
+    assertThat(rows[1].performLongClick()).isTrue()
     add.performClick()
     manager.executePendingTransactions()
     assertThat(manager.findFragmentByTag(AddTagDialog.TAG)).isNull()
@@ -191,6 +187,16 @@ class SelectedTabTest {
     manager.executePendingTransactions()
     val dialog = manager.findFragmentByTag(AddTagDialog.TAG) as AddTagDialog
     assertThat(dialog.requireDialog().isShowing).isTrue()
+  }
+
+  private fun BookmarksFragment.layoutRows(data: List<BookmarkRowData>): List<View> {
+    onNewRawData(data)
+    val list = requireView().findViewById<RecyclerView>(R.id.recycler_view)
+    val size = MeasureSpec.makeMeasureSpec(800, MeasureSpec.EXACTLY)
+    list.measure(size, size)
+    list.layout(0, 0, 800, 800)
+    val start = list.adapter!!.itemCount - data.size
+    return data.indices.map { list.findViewHolderForAdapterPosition(start + it)!!.itemView }
   }
 
   private fun home(test: ActivityController<QuranActivity>.() -> Unit) {
