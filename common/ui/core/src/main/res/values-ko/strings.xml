@@ -16,7 +16,7 @@
   <string name="highlight_color_blue">파랑</string>
   <string name="highlight_color_pink">분홍</string>
   <string name="highlight_color_purple">보라</string>
-  <string name="reading_bookmark_teal">청록</string>
-  <string name="reading_bookmark_orange">주황</string>
-  <string name="reading_bookmark_red">빨강</string>
+  <string name="reading_bookmark_teal">읽기 책갈피 1</string>
+  <string name="reading_bookmark_orange">읽기 책갈피 2</string>
+  <string name="reading_bookmark_red">읽기 책갈피 3</string>
 </resources>

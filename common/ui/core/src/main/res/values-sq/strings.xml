@@ -23,7 +23,7 @@
   <string name="highlight_color_blue">Blu</string>
   <string name="highlight_color_pink">Rozë</string>
   <string name="highlight_color_purple">Vjollcë</string>
-  <string name="reading_bookmark_teal">Blu-jeshile</string>
-  <string name="reading_bookmark_orange">Portokalli</string>
-  <string name="reading_bookmark_red">E kuqe</string>
+  <string name="reading_bookmark_teal">Shënues leximi 1</string>
+  <string name="reading_bookmark_orange">Shënues leximi 2</string>
+  <string name="reading_bookmark_red">Shënues leximi 3</string>
 </resources>

@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Аят мәтінімен бөлісу</string>
   <string name="ayahmenu_recite">Осы жерден айт</string>
   <string name="ayahmenu_back">Артқа</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s осында</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Осы аятта</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Осы бетте</string>
   <string name="ayahmenu_reading_bookmark_move">Осында жылжыту</string>
   <string name="ayahmenu_reading_bookmark_set">Осында қою</string>
   <string name="ayahmenu_reading_bookmark_clear">Тазалау</string>

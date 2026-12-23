@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Metni paylaş</string>
   <string name="ayahmenu_recite">Buradan oku</string>
   <string name="ayahmenu_back">Geri</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s burada</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Bu âyette</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Bu sayfada</string>
   <string name="ayahmenu_reading_bookmark_move">Buraya taşı</string>
   <string name="ayahmenu_reading_bookmark_set">Buraya koy</string>
   <string name="ayahmenu_reading_bookmark_clear">Kaldır</string>

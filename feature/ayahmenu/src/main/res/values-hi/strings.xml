@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">टेक्स्ट शेयर करें</string>
   <string name="ayahmenu_recite">यहाँ से पढ़ें</string>
   <string name="ayahmenu_back">वापस</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s यहाँ है</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">इस आयत पर</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">इस पृष्ठ पर</string>
   <string name="ayahmenu_reading_bookmark_move">यहाँ ले जाएँ</string>
   <string name="ayahmenu_reading_bookmark_set">यहाँ लगाएँ</string>
   <string name="ayahmenu_reading_bookmark_clear">हटाएँ</string>

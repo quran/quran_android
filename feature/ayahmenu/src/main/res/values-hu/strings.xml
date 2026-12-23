@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Ája szöveg megosztása</string>
   <string name="ayahmenu_recite">Szavalni innen</string>
   <string name="ayahmenu_back">Vissza</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s itt van</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Ennél az ájánál</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Ezen az oldalon</string>
   <string name="ayahmenu_reading_bookmark_move">Áthelyezés ide</string>
   <string name="ayahmenu_reading_bookmark_set">Ide helyezés</string>
   <string name="ayahmenu_reading_bookmark_clear">Törlés</string>

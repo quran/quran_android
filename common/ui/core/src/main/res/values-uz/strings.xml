@@ -23,7 +23,7 @@
   <string name="highlight_color_blue">Ko‘k</string>
   <string name="highlight_color_pink">Pushti</string>
   <string name="highlight_color_purple">Binafsha</string>
-  <string name="reading_bookmark_teal">Moviy-yashil</string>
-  <string name="reading_bookmark_orange">Toʻq sariq</string>
-  <string name="reading_bookmark_red">Qizil</string>
+  <string name="reading_bookmark_teal">Oʻqish xatchoʻpi 1</string>
+  <string name="reading_bookmark_orange">Oʻqish xatchoʻpi 2</string>
+  <string name="reading_bookmark_red">Oʻqish xatchoʻpi 3</string>
 </resources>

@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">Редактиране</string>
   <string name="quran_sync_held_edit_accessibility">Редактиране, %1$s</string>
   <string name="quran_sync_rename">Преименуване</string>
-  <string name="quran_sync_bookmark_name">Име на отметката %1$s</string>
+  <string name="quran_sync_bookmark_name">Име за „%1$s“</string>
   <string name="quran_welcome_title">Вашият Коран, винаги свързан</string>
   <string name="quran_welcome_every_device_title">Вашето място на всяко устройство</string>
   <string name="quran_welcome_every_device_subtitle">Вижте отметките и напредъка си в четенето на телефона, таблета и в Quran.com</string>

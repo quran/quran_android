@@ -23,7 +23,7 @@
   <string name="highlight_color_blue">Mavi</string>
   <string name="highlight_color_pink">Çəhrayı</string>
   <string name="highlight_color_purple">Bənövşəyi</string>
-  <string name="reading_bookmark_teal">Firuzəyi</string>
-  <string name="reading_bookmark_orange">Narıncı</string>
-  <string name="reading_bookmark_red">Qırmızı</string>
+  <string name="reading_bookmark_teal">Oxu əlfəcini 1</string>
+  <string name="reading_bookmark_orange">Oxu əlfəcini 2</string>
+  <string name="reading_bookmark_red">Oxu əlfəcini 3</string>
 </resources>

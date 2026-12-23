@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">Szerkesztés</string>
   <string name="quran_sync_held_edit_accessibility">Szerkesztés, %1$s</string>
   <string name="quran_sync_rename">Átnevezés</string>
-  <string name="quran_sync_bookmark_name">%1$s könyvjelző neve</string>
+  <string name="quran_sync_bookmark_name">„%1$s” neve</string>
   <string name="quran_welcome_title">A Koránod, mindig kapcsolatban</string>
   <string name="quran_welcome_every_device_title">A helyed minden eszközön</string>
   <string name="quran_welcome_every_device_subtitle">Lásd a könyvjelzőidet és az olvasási előrehaladásodat a telefonodon, a tableteden és a Quran.com-on</string>

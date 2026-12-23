@@ -27,7 +27,7 @@
   <string name="highlight_color_blue">Синій</string>
   <string name="highlight_color_pink">Рожевий</string>
   <string name="highlight_color_purple">Фіолетовий</string>
-  <string name="reading_bookmark_teal">Бірюзовий</string>
-  <string name="reading_bookmark_orange">Помаранчевий</string>
-  <string name="reading_bookmark_red">Червоний</string>
+  <string name="reading_bookmark_teal">Закладка читання 1</string>
+  <string name="reading_bookmark_orange">Закладка читання 2</string>
+  <string name="reading_bookmark_red">Закладка читання 3</string>
 </resources>

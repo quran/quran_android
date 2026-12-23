@@ -132,7 +132,7 @@
   <string name="quran_sync_held_edit">Modifier</string>
   <string name="quran_sync_held_edit_accessibility">Modifier, %1$s</string>
   <string name="quran_sync_rename">Renommer</string>
-  <string name="quran_sync_bookmark_name">Nom du signet %1$s</string>
+  <string name="quran_sync_bookmark_name">Nom de «&#160;%1$s&#160;»</string>
   <string name="quran_welcome_title">Votre Coran, connecté</string>
   <string name="quran_welcome_every_device_title">Là où vous en êtes, sur chaque appareil</string>
   <string name="quran_welcome_every_device_subtitle">Retrouvez vos signets et votre progression de lecture sur votre téléphone, votre tablette et Quran.com</string>

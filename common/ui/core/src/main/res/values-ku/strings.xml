@@ -13,9 +13,9 @@
   <string name="highlight_color_blue">شین</string>
   <string name="highlight_color_pink">پەمەیی</string>
   <string name="highlight_color_purple">مۆر</string>
-  <string name="reading_bookmark_teal">شینی سەوزباو</string>
-  <string name="reading_bookmark_orange">پرتەقاڵی</string>
-  <string name="reading_bookmark_red">سوور</string>
+  <string name="reading_bookmark_teal">نیشانەی خوێندنەوە ١</string>
+  <string name="reading_bookmark_orange">نیشانەی خوێندنەوە ٢</string>
+  <string name="reading_bookmark_red">نیشانەی خوێندنەوە ٣</string>
   <string name="ayah_note">تێبینی</string>
   <plurals name="ayah_notes">
     <item quantity="one">%d تێبینی</item>

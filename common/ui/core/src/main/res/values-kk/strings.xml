@@ -23,7 +23,7 @@
   <string name="highlight_color_blue">Көк</string>
   <string name="highlight_color_pink">Қызғылт</string>
   <string name="highlight_color_purple">Күлгін</string>
-  <string name="reading_bookmark_teal">Көкшіл жасыл</string>
-  <string name="reading_bookmark_orange">Қызғылт сары</string>
-  <string name="reading_bookmark_red">Қызыл</string>
+  <string name="reading_bookmark_teal">Оқу бетбелгісі 1</string>
+  <string name="reading_bookmark_orange">Оқу бетбелгісі 2</string>
+  <string name="reading_bookmark_red">Оқу бетбелгісі 3</string>
 </resources>

@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Partager le texte</string>
   <string name="ayahmenu_recite">Récitez d\'ici</string>
   <string name="ayahmenu_back">Retour</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s est ici</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Sur cette aya</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Sur cette page</string>
   <string name="ayahmenu_reading_bookmark_move">Déplacer ici</string>
   <string name="ayahmenu_reading_bookmark_set">Placer ici</string>
   <string name="ayahmenu_reading_bookmark_clear">Retirer</string>

@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Kopīgot tekstu</string>
   <string name="ayahmenu_recite">Lasīt no šejienes</string>
   <string name="ayahmenu_back">Atpakaļ</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s ir šeit</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Pie šī ajata</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Šajā lappusē</string>
   <string name="ayahmenu_reading_bookmark_move">Pārvietot šurp</string>
   <string name="ayahmenu_reading_bookmark_set">Iestatīt šeit</string>
   <string name="ayahmenu_reading_bookmark_clear">Notīrīt</string>

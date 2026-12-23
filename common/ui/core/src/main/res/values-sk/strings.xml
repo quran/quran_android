@@ -22,7 +22,7 @@
   <string name="highlight_color_blue">Modrá</string>
   <string name="highlight_color_pink">Ružová</string>
   <string name="highlight_color_purple">Fialová</string>
-  <string name="reading_bookmark_teal">Modrozelená</string>
-  <string name="reading_bookmark_orange">Oranžová</string>
-  <string name="reading_bookmark_red">Červená</string>
+  <string name="reading_bookmark_teal">Záložka čítania 1</string>
+  <string name="reading_bookmark_orange">Záložka čítania 2</string>
+  <string name="reading_bookmark_red">Záložka čítania 3</string>
 </resources>

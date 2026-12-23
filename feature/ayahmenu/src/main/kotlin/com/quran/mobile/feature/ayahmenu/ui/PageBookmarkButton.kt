@@ -54,7 +54,11 @@ private fun LoadedButton(state: PageBookmarkState.Loaded, label: String, modifie
   val bookmark = state.bookmarks.suggested
   val isHere = state.bookmarks.isSuggestedHere
   val name = ReadingBookmarkSlots.displayName(bookmark.slot, bookmark.name)
-  val description = if (isHere) stringResource(R.string.ayahmenu_reading_bookmark_here, name) else name
+  val description = if (isHere) {
+    "$name, ${stringResource(R.string.ayahmenu_reading_bookmark_on_this_page)}"
+  } else {
+    name
+  }
 
   Box(modifier = modifier) {
     IconButton(
@@ -95,6 +99,7 @@ private fun PageBookmarkCard(state: PageBookmarkState.Loaded, onDismiss: () -> U
       Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
         AyahMenuReadingBookmarkRows(
           bookmarks = state.bookmarks,
+          hereLabel = R.string.ayahmenu_reading_bookmark_on_this_page,
           locationResolver = state.locationResolver,
           onPlace = { state.eventSink(PageBookmarkEvent.Place) },
           onClear = { state.eventSink(PageBookmarkEvent.Clear) },

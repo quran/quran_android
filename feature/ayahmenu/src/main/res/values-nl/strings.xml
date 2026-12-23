@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Deel Ayah Tekst</string>
   <string name="ayahmenu_recite">Reciteer vanaf hier</string>
   <string name="ayahmenu_back">Terug</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s is hier</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Bij deze ayah</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Op deze pagina</string>
   <string name="ayahmenu_reading_bookmark_move">Hierheen verplaatsen</string>
   <string name="ayahmenu_reading_bookmark_set">Hier plaatsen</string>
   <string name="ayahmenu_reading_bookmark_clear">Wissen</string>

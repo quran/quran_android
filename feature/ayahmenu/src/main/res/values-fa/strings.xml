@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">اشتراک‌گذاری متن</string>
   <string name="ayahmenu_recite">از اینجا بخوان</string>
   <string name="ayahmenu_back">بازگشت</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s اینجاست</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">روی این آیه</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">در این صفحه</string>
   <string name="ayahmenu_reading_bookmark_move">انتقال به اینجا</string>
   <string name="ayahmenu_reading_bookmark_set">قرار دادن در اینجا</string>
   <string name="ayahmenu_reading_bookmark_clear">پاک کردن</string>

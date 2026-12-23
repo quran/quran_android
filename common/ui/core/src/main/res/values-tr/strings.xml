@@ -23,7 +23,7 @@
   <string name="highlight_color_blue">Mavi</string>
   <string name="highlight_color_pink">Pembe</string>
   <string name="highlight_color_purple">Mor</string>
-  <string name="reading_bookmark_teal">Petrol mavisi</string>
-  <string name="reading_bookmark_orange">Turuncu</string>
-  <string name="reading_bookmark_red">Kırmızı</string>
+  <string name="reading_bookmark_teal">Okuma yer imi 1</string>
+  <string name="reading_bookmark_orange">Okuma yer imi 2</string>
+  <string name="reading_bookmark_red">Okuma yer imi 3</string>
 </resources>

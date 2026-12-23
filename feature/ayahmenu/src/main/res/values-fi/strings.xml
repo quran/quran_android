@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Jaa teksti</string>
   <string name="ayahmenu_recite">Lausu tästä</string>
   <string name="ayahmenu_back">Takaisin</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s on tässä</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Tässä jakeessa</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Tällä sivulla</string>
   <string name="ayahmenu_reading_bookmark_move">Siirrä tähän</string>
   <string name="ayahmenu_reading_bookmark_set">Aseta tähän</string>
   <string name="ayahmenu_reading_bookmark_clear">Poista</string>

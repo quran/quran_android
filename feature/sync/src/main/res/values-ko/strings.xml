@@ -116,7 +116,7 @@
   <string name="quran_sync_held_edit">편집</string>
   <string name="quran_sync_held_edit_accessibility">편집, %1$s</string>
   <string name="quran_sync_rename">이름 변경</string>
-  <string name="quran_sync_bookmark_name">%1$s 북마크 이름</string>
+  <string name="quran_sync_bookmark_name">%1$s 이름</string>
   <string name="quran_welcome_title">어디서나 이어지는 꾸란</string>
   <string name="quran_welcome_every_device_title">모든 기기에서 이어 읽기</string>
   <string name="quran_welcome_every_device_subtitle">휴대전화, 태블릿, Quran.com에서 북마크와 읽기 진행 상황을 확인하세요</string>

@@ -8,9 +8,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,6 +25,7 @@ import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.mobile.feature.ayahmenu.R
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import kotlin.time.Instant
@@ -70,7 +73,8 @@ class AyahMenuRowsTest {
   fun `only the Clear button clears a pin on this ayah`() {
     showBookmarks(placed, isHere = true)
 
-    compose.onNodeWithText("Reading Bookmark 2 is here")
+    compose.onNodeWithText("Reading Bookmark 2")
+      .assert(hasText("On this ayah"))
       .assertHasNoClickAction()
       .performTouchInput { click() }
     compose.runOnIdle { assertThat(events).isEmpty() }
@@ -132,6 +136,7 @@ class AyahMenuRowsTest {
         Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
           AyahMenuReadingBookmarkRows(
             bookmarks = AyahMenuReadingBookmarks(suggested, isHere, persistentListOf()),
+            hereLabel = R.string.ayahmenu_reading_bookmark_on_this_ayah,
             locationResolver = { _, _ -> location },
             onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
             onClear = { events += AyahMenuEvent.ClearReadingBookmark },

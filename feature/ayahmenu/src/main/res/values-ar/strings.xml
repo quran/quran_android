@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">شارك نص الآية</string>
   <string name="ayahmenu_recite">اقرأ من هنا</string>
   <string name="ayahmenu_back">رجوع</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s هنا</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">على هذه الآية</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">في هذه الصفحة</string>
   <string name="ayahmenu_reading_bookmark_move">انقل إلى هنا</string>
   <string name="ayahmenu_reading_bookmark_set">ضع هنا</string>
   <string name="ayahmenu_reading_bookmark_clear">إزالة</string>

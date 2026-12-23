@@ -140,7 +140,7 @@
   <string name="quran_sync_held_edit">Редагувати</string>
   <string name="quran_sync_held_edit_accessibility">Редагувати, %1$s</string>
   <string name="quran_sync_rename">Перейменувати</string>
-  <string name="quran_sync_bookmark_name">Назва закладки %1$s</string>
+  <string name="quran_sync_bookmark_name">Назва для «%1$s»</string>
   <string name="quran_welcome_title">Ваш Коран — завжди на зв’язку</string>
   <string name="quran_welcome_every_device_title">Ваше місце читання на кожному пристрої</string>
   <string name="quran_welcome_every_device_subtitle">Переглядайте закладки й прогрес читання на телефоні, планшеті та Quran.com</string>

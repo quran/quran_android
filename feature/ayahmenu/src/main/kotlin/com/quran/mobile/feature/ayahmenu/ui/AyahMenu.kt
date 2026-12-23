@@ -25,6 +25,7 @@ import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.labs.androidquran.common.ui.core.HighlightSwatches
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.mobile.feature.ayahmenu.R
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
@@ -56,6 +57,7 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
         state.readingBookmarks?.let { bookmarks ->
           AyahMenuReadingBookmarkRows(
             bookmarks = bookmarks,
+            hereLabel = R.string.ayahmenu_reading_bookmark_on_this_ayah,
             locationResolver = state.locationResolver,
             onPlace = { state.eventSink(AyahMenuEvent.PlaceReadingBookmark) },
             onClear = { state.eventSink(AyahMenuEvent.ClearReadingBookmark) },

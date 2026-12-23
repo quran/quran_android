@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">แชร์ข้อความ</string>
   <string name="ayahmenu_recite">อ่านจากตรงนี้</string>
   <string name="ayahmenu_back">กลับ</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s อยู่ที่นี่</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">ที่อายะห์นี้</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">ในหน้านี้</string>
   <string name="ayahmenu_reading_bookmark_move">ย้ายมาที่นี่</string>
   <string name="ayahmenu_reading_bookmark_set">ตั้งไว้ที่นี่</string>
   <string name="ayahmenu_reading_bookmark_clear">ลบ</string>

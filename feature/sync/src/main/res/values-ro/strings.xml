@@ -132,7 +132,7 @@
   <string name="quran_sync_held_edit">Editează</string>
   <string name="quran_sync_held_edit_accessibility">Editează, %1$s</string>
   <string name="quran_sync_rename">Redenumește</string>
-  <string name="quran_sync_bookmark_name">Numele marcajului %1$s</string>
+  <string name="quran_sync_bookmark_name">Nume pentru „%1$s”</string>
   <string name="quran_welcome_title">Coranul tău, mereu conectat</string>
   <string name="quran_welcome_every_device_title">Locul tău pe fiecare dispozitiv</string>
   <string name="quran_welcome_every_device_subtitle">Vezi semnele de carte și progresul lecturii pe telefon, tabletă și Quran.com</string>

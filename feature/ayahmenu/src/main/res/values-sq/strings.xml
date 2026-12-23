@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Ndaj tekstin</string>
   <string name="ayahmenu_recite">Recito që këtu</string>
   <string name="ayahmenu_back">Prapa</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s është këtu</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Te ky ajet</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Në këtë faqe</string>
   <string name="ayahmenu_reading_bookmark_move">Zhvendose këtu</string>
   <string name="ayahmenu_reading_bookmark_set">Vendose këtu</string>
   <string name="ayahmenu_reading_bookmark_clear">Hiq</string>
