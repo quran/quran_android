@@ -28,6 +28,7 @@ class BookmarkBackupImportNormalizer(
     data.bookmarks.forEach { bookmark ->
       val normalizedBookmark = normalizeBookmark(bookmark, sourcePageType) ?: return@forEach
       val state = bookmarkState.getOrPut(normalizedBookmark.suraAyah) { BookmarkState() }
+      val isTagged = bookmark.tags.any { tagId -> tagId in collectionState.nameForBackupTagId }
       bookmark.tags.forEach { tagId ->
         val name = collectionState.nameForBackupTagId[tagId] ?: return@forEach
         val addedAt = bookmark.tagTimestamps?.get(tagId)?.legacyTimestampMillis()
@@ -37,7 +38,7 @@ class BookmarkBackupImportNormalizer(
         // a bookmarked page isn't a Favorite
         collectionState.addIfAbsent(OldPageBookmarksCollection.NAME, normalizedBookmark.timestamp)
         state.addCollection(OldPageBookmarksCollection.NAME, normalizedBookmark.timestamp)
-      } else if (bookmark.isFavorite != false) {
+      } else if (bookmark.isFavorite ?: !isTagged) {
         val addedAt = bookmark.favoriteTimestamp?.legacyTimestampMillis()
         state.addFavorite(addedAt ?: normalizedBookmark.timestamp)
       }

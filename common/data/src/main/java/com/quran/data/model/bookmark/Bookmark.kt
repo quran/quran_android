@@ -12,7 +12,7 @@ data class Bookmark @JvmOverloads constructor(
   val timestamp: Long = System.currentTimeMillis(),
   val tags: List<String> = emptyList(),
   val ayahText: String? = null,
-  /** Backup-only membership. Live bookmarks use [tags]. Ayahs from older backups omit this and restore as Favorites. */
+  /** Backup-only membership. Live bookmarks use [tags]. Without it, only untagged ayahs restore as Favorites. */
   val isFavorite: Boolean? = null,
   /** Backup-only, like [isFavorite]: when the ayah joined Favorites, if that isn't [timestamp]. */
   val favoriteTimestamp: Long? = null,

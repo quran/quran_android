@@ -32,8 +32,8 @@ class LegacyBookmarkMigrationNormalizer(
         tagNames
       }
       val state = bookmarkState.getOrPut(normalizedBookmark.suraAyah) { BookmarkState() }
-      // a bookmarked page isn't a Favorite
-      if (!normalizedBookmark.fromPageBookmark) {
+      // only untagged ayahs are Favorites
+      if (!normalizedBookmark.fromPageBookmark && tagNames.isEmpty()) {
         state.addFavorite(normalizedBookmark.timestamp)
       }
       collectionNames.forEach { name -> state.addCollection(name, normalizedBookmark.timestamp) }
