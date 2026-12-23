@@ -1,5 +1,7 @@
 package com.quran.mobile.feature.sync
 
+import com.quran.shared.auth.model.AuthState
+import com.quran.shared.auth.model.UserInfo
 import com.quran.shared.logging.MobileSyncLogDetail
 import com.quran.shared.logging.MobileSyncLogSeverity
 import com.quran.shared.logging.MobileSyncLogSink
@@ -9,26 +11,52 @@ import com.quran.shared.pipeline.SyncRun
 import com.quran.shared.pipeline.SyncRunResult
 import com.quran.shared.pipeline.SyncRunTrigger
 import com.quran.shared.pipeline.SyncStatus
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class SyncDiagnosticsTest {
+  @get:Rule val temporaryFolder = TemporaryFolder()
+  private val session = AuthSession(AuthState.Success(UserInfo(id = "user-a")), 1)
+  private lateinit var safeLog: SyncLogStore
   private lateinit var sink: MobileSyncLogSink
   private lateinit var detail: MobileSyncLogDetail
   private var now = 1_000_000L
   private var deadline = 0L
 
+  @Before fun openLog() {
+    safeLog = SyncLogStore(File(temporaryFolder.root, "sync-logs"), 512 * 1024, 5)
+  }
+
+  @After fun closeLog() = runBlocking { safeLog.close() }
+
+  private suspend fun restart() {
+    safeLog.close()
+    openLog()
+  }
+
   private fun diagnostics(
     status: () -> SyncStatus = { SyncStatus.Idle },
+    restored: AuthSession? = session,
     history: suspend () -> List<SyncRun> = { emptyList() }
   ) = SyncDiagnostics(
     environment = "PRODUCTION",
+    safeLog = safeLog,
     history = history,
     status = status,
     initialDeadlineMillis = deadline,
@@ -38,9 +66,114 @@ class SyncDiagnosticsTest {
     assertEquals(MobileSyncLogSeverity.DEBUG, level)
     sink = installed
     detail = mode
-  }
+  }.also { if (restored != null) it.onSession(restored) }
 
   private fun event(message: String) = sink.log(MobileSyncLogSeverity.DEBUG, "Sync", message)
+
+  @Test fun `a restored session keeps safe events and startup events but never private details`() = runTest {
+    val first = diagnostics()
+    event("before restart")
+    first.start()
+    event("private payload")
+    sink.log(MobileSyncLogSeverity.INFO, "SyncHttp", "summary")
+    first.stop()
+    restart()
+
+    val next = diagnostics(restored = null)
+    event("during startup")
+    assertFalse("before restart" in next.report())
+    next.onSession(session)
+    event("after restart")
+    val report = next.report()
+    val events = report.substringAfter("Recent sync events (oldest first)\n").trimEnd().lines()
+    assertEquals(
+      listOf("before restart", "summary", "during startup", "after restart"),
+      events.map { it.split(' ', limit = 4).last() }
+    )
+    assertFalse("private payload" in safeLog.read())
+    assertFalse("user-a" in report)
+    event("later")
+    assertFalse("later" in report)
+  }
+
+  @Test fun `a different account restored with the same generation cannot see earlier events`() = runTest {
+    diagnostics()
+    event("previous account")
+    restart()
+    val next = diagnostics(restored = AuthSession(AuthState.Success(UserInfo(id = "user-b")), 1))
+    event("current account")
+    val report = next.report()
+    assertFalse("previous account" in report)
+    assertTrue("current account" in report)
+    assertFalse("previous account" in safeLog.read())
+  }
+
+  @Test fun `a restored login waits for its user ID before reusing history`() = runTest {
+    diagnostics()
+    event("previous launch")
+    restart()
+
+    val auth = MutableStateFlow<AuthState>(AuthState.Success(null))
+    val next = diagnostics(restored = null)
+    auth.trackSignedInSession(backgroundScope, 1, next::onSession) {}
+    runCurrent()
+    event("awaiting profile")
+    assertFalse("previous launch" in next.report())
+    auth.value = session.state
+    runCurrent()
+    val report = next.report()
+    assertTrue("previous launch" in report && "awaiting profile" in report)
+  }
+
+  @Test fun `a report in progress is discarded when the session ends`() = runTest {
+    val history = CompletableDeferred<List<SyncRun>>()
+    val diagnostics = diagnostics { history.await() }
+    val preview = async { diagnostics.report() }
+    runCurrent()
+    diagnostics.onSession(AuthSession(AuthState.Idle, 1))
+    history.complete(emptyList())
+    preview.join()
+    assertTrue(preview.isCancelled)
+  }
+
+  @Test fun `login keeps an active recording but retires the guest sink`() = runTest {
+    val diagnostics = diagnostics(restored = AuthSession(AuthState.Idle, 0))
+    diagnostics.start()
+    val guest = sink
+    event("login details")
+    diagnostics.onSession(session)
+    guest.log(MobileSyncLogSeverity.INFO, "Sync", "late guest")
+    event("private details")
+    val recording = diagnostics.report(includeRecording = true)
+    assertTrue("login details" in recording && "private details" in recording)
+    assertFalse("late guest" in recording)
+    assertFalse("late guest" in diagnostics.report())
+  }
+
+  @Test fun `a switch clears queued writes and a cold signed out start drops account history`() = runTest {
+    val auth = MutableStateFlow<AuthState>(AuthState.Restoring)
+    val diagnostics = diagnostics(restored = null)
+    auth.trackSignedInSession(backgroundScope, 1, diagnostics::onSession) {}
+    runCurrent()
+    auth.value = session.state
+    runCurrent()
+    val oldSink = sink
+    event("old account")
+    auth.value = AuthState.Success(UserInfo(id = "user-b"))
+    runCurrent()
+    oldSink.log(MobileSyncLogSeverity.DEBUG, "Sync", "old callback")
+    event("new account")
+    val current = diagnostics.report()
+    assertFalse("old " in current)
+    assertTrue("new account" in current)
+
+    restart()
+    val guest = diagnostics(restored = AuthSession(AuthState.Idle, 2))
+    event("failed login")
+    assertFalse("new account" in guest.report())
+    restart()
+    assertTrue("failed login" in diagnostics(restored = AuthSession(AuthState.Idle, 2)).report())
+  }
 
   @Test fun `ordinary reports include safe events from launch and omit server text`() = runTest {
     val diagnostics = diagnostics {
@@ -110,6 +243,7 @@ class SyncDiagnosticsTest {
     val originalDeadline = now + 15.minutes.inWholeMilliseconds
     assertEquals(originalDeadline, deadline)
     now += 12.minutes.inWholeMilliseconds
+    restart()
     val restarted = diagnostics()
     assertEquals(MobileSyncLogDetail.FULL, detail)
     assertEquals(SyncDiagnostics.Recording.RECORDING, restarted.recording.value)
@@ -157,7 +291,7 @@ class SyncDiagnosticsTest {
     diagnostics.start()
     val oldFull = sink
     event("old full")
-    diagnostics.clear(endSession = true)
+    diagnostics.onSession(AuthSession(AuthState.Idle, 1))
     oldSafe.log(MobileSyncLogSeverity.DEBUG, "Sync", "old safe callback")
     oldFull.log(MobileSyncLogSeverity.DEBUG, "Sync", "old private callback")
     assertEquals(0L, deadline)
@@ -165,12 +299,16 @@ class SyncDiagnosticsTest {
     assertEquals(SyncDiagnostics.Recording.OFF, diagnostics.recording.value)
     assertFalse("old " in diagnostics.report())
     assertFalse("old " in diagnostics.report(includeRecording = true))
+    restart()
+    assertFalse("old " in safeLog.read())
     assertEquals(SyncDiagnostics.Recording.OFF, diagnostics().recording.value)
   }
 
   @Test fun `both logs bound events and a large batch cannot exhaust the recording`() = runTest {
     val diagnostics = diagnostics()
-    repeat(301) { event("event-$it!") }
+    repeat(300) { event("event-$it!") }
+    safeLog.read() // Drain the bounded writer before exercising the separate report limit.
+    event("event-300!")
     val ordinary = diagnostics.report()
     assertFalse("event-0!" in ordinary)
     assertTrue("event-1!" in ordinary && "event-300!" in ordinary)
