@@ -230,7 +230,7 @@ class BookmarkImportExportModelTest {
   }
 
   @Test
-  fun legacyJsonRestoresTaggedAndUntaggedAyahsToFavorites() {
+  fun legacyJsonRestoresOnlyUntaggedAyahsToFavorites() {
     // v3.6.5 exports used numeric IDs and had no collection metadata or Favorites flag.
     val json = """
       {
@@ -249,7 +249,6 @@ class BookmarkImportExportModelTest {
     val memberships = importedData().toPersistenceImportData(context).collectionBookmarks
     assertThat(memberships.map { Triple(it.ayah, it.collectionName, it.lastUpdated.epochSeconds) })
       .containsExactly(
-        Triple(1, "Favorites", 1_700_000_000L),
         Triple(1, "Study", 1_700_000_000L),
         Triple(2, "Favorites", 1_700_000_001L)
       )
@@ -421,9 +420,8 @@ class BookmarkImportExportModelTest {
     val importedData = importedData()
     assertThat(importedData.collections.map { collection -> collection.name }).containsExactly("Missing")
     assertThat(importedData.collections.single().timestampMillis).isGreaterThan(0)
-    assertThat(importedData.bookmarks.single().sura).isEqualTo(2)
-    assertThat(importedData.bookmarks.single().ayah).isEqualTo(255)
-    assertThat(importedData.bookmarks.single().timestampMillis).isEqualTo(1_000_000)
+    assertThat(importedData.collectionBookmarks.single().sura).isEqualTo(2)
+    assertThat(importedData.collectionBookmarks.single().ayah).isEqualTo(255)
     assertThat(importedData.collectionBookmarks.single().timestampMillis).isEqualTo(1_000_000)
   }
 

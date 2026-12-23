@@ -67,7 +67,7 @@ class BookmarkBackupImportNormalizerTest {
   }
 
   @Test
-  fun `older backups restore ayahs to Favorites and pages to Old Page Bookmarks`() = runTest {
+  fun `older backups restore untagged ayahs to Favorites and pages to Old Page Bookmarks`() = runTest {
     val data = normalizer.normalize(
       BookmarkData(
         bookmarks = listOf(
@@ -80,6 +80,72 @@ class BookmarkBackupImportNormalizerTest {
     assertThat(data.bookmarks).containsExactly(MobileSyncImportBookmark(2, 255, 1_000_000L))
     assertThat(data.collectionBookmarks)
       .containsExactly(MobileSyncImportCollectionBookmark("Old Page Bookmarks", 2, 1, 2_000_000L))
+  }
+
+  @Test
+  fun `older backups restore tagged ayahs to their collections but not Favorites`() = runTest {
+    val data = normalizer.normalize(
+      BookmarkData(
+        tags = listOf(Tag("7", "Duas"), Tag("8", "Study")),
+        bookmarks = listOf(Bookmark("1", 2, 255, 42, 1_000L, tags = listOf("7", "8")))
+      )
+    )
+
+    assertThat(data.bookmarks).isEmpty()
+    assertThat(data.collections.map { it.name }).containsExactly("Duas", "Study")
+    assertThat(data.collectionBookmarks).containsExactly(
+      MobileSyncImportCollectionBookmark("Duas", 2, 255, 1_000_000L),
+      MobileSyncImportCollectionBookmark("Study", 2, 255, 1_000_000L)
+    )
+  }
+
+  @Test
+  fun `older backups restore an ayah with only a blank tag to Favorites`() = runTest {
+    val data = normalizer.normalize(
+      BookmarkData(
+        tags = listOf(Tag("7", " ")),
+        bookmarks = listOf(Bookmark("1", 2, 255, 42, 1_000L, tags = listOf("7")))
+      )
+    )
+
+    assertThat(data.bookmarks).containsExactly(MobileSyncImportBookmark(2, 255, 1_000_000L))
+    assertThat(data.collections).isEmpty()
+    assertThat(data.collectionBookmarks).isEmpty()
+  }
+
+  @Test
+  fun `older backups keep an untagged ayah in Favorites when its page was tagged`() = runTest {
+    val data = normalizer.normalize(
+      BookmarkData(
+        tags = listOf(Tag("7", "Study")),
+        bookmarks = listOf(
+          Bookmark("1", null, null, 2, 2_000L, tags = listOf("7")),
+          Bookmark("2", 2, 1, 2, 1_000L)
+        )
+      )
+    )
+
+    assertThat(data.bookmarks).containsExactly(MobileSyncImportBookmark(2, 1, 1_000_000L))
+    assertThat(data.collectionBookmarks).containsExactly(
+      MobileSyncImportCollectionBookmark("Study", 2, 1, 2_000_000L),
+      MobileSyncImportCollectionBookmark("Old Page Bookmarks", 2, 1, 2_000_000L)
+    )
+  }
+
+  @Test
+  fun `a tagged Favorite is restored to both`() = runTest {
+    val data = normalizer.normalize(
+      BookmarkData(
+        tags = listOf(Tag("7", "Study")),
+        bookmarks = listOf(
+          Bookmark("1", 2, 255, 42, 1_000L, tags = listOf("7"), isFavorite = true)
+        )
+      )
+    )
+
+    assertThat(data.bookmarks).containsExactly(MobileSyncImportBookmark(2, 255, 1_000_000L))
+    assertThat(data.collectionBookmarks)
+      .containsExactly(MobileSyncImportCollectionBookmark("Study", 2, 255, 1_000_000L))
   }
 
   @Test
