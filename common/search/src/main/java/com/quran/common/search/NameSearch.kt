@@ -12,5 +12,10 @@ fun normalizeNameForSearch(name: String): String {
     .lowercase()
     .replace('ى', 'ا')
     .replace('ة', 'ه')
-    .filter { it.isLetterOrDigit() && it != 'ʿ' && it != 'ʾ' && it != 'ـ' }
+    .filter {
+      // Indic vowel signs and viramas are marks, not letters, but they are
+      // part of the name (e.g. Bengali আল-ফাতিহা) and must be kept.
+      (it.isLetterOrDigit() || it.code in 0x0900..0x0DFF) &&
+        it != 'ʿ' && it != 'ʾ' && it != 'ـ'
+    }
 }
