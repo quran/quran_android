@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.quran.data.model.bookmark.AyahReadingBookmark
@@ -45,6 +46,7 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 internal fun AyahMenuReadingBookmarkRows(
   bookmarks: AyahMenuReadingBookmarks,
+  @StringRes hereLabel: Int,
   locationResolver: (Context, ReadingBookmark) -> String?,
   onPlace: () -> Unit,
   onClear: () -> Unit,
@@ -56,7 +58,11 @@ internal fun AyahMenuReadingBookmarkRows(
     SuggestedReadingBookmarkRow(
       suggested = bookmarks.suggested,
       isHere = bookmarks.isSuggestedHere,
-      location = remember(context, bookmarks.suggested) { locationResolver(context, bookmarks.suggested) },
+      location = if (bookmarks.isSuggestedHere) {
+        stringResource(hereLabel)
+      } else {
+        remember(context, bookmarks.suggested) { locationResolver(context, bookmarks.suggested) }
+      },
       onPlace = onPlace,
       onClear = onClear
     )
@@ -109,12 +115,13 @@ private fun SuggestedReadingBookmarkRow(
       itemVerticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.weight(1f).padding(vertical = if (isHere) 0.dp else 6.dp)
     ) {
-      Column(modifier = Modifier.padding(end = 12.dp)) {
-        Text(
-          text = if (isHere) stringResource(R.string.ayahmenu_reading_bookmark_here, name) else name,
-          style = MaterialTheme.typography.labelLarge
-        )
-        if (!isHere && location != null) {
+      Column(
+        modifier = Modifier
+          .padding(end = 12.dp)
+          .semantics(mergeDescendants = isHere) {}
+      ) {
+        Text(text = name, style = MaterialTheme.typography.labelLarge)
+        if (location != null) {
           Text(
             text = location,
             style = MaterialTheme.typography.bodySmall,
@@ -228,6 +235,7 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
       Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
         AyahMenuReadingBookmarkRows(
           bookmarks = AyahMenuReadingBookmarks(suggested, isHere, others),
+          hereLabel = R.string.ayahmenu_reading_bookmark_on_this_ayah,
           locationResolver = { _, _ -> "Surah Al-Baqarah, Ayah 255" },
           onPlace = {},
           onClear = {},

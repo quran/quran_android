@@ -21,7 +21,7 @@
   <string name="highlight_color_blue">Biru</string>
   <string name="highlight_color_pink">Merah jambu</string>
   <string name="highlight_color_purple">Ungu</string>
-  <string name="reading_bookmark_teal">Hijau kebiruan</string>
-  <string name="reading_bookmark_orange">Oren</string>
-  <string name="reading_bookmark_red">Merah</string>
+  <string name="reading_bookmark_teal">Penanda bacaan 1</string>
+  <string name="reading_bookmark_orange">Penanda bacaan 2</string>
+  <string name="reading_bookmark_red">Penanda bacaan 3</string>
 </resources>

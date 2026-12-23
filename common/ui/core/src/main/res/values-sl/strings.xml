@@ -22,7 +22,7 @@
   <string name="highlight_color_blue">Modra</string>
   <string name="highlight_color_pink">Rožnata</string>
   <string name="highlight_color_purple">Vijolična</string>
-  <string name="reading_bookmark_teal">Modrozelena</string>
-  <string name="reading_bookmark_orange">Oranžna</string>
-  <string name="reading_bookmark_red">Rdeča</string>
+  <string name="reading_bookmark_teal">Bralni zaznamek 1</string>
+  <string name="reading_bookmark_orange">Bralni zaznamek 2</string>
+  <string name="reading_bookmark_red">Bralni zaznamek 3</string>
 </resources>

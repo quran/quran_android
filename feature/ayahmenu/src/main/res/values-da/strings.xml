@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Del tekst</string>
   <string name="ayahmenu_recite">Recitér herfra</string>
   <string name="ayahmenu_back">Tilbage</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s er her</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">På dette vers</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">På denne side</string>
   <string name="ayahmenu_reading_bookmark_move">Flyt hertil</string>
   <string name="ayahmenu_reading_bookmark_set">Sæt her</string>
   <string name="ayahmenu_reading_bookmark_clear">Ryd</string>

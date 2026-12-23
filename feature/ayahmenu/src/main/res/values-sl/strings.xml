@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Deljenje besedila</string>
   <string name="ayahmenu_recite">Recitiraj od tu</string>
   <string name="ayahmenu_back">Nazaj</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s je tukaj</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Pri tem ajetu</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Na tej strani</string>
   <string name="ayahmenu_reading_bookmark_move">Premakni sem</string>
   <string name="ayahmenu_reading_bookmark_set">Nastavi sem</string>
   <string name="ayahmenu_reading_bookmark_clear">Odstrani</string>

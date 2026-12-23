@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">د آیت متن شریکول</string>
   <string name="ayahmenu_recite">له دې ځایه ولولئ</string>
   <string name="ayahmenu_back">شاته</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s دلته دی</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">په دې آیت</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">په دې مخ کې</string>
   <string name="ayahmenu_reading_bookmark_move">دلته ولېږدوئ</string>
   <string name="ayahmenu_reading_bookmark_set">دلته یې کېږدئ</string>
   <string name="ayahmenu_reading_bookmark_clear">پاکول</string>

@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Chia sẻ văn bản</string>
   <string name="ayahmenu_recite">Đọc từ đây</string>
   <string name="ayahmenu_back">Quay lại</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s ở đây</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Ở ayah này</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Ở trang này</string>
   <string name="ayahmenu_reading_bookmark_move">Chuyển đến đây</string>
   <string name="ayahmenu_reading_bookmark_set">Đặt tại đây</string>
   <string name="ayahmenu_reading_bookmark_clear">Xóa</string>

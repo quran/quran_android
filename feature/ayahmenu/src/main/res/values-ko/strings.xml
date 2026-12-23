@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">텍스트 공유</string>
   <string name="ayahmenu_recite">여기서부터 낭송</string>
   <string name="ayahmenu_back">뒤로</string>
-  <string name="ayahmenu_reading_bookmark_here">여기: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">이 아야에 있음</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">이 페이지에 있음</string>
   <string name="ayahmenu_reading_bookmark_move">여기로 이동</string>
   <string name="ayahmenu_reading_bookmark_set">여기에 설정</string>
   <string name="ayahmenu_reading_bookmark_clear">지우기</string>

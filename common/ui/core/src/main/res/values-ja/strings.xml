@@ -16,7 +16,7 @@
   <string name="highlight_color_blue">青</string>
   <string name="highlight_color_pink">ピンク</string>
   <string name="highlight_color_purple">紫</string>
-  <string name="reading_bookmark_teal">青緑</string>
-  <string name="reading_bookmark_orange">オレンジ</string>
-  <string name="reading_bookmark_red">赤</string>
+  <string name="reading_bookmark_teal">読書ブックマーク1</string>
+  <string name="reading_bookmark_orange">読書ブックマーク2</string>
+  <string name="reading_bookmark_red">読書ブックマーク3</string>
 </resources>

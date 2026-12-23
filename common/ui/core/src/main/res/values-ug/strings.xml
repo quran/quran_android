@@ -23,7 +23,7 @@
   <string name="highlight_color_blue">كۆك</string>
   <string name="highlight_color_pink">ھالرەڭ</string>
   <string name="highlight_color_purple">بىنەپشە</string>
-  <string name="reading_bookmark_teal">كۆكۈش يېشىل</string>
-  <string name="reading_bookmark_orange">قىزغۇچ سېرىق</string>
-  <string name="reading_bookmark_red">قىزىل</string>
+  <string name="reading_bookmark_teal">ئوقۇش خەتكۈچى 1</string>
+  <string name="reading_bookmark_orange">ئوقۇش خەتكۈچى 2</string>
+  <string name="reading_bookmark_red">ئوقۇش خەتكۈچى 3</string>
 </resources>

@@ -20,7 +20,7 @@
   <string name="highlight_color_blue">Albastru</string>
   <string name="highlight_color_pink">Roz</string>
   <string name="highlight_color_purple">Mov</string>
-  <string name="reading_bookmark_teal">Albastru-verzui</string>
-  <string name="reading_bookmark_orange">Portocaliu</string>
-  <string name="reading_bookmark_red">Roșu</string>
+  <string name="reading_bookmark_teal">Semn de carte de lectură 1</string>
+  <string name="reading_bookmark_orange">Semn de carte de lectură 2</string>
+  <string name="reading_bookmark_red">Semn de carte de lectură 3</string>
 </resources>

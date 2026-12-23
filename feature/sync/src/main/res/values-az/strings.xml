@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">Redaktə edin</string>
   <string name="quran_sync_held_edit_accessibility">Redaktə edin, %1$s</string>
   <string name="quran_sync_rename">Adını dəyişin</string>
-  <string name="quran_sync_bookmark_name">%1$s əlfəcinin adı</string>
+  <string name="quran_sync_bookmark_name">“%1$s” üçün ad</string>
   <string name="quran_welcome_title">Kur\'anınız, hər zaman bağlantıda</string>
   <string name="quran_welcome_every_device_title">Hər cihazda qaldığınız yer</string>
   <string name="quran_welcome_every_device_subtitle">Əlfəcinlərinizi və oxu irəliləyişinizi telefonunuzda, planşetinizdə və Quran.com-da görün</string>

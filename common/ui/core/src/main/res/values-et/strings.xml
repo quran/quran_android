@@ -18,7 +18,7 @@
   <string name="highlight_color_blue">Sinine</string>
   <string name="highlight_color_pink">Roosa</string>
   <string name="highlight_color_purple">Lilla</string>
-  <string name="reading_bookmark_teal">Sinakasroheline</string>
-  <string name="reading_bookmark_orange">Oranž</string>
-  <string name="reading_bookmark_red">Punane</string>
+  <string name="reading_bookmark_teal">Lugemismärgis 1</string>
+  <string name="reading_bookmark_orange">Lugemismärgis 2</string>
+  <string name="reading_bookmark_red">Lugemismärgis 3</string>
 </resources>

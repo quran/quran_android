@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Κοινοποίηση κειμένου</string>
   <string name="ayahmenu_recite">Απαγγελία από εδώ</string>
   <string name="ayahmenu_back">Πίσω</string>
-  <string name="ayahmenu_reading_bookmark_here">Εδώ: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Σε αυτό το εδάφιο</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Σε αυτή τη σελίδα</string>
   <string name="ayahmenu_reading_bookmark_move">Μετακίνηση εδώ</string>
   <string name="ayahmenu_reading_bookmark_set">Ορισμός εδώ</string>
   <string name="ayahmenu_reading_bookmark_clear">Κατάργηση</string>

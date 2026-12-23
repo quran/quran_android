@@ -116,7 +116,7 @@
   <string name="quran_sync_held_edit">Edit</string>
   <string name="quran_sync_held_edit_accessibility">Edit, %1$s</string>
   <string name="quran_sync_rename">Ganti nama</string>
-  <string name="quran_sync_bookmark_name">Nama penanda %1$s</string>
+  <string name="quran_sync_bookmark_name">Nama untuk %1$s</string>
   <string name="quran_welcome_title">Al-Qur\'an Anda, selalu terhubung</string>
   <string name="quran_welcome_every_device_title">Posisi bacaan Anda di setiap perangkat</string>
   <string name="quran_welcome_every_device_subtitle">Lihat penanda dan progres bacaan Anda di ponsel, tablet, dan Quran.com</string>

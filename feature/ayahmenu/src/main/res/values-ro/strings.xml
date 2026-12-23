@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Trimite textul</string>
   <string name="ayahmenu_recite">Recită de aici</string>
   <string name="ayahmenu_back">Înapoi</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s este aici</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">La acest verset</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Pe această pagină</string>
   <string name="ayahmenu_reading_bookmark_move">Mută aici</string>
   <string name="ayahmenu_reading_bookmark_set">Setează aici</string>
   <string name="ayahmenu_reading_bookmark_clear">Șterge</string>

@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Bendrinti tekstą</string>
   <string name="ayahmenu_recite">Deklamuoti nuo čia</string>
   <string name="ayahmenu_back">Atgal</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s yra čia</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Prie šio ajato</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Šiame puslapyje</string>
   <string name="ayahmenu_reading_bookmark_move">Perkelti čia</string>
   <string name="ayahmenu_reading_bookmark_set">Nustatyti čia</string>
   <string name="ayahmenu_reading_bookmark_clear">Išvalyti</string>

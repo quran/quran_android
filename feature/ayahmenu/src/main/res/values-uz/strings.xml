@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Matnni ulashish</string>
   <string name="ayahmenu_recite">Bu yerdan o\'qing</string>
   <string name="ayahmenu_back">Orqaga</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s shu yerda</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Shu oyatda</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Shu sahifada</string>
   <string name="ayahmenu_reading_bookmark_move">Bu yerga ko‘chirish</string>
   <string name="ayahmenu_reading_bookmark_set">Shu yerga qo‘yish</string>
   <string name="ayahmenu_reading_bookmark_clear">Tozalash</string>

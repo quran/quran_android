@@ -59,7 +59,8 @@ class PageBookmarkButtonTest {
     compose.onNodeWithText("Move here").assertDoesNotExist()
 
     compose.runOnIdle { state.value = loaded(page = 42) }
-    ribbon.assert(hasState("Reading Bookmark 1 is here")).performClick()
+    ribbon.assert(hasState("Reading Bookmark 1, On this page")).performClick()
+    compose.onNodeWithText("On this page").assertExists()
     compose.onNodeWithText("Clear").performClick()
     compose.onNodeWithText("Clear").assertDoesNotExist()
 

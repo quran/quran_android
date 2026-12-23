@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">ناردنی دەقی ئایەت</string>
   <string name="ayahmenu_recite">لێرەوە بخوێنەوە</string>
   <string name="ayahmenu_back">گەڕانەوە</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s لێرەیە</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">لەسەر ئەم ئایەتە</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">لەم پەڕەیەدا</string>
   <string name="ayahmenu_reading_bookmark_move">بیگوازەرەوە بۆ ئێرە</string>
   <string name="ayahmenu_reading_bookmark_set">لێرە دایبنێ</string>
   <string name="ayahmenu_reading_bookmark_clear">لابردن</string>

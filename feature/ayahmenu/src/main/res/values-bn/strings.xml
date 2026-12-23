@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">টেক্সট শেয়ার করুন</string>
   <string name="ayahmenu_recite">এখান থেকে তিলাওয়াত করুন</string>
   <string name="ayahmenu_back">পিছনে</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s এখানে আছে</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">এই আয়াতে</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">এই পৃষ্ঠায়</string>
   <string name="ayahmenu_reading_bookmark_move">এখানে সরান</string>
   <string name="ayahmenu_reading_bookmark_set">এখানে রাখুন</string>
   <string name="ayahmenu_reading_bookmark_clear">মুছুন</string>

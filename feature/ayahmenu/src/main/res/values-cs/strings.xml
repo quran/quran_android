@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Sdílet text</string>
   <string name="ayahmenu_recite">Recitovat odsud</string>
   <string name="ayahmenu_back">Zpět</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s je zde</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">U tohoto verše</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Na této straně</string>
   <string name="ayahmenu_reading_bookmark_move">Přesunout sem</string>
   <string name="ayahmenu_reading_bookmark_set">Nastavit zde</string>
   <string name="ayahmenu_reading_bookmark_clear">Vymazat</string>

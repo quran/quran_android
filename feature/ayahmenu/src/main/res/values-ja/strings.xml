@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">テキストを共有</string>
   <string name="ayahmenu_recite">ここから朗読</string>
   <string name="ayahmenu_back">戻る</string>
-  <string name="ayahmenu_reading_bookmark_here">ここ：%1$s</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">このアーヤ</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">このページ</string>
   <string name="ayahmenu_reading_bookmark_move">ここに移動</string>
   <string name="ayahmenu_reading_bookmark_set">ここに設定</string>
   <string name="ayahmenu_reading_bookmark_clear">クリア</string>

@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Споделяне на текст</string>
   <string name="ayahmenu_recite">Рецитиране оттук</string>
   <string name="ayahmenu_back">Назад</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s е тук</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">На този аят</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">На тази страница</string>
   <string name="ayahmenu_reading_bookmark_move">Премести тук</string>
   <string name="ayahmenu_reading_bookmark_set">Постави тук</string>
   <string name="ayahmenu_reading_bookmark_clear">Изчисти</string>

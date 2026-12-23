@@ -8,9 +8,9 @@
   <string name="highlight_color_blue">نیلا</string>
   <string name="highlight_color_pink">گلابی</string>
   <string name="highlight_color_purple">جامنی</string>
-  <string name="reading_bookmark_teal">سبز مائل نیلا</string>
-  <string name="reading_bookmark_orange">نارنجی</string>
-  <string name="reading_bookmark_red">سرخ</string>
+  <string name="reading_bookmark_teal">پڑھنے کا بُک مارک 1</string>
+  <string name="reading_bookmark_orange">پڑھنے کا بُک مارک 2</string>
+  <string name="reading_bookmark_red">پڑھنے کا بُک مارک 3</string>
   <string name="ayah_note">نوٹ</string>
   <plurals name="ayah_notes">
     <item quantity="one">%d نوٹ</item>

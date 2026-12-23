@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">Udostępnij tekst Ajatu</string>
   <string name="ayahmenu_recite">Recytuj odtąd</string>
   <string name="ayahmenu_back">Wstecz</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s jest tutaj</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Przy tym ajacie</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Na tej stronie</string>
   <string name="ayahmenu_reading_bookmark_move">Przenieś tutaj</string>
   <string name="ayahmenu_reading_bookmark_set">Ustaw tutaj</string>
   <string name="ayahmenu_reading_bookmark_clear">Wyczyść</string>

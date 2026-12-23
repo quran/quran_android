@@ -140,7 +140,7 @@
   <string name="quran_sync_held_edit">Redaguoti</string>
   <string name="quran_sync_held_edit_accessibility">Redaguoti, %1$s</string>
   <string name="quran_sync_rename">Pervadinti</string>
-  <string name="quran_sync_bookmark_name">Žymės %1$s pavadinimas</string>
+  <string name="quran_sync_bookmark_name">„%1$s“ pavadinimas</string>
   <string name="quran_welcome_title">Jūsų Koranas, visada susietas</string>
   <string name="quran_welcome_every_device_title">Jūsų vieta kiekviename įrenginyje</string>
   <string name="quran_welcome_every_device_subtitle">Peržiūrėkite savo žymes ir skaitymo pažangą telefone, planšetėje ir Quran.com</string>

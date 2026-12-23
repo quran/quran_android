@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">متن کا اشتراک کریں</string>
   <string name="ayahmenu_recite">یہاں سے تلاوت کریں</string>
   <string name="ayahmenu_back">واپس</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s یہاں ہے</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">اس آیت پر</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">اس صفحے پر</string>
   <string name="ayahmenu_reading_bookmark_move">یہاں منتقل کریں</string>
   <string name="ayahmenu_reading_bookmark_set">یہاں لگائیں</string>
   <string name="ayahmenu_reading_bookmark_clear">ہٹائیں</string>

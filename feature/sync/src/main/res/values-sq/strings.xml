@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">Redakto</string>
   <string name="quran_sync_held_edit_accessibility">Redakto, %1$s</string>
   <string name="quran_sync_rename">Riemërto</string>
-  <string name="quran_sync_bookmark_name">Emri i shënuesit %1$s</string>
+  <string name="quran_sync_bookmark_name">Emri për “%1$s”</string>
   <string name="quran_welcome_title">Kurani juaj, gjithmonë i lidhur</string>
   <string name="quran_welcome_every_device_title">Vendi juaj në çdo pajisje</string>
   <string name="quran_welcome_every_device_subtitle">Shikoni shënuesit dhe përparimin e leximit në telefon, tablet dhe Quran.com</string>

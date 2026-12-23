@@ -124,7 +124,7 @@
   <string name="quran_sync_held_edit">سمول</string>
   <string name="quran_sync_held_edit_accessibility">سمول، %1$s</string>
   <string name="quran_sync_rename">نوم بدلول</string>
-  <string name="quran_sync_bookmark_name">د %1$s نښان نوم</string>
+  <string name="quran_sync_bookmark_name">د “%1$s” نوم</string>
   <string name="quran_welcome_title">ستاسو قرآن، تل نښلول شوی</string>
   <string name="quran_welcome_every_device_title">په هره وسیله کې ستاسو د لوستلو ځای</string>
   <string name="quran_welcome_every_device_subtitle">خپل نښانونه او د لوستلو پرمختګ په خپل ټیلیفون، ټابلیټ او Quran.com کې وګورئ</string>

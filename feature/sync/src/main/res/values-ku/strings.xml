@@ -125,7 +125,7 @@
   <string name="quran_sync_held_edit">&#x2067;دەستکاری&#x2069;</string>
   <string name="quran_sync_held_edit_accessibility">&#x2067;دەستکاری، %1$s&#x2069;</string>
   <string name="quran_sync_rename">&#x2067;ناو گۆڕین&#x2069;</string>
-  <string name="quran_sync_bookmark_name">&#x2067;ناوی نیشانەی %1$s&#x2069;</string>
+  <string name="quran_sync_bookmark_name">&#x2067;ناوی %1$s&#x2069;</string>
   <string name="quran_welcome_title">&#x2067;قورئانەکەت، هەمیشە پەیوەست&#x2069;</string>
   <string name="quran_welcome_every_device_title">&#x2067;شوێنی خوێندنەوەت لە هەموو ئامێرێک&#x2069;</string>
   <string name="quran_welcome_every_device_subtitle">&#x2067;نیشانەکان و پێشکەوتنی خوێندنەوەت لە مۆبایل و تابلێت و Quran.com ببینە&#x2069;</string>

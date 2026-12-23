@@ -23,7 +23,7 @@
   <string name="highlight_color_blue">Blauw</string>
   <string name="highlight_color_pink">Roze</string>
   <string name="highlight_color_purple">Paars</string>
-  <string name="reading_bookmark_teal">Blauwgroen</string>
-  <string name="reading_bookmark_orange">Oranje</string>
-  <string name="reading_bookmark_red">Rood</string>
+  <string name="reading_bookmark_teal">Leesbladwijzer 1</string>
+  <string name="reading_bookmark_orange">Leesbladwijzer 2</string>
+  <string name="reading_bookmark_red">Leesbladwijzer 3</string>
 </resources>

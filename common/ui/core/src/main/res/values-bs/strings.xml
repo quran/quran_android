@@ -25,7 +25,7 @@
   <string name="highlight_color_blue">Plava</string>
   <string name="highlight_color_pink">Roza</string>
   <string name="highlight_color_purple">Ljubičasta</string>
-  <string name="reading_bookmark_teal">Tirkizna</string>
-  <string name="reading_bookmark_orange">Narandžasta</string>
-  <string name="reading_bookmark_red">Crvena</string>
+  <string name="reading_bookmark_teal">Marker čitanja 1</string>
+  <string name="reading_bookmark_orange">Marker čitanja 2</string>
+  <string name="reading_bookmark_red">Marker čitanja 3</string>
 </resources>

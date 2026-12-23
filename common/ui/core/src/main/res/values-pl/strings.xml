@@ -27,7 +27,7 @@
   <string name="highlight_color_blue">Niebieski</string>
   <string name="highlight_color_pink">Różowy</string>
   <string name="highlight_color_purple">Fioletowy</string>
-  <string name="reading_bookmark_teal">Morski</string>
-  <string name="reading_bookmark_orange">Pomarańczowy</string>
-  <string name="reading_bookmark_red">Czerwony</string>
+  <string name="reading_bookmark_teal">Zakładka czytania 1</string>
+  <string name="reading_bookmark_orange">Zakładka czytania 2</string>
+  <string name="reading_bookmark_red">Zakładka czytania 3</string>
 </resources>

@@ -8,7 +8,8 @@
   <string name="ayahmenu_share_text">分享文字</string>
   <string name="ayahmenu_recite">从这里背诵</string>
   <string name="ayahmenu_back">返回</string>
-  <string name="ayahmenu_reading_bookmark_here">%1$s在这里</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">在这节经文</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">在此页</string>
   <string name="ayahmenu_reading_bookmark_move">移到这里</string>
   <string name="ayahmenu_reading_bookmark_set">设在这里</string>
   <string name="ayahmenu_reading_bookmark_clear">清除</string>
