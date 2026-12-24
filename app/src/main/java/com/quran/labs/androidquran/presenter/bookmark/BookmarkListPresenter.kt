@@ -229,8 +229,8 @@ class BookmarkListPresenter @Inject constructor(
       }
     }
 
-    pendingRemovals = emptyList()
-    pendingRemovalKeys.value = emptySet()
+    pendingRemovals = pendingRemovals - toRemove.toSet()
+    pendingRemovalKeys.value = pendingRemovals.mapNotNull(::removalKey).toSet()
   }
 
   private fun removalKey(row: BookmarkListRowData): String? {
