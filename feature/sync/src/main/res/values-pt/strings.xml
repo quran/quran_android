@@ -141,13 +141,19 @@
   <string name="quran_welcome_not_now">Agora não</string>
   <string name="quran_welcome_orbit_phone">Celular</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnóstico de sincronização</string>
-  <string name="quran_sync_report_summary">Confira os resultados recentes da sincronização e os detalhes do aplicativo. Nada é enviado automaticamente.</string>
-  <string name="quran_sync_review_report">Revisar relatório</string>
-  <string name="quran_sync_share_report">Compartilhar relatório</string>
-  <string name="quran_sync_review_recording">Rever registo privado</string>
-  <string name="quran_sync_record_help">O registo pode incluir as suas notas, marcadores, nome, e-mail e outros dados sensíveis. Partilhe apenas com alguém de confiança. Se reiniciar a aplicação, o registo continua durante o tempo restante. O registo é guardado neste dispositivo e expira cerca de 24 horas após o início da gravação.</string>
-  <string name="quran_sync_record_start">Gravar sincronização por 15 minutos</string>
-  <string name="quran_sync_record_stop">Parar gravação</string>
+  <string name="quran_send_logs_title">Enviar logs</string>
+  <string name="quran_send_logs_problem">O que deu errado?</string>
+  <string name="quran_send_logs_hint">O que você fez e o que aconteceu?</string>
+  <string name="quran_send_logs_help">Os logs só ajudam se soubermos o que procurar.</string>
+  <string name="quran_send_logs_detailed">Logs detalhados de sincronização</string>
+  <string name="quran_send_logs_warning">Ative esta opção apenas se pedirmos a você. Suas notas, seus marcadores, seu nome e seu e-mail também serão gravados. A gravação para sozinha e é excluída após cerca de um dia.</string>
+  <string name="quran_send_logs_reproduce">Agora, repita os passos que causaram o problema</string>
+  <string name="quran_send_logs_return">Depois, volte aqui para enviar os logs.</string>
+  <string name="quran_send_logs_ready">Tudo pronto para enviar. A gravação é excluída após cerca de um dia.</string>
+  <string name="quran_send_logs_review">Revisar logs</string>
+  <string name="quran_send_logs_include">Incluir logs detalhados de sincronização</string>
+  <string name="quran_send_logs_privacy">Suas notas, seus marcadores, seu nome e seu e-mail podem ficar visíveis.</string>
+  <string name="quran_send_logs_share">Compartilhar logs</string>
+  <string name="quran_send_logs_subject">Logs do Quran para Android</string>
   <string name="quran_sync_record_delete">Excluir gravação</string>
 </resources>

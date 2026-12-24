@@ -125,13 +125,19 @@
   <string name="quran_welcome_not_now">Để sau</string>
   <string name="quran_welcome_orbit_phone">Điện thoại</string>
   <string name="quran_welcome_orbit_tablet">Máy tính bảng</string>
-  <string name="quran_sync_diagnostics">Chẩn đoán đồng bộ hóa</string>
-  <string name="quran_sync_report_summary">Xem kết quả đồng bộ hóa gần đây và thông tin ứng dụng. Không có dữ liệu nào được gửi tự động.</string>
-  <string name="quran_sync_review_report">Xem lại báo cáo</string>
-  <string name="quran_sync_share_report">Chia sẻ báo cáo</string>
-  <string name="quran_sync_review_recording">Xem lại bản ghi riêng tư</string>
-  <string name="quran_sync_record_help">Bản ghi có thể chứa ghi chú, dấu trang, tên, email và các dữ liệu nhạy cảm khác của bạn. Chỉ chia sẻ với người bạn tin tưởng. Khi bạn khởi động lại ứng dụng, quá trình ghi sẽ tiếp tục trong thời gian còn lại. Bản ghi được lưu trên thiết bị này và hết hạn sau khoảng 24 giờ kể từ khi bắt đầu ghi.</string>
-  <string name="quran_sync_record_start">Ghi hoạt động đồng bộ trong 15 phút</string>
-  <string name="quran_sync_record_stop">Dừng ghi</string>
+  <string name="quran_send_logs_title">Gửi nhật ký</string>
+  <string name="quran_send_logs_problem">Đã xảy ra sự cố gì?</string>
+  <string name="quran_send_logs_hint">Bạn đã làm gì và điều gì đã xảy ra?</string>
+  <string name="quran_send_logs_help">Nhật ký chỉ hữu ích khi chúng tôi biết cần tìm gì.</string>
+  <string name="quran_send_logs_detailed">Nhật ký đồng bộ chi tiết</string>
+  <string name="quran_send_logs_warning">Chỉ bật tùy chọn này khi chúng tôi yêu cầu. Ghi chú, dấu trang, tên và email của bạn cũng sẽ được ghi lại. Quá trình ghi tự động dừng và bản ghi sẽ bị xóa sau khoảng một ngày.</string>
+  <string name="quran_send_logs_reproduce">Bây giờ, hãy lặp lại các bước đã gây ra sự cố</string>
+  <string name="quran_send_logs_return">Sau đó quay lại đây để gửi nhật ký.</string>
+  <string name="quran_send_logs_ready">Sẵn sàng gửi. Bản ghi sẽ bị xóa sau khoảng một ngày.</string>
+  <string name="quran_send_logs_review">Xem lại nhật ký</string>
+  <string name="quran_send_logs_include">Đính kèm nhật ký đồng bộ chi tiết</string>
+  <string name="quran_send_logs_privacy">Ghi chú, dấu trang, tên và email của bạn có thể hiển thị.</string>
+  <string name="quran_send_logs_share">Chia sẻ nhật ký</string>
+  <string name="quran_send_logs_subject">Nhật ký ứng dụng Kinh Quran cho Android</string>
   <string name="quran_sync_record_delete">Xóa bản ghi</string>
 </resources>

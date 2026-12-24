@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">اکنون نه</string>
   <string name="quran_welcome_orbit_phone">تلفن</string>
   <string name="quran_welcome_orbit_tablet">تبلت</string>
-  <string name="quran_sync_diagnostics">عیب‌یابی همگام‌سازی</string>
-  <string name="quran_sync_report_summary">نتایج اخیر همگام‌سازی و جزئیات برنامه را بررسی کنید. هیچ چیز به‌طور خودکار ارسال نمی‌شود.</string>
-  <string name="quran_sync_review_report">بررسی گزارش</string>
-  <string name="quran_sync_share_report">اشتراک‌گذاری گزارش</string>
-  <string name="quran_sync_review_recording">بازبینی گزارش خصوصی</string>
-  <string name="quran_sync_record_help">ممکن است یادداشت‌ها، نشانک‌ها، نام، ایمیل و سایر اطلاعات حساس شما ثبت شوند. گزارش را فقط با فردی مورد اعتماد به اشتراک بگذارید. با راه‌اندازی مجدد برنامه، ثبت گزارش برای مدت باقی‌مانده ادامه می‌یابد. گزارش در این دستگاه ذخیره می‌شود و حدود ۲۴ ساعت پس از شروع ثبت منقضی می‌شود.</string>
-  <string name="quran_sync_record_start">ثبت همگام‌سازی به مدت ۱۵ دقیقه</string>
-  <string name="quran_sync_record_stop">توقف ثبت رویدادها</string>
+  <string name="quran_send_logs_title">ارسال گزارش‌ها</string>
+  <string name="quran_send_logs_problem">چه مشکلی پیش آمد؟</string>
+  <string name="quran_send_logs_hint">چه کاری انجام دادید و چه اتفاقی افتاد؟</string>
+  <string name="quran_send_logs_help">گزارش‌ها فقط وقتی به ما کمک می‌کنند که بدانیم دنبال چه چیزی بگردیم.</string>
+  <string name="quran_send_logs_detailed">گزارش‌های دقیق همگام‌سازی</string>
+  <string name="quran_send_logs_warning">این گزینه را فقط در صورتی فعال کنید که از شما بخواهیم. یادداشت‌ها، نشانک‌ها، نام و ایمیل شما هم ثبت می‌شوند. ثبت رویدادها خودبه‌خود متوقف می‌شود و رویدادهای ثبت‌شده پس از حدود یک روز حذف می‌شوند.</string>
+  <string name="quran_send_logs_reproduce">حالا مراحلی را که باعث بروز مشکل شد تکرار کنید</string>
+  <string name="quran_send_logs_return">سپس برای ارسال گزارش‌ها به اینجا برگردید.</string>
+  <string name="quran_send_logs_ready">آمادهٔ ارسال است. رویدادهای ثبت‌شده پس از حدود یک روز حذف می‌شوند.</string>
+  <string name="quran_send_logs_review">بازبینی گزارش‌ها</string>
+  <string name="quran_send_logs_include">افزودن گزارش‌های دقیق همگام‌سازی</string>
+  <string name="quran_send_logs_privacy">ممکن است یادداشت‌ها، نشانک‌ها، نام و ایمیل شما نمایش داده شوند.</string>
+  <string name="quran_send_logs_share">اشتراک‌گذاری گزارش‌ها</string>
+  <string name="quran_send_logs_subject">گزارش‌های برنامهٔ قرآن برای اندروید</string>
   <string name="quran_sync_record_delete">حذف رویدادهای ثبت‌شده</string>
 </resources>

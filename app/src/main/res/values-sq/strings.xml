@@ -130,8 +130,6 @@
   <string name="dialog_ok">NË RREGULL</string>
   <string name="prefs_app_location_title">Directory e të dhënave të Kuranit</string>
   <string name="prefs_app_location_summary">Zgjidh ku të ruaj skedarët e Kuranit</string>
-  <string name="prefs_send_logs_title">Dërgo logs</string>
-  <string name="prefs_send_logs_summary">Dërgo logs debug tek zhvilluesi</string>
   <string name="prefs_sdcard_internal">Ruajtje e brendshme</string>
   <string name="prefs_sdcard_external">Ruajtje e jashtme%1$d</string>
   <string name="prefs_app_size">Madhësia aktuale e të dhënave është</string>

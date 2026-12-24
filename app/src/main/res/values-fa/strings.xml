@@ -297,8 +297,6 @@
   <string name="about_quran_enc_summary">ترجمه برای بسیاری از زبان ها</string>
   <string name="search_full_results">نتایج کامل</string>
   <string name="search_entire_mushaf">به کل قرآن نگاه کن.</string>
-  <string name="prefs_send_logs_title">ارسال سیاهههای مربوط</string>
-  <string name="prefs_send_logs_summary">ارسال سیاهههای مربوط به اشکال زدایی به توسعه دهنده</string>
   <string name="prefs_page_type_title">نوع صفحه (تجربی)</string>
   <string name="prefs_page_type_summary">نوع صفحات خواندن را انتخاب کنید</string>
   <string name="prefs_sura_translated_name_summary">نمایش ترجمه نام سور</string>

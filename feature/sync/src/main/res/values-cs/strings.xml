@@ -149,13 +149,19 @@
   <string name="quran_welcome_not_now">Teď ne</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnostika synchronizace</string>
-  <string name="quran_sync_report_summary">Zkontrolujte poslední výsledky synchronizace a údaje o aplikaci. Nic se neodesílá automaticky.</string>
-  <string name="quran_sync_review_report">Zkontrolovat hlášení</string>
-  <string name="quran_sync_share_report">Sdílet hlášení</string>
-  <string name="quran_sync_review_recording">Zkontrolovat soukromý záznam</string>
-  <string name="quran_sync_record_help">Záznam může obsahovat vaše poznámky, záložky, jméno, e-mail a další citlivé údaje. Sdílejte ho jen s někým, komu důvěřujete. Po restartu aplikace bude záznam po zbývající dobu pokračovat. Záznam se ukládá na tomto zařízení a jeho platnost vyprší přibližně 24 hodin po zahájení.</string>
-  <string name="quran_sync_record_start">Zaznamenávat synchronizaci 15 minut</string>
-  <string name="quran_sync_record_stop">Zastavit záznam</string>
+  <string name="quran_send_logs_title">Odeslat protokoly</string>
+  <string name="quran_send_logs_problem">Co se pokazilo?</string>
+  <string name="quran_send_logs_hint">Co jste udělali a co se stalo?</string>
+  <string name="quran_send_logs_help">Protokoly nám pomohou, jen když víme, co hledat.</string>
+  <string name="quran_send_logs_detailed">Podrobné protokoly synchronizace</string>
+  <string name="quran_send_logs_warning">Tuto možnost zapněte, jen když vás o to požádáme. Zaznamenají se i vaše poznámky, záložky, jméno a e-mail. Zaznamenávání se samo vypne a záznam se asi po jednom dni smaže.</string>
+  <string name="quran_send_logs_reproduce">Teď zopakujte kroky, které vedly k problému</string>
+  <string name="quran_send_logs_return">Pak se sem vraťte a odešlete protokoly.</string>
+  <string name="quran_send_logs_ready">Připraveno k odeslání. Záznam se asi po jednom dni smaže.</string>
+  <string name="quran_send_logs_review">Zkontrolovat protokoly</string>
+  <string name="quran_send_logs_include">Zahrnout podrobné protokoly synchronizace</string>
+  <string name="quran_send_logs_privacy">Mohou být vidět vaše poznámky, záložky, jméno a e-mail.</string>
+  <string name="quran_send_logs_share">Sdílet protokoly</string>
+  <string name="quran_send_logs_subject">Protokoly aplikace Korán pro Android</string>
   <string name="quran_sync_record_delete">Smazat záznam</string>
 </resources>

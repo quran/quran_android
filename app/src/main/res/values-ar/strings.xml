@@ -112,8 +112,6 @@
   <string name="prefs_dual_page_mode_disabled">عرض صفحة واحدة في الوضع الأفقي</string>
   <string name="prefs_import_title">استيراد</string>
   <string name="prefs_import_summary">استيراد الإشارات المرجعية والعلامات</string>
-  <string name="prefs_send_logs_title">إرسال السجلات</string>
-  <string name="prefs_send_logs_summary">إرسال سجلات التصحيح للمطور</string>
   <string name="prefs_sura_translated_name_summary">إظهار أسماء السور مترجمة</string>
   <string name="prefs_sura_translated_name_title">ترجمة أسماء السور</string>
   <!-- Preferences End -->

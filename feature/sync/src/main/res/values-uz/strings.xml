@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Hozir emas</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Planshet</string>
-  <string name="quran_sync_diagnostics">Sinxronlash diagnostikasi</string>
-  <string name="quran_sync_report_summary">So‘nggi sinxronlash natijalari va ilova tafsilotlarini tekshiring. Hech narsa avtomatik yuborilmaydi.</string>
-  <string name="quran_sync_review_report">Hisobotni ko‘rish</string>
-  <string name="quran_sync_share_report">Hisobotni ulashish</string>
-  <string name="quran_sync_review_recording">Shaxsiy yozuvni tekshirish</string>
-  <string name="quran_sync_record_help">Yozuvda qaydlaringiz, xatcho‘plaringiz, ismingiz, elektron pochtangiz va boshqa maxfiy ma’lumotlar bo‘lishi mumkin. Uni faqat ishonchli odamga ulashing. Ilova qayta ishga tushirilganda yozuv qolgan vaqt davomida davom etadi. Yozuv shu qurilmada saqlanadi va yozish boshlanganidan taxminan 24 soat o‘tgach uning muddati tugaydi.</string>
-  <string name="quran_sync_record_start">Sinxronlashni 15 daqiqa yozib olish</string>
-  <string name="quran_sync_record_stop">Yozishni to‘xtatish</string>
+  <string name="quran_send_logs_title">Qaydlarni yuborish</string>
+  <string name="quran_send_logs_problem">Qanday muammo yuz berdi?</string>
+  <string name="quran_send_logs_hint">Nima qildingiz va nima bo‘ldi?</string>
+  <string name="quran_send_logs_help">Nimani izlashni bilsakgina qaydlar bizga yordam beradi.</string>
+  <string name="quran_send_logs_detailed">Batafsil sinxronlash qaydlari</string>
+  <string name="quran_send_logs_warning">Buni faqat biz so‘rasak yoqing. Eslatmalaringiz, xatcho‘plaringiz, ismingiz va elektron pochta manzilingiz ham yozib olinadi. Yozib olish o‘z-o‘zidan to‘xtaydi va yozuv taxminan bir kundan keyin o‘chiriladi.</string>
+  <string name="quran_send_logs_reproduce">Endi muammoga sabab bo‘lgan amallarni takrorlang</string>
+  <string name="quran_send_logs_return">So‘ng qaydlarni yuborish uchun shu yerga qayting.</string>
+  <string name="quran_send_logs_ready">Yuborishga tayyor. Yozuv taxminan bir kundan keyin o‘chiriladi.</string>
+  <string name="quran_send_logs_review">Qaydlarni ko‘rib chiqish</string>
+  <string name="quran_send_logs_include">Batafsil sinxronlash qaydlarini qo‘shish</string>
+  <string name="quran_send_logs_privacy">Eslatmalaringiz, xatcho‘plaringiz, ismingiz va elektron pochta manzilingiz ko‘rinishi mumkin.</string>
+  <string name="quran_send_logs_share">Qaydlarni ulashish</string>
+  <string name="quran_send_logs_subject">Android uchun Qur’on ilovasi qaydlari</string>
   <string name="quran_sync_record_delete">Yozuvni o‘chirish</string>
 </resources>

@@ -149,13 +149,19 @@
   <string name="quran_welcome_not_now">Не зараз</string>
   <string name="quran_welcome_orbit_phone">Телефон</string>
   <string name="quran_welcome_orbit_tablet">Планшет</string>
-  <string name="quran_sync_diagnostics">Діагностика синхронізації</string>
-  <string name="quran_sync_report_summary">Перегляньте останні результати синхронізації та відомості про застосунок. Нічого не надсилається автоматично.</string>
-  <string name="quran_sync_review_report">Переглянути звіт</string>
-  <string name="quran_sync_share_report">Поділитися звітом</string>
-  <string name="quran_sync_review_recording">Переглянути приватний запис</string>
-  <string name="quran_sync_record_help">Запис може містити ваші нотатки, закладки, ім’я, електронну адресу й інші конфіденційні дані. Діліться ним лише з тими, кому довіряєте. Після перезапуску застосунку запис відновиться на решту часу. Запис зберігається на цьому пристрої та стає недоступним через приблизно 24 години після початку запису.</string>
-  <string name="quran_sync_record_start">Записувати синхронізацію 15 хвилин</string>
-  <string name="quran_sync_record_stop">Зупинити запис</string>
+  <string name="quran_send_logs_title">Надіслати журнали</string>
+  <string name="quran_send_logs_problem">Що пішло не так?</string>
+  <string name="quran_send_logs_hint">Що ви зробили й що сталося?</string>
+  <string name="quran_send_logs_help">Журнали допоможуть, лише якщо ми знаємо, що шукати.</string>
+  <string name="quran_send_logs_detailed">Докладні журнали синхронізації</string>
+  <string name="quran_send_logs_warning">Вмикайте цю функцію лише на наше прохання. Також записуються ваші нотатки, закладки, ім’я та електронна адреса. Запис зупиниться автоматично й буде видалений приблизно через добу.</string>
+  <string name="quran_send_logs_reproduce">Тепер повторіть дії, які призвели до проблеми</string>
+  <string name="quran_send_logs_return">Потім поверніться сюди, щоб надіслати журнали.</string>
+  <string name="quran_send_logs_ready">Готово до надсилання. Запис буде видалений приблизно через добу.</string>
+  <string name="quran_send_logs_review">Переглянути журнали</string>
+  <string name="quran_send_logs_include">Додати докладні журнали синхронізації</string>
+  <string name="quran_send_logs_privacy">Може бути видно ваші нотатки, закладки, ім’я та електронну адресу.</string>
+  <string name="quran_send_logs_share">Поділитися журналами</string>
+  <string name="quran_send_logs_subject">Журнали застосунку «Коран для Android»</string>
   <string name="quran_sync_record_delete">Видалити запис</string>
 </resources>

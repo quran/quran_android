@@ -219,8 +219,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="prefs_highlight_bookmarks_title">Marcadores de destaque</string>
   <string name="prefs_highlight_bookmarks_summary">Destacar ayahs marcadas enquanto lê</string>
   <string name="prefs_audio_manager_summary">Gerenciar e baixar o áudio do Alcorão</string>
-  <string name="prefs_send_logs_title">Enviar logs</string>
-  <string name="prefs_send_logs_summary">Enviar logs de debug para o desenvolvedor</string>
   <string name="prefs_category_advanced">Opções avançadas</string>
   <string name="prefs_category_advanced_summary">Importar/exportar marcadores, definir diretório de dados do Alcorão, etc.</string>
   <string name="prefs_import_title">Importação</string>

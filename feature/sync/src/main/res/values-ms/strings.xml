@@ -125,13 +125,19 @@
   <string name="quran_welcome_not_now">Bukan sekarang</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnostik penyegerakan</string>
-  <string name="quran_sync_report_summary">Semak hasil penyegerakan terkini dan butiran aplikasi. Tiada apa-apa dihantar secara automatik.</string>
-  <string name="quran_sync_review_report">Semak laporan</string>
-  <string name="quran_sync_share_report">Kongsi laporan</string>
-  <string name="quran_sync_review_recording">Semak rakaman peribadi</string>
-  <string name="quran_sync_record_help">Rakaman ini mungkin mengandungi nota, penanda buku, nama, e-mel dan data sensitif anda yang lain. Kongsi hanya dengan orang yang anda percayai. Jika apl dimulakan semula, rakaman disambung sepanjang baki masa. Rakaman disimpan pada peranti ini dan tamat tempoh kira-kira 24 jam selepas rakaman bermula.</string>
-  <string name="quran_sync_record_start">Rakam penyegerakan selama 15 minit</string>
-  <string name="quran_sync_record_stop">Hentikan rakaman</string>
+  <string name="quran_send_logs_title">Hantar log</string>
+  <string name="quran_send_logs_problem">Apakah masalahnya?</string>
+  <string name="quran_send_logs_hint">Apakah yang anda lakukan dan apa yang berlaku?</string>
+  <string name="quran_send_logs_help">Log hanya membantu jika kami tahu perkara yang perlu dicari.</string>
+  <string name="quran_send_logs_detailed">Log penyegerakan terperinci</string>
+  <string name="quran_send_logs_warning">Hidupkan pilihan ini hanya jika kami memintanya. Nota, penanda halaman, nama dan e-mel anda turut dirakam. Rakaman berhenti secara automatik dan dipadamkan selepas kira-kira sehari.</string>
+  <string name="quran_send_logs_reproduce">Sekarang ulangi langkah yang menyebabkan masalah itu</string>
+  <string name="quran_send_logs_return">Kemudian kembali ke sini untuk menghantar log.</string>
+  <string name="quran_send_logs_ready">Sedia untuk dihantar. Rakaman dipadamkan selepas kira-kira sehari.</string>
+  <string name="quran_send_logs_review">Semak log</string>
+  <string name="quran_send_logs_include">Sertakan log penyegerakan terperinci</string>
+  <string name="quran_send_logs_privacy">Nota, penanda halaman, nama dan e-mel anda mungkin kelihatan.</string>
+  <string name="quran_send_logs_share">Kongsi log</string>
+  <string name="quran_send_logs_subject">Log Quran untuk Android</string>
   <string name="quran_sync_record_delete">Padam rakaman</string>
 </resources>

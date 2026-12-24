@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">İndi yox</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Planşet</string>
-  <string name="quran_sync_diagnostics">Sinxronizasiya diaqnostikası</string>
-  <string name="quran_sync_report_summary">Son sinxronizasiya nəticələrinə və tətbiq məlumatlarına baxın. Heç nə avtomatik göndərilmir.</string>
-  <string name="quran_sync_review_report">Hesabata bax</string>
-  <string name="quran_sync_share_report">Hesabatı paylaş</string>
-  <string name="quran_sync_review_recording">Məxfi qeydə bax</string>
-  <string name="quran_sync_record_help">Qeydə qeydləriniz, əlfəcinləriniz, adınız, e-poçt ünvanınız və digər həssas məlumatlar daxil ola bilər. Yalnız etibar etdiyiniz şəxslə paylaşın. Tətbiqi yenidən başlatdıqda qeyd qalan müddət ərzində davam edir. Qeyd bu cihazda saxlanılır və başladığı andan təxminən 24 saat sonra müddəti bitir.</string>
-  <string name="quran_sync_record_start">Sinxronizasiyanı 15 dəqiqə qeyd et</string>
-  <string name="quran_sync_record_stop">Qeydi dayandır</string>
+  <string name="quran_send_logs_title">Jurnalları göndər</string>
+  <string name="quran_send_logs_problem">Nə problem yarandı?</string>
+  <string name="quran_send_logs_hint">Nə etdiniz və nə baş verdi?</string>
+  <string name="quran_send_logs_help">Jurnallar yalnız nə axtaracağımızı bilsək faydalı olur.</string>
+  <string name="quran_send_logs_detailed">Ətraflı sinxronlaşdırma jurnalları</string>
+  <string name="quran_send_logs_warning">Bunu yalnız sizdən xahiş etdiyimiz halda aktiv edin. Qeydləriniz, əlfəcinləriniz, adınız və e-poçt ünvanınız da qeydə alınır. Qeydəalma avtomatik dayanır və qeyd təxminən bir gündən sonra silinir.</string>
+  <string name="quran_send_logs_reproduce">İndi problemə səbəb olan addımları təkrarlayın</string>
+  <string name="quran_send_logs_return">Sonra jurnalları göndərmək üçün buraya qayıdın.</string>
+  <string name="quran_send_logs_ready">Göndərməyə hazırdır. Qeyd təxminən bir gündən sonra silinir.</string>
+  <string name="quran_send_logs_review">Jurnalları nəzərdən keçir</string>
+  <string name="quran_send_logs_include">Ətraflı sinxronlaşdırma jurnallarını daxil et</string>
+  <string name="quran_send_logs_privacy">Qeydləriniz, əlfəcinləriniz, adınız və e-poçt ünvanınız görünə bilər.</string>
+  <string name="quran_send_logs_share">Jurnalları paylaş</string>
+  <string name="quran_send_logs_subject">Android üçün Kur’an tətbiqinin jurnalları</string>
   <string name="quran_sync_record_delete">Qeydi sil</string>
 </resources>

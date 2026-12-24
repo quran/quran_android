@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Niet nu</string>
   <string name="quran_welcome_orbit_phone">Telefoon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnose van synchronisatie</string>
-  <string name="quran_sync_report_summary">Bekijk recente synchronisatieresultaten en appgegevens. Er wordt niets automatisch verzonden.</string>
-  <string name="quran_sync_review_report">Rapport bekijken</string>
-  <string name="quran_sync_share_report">Rapport delen</string>
-  <string name="quran_sync_review_recording">Privéopname bekijken</string>
-  <string name="quran_sync_record_help">De opname kan je notities, bladwijzers, naam, e-mailadres en andere gevoelige gegevens bevatten. Deel de opname alleen met iemand die je vertrouwt. Als je de app opnieuw start, wordt de opname voor de resterende tijd hervat. De opname wordt op dit apparaat opgeslagen en vervalt ongeveer 24 uur na de start.</string>
-  <string name="quran_sync_record_start">Synchronisatie 15 minuten opnemen</string>
-  <string name="quran_sync_record_stop">Opname stoppen</string>
+  <string name="quran_send_logs_title">Logs verzenden</string>
+  <string name="quran_send_logs_problem">Wat ging er mis?</string>
+  <string name="quran_send_logs_hint">Wat deed je en wat gebeurde er?</string>
+  <string name="quran_send_logs_help">Logs helpen alleen als we weten waar we naar moeten zoeken.</string>
+  <string name="quran_send_logs_detailed">Gedetailleerde synchronisatielogs</string>
+  <string name="quran_send_logs_warning">Schakel dit alleen in als we je erom vragen. Ook je notities, bladwijzers, naam en e-mailadres worden vastgelegd. De opname stopt vanzelf en wordt na ongeveer een dag verwijderd.</string>
+  <string name="quran_send_logs_reproduce">Herhaal nu de stappen die het probleem veroorzaakten</string>
+  <string name="quran_send_logs_return">Kom daarna hier terug om de logs te verzenden.</string>
+  <string name="quran_send_logs_ready">Klaar om te verzenden. De opname wordt na ongeveer een dag verwijderd.</string>
+  <string name="quran_send_logs_review">Logs bekijken</string>
+  <string name="quran_send_logs_include">Gedetailleerde synchronisatielogs toevoegen</string>
+  <string name="quran_send_logs_privacy">Je notities, bladwijzers, naam en e-mailadres kunnen zichtbaar zijn.</string>
+  <string name="quran_send_logs_share">Logs delen</string>
+  <string name="quran_send_logs_subject">Logs van Koran voor Android</string>
   <string name="quran_sync_record_delete">Opname verwijderen</string>
 </resources>

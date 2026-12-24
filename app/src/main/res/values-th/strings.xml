@@ -120,8 +120,6 @@
   <string name="dialog_ok">ตกลง, ได้</string>
   <string name="prefs_app_location_title">ไดเรกทอรีข้อมูลอัลกุรอาน</string>
   <string name="prefs_app_location_summary">เลือกตําแหน่งที่จะจัดเก็บแฟ้มอัลกุรอาน</string>
-  <string name="prefs_send_logs_title">ส่งล็อก</string>
-  <string name="prefs_send_logs_summary">ส่งล็อกดีบักไปยังนักพัฒนา</string>
   <string name="prefs_sdcard_internal">ที่เก็บข้อมูลภายใน</string>
   <string name="prefs_sdcard_external">ที่เก็บข้อมูลภายนอก %1$d</string>
   <string name="prefs_app_size">ขนาดข้อมูลปัจจุบันคือ</string>

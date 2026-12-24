@@ -103,8 +103,6 @@
   <string name="dialog_ok">جەزملە</string>
   <string name="prefs_app_location_title">قۇرئان سانلىق مەلۇمات مۇندەرىجىسى</string>
   <string name="prefs_app_location_summary">قۇرئان ھۆججەتلىرىنى قەيەرگە ساقلاش تاللىنىدۇ</string>
-  <string name="prefs_send_logs_title">خاتىرە يوللا</string>
-  <string name="prefs_send_logs_summary">سازلاش خاتىرىسىنى ئىجادكارغا يوللايدۇ</string>
   <string name="prefs_sdcard_internal">ئىچىدىكى ساقلىغۇچ</string>
   <string name="prefs_sdcard_external">سىرتقى ساقلىغۇچ %1$d</string>
   <string name="prefs_app_size">نۆۋەتتىكى سانلىق مەلۇمات چوڭلۇقى</string>

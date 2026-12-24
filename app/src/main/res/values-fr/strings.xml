@@ -117,8 +117,6 @@
   <string name="dialog_ok">Ok</string>
   <string name="prefs_app_location_summary">Sélectionnez sur quelle sdcard sauvegarder les fichiers</string>
   <string name="prefs_app_location_title">Location de l\'application</string>
-  <string name="prefs_send_logs_title">Envoyer les logs</string>
-  <string name="prefs_send_logs_summary">Envoyer les logs de debug au développeur.</string>
   <string name="prefs_app_size">La taille de l\'application est</string>
   <string name="prefs_calculating_app_size">Calcul de la taille de l\'application</string>
   <string name="prefs_copying_app_files">Copie des fichier de l\'application</string>

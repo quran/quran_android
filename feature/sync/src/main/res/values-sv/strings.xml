@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Inte nu</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Surfplatta</string>
-  <string name="quran_sync_diagnostics">Synkroniseringsdiagnostik</string>
-  <string name="quran_sync_report_summary">Granska de senaste synkroniseringsresultaten och appinformationen. Inget skickas automatiskt.</string>
-  <string name="quran_sync_review_report">Granska rapport</string>
-  <string name="quran_sync_share_report">Dela rapport</string>
-  <string name="quran_sync_review_recording">Granska privat inspelning</string>
-  <string name="quran_sync_record_help">Inspelningen kan innehålla dina anteckningar, bokmärken, namn, e-postadress och andra känsliga uppgifter. Dela den bara med någon du litar på. Om du startar om appen fortsätter inspelningen under den återstående tiden. Inspelningen sparas på den här enheten och upphör att vara tillgänglig ungefär 24 timmar efter start.</string>
-  <string name="quran_sync_record_start">Spela in synkronisering i 15 minuter</string>
-  <string name="quran_sync_record_stop">Stoppa inspelning</string>
+  <string name="quran_send_logs_title">Skicka loggar</string>
+  <string name="quran_send_logs_problem">Vad gick fel?</string>
+  <string name="quran_send_logs_hint">Vad gjorde du och vad hände?</string>
+  <string name="quran_send_logs_help">Loggarna hjälper bara om vi vet vad vi ska leta efter.</string>
+  <string name="quran_send_logs_detailed">Detaljerade synkroniseringsloggar</string>
+  <string name="quran_send_logs_warning">Slå bara på detta om vi ber dig om det. Även dina anteckningar, bokmärken, ditt namn och din e-postadress registreras. Inspelningen stoppas automatiskt och tas bort efter ungefär ett dygn.</string>
+  <string name="quran_send_logs_reproduce">Upprepa nu stegen som ledde till problemet</string>
+  <string name="quran_send_logs_return">Kom sedan tillbaka hit för att skicka loggarna.</string>
+  <string name="quran_send_logs_ready">Redo att skicka. Inspelningen tas bort efter ungefär ett dygn.</string>
+  <string name="quran_send_logs_review">Granska loggar</string>
+  <string name="quran_send_logs_include">Ta med detaljerade synkroniseringsloggar</string>
+  <string name="quran_send_logs_privacy">Dina anteckningar, bokmärken, ditt namn och din e-postadress kan synas.</string>
+  <string name="quran_send_logs_share">Dela loggar</string>
+  <string name="quran_send_logs_subject">Loggar från Koranen för Android</string>
   <string name="quran_sync_record_delete">Ta bort inspelning</string>
 </resources>

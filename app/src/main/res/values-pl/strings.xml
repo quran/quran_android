@@ -130,8 +130,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Katalog danych Koranu</string>
   <string name="prefs_app_location_summary">Wybierz, gdzie mają być przechowywane pliki Koranu</string>
-  <string name="prefs_send_logs_title">Wyślij logi</string>
-  <string name="prefs_send_logs_summary">Wyślij logi debugowania do programistów</string>
   <string name="prefs_sdcard_internal">Pamięć wewnętrzna</string>
   <string name="prefs_sdcard_external">Pamięć zewnętrzna %1$d</string>
   <string name="prefs_app_size">Aktualny rozmiar danych aplikacji to</string>

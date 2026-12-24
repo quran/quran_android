@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">ھازىر ئەمەس</string>
   <string name="quran_welcome_orbit_phone">تېلېفون</string>
   <string name="quran_welcome_orbit_tablet">تاختا كومپيۇتېر</string>
-  <string name="quran_sync_diagnostics">ماسقەدەملەش مەسىلىسىنى تەكشۈرۈش</string>
-  <string name="quran_sync_report_summary">يېقىنقى ماسقەدەملەش نەتىجىلىرى ۋە ئەپ تەپسىلاتلىرىنى كۆرۈڭ. ھېچقانداق ئۇچۇر ئاپتوماتىك ئەۋەتىلمەيدۇ.</string>
-  <string name="quran_sync_review_report">دوكلاتنى تەكشۈرۈش</string>
-  <string name="quran_sync_share_report">دوكلاتنى ھەمبەھرىلەش</string>
-  <string name="quran_sync_review_recording">شەخسىي خاتىرىنى تەكشۈرۈش</string>
-  <string name="quran_sync_record_help">خاتىرىدە ئىزاھاتلىرىڭىز، خەتكۈچلىرىڭىز، ئىسمىڭىز، ئېلخەت ئادرېسىڭىز ۋە باشقا سەزگۈر ئۇچۇرلار بولۇشى مۇمكىن. پەقەت ئىشەنگەن كىشىڭىز بىلەن ئورتاقلىشىڭ. ئەپنى قايتا قوزغاتسىڭىز، خاتىرىلەش قالغان ۋاقىتتا داۋاملىشىدۇ. خاتىرە بۇ ئۈسكۈنىدە ساقلىنىدۇ ۋە خاتىرىلەش باشلانغاندىن تەخمىنەن 24 سائەت كېيىن ۋاقتى توشىدۇ.</string>
-  <string name="quran_sync_record_start">ماسقەدەملەشنى 15 مىنۇت خاتىرىلەش</string>
-  <string name="quran_sync_record_stop">خاتىرىلەشنى توختىتىش</string>
+  <string name="quran_send_logs_title">مەشغۇلات خاتىرىسىنى يوللا</string>
+  <string name="quran_send_logs_problem">نېمە مەسىلە كۆرۈلدى؟</string>
+  <string name="quran_send_logs_hint">نېمە قىلدىڭىز، ئاندىن نېمە بولدى؟</string>
+  <string name="quran_send_logs_help">نېمىنى ئىزدەشنى بىلسەكلا مەشغۇلات خاتىرىلىرى بىزگە ياردەم بېرىدۇ.</string>
+  <string name="quran_send_logs_detailed">ماسقەدەملەشنىڭ تەپسىلىي خاتىرىلىرى</string>
+  <string name="quran_send_logs_warning">بۇنى بىز سىزدىن تەلەپ قىلغاندىلا ئېچىڭ. خاتىرىلىرىڭىز، خەتكۈچلىرىڭىز، ئىسمىڭىز ۋە ئېلخەت ئادرېسىڭىزمۇ خاتىرىلىنىدۇ. خاتىرىلەش ئۆزلۈكىدىن توختايدۇ، خاتىرە تەخمىنەن بىر كۈندىن كېيىن ئۆچۈرۈلىدۇ.</string>
+  <string name="quran_send_logs_reproduce">ھازىر مەسىلىنى كەلتۈرۈپ چىقارغان قەدەملەرنى تەكرارلاڭ</string>
+  <string name="quran_send_logs_return">ئاندىن مەشغۇلات خاتىرىسىنى يوللاش ئۈچۈن بۇ يەرگە قايتىپ كېلىڭ.</string>
+  <string name="quran_send_logs_ready">يوللاشقا تەييار. خاتىرە تەخمىنەن بىر كۈندىن كېيىن ئۆچۈرۈلىدۇ.</string>
+  <string name="quran_send_logs_review">مەشغۇلات خاتىرىسىنى تەكشۈرۈش</string>
+  <string name="quran_send_logs_include">ماسقەدەملەشنىڭ تەپسىلىي خاتىرىلىرىنى قوشۇش</string>
+  <string name="quran_send_logs_privacy">خاتىرىلىرىڭىز، خەتكۈچلىرىڭىز، ئىسمىڭىز ۋە ئېلخەت ئادرېسىڭىز كۆرۈنۈشى مۇمكىن.</string>
+  <string name="quran_send_logs_share">مەشغۇلات خاتىرىسىنى ھەمبەھىرلەش</string>
+  <string name="quran_send_logs_subject">ئاندىرويىد ئۈچۈن قۇرئان ئەپىنىڭ مەشغۇلات خاتىرىسى</string>
   <string name="quran_sync_record_delete">خاتىرىنى ئۆچۈرۈش</string>
 </resources>

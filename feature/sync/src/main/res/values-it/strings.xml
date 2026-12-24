@@ -141,13 +141,19 @@
   <string name="quran_welcome_not_now">Non ora</string>
   <string name="quran_welcome_orbit_phone">Telefono</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnostica della sincronizzazione</string>
-  <string name="quran_sync_report_summary">Controlla gli ultimi risultati della sincronizzazione e i dettagli dell’app. Non viene inviato nulla automaticamente.</string>
-  <string name="quran_sync_review_report">Esamina il report</string>
-  <string name="quran_sync_share_report">Condividi il report</string>
-  <string name="quran_sync_review_recording">Controlla il registro privato</string>
-  <string name="quran_sync_record_help">Il registro può contenere note, segnalibri, nome, email e altri dati sensibili. Condividilo solo con una persona di fiducia. Se riavvii l’app, la registrazione riprende per il tempo rimanente. Il registro viene salvato su questo dispositivo e scade circa 24 ore dopo l’inizio della registrazione.</string>
-  <string name="quran_sync_record_start">Registra la sincronizzazione per 15 minuti</string>
-  <string name="quran_sync_record_stop">Interrompi registrazione</string>
+  <string name="quran_send_logs_title">Invia i registri</string>
+  <string name="quran_send_logs_problem">Che cosa è andato storto?</string>
+  <string name="quran_send_logs_hint">Che cosa hai fatto e che cosa è successo?</string>
+  <string name="quran_send_logs_help">I registri sono utili solo se sappiamo cosa cercare.</string>
+  <string name="quran_send_logs_detailed">Registri di sincronizzazione dettagliati</string>
+  <string name="quran_send_logs_warning">Attiva questa opzione solo se te lo chiediamo. Vengono registrati anche le tue note, i segnalibri, il nome e l’indirizzo email. La registrazione si interrompe automaticamente e viene eliminata dopo circa un giorno.</string>
+  <string name="quran_send_logs_reproduce">Ora ripeti i passaggi che hanno causato il problema</string>
+  <string name="quran_send_logs_return">Poi torna qui per inviare i registri.</string>
+  <string name="quran_send_logs_ready">Pronta per l’invio. La registrazione viene eliminata dopo circa un giorno.</string>
+  <string name="quran_send_logs_review">Controlla i registri</string>
+  <string name="quran_send_logs_include">Includi i registri di sincronizzazione dettagliati</string>
+  <string name="quran_send_logs_privacy">Potrebbero essere visibili le tue note, i segnalibri, il nome e l’indirizzo email.</string>
+  <string name="quran_send_logs_share">Condividi i registri</string>
+  <string name="quran_send_logs_subject">Registri di Corano per Android</string>
   <string name="quran_sync_record_delete">Elimina registrazione</string>
 </resources>

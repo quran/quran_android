@@ -92,7 +92,9 @@
         android:configChanges="keyboardHidden|orientation|screenSize"
         android:exported="false"/>
     <activity
-        android:name=".ui.SyncDiagnosticsActivity"
+        android:name=".ui.SendLogsActivity"
+        android:configChanges="keyboardHidden|orientation|screenSize"
+        android:windowSoftInputMode="adjustResize"
         android:theme="@style/QuranToolBarDayNight"
         android:exported="false"/>
     <activity

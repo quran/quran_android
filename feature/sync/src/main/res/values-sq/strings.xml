@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Jo tani</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnostikimi i sinkronizimit</string>
-  <string name="quran_sync_report_summary">Shiko rezultatet e fundit të sinkronizimit dhe hollësitë e aplikacionit. Asgjë nuk dërgohet automatikisht.</string>
-  <string name="quran_sync_review_report">Shqyrto raportin</string>
-  <string name="quran_sync_share_report">Ndaj raportin</string>
-  <string name="quran_sync_review_recording">Shqyrto regjistrimin privat</string>
-  <string name="quran_sync_record_help">Regjistrimi mund të përmbajë shënimet, faqeshënuesit, emrin, emailin dhe të dhëna të tjera të ndjeshme. Ndajeni vetëm me dikë të besuar. Nëse rinisni aplikacionin, regjistrimi vazhdon për kohën e mbetur. Regjistrimi ruhet në këtë pajisje dhe skadon rreth 24 orë pas fillimit.</string>
-  <string name="quran_sync_record_start">Regjistro sinkronizimin për 15 minuta</string>
-  <string name="quran_sync_record_stop">Ndalo regjistrimin</string>
+  <string name="quran_send_logs_title">Dërgoni regjistrat</string>
+  <string name="quran_send_logs_problem">Çfarë nuk shkoi mirë?</string>
+  <string name="quran_send_logs_hint">Çfarë bëtë dhe çfarë ndodhi?</string>
+  <string name="quran_send_logs_help">Regjistrat na ndihmojnë vetëm nëse dimë çfarë të kërkojmë.</string>
+  <string name="quran_send_logs_detailed">Regjistrat e hollësishëm të sinkronizimit</string>
+  <string name="quran_send_logs_warning">Aktivizojeni këtë mundësi vetëm nëse jua kërkojmë. Regjistrohen edhe shënimet, shënuesit, emri dhe adresa juaj e emailit. Regjistrimi ndalet vetë dhe fshihet pas rreth një dite.</string>
+  <string name="quran_send_logs_reproduce">Tani përsëritni hapat që shkaktuan problemin</string>
+  <string name="quran_send_logs_return">Pastaj kthehuni këtu për të dërguar regjistrat.</string>
+  <string name="quran_send_logs_ready">Gati për dërgim. Regjistrimi fshihet pas rreth një dite.</string>
+  <string name="quran_send_logs_review">Rishikoni regjistrat</string>
+  <string name="quran_send_logs_include">Përfshini regjistrat e hollësishëm të sinkronizimit</string>
+  <string name="quran_send_logs_privacy">Mund të shfaqen shënimet, shënuesit, emri dhe adresa juaj e emailit.</string>
+  <string name="quran_send_logs_share">Ndani regjistrat</string>
+  <string name="quran_send_logs_subject">Regjistrat e aplikacionit Kurani për Android</string>
   <string name="quran_sync_record_delete">Fshi regjistrimin</string>
 </resources>

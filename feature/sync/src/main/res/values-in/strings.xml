@@ -125,13 +125,19 @@
   <string name="quran_welcome_not_now">Lain kali</string>
   <string name="quran_welcome_orbit_phone">Ponsel</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnostik sinkronisasi</string>
-  <string name="quran_sync_report_summary">Tinjau hasil sinkronisasi terbaru dan detail aplikasi. Tidak ada yang dikirim secara otomatis.</string>
-  <string name="quran_sync_review_report">Tinjau laporan</string>
-  <string name="quran_sync_share_report">Bagikan laporan</string>
-  <string name="quran_sync_review_recording">Tinjau rekaman pribadi</string>
-  <string name="quran_sync_record_help">Rekaman ini dapat memuat catatan, penanda, nama, email, dan data sensitif Anda lainnya. Bagikan hanya kepada orang yang Anda percaya. Jika aplikasi dimulai ulang, perekaman dilanjutkan selama sisa waktu. Rekaman disimpan di perangkat ini dan kedaluwarsa sekitar 24 jam setelah perekaman dimulai.</string>
-  <string name="quran_sync_record_start">Rekam sinkronisasi selama 15 menit</string>
-  <string name="quran_sync_record_stop">Hentikan perekaman</string>
+  <string name="quran_send_logs_title">Kirim log</string>
+  <string name="quran_send_logs_problem">Apa masalahnya?</string>
+  <string name="quran_send_logs_hint">Apa yang Anda lakukan dan apa yang terjadi?</string>
+  <string name="quran_send_logs_help">Log hanya membantu jika kami tahu apa yang harus dicari.</string>
+  <string name="quran_send_logs_detailed">Log sinkronisasi terperinci</string>
+  <string name="quran_send_logs_warning">Aktifkan hanya jika kami memintanya. Catatan, penanda, nama, dan email Anda juga direkam. Perekaman berhenti dengan sendirinya dan rekaman dihapus setelah sekitar satu hari.</string>
+  <string name="quran_send_logs_reproduce">Sekarang ulangi langkah yang menyebabkan masalah</string>
+  <string name="quran_send_logs_return">Lalu kembali ke sini untuk mengirim log.</string>
+  <string name="quran_send_logs_ready">Siap dikirim. Rekaman dihapus setelah sekitar satu hari.</string>
+  <string name="quran_send_logs_review">Tinjau log</string>
+  <string name="quran_send_logs_include">Sertakan log sinkronisasi terperinci</string>
+  <string name="quran_send_logs_privacy">Catatan, penanda, nama, dan email Anda mungkin terlihat.</string>
+  <string name="quran_send_logs_share">Bagikan log</string>
+  <string name="quran_send_logs_subject">Log Al-Qur’an untuk Android</string>
   <string name="quran_sync_record_delete">Hapus rekaman</string>
 </resources>

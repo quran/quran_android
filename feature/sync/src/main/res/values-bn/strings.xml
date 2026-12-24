@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">এখন নয়</string>
   <string name="quran_welcome_orbit_phone">ফোন</string>
   <string name="quran_welcome_orbit_tablet">ট্যাবলেট</string>
-  <string name="quran_sync_diagnostics">সিঙ্কের সমস্যা নির্ণয়</string>
-  <string name="quran_sync_report_summary">সাম্প্রতিক সিঙ্কের ফলাফল ও অ্যাপের তথ্য দেখুন। স্বয়ংক্রিয়ভাবে কিছু পাঠানো হয় না।</string>
-  <string name="quran_sync_review_report">রিপোর্ট দেখুন</string>
-  <string name="quran_sync_share_report">রিপোর্ট শেয়ার করুন</string>
-  <string name="quran_sync_review_recording">ব্যক্তিগত রেকর্ডিং পর্যালোচনা করুন</string>
-  <string name="quran_sync_record_help">এতে আপনার নোট, বুকমার্ক, নাম, ইমেইল ও অন্যান্য সংবেদনশীল তথ্য রেকর্ড হতে পারে। শুধু বিশ্বস্ত কারও সঙ্গে শেয়ার করুন। অ্যাপটি আবার চালু করলে বাকি সময়ের জন্য রেকর্ডিং চলবে। রেকর্ডিংটি এই ডিভাইসে সংরক্ষিত থাকে এবং শুরুর প্রায় ২৪ ঘণ্টা পর এর মেয়াদ শেষ হয়।</string>
-  <string name="quran_sync_record_start">১৫ মিনিট সিঙ্ক রেকর্ড করুন</string>
-  <string name="quran_sync_record_stop">রেকর্ডিং বন্ধ করুন</string>
+  <string name="quran_send_logs_title">লগ পাঠান</string>
+  <string name="quran_send_logs_problem">কী সমস্যা হয়েছে?</string>
+  <string name="quran_send_logs_hint">আপনি কী করেছিলেন আর কী ঘটেছিল?</string>
+  <string name="quran_send_logs_help">কী খুঁজতে হবে তা জানলেই কেবল লগ আমাদের কাজে আসে।</string>
+  <string name="quran_send_logs_detailed">সিঙ্কের বিস্তারিত লগ</string>
+  <string name="quran_send_logs_warning">আমরা বললেই কেবল এটি চালু করুন। এতে আপনার নোট, বুকমার্ক, নাম ও ইমেইলও রেকর্ড করা হয়। এটি নিজে থেকেই বন্ধ হয়ে যায় এবং প্রায় এক দিন পর রেকর্ডিং মুছে যায়।</string>
+  <string name="quran_send_logs_reproduce">এখন যে কাজ করলে সমস্যাটি হয়, সেটি আবার করুন</string>
+  <string name="quran_send_logs_return">তারপর লগ পাঠাতে এখানে ফিরে আসুন।</string>
+  <string name="quran_send_logs_ready">পাঠানোর জন্য প্রস্তুত। প্রায় এক দিন পর রেকর্ডিং মুছে যায়।</string>
+  <string name="quran_send_logs_review">লগ দেখে নিন</string>
+  <string name="quran_send_logs_include">সিঙ্কের বিস্তারিত লগ অন্তর্ভুক্ত করুন</string>
+  <string name="quran_send_logs_privacy">আপনার নোট, বুকমার্ক, নাম ও ইমেইল দেখা যেতে পারে।</string>
+  <string name="quran_send_logs_share">লগ শেয়ার করুন</string>
+  <string name="quran_send_logs_subject">অ্যান্ড্রয়েডের জন্য কুরআন অ্যাপের লগ</string>
   <string name="quran_sync_record_delete">রেকর্ডিং মুছুন</string>
 </resources>

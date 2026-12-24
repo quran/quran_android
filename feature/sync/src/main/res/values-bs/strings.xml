@@ -141,13 +141,19 @@
   <string name="quran_welcome_not_now">Ne sada</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Dijagnostika sinhronizacije</string>
-  <string name="quran_sync_report_summary">Pregledajte nedavne rezultate sinhronizacije i podatke o aplikaciji. Ništa se ne šalje automatski.</string>
-  <string name="quran_sync_review_report">Pregledaj izvještaj</string>
-  <string name="quran_sync_share_report">Podijeli izvještaj</string>
-  <string name="quran_sync_review_recording">Pregledaj privatni zapis</string>
-  <string name="quran_sync_record_help">Zapis može sadržavati vaše bilješke, oznake, ime, e-mail i druge osjetljive podatke. Podijelite ga samo s osobom kojoj vjerujete. Nakon ponovnog pokretanja aplikacije snimanje se nastavlja tokom preostalog vremena. Zapis se čuva na ovom uređaju i ističe otprilike 24 sata nakon početka snimanja.</string>
-  <string name="quran_sync_record_start">Snimaj sinhronizaciju 15 minuta</string>
-  <string name="quran_sync_record_stop">Zaustavi snimanje</string>
+  <string name="quran_send_logs_title">Pošalji logove</string>
+  <string name="quran_send_logs_problem">Šta je pošlo po zlu?</string>
+  <string name="quran_send_logs_hint">Šta ste uradili i šta se dogodilo?</string>
+  <string name="quran_send_logs_help">Logovi nam pomažu samo ako znamo šta tražimo.</string>
+  <string name="quran_send_logs_detailed">Detaljni logovi sinhronizacije</string>
+  <string name="quran_send_logs_warning">Uključite ovu opciju samo ako vas to zamolimo. Snimaju se i vaše napomene, oznake, ime i adresa e-pošte. Snimanje se samo zaustavlja, a snimak se briše nakon otprilike jednog dana.</string>
+  <string name="quran_send_logs_reproduce">Sada ponovite korake koji su doveli do problema</string>
+  <string name="quran_send_logs_return">Zatim se vratite ovdje da pošaljete logove.</string>
+  <string name="quran_send_logs_ready">Spremno za slanje. Snimak se briše nakon otprilike jednog dana.</string>
+  <string name="quran_send_logs_review">Pregledaj logove</string>
+  <string name="quran_send_logs_include">Uključi detaljne logove sinhronizacije</string>
+  <string name="quran_send_logs_privacy">Mogu se vidjeti vaše napomene, oznake, ime i adresa e-pošte.</string>
+  <string name="quran_send_logs_share">Podijeli logove</string>
+  <string name="quran_send_logs_subject">Logovi aplikacije Kur’an za Android</string>
   <string name="quran_sync_record_delete">Izbriši snimak</string>
 </resources>

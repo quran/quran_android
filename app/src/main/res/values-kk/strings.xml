@@ -315,8 +315,6 @@
   <string name="about_quran_enc_summary">Көптеген тілдер үшін аудармалар</string>
   <string name="search_full_results">Толық нәтижелер</string>
   <string name="search_entire_mushaf">Бүкіл мушафты іздеу</string>
-  <string name="prefs_send_logs_title">Журналдарды жіберу</string>
-  <string name="prefs_send_logs_summary">Әзірлеушіге есептен шығару журналдарын жіберу</string>
   <string name="prefs_category_advanced_summary">Бетбелгілерді импорттау/экспорттау, Құран деректер каталогын орнату және т.б.</string>
   <string name="prefs_import_title">Импорттау</string>
   <string name="prefs_import_summary">Бетбелгілер мен тегтерді импорттау</string>

@@ -130,8 +130,6 @@
   <string name="dialog_ok">ГАРАЗД</string>
   <string name="prefs_app_location_title">Каталог даних Корану</string>
   <string name="prefs_app_location_summary">Виберіть розташування для зберігання файлів Корану</string>
-  <string name="prefs_send_logs_title">Надіслати журнали</string>
-  <string name="prefs_send_logs_summary">Надіслати журнали налагодження розробнику</string>
   <string name="prefs_sdcard_internal">Внутрішня пам\'ять</string>
   <string name="prefs_sdcard_external">Зовнішнє сховище %1$d</string>
   <string name="prefs_app_size">Поточний розмір даних</string>
