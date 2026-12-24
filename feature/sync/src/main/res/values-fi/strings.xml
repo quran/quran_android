@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">Tarkista raportti</string>
   <string name="quran_sync_share_report">Jaa raportti</string>
   <string name="quran_sync_review_recording">Tarkista yksityinen tallenne</string>
-  <string name="quran_sync_record_help">Tallenne voi sisältää muistiinpanosi, kirjanmerkkisi, nimesi, sähköpostiosoitteesi ja muita arkaluonteisia tietoja. Jaa se vain luotettavalle henkilölle. Jos käynnistät sovelluksen uudelleen, tallennus jatkuu jäljellä olevan ajan, mutta aiemmat tapahtumat menetetään.</string>
+  <string name="quran_sync_record_help">Tallenne voi sisältää muistiinpanosi, kirjanmerkkisi, nimesi, sähköpostiosoitteesi ja muita arkaluonteisia tietoja. Jaa se vain luotettavalle henkilölle. Jos käynnistät sovelluksen uudelleen, tallennus jatkuu jäljellä olevan ajan. Tallenne tallennetaan tälle laitteelle, ja se vanhenee noin 24 tunnin kuluttua tallennuksen alkamisesta.</string>
   <string name="quran_sync_record_start">Tallenna synkronointia 15 minuuttia</string>
   <string name="quran_sync_record_stop">Lopeta tallennus</string>
   <string name="quran_sync_record_delete">Poista tallenne</string>

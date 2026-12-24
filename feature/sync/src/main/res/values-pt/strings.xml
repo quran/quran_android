@@ -146,7 +146,7 @@
   <string name="quran_sync_review_report">Revisar relatório</string>
   <string name="quran_sync_share_report">Compartilhar relatório</string>
   <string name="quran_sync_review_recording">Rever registo privado</string>
-  <string name="quran_sync_record_help">O registo pode incluir as suas notas, marcadores, nome, e-mail e outros dados sensíveis. Partilhe apenas com alguém de confiança. Se reiniciar a aplicação, o registo continua durante o tempo restante, mas os eventos anteriores perdem-se.</string>
+  <string name="quran_sync_record_help">O registo pode incluir as suas notas, marcadores, nome, e-mail e outros dados sensíveis. Partilhe apenas com alguém de confiança. Se reiniciar a aplicação, o registo continua durante o tempo restante. O registo é guardado neste dispositivo e expira cerca de 24 horas após o início da gravação.</string>
   <string name="quran_sync_record_start">Gravar sincronização por 15 minutos</string>
   <string name="quran_sync_record_stop">Parar gravação</string>
   <string name="quran_sync_record_delete">Excluir gravação</string>

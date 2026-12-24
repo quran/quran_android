@@ -144,7 +144,7 @@
   <string name="quran_sync_review_report">Review report</string>
   <string name="quran_sync_share_report">Share report</string>
   <string name="quran_sync_review_recording">Review private recording</string>
-  <string name="quran_sync_record_help">This may record your notes, bookmarks, name, email and other sensitive data. Share only with someone you trust. If you restart the app, recording resumes for the remaining time, but earlier events are lost.</string>
+  <string name="quran_sync_record_help">This may record your notes, bookmarks, name, email and other sensitive data. Share only with someone you trust. If you restart the app, recording resumes for the remaining time. The recording is saved on this device and expires after approximately 24 hours from the time you start it.</string>
   <string name="quran_sync_record_start">Record sync for 15 minutes</string>
   <string name="quran_sync_record_stop">Stop recording</string>
   <string name="quran_sync_record_delete">Delete recording</string>

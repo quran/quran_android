@@ -130,7 +130,7 @@
   <string name="quran_sync_review_report">レポートを確認</string>
   <string name="quran_sync_share_report">レポートを共有</string>
   <string name="quran_sync_review_recording">非公開の記録を確認</string>
-  <string name="quran_sync_record_help">メモ、ブックマーク、氏名、メールアドレスなどの機密情報が記録される場合があります。信頼できる相手にのみ共有してください。アプリを再起動すると、残り時間の記録は再開されますが、それまでの記録は失われます。</string>
+  <string name="quran_sync_record_help">メモ、ブックマーク、氏名、メールアドレスなどの機密情報が記録される場合があります。信頼できる相手にのみ共有してください。アプリを再起動すると、残り時間分の記録が再開されます。記録はこの端末に保存され、記録開始から約24時間後に有効期限が切れます。</string>
   <string name="quran_sync_record_start">同期を15分間記録</string>
   <string name="quran_sync_record_stop">記録を停止</string>
   <string name="quran_sync_record_delete">記録を削除</string>

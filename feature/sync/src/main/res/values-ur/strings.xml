@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">رپورٹ دیکھیں</string>
   <string name="quran_sync_share_report">رپورٹ شیئر کریں</string>
   <string name="quran_sync_review_recording">نجی ریکارڈنگ کا جائزہ لیں</string>
-  <string name="quran_sync_record_help">اس میں آپ کے نوٹس، بُک مارکس، نام، ای میل اور دیگر حساس معلومات ریکارڈ ہو سکتی ہیں۔ صرف کسی قابل اعتماد شخص کے ساتھ شیئر کریں۔ ایپ دوبارہ شروع کرنے پر باقی وقت کے لیے ریکارڈنگ جاری رہے گی، لیکن پہلے کے واقعات مٹ جائیں گے۔</string>
+  <string name="quran_sync_record_help">اس میں آپ کے نوٹس، بُک مارکس، نام، ای میل اور دیگر حساس معلومات ریکارڈ ہو سکتی ہیں۔ صرف کسی قابل اعتماد شخص کے ساتھ شیئر کریں۔ ایپ دوبارہ شروع کرنے پر باقی وقت کے لیے ریکارڈنگ جاری رہے گی۔ ریکارڈنگ اس ڈیوائس پر محفوظ ہوتی ہے اور شروع ہونے کے تقریباً 24 گھنٹے بعد اس کی میعاد ختم ہو جاتی ہے۔</string>
   <string name="quran_sync_record_start">۱۵ منٹ تک مطابقت پذیری ریکارڈ کریں</string>
   <string name="quran_sync_record_stop">ریکارڈنگ روکیں</string>
   <string name="quran_sync_record_delete">ریکارڈنگ حذف کریں</string>

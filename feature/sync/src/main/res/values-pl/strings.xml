@@ -154,7 +154,7 @@
   <string name="quran_sync_review_report">Przejrzyj raport</string>
   <string name="quran_sync_share_report">Udostępnij raport</string>
   <string name="quran_sync_review_recording">Przejrzyj prywatny zapis</string>
-  <string name="quran_sync_record_help">Zapis może zawierać Twoje notatki, zakładki, imię, adres e-mail i inne dane wrażliwe. Udostępniaj go tylko zaufanej osobie. Po ponownym uruchomieniu aplikacji rejestrowanie będzie kontynuowane przez pozostały czas, ale wcześniejsze zdarzenia zostaną utracone.</string>
+  <string name="quran_sync_record_help">Zapis może zawierać Twoje notatki, zakładki, imię, adres e-mail i inne dane wrażliwe. Udostępniaj go tylko zaufanej osobie. Po ponownym uruchomieniu aplikacji rejestrowanie będzie kontynuowane przez pozostały czas. Zapis jest przechowywany na tym urządzeniu i wygasa po około 24 godzinach od rozpoczęcia rejestrowania.</string>
   <string name="quran_sync_record_start">Rejestruj synchronizację przez 15 minut</string>
   <string name="quran_sync_record_stop">Zatrzymaj rejestrowanie</string>
   <string name="quran_sync_record_delete">Usuń zapis</string>

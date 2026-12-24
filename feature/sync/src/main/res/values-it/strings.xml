@@ -146,7 +146,7 @@
   <string name="quran_sync_review_report">Esamina il report</string>
   <string name="quran_sync_share_report">Condividi il report</string>
   <string name="quran_sync_review_recording">Controlla il registro privato</string>
-  <string name="quran_sync_record_help">Il registro può contenere note, segnalibri, nome, email e altri dati sensibili. Condividilo solo con una persona di fiducia. Se riavvii l’app, la registrazione riprende per il tempo rimanente, ma gli eventi precedenti vanno persi.</string>
+  <string name="quran_sync_record_help">Il registro può contenere note, segnalibri, nome, email e altri dati sensibili. Condividilo solo con una persona di fiducia. Se riavvii l’app, la registrazione riprende per il tempo rimanente. Il registro viene salvato su questo dispositivo e scade circa 24 ore dopo l’inizio della registrazione.</string>
   <string name="quran_sync_record_start">Registra la sincronizzazione per 15 minuti</string>
   <string name="quran_sync_record_stop">Interrompi registrazione</string>
   <string name="quran_sync_record_delete">Elimina registrazione</string>

@@ -130,7 +130,7 @@
   <string name="quran_sync_review_report">ตรวจสอบรายงาน</string>
   <string name="quran_sync_share_report">แชร์รายงาน</string>
   <string name="quran_sync_review_recording">ตรวจสอบบันทึกส่วนตัว</string>
-  <string name="quran_sync_record_help">บันทึกนี้อาจมีโน้ต บุ๊กมาร์ก ชื่อ อีเมล และข้อมูลส่วนตัวอื่น ๆ ของคุณ โปรดแชร์กับคนที่คุณไว้ใจเท่านั้น หากเริ่มแอปใหม่ ระบบจะบันทึกต่อจนครบเวลาที่เหลือ แต่เหตุการณ์ก่อนหน้าจะหายไป</string>
+  <string name="quran_sync_record_help">บันทึกนี้อาจมีโน้ต บุ๊กมาร์ก ชื่อ อีเมล และข้อมูลส่วนตัวอื่น ๆ ของคุณ โปรดแชร์กับคนที่คุณไว้ใจเท่านั้น หากเริ่มแอปใหม่ ระบบจะบันทึกต่อจนครบเวลาที่เหลือ ระบบจะเก็บบันทึกไว้ในอุปกรณ์นี้ และบันทึกจะหมดอายุหลังจากเริ่มบันทึก ประมาณ 24 ชั่วโมง</string>
   <string name="quran_sync_record_start">บันทึกการซิงค์เป็นเวลา 15 นาที</string>
   <string name="quran_sync_record_stop">หยุดบันทึก</string>
   <string name="quran_sync_record_delete">ลบบันทึก</string>

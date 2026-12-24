@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">Преглед на отчета</string>
   <string name="quran_sync_share_report">Споделяне на отчета</string>
   <string name="quran_sync_review_recording">Преглед на личния запис</string>
-  <string name="quran_sync_record_help">Записът може да съдържа бележки, отметки, име, имейл и други чувствителни данни. Споделяйте го само с доверен човек. При рестартиране на приложението записът продължава за оставащото време, но предишните събития се губят.</string>
+  <string name="quran_sync_record_help">Записът може да съдържа бележки, отметки, име, имейл и други чувствителни данни. Споделяйте го само с доверен човек. При рестартиране на приложението записът продължава за оставащото време. Записът се съхранява на това устройство и срокът му на валидност изтича около 24 часа след началото му.</string>
   <string name="quran_sync_record_start">Запис на синхронизирането за 15 минути</string>
   <string name="quran_sync_record_stop">Спиране на записа</string>
   <string name="quran_sync_record_delete">Изтриване на записа</string>

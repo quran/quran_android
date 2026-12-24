@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">بررسی گزارش</string>
   <string name="quran_sync_share_report">اشتراک‌گذاری گزارش</string>
   <string name="quran_sync_review_recording">بازبینی گزارش خصوصی</string>
-  <string name="quran_sync_record_help">ممکن است یادداشت‌ها، نشانک‌ها، نام، ایمیل و سایر اطلاعات حساس شما ثبت شوند. گزارش را فقط با فردی مورد اعتماد به اشتراک بگذارید. با راه‌اندازی مجدد برنامه، ثبت گزارش برای مدت باقی‌مانده ادامه می‌یابد اما رویدادهای قبلی از دست می‌روند.</string>
+  <string name="quran_sync_record_help">ممکن است یادداشت‌ها، نشانک‌ها، نام، ایمیل و سایر اطلاعات حساس شما ثبت شوند. گزارش را فقط با فردی مورد اعتماد به اشتراک بگذارید. با راه‌اندازی مجدد برنامه، ثبت گزارش برای مدت باقی‌مانده ادامه می‌یابد. گزارش در این دستگاه ذخیره می‌شود و حدود ۲۴ ساعت پس از شروع ثبت منقضی می‌شود.</string>
   <string name="quran_sync_record_start">ثبت همگام‌سازی به مدت ۱۵ دقیقه</string>
   <string name="quran_sync_record_stop">توقف ثبت رویدادها</string>
   <string name="quran_sync_record_delete">حذف رویدادهای ثبت‌شده</string>

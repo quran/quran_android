@@ -146,7 +146,7 @@
   <string name="quran_sync_review_report">Pregledaj izvješće</string>
   <string name="quran_sync_share_report">Podijeli izvješće</string>
   <string name="quran_sync_review_recording">Pregledaj privatni zapis</string>
-  <string name="quran_sync_record_help">Zapis može sadržavati vaše bilješke, oznake, ime, e-poštu i druge osjetljive podatke. Podijelite ga samo s osobom kojoj vjerujete. Nakon ponovnog pokretanja aplikacije snimanje se nastavlja tijekom preostalog vremena, ali se prethodni događaji gube.</string>
+  <string name="quran_sync_record_help">Zapis može sadržavati vaše bilješke, oznake, ime, e-poštu i druge osjetljive podatke. Podijelite ga samo s osobom kojoj vjerujete. Nakon ponovnog pokretanja aplikacije snimanje se nastavlja tijekom preostalog vremena. Zapis se čuva na ovom uređaju i istječe otprilike 24 sata nakon početka snimanja.</string>
   <string name="quran_sync_record_start">Snimaj sinkronizaciju 15 minuta</string>
   <string name="quran_sync_record_stop">Zaustavi snimanje</string>
   <string name="quran_sync_record_delete">Izbriši snimku</string>

@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.sync
 
+import com.quran.data.model.SyncRecording
 import com.quran.shared.auth.model.AuthState
 import com.quran.shared.auth.model.UserInfo
 import com.quran.shared.logging.MobileSyncLogDetail
@@ -21,12 +22,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -34,19 +37,26 @@ class SyncDiagnosticsTest {
   @get:Rule val temporaryFolder = TemporaryFolder()
   private val session = AuthSession(AuthState.Success(UserInfo(id = "user-a")), 1)
   private lateinit var safeLog: SyncLogStore
+  private lateinit var privateLog: SyncLogStore
+  private val privateDir get() = File(temporaryFolder.root, "sync-detail")
   private lateinit var sink: MobileSyncLogSink
   private lateinit var detail: MobileSyncLogDetail
   private var now = 1_000_000L
-  private var deadline = 0L
+  private var saved: SyncRecording? = null
 
   @Before fun openLog() {
     safeLog = SyncLogStore(File(temporaryFolder.root, "sync-logs"), 512 * 1024, 5)
+    privateLog = SyncLogStore.privateRecording(privateDir)
   }
 
-  @After fun closeLog() = runBlocking { safeLog.close() }
+  @After fun closeLog() = runBlocking {
+    safeLog.close()
+    privateLog.close()
+  }
 
   private suspend fun restart() {
     safeLog.close()
+    privateLog.close()
     openLog()
   }
 
@@ -57,10 +67,11 @@ class SyncDiagnosticsTest {
   ) = SyncDiagnostics(
     environment = "PRODUCTION",
     safeLog = safeLog,
+    privateLog = privateLog,
     history = history,
     status = status,
-    initialDeadlineMillis = deadline,
-    saveDeadline = { deadline = it },
+    initialRecording = saved,
+    saveRecording = { saved = it },
     nowMillis = { now }
   ) { installed, level, mode ->
     assertEquals(MobileSyncLogSeverity.DEBUG, level)
@@ -97,10 +108,16 @@ class SyncDiagnosticsTest {
   }
 
   @Test fun `a different account restored with the same generation cannot see earlier events`() = runTest {
-    diagnostics()
+    val first = diagnostics()
     event("previous account")
+    first.start()
+    event("previous recording")
     restart()
     val next = diagnostics(restored = AuthSession(AuthState.Success(UserInfo(id = "user-b")), 1))
+    assertEquals(MobileSyncLogDetail.SAFE, detail)
+    assertNull(saved)
+    assertTrue(privateLog.read().isEmpty())
+    assertTrue(privateDir.list().isNullOrEmpty())
     event("current account")
     val report = next.report()
     assertFalse("previous account" in report)
@@ -141,13 +158,31 @@ class SyncDiagnosticsTest {
     diagnostics.start()
     val guest = sink
     event("login details")
+    diagnostics.onSession(AuthSession(AuthState.Success(null), 1))
+    event("waiting for profile")
+    assertFalse("waiting for profile" in privateLog.read())
     diagnostics.onSession(session)
     guest.log(MobileSyncLogSeverity.INFO, "Sync", "late guest")
     event("private details")
     val recording = diagnostics.report(includeRecording = true)
     assertTrue("login details" in recording && "private details" in recording)
+    assertTrue("waiting for profile" in recording)
     assertFalse("late guest" in recording)
     assertFalse("late guest" in diagnostics.report())
+    restart()
+    assertTrue("private details" in diagnostics().report(includeRecording = true))
+  }
+
+  @Test fun `starting before session restoration waits for an owner before writing to disk`() = runTest {
+    val diagnostics = diagnostics(restored = null)
+    diagnostics.start()
+    event("while restoring")
+    assertNull(saved)
+    assertTrue(privateLog.read().isEmpty())
+    diagnostics.onSession(session)
+    assertTrue("while restoring" in diagnostics.report(includeRecording = true))
+    assertTrue(saved!!.owner.isNotEmpty())
+    assertFalse("user-a" in saved!!.owner)
   }
 
   @Test fun `a switch clears queued writes and a cold signed out start drops account history`() = runTest {
@@ -220,7 +255,7 @@ class SyncDiagnosticsTest {
     assertFalse("later" in preview)
     diagnostics.stop()
     assertEquals(MobileSyncLogDetail.SAFE, detail)
-    assertEquals(0L, deadline)
+    assertTrue(saved!!.stopped)
     privateSink.log(MobileSyncLogSeverity.DEBUG, "Sync", "stale")
     event("after")
     val ordinary = diagnostics.report()
@@ -234,47 +269,111 @@ class SyncDiagnosticsTest {
     assertTrue("after" in diagnostics.report())
     diagnostics.start()
     privateSink.log(MobileSyncLogSeverity.DEBUG, "Sync", "stale")
-    assertFalse("stale" in diagnostics.report(includeRecording = true))
+    event("new recording")
+    val replacement = diagnostics.report(includeRecording = true)
+    assertTrue("new recording" in replacement)
+    assertFalse("stale" in replacement || "later" in replacement)
   }
 
-  @Test fun `a restart restores full for only the remaining time and no old messages`() = runTest {
+  @Test fun `a restart keeps private messages and restores full only for the remaining time`() = runTest {
     diagnostics().start()
-    event("before restart")
+    val body = "before restart\n" + "multiline\n".repeat(400)
+    event(body)
+    val original = saved
     val originalDeadline = now + 15.minutes.inWholeMilliseconds
-    assertEquals(originalDeadline, deadline)
     now += 12.minutes.inWholeMilliseconds
     restart()
-    val restarted = diagnostics()
+    assertTrue(File(privateDir, "sync-detail.log.0").isFile)
+    val restarted = diagnostics(restored = null)
     assertEquals(MobileSyncLogDetail.FULL, detail)
     assertEquals(SyncDiagnostics.Recording.RECORDING, restarted.recording.value)
     event("startup details")
+    restarted.onSession(AuthSession(AuthState.Success(null), 1))
+    assertFalse("before restart" in restarted.report(includeRecording = true))
+    restarted.onSession(session)
     restarted.start()
-    assertEquals(originalDeadline, deadline)
+    assertEquals(original, saved)
     now = originalDeadline
     restarted.checkExpiry()
     assertEquals(SyncDiagnostics.Recording.STOPPED, restarted.recording.value)
     assertEquals(MobileSyncLogDetail.SAFE, detail)
-    assertEquals(0L, deadline)
+    assertTrue(saved!!.stopped)
     val report = restarted.report(includeRecording = true)
     assertTrue("startup details" in report)
-    assertFalse("before restart" in report)
+    assertTrue(body in report)
     assertFalse("startup details" in restarted.report())
-    assertEquals(SyncDiagnostics.Recording.OFF, diagnostics().recording.value)
+    restart()
+    assertEquals(SyncDiagnostics.Recording.STOPPED, diagnostics().recording.value)
   }
 
-  @Test fun `a cold start after expiry or a backward clock jump starts safe`() {
-    for (offset in listOf(-1L, 16.minutes.inWholeMilliseconds)) {
-      deadline = now + offset
-      assertEquals(SyncDiagnostics.Recording.OFF, diagnostics().recording.value)
+  @Test fun `manual stop survives restart and retention is measured from start`() = runTest {
+    val first = diagnostics()
+    event("safe event")
+    first.start()
+    event("private content")
+    val expiry = now + 24.hours.inWholeMilliseconds
+    now += 5.minutes.inWholeMilliseconds
+    first.stop()
+    restart()
+    val next = diagnostics()
+    assertEquals(SyncDiagnostics.Recording.STOPPED, next.recording.value)
+    assertEquals(MobileSyncLogDetail.SAFE, detail)
+    now = expiry - 1
+    assertTrue("private content" in next.report(includeRecording = true))
+    now = expiry
+    assertFalse("private content" in next.report(includeRecording = true))
+    assertNull(saved)
+    assertEquals(SyncDiagnostics.Recording.OFF, next.recording.value)
+    assertTrue(privateLog.read().isEmpty())
+    assertTrue(privateDir.list().isNullOrEmpty())
+    assertTrue("safe event" in next.report())
+  }
+
+  @Test fun `capture can expire while the process is dead without losing the recording`() = runTest {
+    diagnostics().start()
+    event("recorded")
+    restart()
+    now += 16.minutes.inWholeMilliseconds
+    val next = diagnostics()
+    assertEquals(SyncDiagnostics.Recording.STOPPED, next.recording.value)
+    assertEquals(MobileSyncLogDetail.SAFE, detail)
+    assertTrue("recorded" in next.report(includeRecording = true))
+  }
+
+  @Test fun `startup purges expired or orphaned recordings even before session restoration`() = runTest {
+    for (offset in listOf(-1L, 24.hours.inWholeMilliseconds, 0L)) {
+      diagnostics().start()
+      event("private")
+      restart()
+      now += offset
+      if (offset == 0L) saved = null
+      assertEquals(SyncDiagnostics.Recording.OFF, diagnostics(restored = null).recording.value)
       assertEquals(MobileSyncLogDetail.SAFE, detail)
-      assertEquals(0L, deadline)
+      assertNull(saved)
+      assertTrue(privateLog.read().isEmpty())
+      assertTrue(privateDir.list().isNullOrEmpty())
     }
+  }
+
+  @Test fun `deleting a recording cancels a private report in progress`() = runTest {
+    val history = CompletableDeferred<List<SyncRun>>()
+    val diagnostics = diagnostics { history.await() }
+    diagnostics.start()
+    event("private")
+    val preview = async { diagnostics.report(includeRecording = true) }
+    runCurrent()
+    diagnostics.clear()
+    history.complete(emptyList())
+    preview.join()
+    assertTrue(preview.isCancelled)
+    assertTrue(privateLog.read().isEmpty())
+    assertTrue(privateDir.list().isNullOrEmpty())
   }
 
   @Test fun `the first callback after the deadline drops its private message and returns to safe`() = runTest {
     val diagnostics = diagnostics()
     diagnostics.start()
-    now = deadline + 1
+    now += 15.minutes.inWholeMilliseconds + 1
     event("private-late")
     event("ordinary")
     assertEquals(MobileSyncLogDetail.SAFE, detail)
@@ -294,13 +393,14 @@ class SyncDiagnosticsTest {
     diagnostics.onSession(AuthSession(AuthState.Idle, 1))
     oldSafe.log(MobileSyncLogSeverity.DEBUG, "Sync", "old safe callback")
     oldFull.log(MobileSyncLogSeverity.DEBUG, "Sync", "old private callback")
-    assertEquals(0L, deadline)
+    assertNull(saved)
     assertEquals(MobileSyncLogDetail.SAFE, detail)
     assertEquals(SyncDiagnostics.Recording.OFF, diagnostics.recording.value)
     assertFalse("old " in diagnostics.report())
     assertFalse("old " in diagnostics.report(includeRecording = true))
     restart()
     assertFalse("old " in safeLog.read())
+    assertFalse("old " in privateLog.read())
     assertEquals(SyncDiagnostics.Recording.OFF, diagnostics().recording.value)
   }
 
@@ -314,6 +414,7 @@ class SyncDiagnosticsTest {
     assertTrue("event-1!" in ordinary && "event-300!" in ordinary)
     diagnostics.start()
     event("older event")
+    privateLog.read()
     event("x".repeat(2_100_000))
     val large = diagnostics.report(includeRecording = true)
     assertFalse("older event" in large)

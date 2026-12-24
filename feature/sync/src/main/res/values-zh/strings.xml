@@ -130,7 +130,7 @@
   <string name="quran_sync_review_report">查看报告</string>
   <string name="quran_sync_share_report">分享报告</string>
   <string name="quran_sync_review_recording">查看私密记录</string>
-  <string name="quran_sync_record_help">记录可能包含您的笔记、书签、姓名、电子邮箱和其他敏感信息。请只与您信任的人分享。重启应用后，记录会在剩余时间内继续，但之前的事件会丢失。</string>
+  <string name="quran_sync_record_help">记录可能包含您的笔记、书签、姓名、电子邮箱和其他敏感信息。请只与您信任的人分享。重启应用后，记录会在剩余时间内继续。记录保存在此设备上，自开始记录起 约 24 小时后失效。</string>
   <string name="quran_sync_record_start">记录 15 分钟的同步活动</string>
   <string name="quran_sync_record_stop">停止记录</string>
   <string name="quran_sync_record_delete">删除记录</string>

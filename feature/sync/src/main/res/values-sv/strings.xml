@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">Granska rapport</string>
   <string name="quran_sync_share_report">Dela rapport</string>
   <string name="quran_sync_review_recording">Granska privat inspelning</string>
-  <string name="quran_sync_record_help">Inspelningen kan innehålla dina anteckningar, bokmärken, namn, e-postadress och andra känsliga uppgifter. Dela den bara med någon du litar på. Om du startar om appen fortsätter inspelningen under den återstående tiden, men tidigare händelser går förlorade.</string>
+  <string name="quran_sync_record_help">Inspelningen kan innehålla dina anteckningar, bokmärken, namn, e-postadress och andra känsliga uppgifter. Dela den bara med någon du litar på. Om du startar om appen fortsätter inspelningen under den återstående tiden. Inspelningen sparas på den här enheten och upphör att vara tillgänglig ungefär 24 timmar efter start.</string>
   <string name="quran_sync_record_start">Spela in synkronisering i 15 minuter</string>
   <string name="quran_sync_record_stop">Stoppa inspelning</string>
   <string name="quran_sync_record_delete">Ta bort inspelning</string>

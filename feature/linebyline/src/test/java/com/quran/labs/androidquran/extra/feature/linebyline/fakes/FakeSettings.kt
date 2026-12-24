@@ -2,6 +2,7 @@ package com.quran.labs.androidquran.extra.feature.linebyline.fakes
 
 import com.quran.data.dao.Settings
 import com.quran.data.model.PageAppearance
+import com.quran.data.model.SyncRecording
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,7 @@ class FakeSettings : Settings {
     preferencesSharedFlow.emit(key)
   }
 
-  override var syncRecordingUntilMillis = 0L
+  override var syncRecording: SyncRecording? = null
   override suspend fun setVersion(version: Int) {}
   override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) {}
   override suspend fun lastPage(): Int = 1

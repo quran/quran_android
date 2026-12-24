@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">রিপোর্ট দেখুন</string>
   <string name="quran_sync_share_report">রিপোর্ট শেয়ার করুন</string>
   <string name="quran_sync_review_recording">ব্যক্তিগত রেকর্ডিং পর্যালোচনা করুন</string>
-  <string name="quran_sync_record_help">এতে আপনার নোট, বুকমার্ক, নাম, ইমেইল ও অন্যান্য সংবেদনশীল তথ্য রেকর্ড হতে পারে। শুধু বিশ্বস্ত কারও সঙ্গে শেয়ার করুন। অ্যাপটি আবার চালু করলে বাকি সময়ের জন্য রেকর্ডিং চলবে, তবে আগের ঘটনাগুলো মুছে যাবে।</string>
+  <string name="quran_sync_record_help">এতে আপনার নোট, বুকমার্ক, নাম, ইমেইল ও অন্যান্য সংবেদনশীল তথ্য রেকর্ড হতে পারে। শুধু বিশ্বস্ত কারও সঙ্গে শেয়ার করুন। অ্যাপটি আবার চালু করলে বাকি সময়ের জন্য রেকর্ডিং চলবে। রেকর্ডিংটি এই ডিভাইসে সংরক্ষিত থাকে এবং শুরুর প্রায় ২৪ ঘণ্টা পর এর মেয়াদ শেষ হয়।</string>
   <string name="quran_sync_record_start">১৫ মিনিট সিঙ্ক রেকর্ড করুন</string>
   <string name="quran_sync_record_stop">রেকর্ডিং বন্ধ করুন</string>
   <string name="quran_sync_record_delete">রেকর্ডিং মুছুন</string>

@@ -1,11 +1,12 @@
 package com.quran.data.dao
 
 import com.quran.data.model.PageAppearance
+import com.quran.data.model.SyncRecording
 import kotlinx.coroutines.flow.Flow
 
 interface Settings {
-  /** Per-installation deadline for private sync logging, in epoch milliseconds. Zero clears it. */
-  var syncRecordingUntilMillis: Long
+  /** Per-installation metadata for the active or stopped private recording. Null clears it. */
+  var syncRecording: SyncRecording?
 
   suspend fun setVersion(version: Int)
   suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean)
