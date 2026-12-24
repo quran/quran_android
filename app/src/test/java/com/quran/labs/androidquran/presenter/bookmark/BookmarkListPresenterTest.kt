@@ -3,6 +3,7 @@ package com.quran.labs.androidquran.presenter.bookmark
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.dao.BookmarkSortOrder
+import com.quran.data.dao.BookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
@@ -14,6 +15,7 @@ import com.quran.labs.androidquran.dao.bookmark.BookmarkListMode
 import com.quran.labs.androidquran.dao.bookmark.BookmarkListRowData
 import com.quran.labs.androidquran.fakes.FakeBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeHighlightsDao
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
@@ -116,6 +118,38 @@ class BookmarkListPresenterTest {
 
     assertThat(bookmarksDao.bookmarks()).isEmpty()
     assertThat(highlightsDao.highlights().single().suraAyah).isEqualTo(ayah)
+  }
+
+  @Test
+  fun `an ayah deleted while an earlier delete is being saved is deleted too`() = runTest {
+    val saving = CompletableDeferred<Unit>()
+    val finishSaving = CompletableDeferred<Unit>()
+    val slowDao = object : BookmarksDao by bookmarksDao {
+      override suspend fun removeBookmarks(bookmarks: List<Bookmark>) {
+        saving.complete(Unit)
+        finishSaving.await()
+        bookmarksDao.removeBookmarks(bookmarks)
+      }
+    }
+    val presenter = BookmarkListPresenter(
+      slowDao, highlightsDao, { error("No Arabic database") }, appScope
+    )
+    bookmarksDao.setBookmarks(listOf(Bookmark("first", 2, 201, 31), Bookmark("second", 3, 8, 50)))
+    val rows = presenter.rows(BookmarkListMode.SavedAyahs, BookmarkSortOrder.SORT_LOCATION)
+    val (first, second) = rows.first()
+
+    presenter.removeAfterSomeTime(listOf(first), 0)
+    saving.await()
+    val firstSave = appScope.coroutineContext.job.children.toList()
+    presenter.removeAfterSomeTime(listOf(second), 60_000)
+    finishSaving.complete(Unit)
+    firstSave.joinAll()
+    assertThat(bookmarksDao.bookmarks().map { it.id }).containsExactly("second")
+    assertThat(rows.first()).isEmpty()
+
+    presenter.flushPendingRemovals()
+    appScope.coroutineContext.job.children.toList().joinAll()
+    assertThat(bookmarksDao.bookmarks()).isEmpty()
   }
 
   @Test
