@@ -2,12 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application>
     <activity
-        android:name=".NotesActivity"
-        android:exported="false"
-        android:launchMode="singleTop"
-        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
-        android:windowSoftInputMode="adjustResize" />
-    <activity
         android:name=".NoteEditorActivity"
         android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
         android:exported="false"

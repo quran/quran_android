@@ -21,7 +21,6 @@ import com.quran.labs.androidquran.dao.bookmark.AyahMark
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.util.QuranUtils
 import dev.zacsweers.metro.Inject
-import com.quran.mobile.feature.notes.R as NotesR
 
 class QuranRowFactory @Inject constructor(
   private val quranInfo: QuranInfo,
@@ -194,14 +193,6 @@ class QuranRowFactory @Inject constructor(
       .withItemCount(count)
       .withCollapsedState(isCollapsed)
       .withReadOnlyCollection(tag.isReadOnly)
-      .build()
-  }
-
-  fun fromNotesHeader(context: Context, count: Int?): QuranRow {
-    return QuranRow.Builder()
-      .withText(context.getString(NotesR.string.notes_title))
-      .withType(QuranRow.NOTES_HEADER)
-      .apply { count?.let(::withItemCount) }
       .build()
   }
 

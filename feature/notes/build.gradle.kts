@@ -16,6 +16,7 @@ dependencies {
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.appcompat)
   implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.fragment.ktx)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.compose.foundation)
   implementation(libs.compose.material3)
@@ -24,6 +25,7 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.molecule)
   implementation(libs.richeditor.compose)
+  implementation(libs.timber)
 
   testImplementation(project(":common:test-utils"))
   testImplementation(libs.compose.ui.test.junit4)

@@ -21,7 +21,7 @@
   <string name="menu_other_apps">Druge aplikacije</string>
   <string name="menu_settings">Postavke</string>
   <string name="menu_jump_last_page">Posljednja stranica</string>
-  <string name="menu_bookmarks">Bilješke</string>
+  <string name="menu_bookmarks">Oznake</string>
   <string name="menu_bookmarks_page">Zabilježene stranice</string>
   <string name="menu_sort">Sortiraj</string>
   <string name="menu_sort_date">Datum dodavanja</string>
@@ -299,8 +299,8 @@
   <string name="bookmark_migration_still_failing">I dalje nije moguće učitati vaše bilješke</string>
 
   <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Još nema bilješki</string>
-  <string name="bookmarks_empty_subtitle">Dodirnite ikonu bilješke da sačuvate stranicu, ili dugo pritisnite ajet da ga zabilježite.</string>
+  <string name="bookmarks_empty_title">Još nema oznaka</string>
+  <string name="bookmarks_empty_subtitle">Dodirnite ikonu oznake da sačuvate stranicu, ili dugo pritisnite ajet da ga označite.</string>
   <string name="reading_bookmark_movable_education_title">Ovo je pomjerljiva čitalačka oznaka</string>
   <string name="reading_bookmark_movable_education_body">Spremanje čitalačke oznake zamjenjuje staru. Da sačuvate više ajeta, dugo pritisnite ajet i dodajte ga u kolekciju.</string>
   <string name="reading_bookmark_moved_from">Pomjereno sa %1$s</string>

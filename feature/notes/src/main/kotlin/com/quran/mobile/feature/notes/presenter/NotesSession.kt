@@ -10,15 +10,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retry
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 internal class NotesSession(
   private val notesDao: NotesDao,
   private val appScope: CoroutineScope
 ) {
+  val search = TextFieldState()
   var selectedIds by mutableStateOf(emptySet<String>())
-  var search by mutableStateOf<TextFieldState?>(null)
   var deleteFailed by mutableStateOf(false)
   private var pendingIds by mutableStateOf(emptySet<String>())
   private var deletingIds by mutableStateOf(emptySet<String>())
@@ -26,7 +31,7 @@ internal class NotesSession(
   val pendingCount get() = pendingIds.size
   val hasHiddenNotes get() = pendingIds.isNotEmpty() || deletingIds.isNotEmpty()
 
-  val notes = notesDao.notesFlow().onEach { notes ->
+  val notes = flow { emitAll(notesDao.notesFlow()) }.onEach { notes ->
     if (selectedIds.isEmpty() && !hasHiddenNotes) return@onEach
     val ids = notes.mapTo(mutableSetOf()) { it.id }
     selectedIds = selectedIds.intersect(ids)
@@ -34,6 +39,8 @@ internal class NotesSession(
     // A successful write can return before the list reflects it.
     deletingIds = deletingIds.intersect(ids)
   }
+    .retry(1)
+    .catch { Timber.e("Error observing note changes") }
 
   fun isHidden(id: String) = id in pendingIds || id in deletingIds
 

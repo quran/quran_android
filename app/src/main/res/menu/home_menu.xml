@@ -51,6 +51,11 @@
       app:actionViewClass="androidx.appcompat.widget.SearchView"
       app:showAsAction="ifRoom|collapseActionView" />
   <item
+      android:id="@+id/notes_share_all"
+      android:title="@string/notes_share_all"
+      android:visible="false"
+      app:showAsAction="never" />
+  <item
       android:id="@+id/jump"
       android:title="@string/menu_jump"
       app:showAsAction="never" />

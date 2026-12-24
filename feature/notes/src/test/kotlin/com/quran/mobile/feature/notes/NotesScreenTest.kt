@@ -19,17 +19,21 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.text.TextLayoutResult
@@ -37,6 +41,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
@@ -69,7 +74,7 @@ class NotesScreenTest {
   private val note = Note("example", "**Review** this", listOf(range), Clock.System.now() - 2.hours)
   private val verse = "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ"
   private var notes by mutableStateOf<List<Note>?>(null)
-  private var search by mutableStateOf<TextFieldState?>(null)
+  private var search by mutableStateOf(TextFieldState())
 
   @Test fun `each heading level is bold at its note size`() {
     val body = (1..6).joinToString("\n") { "#".repeat(it) + " Title$it" }
@@ -220,7 +225,7 @@ class NotesScreenTest {
     assertThat(layoutFor("صَبْرٌ").layoutInput.text.text).startsWith("…🌙")
   }
 
-  @Test fun `matches across Markdown are marked without changing its bold and clear when search closes`() {
+  @Test fun `matches across Markdown are marked without changing its bold and clear with the query`() {
     search = TextFieldState("sabr and")
     show(listOf(note.copy(body = "Read **Ṣabr** and sabr and")))
     val text = layoutFor("Read Ṣabr").layoutInput.text
@@ -231,7 +236,7 @@ class NotesScreenTest {
     assertThat(bold.map { it.start until it.end to it.item.fontWeight }).containsExactly(5..8 to FontWeight.Bold)
     assertThat(highlights.map { it.item.background }.distinct()).containsExactly(lightTertiaryContainer)
 
-    compose.runOnIdle { search = null }
+    compose.runOnIdle { search = TextFieldState() }
     val cleared = layoutFor("Read Ṣabr").layoutInput.text
     assertThat(cleared.spanStyles.filter { it.item.background != Color.Unspecified }).isEmpty()
   }
@@ -264,8 +269,8 @@ class NotesScreenTest {
     assertThat(backgrounds("Surah Al-Baqarah")).isEmpty()
   }
 
-  @Test fun `opening search shows the keyboard and the Search action hides it`() {
-    var state by mutableStateOf(NotesState(listOf(note), emptyMap(), eventSink = events::add))
+  @Test fun `Clear shows the keyboard again and the Search action hides it`() {
+    val state = NotesState(listOf(note), emptyMap(), search = TextFieldState("Review"), eventSink = events::add)
     var visible = false
     val keyboard = object : SoftwareKeyboardController {
       override fun show() { visible = true }
@@ -278,9 +283,9 @@ class NotesScreenTest {
         }
       }
     }
-    val label = compose.activity.getString(AppCompatR.string.abc_searchview_description_search)
+    val label = compose.activity.getString(AppCompatR.string.abc_searchview_description_clear)
     compose.onNodeWithContentDescription(label).performClick()
-    state = state.copy(search = TextFieldState())
+    compose.runOnIdle { assertThat(events).containsExactly(NotesEvent.ClearSearch) }
     val field = compose.onNode(hasSetTextAction()).assertIsFocused()
     compose.runOnIdle { assertThat(visible).isTrue() }
     field.performImeAction()
@@ -318,8 +323,24 @@ class NotesScreenTest {
     val field = compose.onNode(hasSetTextAction())
     val results = mutableListOf<TextLayoutResult>()
     field.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
-    val width = field.fetchSemanticsNode().size.width
-    assertThat(results.single().getLineRight(0)).isWithin(4f).of(width.toFloat())
+    val width = field.fetchSemanticsNode().size.width - with(compose.density) { 56.dp.toPx() }
+    assertThat(results.single().getLineRight(0)).isWithin(4f).of(width)
+  }
+
+  @Test fun `the search bar keeps touches from the notes scrolled behind it`() {
+    show(List(20) { note.copy(id = "$it") })
+    compose.onNode(hasScrollToIndexAction()).performScrollToIndex(5)
+    compose.onRoot().performTouchInput { swipe(Offset(right - 2.dp.toPx(), 28.dp.toPx()), Offset(40.dp.toPx(), 28.dp.toPx())) }
+    compose.onRoot().performTouchInput { click(Offset(32.dp.toPx(), 28.dp.toPx())) }
+    compose.onNode(hasSetTextAction()).assertIsFocused()
+    compose.runOnIdle { assertThat(events).isEmpty() }
+  }
+
+  @Test fun `the selection bar keeps touches from the notes scrolled behind it`() {
+    show(List(20) { note.copy(id = "$it") }, selectedIds = setOf("5"))
+    compose.onNode(hasScrollToIndexAction()).performScrollToIndex(5)
+    compose.onNodeWithText("1 selected").performTouchInput { click() }
+    compose.runOnIdle { assertThat(events).isEmpty() }
   }
 
   @Test fun `deeply nested quotes and lists still show if the parser runs out of stack`() {
@@ -501,7 +522,7 @@ class NotesScreenTest {
         val state = NotesState(
           notes, mapOf(note.ranges to verseText),
           search = search,
-          query = search?.text?.toString().orEmpty(),
+          query = search.text.toString(),
           selectedIds = selectedIds,
           eventSink = events::add
         )

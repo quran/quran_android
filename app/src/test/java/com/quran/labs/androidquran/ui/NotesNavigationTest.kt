@@ -7,14 +7,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.bookmark.Tag
 import com.quran.labs.androidquran.base.TestApplication
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.test.helpers.clearFileProviderCache
-import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.mobile.feature.notes.NoteEditorActivity
-import com.quran.mobile.feature.notes.NotesActivity
+import com.quran.mobile.feature.notes.NotesFragment
 import com.quran.mobile.feature.sync.QuranSyncActivity
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -30,30 +26,6 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 class NotesNavigationTest {
   @Before fun setUp() = clearFileProviderCache()
-
-  @Test fun `Notes opens from Bookmarks only outside selection mode`() {
-    ActivityScenario.launch(QuranActivity::class.java).use { scenario ->
-      scenario.onActivity { activity ->
-        val tab = activity.supportFragmentManager.fragments.filterIsInstance<BookmarksFragment>().single()
-        val tag = Tag("1", "Review")
-        val data = BookmarkRawResult(
-          listOf(BookmarkRowData.NotesHeader(0), BookmarkRowData.TagHeader(tag)),
-          mapOf(tag.id to tag)
-        )
-        tab.onNewRawData(data)
-        val (notes, collection) = tab.bookmarkUIConverter.convertToUIResult(activity, data).rows
-        assertThat(tab.onLongClick(notes, 0)).isFalse()
-        assertThat(tab.onLongClick(collection, 1)).isTrue()
-        tab.onClick(notes, 0)
-        assertThat(shadowOf(activity).nextStartedActivity).isNull()
-
-        tab.onLongClick(collection, 1)
-        tab.onClick(notes, 0)
-        assertThat(shadowOf(activity).nextStartedActivity.component)
-          .isEqualTo(ComponentName(activity, NotesActivity::class.java))
-      }
-    }
-  }
 
   @Test fun `sync opens the note editor with only the held note id`() {
     Robolectric.buildActivity(QuranSyncActivity::class.java).use { controller ->
@@ -81,15 +53,16 @@ class NotesNavigationTest {
 
   @Test fun `opens the highlighted ayah above Notes using the current reading mode`() {
     val app = ApplicationProvider.getApplicationContext<TestApplication>()
-    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
+    ActivityScenario.launch(QuranActivity::class.java).use { scenario ->
       scenario.onActivity { activity ->
+        val notes = activity.supportFragmentManager.fragments.filterIsInstance<NotesFragment>().single()
         val ayah = SuraAyah(2, 33)
-        assertThat(activity.quranNaming.getPageSubtitle(activity, ayah)).isEqualTo("Page 6, Juz' 1")
-        assertThat(activity.quranNaming.getPageSubtitle(activity, SuraAyah(5, 81))).isEqualTo("Page 121, Juz' 6")
-        assertThat(activity.quranNaming.getPageSubtitle(activity, SuraAyah(5, 82))).isEqualTo("Page 121, Juz' 7")
+        assertThat(notes.quranNaming.getPageSubtitle(activity, ayah)).isEqualTo("Page 6, Juz' 1")
+        assertThat(notes.quranNaming.getPageSubtitle(activity, SuraAyah(5, 81))).isEqualTo("Page 121, Juz' 6")
+        assertThat(notes.quranNaming.getPageSubtitle(activity, SuraAyah(5, 82))).isEqualTo("Page 121, Juz' 7")
         for (translation in listOf(true, false)) {
           app.quranSettings.wasShowingTranslation = translation
-          activity.navigator.openAyah(activity, ayah)
+          notes.navigator.openAyah(activity, ayah)
           val reader = shadowOf(activity).nextStartedActivity
           assertThat(reader.component).isEqualTo(ComponentName(activity, PagerActivity::class.java))
           assertThat(reader.getIntExtra("page", -1)).isEqualTo(6)
@@ -105,11 +78,12 @@ class NotesNavigationTest {
 
   @Test fun `an ayah missing from this counting falls back to page one without highlighting another ayah`() {
     val app = ApplicationProvider.getApplicationContext<TestApplication>()
-    ActivityScenario.launch<NotesActivity>(NotesActivity.intent(app)).use { scenario ->
+    ActivityScenario.launch(QuranActivity::class.java).use { scenario ->
       scenario.onActivity { activity ->
+        val notes = activity.supportFragmentManager.fragments.filterIsInstance<NotesFragment>().single()
         val missing = SuraAyah(3, 201)
-        assertThat(activity.quranNaming.getPageSubtitle(activity, missing)).isEqualTo("Page 1, Juz' 1")
-        activity.navigator.openAyah(activity, missing)
+        assertThat(notes.quranNaming.getPageSubtitle(activity, missing)).isEqualTo("Page 1, Juz' 1")
+        notes.navigator.openAyah(activity, missing)
         val reader = shadowOf(activity).nextStartedActivity
         assertThat(reader.getIntExtra("page", -1)).isEqualTo(1)
         assertThat(reader.hasExtra(PagerActivity.EXTRA_HIGHLIGHT_AYAH)).isFalse()
