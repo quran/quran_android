@@ -25,6 +25,7 @@ import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteRange
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
+import com.quran.labs.test.TestDispatcherRule
 import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,6 +48,8 @@ import kotlin.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class AyahMenuPresenterTest {
+  @get:Rule val dispatcherRule = TestDispatcherRule()
+
   private val first = SuraAyah(1, 1)
   private val second = SuraAyah(1, 2)
   private val position = SelectionIndicator.SelectedPointPosition(10f, 20f)
