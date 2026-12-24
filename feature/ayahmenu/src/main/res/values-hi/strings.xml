@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">यहाँ लगाएँ</string>
   <string name="ayahmenu_reading_bookmark_clear">हटाएँ</string>
   <string name="ayahmenu_other_reading_bookmarks">अन्य पठन बुकमार्क</string>
+  <string name="ayahmenu_bookmark_ayah">इस आयत को बुकमार्क करें</string>
+  <string name="ayahmenu_remove_from_favorites">पसंदीदा से हटाएँ</string>
   <string name="ayahmenu_collections">संग्रह</string>
   <string name="ayahmenu_add_note">नोट जोड़ें</string>
   <string name="ayahmenu_notes">नोट</string>

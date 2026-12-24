@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">لێرە دایبنێ</string>
   <string name="ayahmenu_reading_bookmark_clear">لابردن</string>
   <string name="ayahmenu_other_reading_bookmarks">نیشانەکانی خوێندنەوەی تر</string>
+  <string name="ayahmenu_bookmark_ayah">نیشانەکردنی ئەم ئایەتە</string>
+  <string name="ayahmenu_remove_from_favorites">لابردن لە دڵخوازەکان</string>
   <string name="ayahmenu_collections">کۆکراوەکان</string>
   <string name="ayahmenu_add_note">زیادکردنی تێبینی</string>
   <string name="ayahmenu_notes">تێبینییەکان</string>

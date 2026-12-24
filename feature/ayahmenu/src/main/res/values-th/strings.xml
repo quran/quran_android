@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">ตั้งไว้ที่นี่</string>
   <string name="ayahmenu_reading_bookmark_clear">ลบ</string>
   <string name="ayahmenu_other_reading_bookmarks">ที่คั่นการอ่านอื่น ๆ</string>
+  <string name="ayahmenu_bookmark_ayah">บุ๊กมาร์กอายะห์นี้</string>
+  <string name="ayahmenu_remove_from_favorites">นำออกจากรายการโปรด</string>
   <string name="ayahmenu_collections">คอลเลกชัน</string>
   <string name="ayahmenu_add_note">เพิ่มโน้ต</string>
   <string name="ayahmenu_notes">โน้ต</string>

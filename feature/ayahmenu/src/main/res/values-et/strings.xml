@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">Määra siia</string>
   <string name="ayahmenu_reading_bookmark_clear">Eemalda</string>
   <string name="ayahmenu_other_reading_bookmarks">Muud lugemismärgised</string>
+  <string name="ayahmenu_bookmark_ayah">Lisa järjehoidja</string>
+  <string name="ayahmenu_remove_from_favorites">Eemalda Lemmikutest</string>
   <string name="ayahmenu_collections">Kogud</string>
   <string name="ayahmenu_add_note">Lisa märge</string>
   <string name="ayahmenu_notes">Märkmed</string>

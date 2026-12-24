@@ -30,6 +30,7 @@ import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
 import com.quran.reading.common.ReadingEventPresenter
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -220,7 +221,7 @@ class AyahMenuPresenterTest {
 
   @Test fun `a range omits single ayah data and ignores single ayah events`() = runTest {
     readingBookmarks.bookmarks.value = listOf(pin(first, ReadingBookmarkType.RED, 1))
-    collections.collections.value = listOf(collection("first", first))
+    collections.collections.value = listOf(collection("default", first, isDefault = true))
     selection.onAyahSelection(rangeSelection)
 
     states().test {
@@ -234,6 +235,8 @@ class AyahMenuPresenterTest {
       sink(AyahMenuEvent.PlaceReadingBookmark)
       sink(AyahMenuEvent.ClearReadingBookmark)
       sink(AyahMenuEvent.ShowOtherReadingBookmarks)
+      sink(AyahMenuEvent.AddToFavorites)
+      sink(AyahMenuEvent.RemoveFromFavorites)
       sink(AyahMenuEvent.ShowCollections)
       assertThat(updater.placements).isEmpty()
       assertThat(updater.clears).isEmpty()
@@ -241,6 +244,92 @@ class AyahMenuPresenterTest {
       assertThat(selection.currentAyahSelection()).isEqualTo(rangeSelection)
       runCurrent()
       expectNoEvents()
+      assertThat(collections.writes).isEmpty()
+    }
+  }
+
+  @Test fun `bookmarking adds the current ayah to the default collection only and ends selection`() = runTest {
+    collections.collections.value = listOf(
+      collection("default", isDefault = true), collection("Favorites", second), collection("Duas")
+    )
+    selectFirst()
+
+    states().test {
+      val sink = awaitVisible().eventSink
+      selection.onAyahSelection(secondSelection)
+      val visible = awaitVisible()
+      assertThat(visible.isFavorite).isFalse()
+      assertThat(visible.collectionCount).isEqualTo(1)
+
+      sink(AyahMenuEvent.AddToFavorites)
+      assertThat(selection.currentAyahSelection()).isEqualTo(AyahSelection.None)
+      runCurrent()
+      assertThat(expectMostRecentItem()).isEqualTo(AyahMenuState.Hidden)
+      assertThat(collections.writes).containsExactly(Triple(second, "default", true))
+
+      selection.onAyahSelection(secondSelection)
+      val saved = awaitVisible()
+      assertThat(saved.isFavorite).isTrue()
+      assertThat(saved.collectionCount).isEqualTo(2)
+    }
+  }
+
+  @Test fun `removing the bookmark keeps the ayah in its other collections`() = runTest {
+    collections.collections.value = listOf(
+      collection("default", first, second, isDefault = true), collection("Duas", first)
+    )
+    selectFirst()
+
+    states().test {
+      val visible = awaitVisible()
+      assertThat(visible.isFavorite).isTrue()
+
+      visible.eventSink(AyahMenuEvent.RemoveFromFavorites)
+      runCurrent()
+      assertThat(expectMostRecentItem()).isEqualTo(AyahMenuState.Hidden)
+      assertThat(collections.collections.value).containsExactly(
+        collection("default", second, isDefault = true), collection("Duas", first)
+      )
+    }
+  }
+
+  @Test fun `a double tap on the bookmark counts once`() = runTest {
+    collections.collections.value = listOf(collection("default", isDefault = true))
+    selectFirst()
+
+    states().test {
+      val sink = awaitVisible().eventSink
+      repeat(2) { sink(AyahMenuEvent.AddToFavorites) }
+      runCurrent()
+      assertThat(collections.writes).containsExactly(Triple(first, "default", true))
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test fun `the last request wins even when an earlier save is slow`() = runTest {
+    val slowSave = CompletableDeferred<Unit>()
+    collections.collections.value = listOf(collection("default", isDefault = true))
+    collections.beforeWrite = {
+      collections.beforeWrite = {}
+      slowSave.await()
+    }
+    selectFirst()
+
+    states().test {
+      val sink = awaitVisible().eventSink
+      for (event in listOf(AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites)) {
+        selectFirst()
+        sink(event)
+        runCurrent()
+      }
+      assertThat(collections.writes).isEmpty()
+
+      slowSave.complete(Unit)
+      runCurrent()
+      assertThat(collections.writes)
+        .containsExactly(Triple(first, "default", true), Triple(first, "default", false)).inOrder()
+      assertThat(collections.collections.value).containsExactly(collection("default", isDefault = true))
+      cancelAndIgnoreRemainingEvents()
     }
   }
 
@@ -474,10 +563,14 @@ class AyahMenuPresenterTest {
   private fun note(id: String, vararg ranges: NoteRange) =
     Note(id, "Example note", ranges.toList(), Instant.DISTANT_PAST)
 
-  private fun collection(id: String, vararg ayat: SuraAyah): ReadingCollectionBookmarks {
+  private fun collection(
+    id: String,
+    vararg ayat: SuraAyah,
+    isDefault: Boolean = false
+  ): ReadingCollectionBookmarks {
     val timestamp = Instant.DISTANT_PAST
     return ReadingCollectionBookmarks(
-      ReadingCollection(id, id, timestamp, isSystem = false),
+      ReadingCollection(id, id, timestamp, isSystem = isDefault, isDefault = isDefault),
       ayat.map { AyahBookmark(it.sura, it.ayah, timestamp, timestamp) }
     )
   }

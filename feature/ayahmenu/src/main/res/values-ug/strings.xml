@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">بۇ يەرگە قويۇش</string>
   <string name="ayahmenu_reading_bookmark_clear">تازىلاش</string>
   <string name="ayahmenu_other_reading_bookmarks">باشقا ئوقۇش خەتكۈچلىرى</string>
+  <string name="ayahmenu_bookmark_ayah">بۇ ئايەتنى خەتكۈچلە</string>
+  <string name="ayahmenu_remove_from_favorites">ياقتۇرىدىغانلاردىن چىقىرىۋەت</string>
   <string name="ayahmenu_collections">يىغقۇچلار</string>
   <string name="ayahmenu_add_note">خاتىرە قوشۇش</string>
   <string name="ayahmenu_notes">خاتىرىلەر</string>

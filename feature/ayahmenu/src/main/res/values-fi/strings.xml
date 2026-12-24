@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">Aseta tähän</string>
   <string name="ayahmenu_reading_bookmark_clear">Poista</string>
   <string name="ayahmenu_other_reading_bookmarks">Muut lukumerkit</string>
+  <string name="ayahmenu_bookmark_ayah">Lisää kirjanmerkki</string>
+  <string name="ayahmenu_remove_from_favorites">Poista Suosikeista</string>
   <string name="ayahmenu_collections">Kokoelmat</string>
   <string name="ayahmenu_add_note">Lisää muistiinpano</string>
   <string name="ayahmenu_notes">Muistiinpanot</string>

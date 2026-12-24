@@ -8,6 +8,7 @@ import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.NotesDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.model.SuraAyah
+import com.quran.data.model.bookmark.AyahBookmark
 import com.quran.data.model.bookmark.Bookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
@@ -62,6 +63,8 @@ internal class FakeReadingBookmarksDao : ReadingBookmarksDao {
 
 internal class FakeBookmarksDao : BookmarksDao {
   val collections = MutableStateFlow<List<ReadingCollectionBookmarks>?>(emptyList())
+  val writes = mutableListOf<Triple<SuraAyah, String, Boolean>>()
+  var beforeWrite: suspend () -> Unit = {}
   override val changes = emptyFlow<Unit>()
 
   override fun collectionsWithBookmarksFlow() = collections.filterNotNull()
@@ -88,7 +91,19 @@ internal class FakeBookmarksDao : BookmarksDao {
     suraAyah: SuraAyah,
     collectionId: String,
     isMember: Boolean
-  ) = unused()
+  ): Boolean {
+    beforeWrite()
+    writes += Triple(suraAyah, collectionId, isMember)
+    val bookmark = AyahBookmark(suraAyah.sura, suraAyah.ayah, Instant.DISTANT_PAST, Instant.DISTANT_PAST)
+    collections.update { list ->
+      list?.map { collection ->
+        if (collection.readingCollection.id != collectionId) return@map collection
+        val others = collection.bookmarks - bookmark
+        collection.copy(bookmarks = if (isMember) others + bookmark else others)
+      }
+    }
+    return true
+  }
   override suspend fun replaceAyahBookmarkCollections(suraAyah: SuraAyah, collectionIds: Set<String>) = unused()
 }
 

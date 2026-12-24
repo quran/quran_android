@@ -3,8 +3,10 @@ package com.quran.mobile.feature.ayahmenu.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -115,22 +118,64 @@ class AyahMenuRowsTest {
 
   @Test
   @Config(qualifiers = "ar-rEG-ldrtl")
-  fun `collections shows a localized count when positive and opens on click`() {
+  fun `the arrow counts collections in the local numerals and opens them`() {
     val count = mutableIntStateOf(0)
-    var clicks = 0
     compose.setContent {
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        AyahMenuCollectionsRow(count.intValue, onClick = { clicks++ })
+        BookmarkRow(isFavorite = false, count = count.intValue)
       }
     }
-    compose.onNodeWithText("٠", useUnmergedTree = true).assertDoesNotExist()
+    val arrow = compose.onNodeWithContentDescription("المجموعات").getUnclippedBoundsInRoot()
+    val label = compose.onNodeWithText("أضف الآية إلى المرجعيات").getUnclippedBoundsInRoot()
+    assertThat(arrow.right <= label.left).isTrue()
 
     compose.runOnIdle { count.intValue = 3 }
-    val numeral = compose.onNodeWithText("٣", useUnmergedTree = true).getUnclippedBoundsInRoot()
-    val label = compose.onNodeWithText("المجموعات", useUnmergedTree = true).getUnclippedBoundsInRoot()
-    assertThat(numeral.right <= label.left).isTrue()
-    compose.onNodeWithText("المجموعات").performClick()
-    compose.runOnIdle { assertThat(clicks).isEqualTo(1) }
+    compose.onNodeWithContentDescription("المجموعات, ٣").performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.ShowCollections) }
+  }
+
+  @Test
+  fun `the bookmark row adds to Favorites or removes from it`() {
+    val isFavorite = mutableStateOf(false)
+    compose.setContent { BookmarkRow(isFavorite.value, count = 1) }
+
+    compose.onNodeWithText("Bookmark this ayah").performClick()
+    compose.runOnIdle { isFavorite.value = true }
+    compose.onNodeWithText("Bookmark this ayah").assertDoesNotExist()
+    compose.onNodeWithText("Remove from Favorites").performClick()
+    compose.runOnIdle {
+      assertThat(events)
+        .containsExactly(AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites).inOrder()
+    }
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun `at 2x both parts of the bookmark row stay tappable`() {
+    compose.setContent {
+      CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+        Column(modifier = Modifier.width(320.dp).padding(8.dp)) { BookmarkRow(isFavorite = true, count = 12) }
+      }
+    }
+
+    val label = compose.onNodeWithText("Remove from Favorites").getUnclippedBoundsInRoot()
+    val arrow = compose.onNodeWithContentDescription("Collections, 12").getUnclippedBoundsInRoot()
+    assertThat((arrow.right - arrow.left).value).isAtLeast(48f)
+    assertThat(arrow.right.value).isAtMost(312f)
+    assertThat(label.right <= arrow.left).isTrue()
+    assertThat(arrow.top).isEqualTo(label.top)
+    assertThat(arrow.bottom).isEqualTo(label.bottom)
+  }
+
+  @Composable
+  private fun BookmarkRow(isFavorite: Boolean, count: Int) {
+    AyahMenuBookmarkRow(
+      isFavorite = isFavorite,
+      collectionCount = count,
+      onAdd = { events += AyahMenuEvent.AddToFavorites },
+      onRemove = { events += AyahMenuEvent.RemoveFromFavorites },
+      onShowCollections = { events += AyahMenuEvent.ShowCollections }
+    )
   }
 
   private fun showBookmarks(suggested: ReadingBookmark, isHere: Boolean = false, fontScale: Float = 1f) {

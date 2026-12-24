@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">Hier setzen</string>
   <string name="ayahmenu_reading_bookmark_clear">Entfernen</string>
   <string name="ayahmenu_other_reading_bookmarks">Andere Lesezeichen</string>
+  <string name="ayahmenu_bookmark_ayah">Lesezeichen hinzufügen</string>
+  <string name="ayahmenu_remove_from_favorites">Aus Favoriten entfernen</string>
   <string name="ayahmenu_collections">Sammlungen</string>
   <string name="ayahmenu_add_note">Notiz hinzufügen</string>
   <string name="ayahmenu_notes">Notizen</string>

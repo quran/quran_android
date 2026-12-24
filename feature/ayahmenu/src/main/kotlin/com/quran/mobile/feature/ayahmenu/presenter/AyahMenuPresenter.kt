@@ -17,6 +17,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.isAt
+import com.quran.data.model.collection.ReadingCollectionBookmarks
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
@@ -75,7 +76,7 @@ class AyahMenuPresenter(
     val isRecitationReady = remember { recitationPresenter.isRecitationEnabledFlow().value }
     val isRecitationEnabled by remember { recitationPresenter.isRecitationEnabledFlow() }.collectAsState()
     val eventSink: (AyahMenuEvent) -> Unit = remember {
-      { event -> handleEvent(event, readingBookmarks.value) }
+      { event -> handleEvent(event, readingBookmarks.value, collections.value) }
     }
 
     val isPanelOpen by readingEventPresenter.detailsPanelFlow.collectAsState(false)
@@ -111,6 +112,10 @@ class AyahMenuPresenter(
     val loadedBookmarks = readingBookmarks.value ?: return AyahMenuState.Hidden
     val loadedCollections = collections.value ?: return AyahMenuState.Hidden
     return visible.copy(
+      isFavorite = remember(start, loadedCollections) {
+        loadedCollections.favorites()?.bookmarks.orEmpty()
+          .any { it.sura == start.sura && it.ayah == start.ayah }
+      },
       readingBookmarks = remember(start, loadedBookmarks, suggestedType) {
         readingBookmarksFor(ReadingBookmarkTarget.Ayah(start), loadedBookmarks, suggestedType)
       },
@@ -122,7 +127,11 @@ class AyahMenuPresenter(
     )
   }
 
-  private fun handleEvent(event: AyahMenuEvent, bookmarks: List<ReadingBookmark>?) {
+  private fun handleEvent(
+    event: AyahMenuEvent,
+    bookmarks: List<ReadingBookmark>?,
+    collections: List<ReadingCollectionBookmarks>?
+  ) {
     val selection = readingEventPresenter.currentAyahSelection()
     selection.menuPosition() ?: return
     val start = selection.startSuraAyah() ?: return
@@ -138,6 +147,15 @@ class AyahMenuPresenter(
       AyahMenuEvent.Recite -> onAction(AyahMenuAction.Recite)
       AyahMenuEvent.ShowOtherReadingBookmarks -> if (ayah != null) {
         onAction(AyahMenuAction.ShowReadingBookmarks(ayah))
+      }
+      AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites -> {
+        if (ayah == null) return
+        val favorites = collections?.favorites() ?: return
+        val isMember = event == AyahMenuEvent.AddToFavorites
+        enqueue {
+          bookmarksDao.setAyahBookmarkInCollection(ayah, favorites.readingCollection.id, isMember)
+        }
+        readingEventPresenter.onAyahSelection(AyahSelection.None)
       }
       AyahMenuEvent.ShowCollections -> if (ayah != null) {
         onAction(AyahMenuAction.ShowCollections(ayah))
@@ -170,6 +188,8 @@ class AyahMenuPresenter(
       writes.withLock { write() }
     }
   }
+
+  private fun List<ReadingCollectionBookmarks>.favorites() = find { it.readingCollection.isDefault }
 
   private fun ayatBetween(start: SuraAyah, end: SuraAyah): Sequence<SuraAyah> =
     generateSequence(start) { it.next(quranInfo) }.takeWhile { it <= end }
