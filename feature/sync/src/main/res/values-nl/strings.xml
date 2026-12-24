@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">Rapport bekijken</string>
   <string name="quran_sync_share_report">Rapport delen</string>
   <string name="quran_sync_review_recording">Privéopname bekijken</string>
-  <string name="quran_sync_record_help">De opname kan je notities, bladwijzers, naam, e-mailadres en andere gevoelige gegevens bevatten. Deel de opname alleen met iemand die je vertrouwt. Als je de app opnieuw start, wordt de opname voor de resterende tijd hervat, maar gaan eerdere gebeurtenissen verloren.</string>
+  <string name="quran_sync_record_help">De opname kan je notities, bladwijzers, naam, e-mailadres en andere gevoelige gegevens bevatten. Deel de opname alleen met iemand die je vertrouwt. Als je de app opnieuw start, wordt de opname voor de resterende tijd hervat. De opname wordt op dit apparaat opgeslagen en vervalt ongeveer 24 uur na de start.</string>
   <string name="quran_sync_record_start">Synchronisatie 15 minuten opnemen</string>
   <string name="quran_sync_record_stop">Opname stoppen</string>
   <string name="quran_sync_record_delete">Opname verwijderen</string>

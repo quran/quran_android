@@ -130,7 +130,7 @@
   <string name="quran_sync_review_report">보고서 검토</string>
   <string name="quran_sync_share_report">보고서 공유</string>
   <string name="quran_sync_review_recording">비공개 기록 검토</string>
-  <string name="quran_sync_record_help">메모, 북마크, 이름, 이메일 등 민감한 정보가 기록될 수 있습니다. 신뢰하는 사람에게만 공유하세요. 앱을 다시 시작하면 남은 시간 동안 기록이 재개되지만 이전 기록은 사라집니다.</string>
+  <string name="quran_sync_record_help">메모, 북마크, 이름, 이메일 등 민감한 정보가 기록될 수 있습니다. 신뢰하는 사람에게만 공유하세요. 앱을 다시 시작하면 남은 시간 동안 기록이 재개됩니다. 기록은 이 기기에 저장되며 기록을 시작한 시점부터 약 24시간 후에 만료됩니다.</string>
   <string name="quran_sync_record_start">15분 동안 동기화 기록</string>
   <string name="quran_sync_record_stop">기록 중지</string>
   <string name="quran_sync_record_delete">기록 삭제</string>

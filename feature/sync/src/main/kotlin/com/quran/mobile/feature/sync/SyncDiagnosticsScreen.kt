@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +80,13 @@ private fun DiagnosticsContent(
   val report = preview
   fun reviewOrShare(includeRecording: Boolean = false) {
     if (busy) return
+    if (includeRecording || report?.includesRecording == true) {
+      diagnostics.checkExpiry()
+      if (diagnostics.recording.value == Recording.OFF) {
+        preview = null
+        return
+      }
+    }
     busy = true
     scope.launch {
       try {
@@ -100,6 +108,9 @@ private fun DiagnosticsContent(
   LifecycleResumeEffect(diagnostics) {
     diagnostics.checkExpiry()
     onPauseOrDispose { }
+  }
+  LaunchedEffect(recording) {
+    if (recording == Recording.OFF && preview?.includesRecording == true) preview = null
   }
   BackHandler(enabled = report != null) { preview = null }
   if (confirmRecording) {

@@ -29,7 +29,9 @@ internal class SyncLogStore(
   private val directory: File,
   private val fileSizeBytes: Int,
   private val fileCount: Int,
-  dispatcher: CoroutineDispatcher = Dispatchers.IO
+  dispatcher: CoroutineDispatcher = Dispatchers.IO,
+  private val fileName: String = "sync.log",
+  private val separator: String = "\n"
 ) {
   init {
     require(fileSizeBytes > 0)
@@ -41,24 +43,26 @@ internal class SyncLogStore(
   private val writes = CoroutineScope(io)
   private var pendingEntries = 0
   private var pendingChars = 0
-  private val files = List(fileCount) { File(directory, "$LOG_FILE.$it") }
+  private val files = List(fileCount) { File(directory, "$fileName.$it") }
+  private val logName = Regex("""${Regex.escape(fileName)}\.\d+(?:\.\d+)?""")
   private var handler: FileHandler? = null
   private var writerFailed = false
   private var available = true
 
   /**
    * Queue the owner check between the previous and next owner's writes. If cleanup fails,
-   * suppress reads and writes until the next successful check.
+   * suppress reads and writes until the next successful check. A null owner retires the
+   * current log and deletes its files before a new owner can write.
    */
-  fun selectOwner(owner: String) {
+  fun selectOwner(owner: String?) {
     writes.launch {
       available = false
       val marker = File(directory, "owner")
       try {
-        if (!marker.isFile || marker.readText() != owner) {
+        if (owner == null || !marker.isFile || marker.readText() != owner) {
           // An interrupted or failed cleanup must not let a later launch trust these files.
-          if (marker.exists() && !marker.delete()) return@launch
-          if (!clearFiles()) return@launch
+          val removed = !marker.exists() || marker.delete()
+          if (!clearFiles() || !removed || owner == null) return@launch
           directory.mkdirs()
           marker.writeText(owner)
         }
@@ -99,7 +103,7 @@ internal class SyncLogStore(
 
   private fun openWriter(): FileHandler {
     directory.mkdirs()
-    val pattern = File(directory, LOG_FILE).absolutePath
+    val pattern = File(directory, fileName).absolutePath
     return FileHandler(pattern, fileSizeBytes, fileCount, true).apply {
       // A failed rotation reports an error inside publish(). Close only after it returns.
       errorManager = object : ErrorManager() {
@@ -109,7 +113,10 @@ internal class SyncLogStore(
       }
       encoding = "UTF-8"
       formatter = object : Formatter() {
-        override fun format(record: LogRecord) = record.message + "\n"
+        override fun format(record: LogRecord): String {
+          val text = if (separator == "\n") record.message else record.message.replace(separator, "\n")
+          return text + separator
+        }
       }
     }
   }
@@ -119,19 +126,25 @@ internal class SyncLogStore(
     async(io) { block() }.await()
   }
 
-  /** FileHandler writes to generation zero and moves older files to higher generations. */
-  suspend fun read(): String = afterWrites {
-    if (!available) return@afterWrites ""
-    buildString {
-      for (file in files.asReversed()) {
-        if (!file.isFile) continue
-        try {
-          append(file.readText())
-        } catch (_: IOException) {
-          // Keep the other generations available if one is unreadable.
-        }
+  private suspend fun forEachGeneration(consume: (String) -> Unit) = afterWrites {
+    if (!available) return@afterWrites
+    for (file in files.asReversed()) {
+      if (!file.isFile) continue
+      try {
+        consume(file.readText())
+      } catch (_: IOException) {
+        // Keep the other generations available if one is unreadable.
       }
     }
+  }
+
+  suspend fun read(): String = buildString {
+    forEachGeneration { append(it) }
+  }
+
+  /** Read one generation at a time, oldest first, so reports can bound the retained events. */
+  suspend fun forEachEntry(consume: (String) -> Unit) = forEachGeneration { text ->
+    text.splitToSequence(separator).filter { it.isNotEmpty() }.forEach(consume)
   }
 
   /**
@@ -142,7 +155,7 @@ internal class SyncLogStore(
 
   private fun clearFiles(): Boolean {
     closeWriter()
-    val logs = directory.listFiles { _, name -> LOG_NAME.matches(name) }
+    val logs = directory.listFiles { _, name -> logName.matches(name) }
       ?: return isConfirmedMissing(directory.absoluteFile)
     var cleared = true
     for (file in logs) {
@@ -172,10 +185,17 @@ internal class SyncLogStore(
     writerFailed = false
   }
 
-  private companion object {
-    const val MAX_PENDING_ENTRIES = 300
-    const val MAX_PENDING_CHARS = 2 * 1024 * 1024
-    const val LOG_FILE = "sync.log"
-    val LOG_NAME = Regex("""${Regex.escape(LOG_FILE)}\.\d+(?:\.\d+)?""")
+  companion object {
+    private const val MAX_PENDING_ENTRIES = 300
+    private const val MAX_PENDING_CHARS = 2 * 1024 * 1024
+
+    fun privateRecording(directory: File) = SyncLogStore(
+      directory = directory,
+      fileSizeBytes = 2 * 1024 * 1024,
+      fileCount = 5,
+      fileName = "sync-detail.log",
+      // Stack traces and HTTP messages can span lines. Delimit complete events.
+      separator = "\u001e\n"
+    )
   }
 }

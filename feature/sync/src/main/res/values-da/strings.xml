@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">Gennemse rapport</string>
   <string name="quran_sync_share_report">Del rapport</string>
   <string name="quran_sync_review_recording">Gennemse privat optagelse</string>
-  <string name="quran_sync_record_help">Optagelsen kan indeholde dine noter, bogmærker, navn, e-mail og andre følsomme oplysninger. Del den kun med en, du stoler på. Hvis du genstarter appen, fortsætter optagelsen i den resterende tid, men tidligere hændelser går tabt.</string>
+  <string name="quran_sync_record_help">Optagelsen kan indeholde dine noter, bogmærker, navn, e-mail og andre følsomme oplysninger. Del den kun med en, du stoler på. Hvis du genstarter appen, fortsætter optagelsen i den resterende tid. Optagelsen gemmes på denne enhed og udløber cirka 24 timer efter start.</string>
   <string name="quran_sync_record_start">Optag synkronisering i 15 minutter</string>
   <string name="quran_sync_record_stop">Stop optagelse</string>
   <string name="quran_sync_record_delete">Slet optagelse</string>

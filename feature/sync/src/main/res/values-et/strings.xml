@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">Vaata aruannet</string>
   <string name="quran_sync_share_report">Jaga aruannet</string>
   <string name="quran_sync_review_recording">Vaata privaatne salvestis üle</string>
-  <string name="quran_sync_record_help">Salvestis võib sisaldada sinu märkmeid, järjehoidjaid, nime, meiliaadressi ja muid tundlikke andmeid. Jaga seda ainult inimesega, keda usaldad. Rakenduse taaskäivitamisel jätkub salvestamine järelejäänud aja jooksul, kuid varasemad sündmused lähevad kaotsi.</string>
+  <string name="quran_sync_record_help">Salvestis võib sisaldada sinu märkmeid, järjehoidjaid, nime, meiliaadressi ja muid tundlikke andmeid. Jaga seda ainult inimesega, keda usaldad. Rakenduse taaskäivitamisel jätkub salvestamine järelejäänud aja jooksul. Salvestis talletatakse selles seadmes ja see aegub umbes 24 tundi pärast salvestamise algust.</string>
   <string name="quran_sync_record_start">Salvesta sünkroonimist 15 minutit</string>
   <string name="quran_sync_record_stop">Peata salvestamine</string>
   <string name="quran_sync_record_delete">Kustuta salvestis</string>

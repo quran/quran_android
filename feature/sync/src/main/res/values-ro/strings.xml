@@ -146,7 +146,7 @@
   <string name="quran_sync_review_report">Verifică raportul</string>
   <string name="quran_sync_share_report">Distribuie raportul</string>
   <string name="quran_sync_review_recording">Verifică înregistrarea privată</string>
-  <string name="quran_sync_record_help">Înregistrarea poate conține notițele, marcajele, numele, adresa de e-mail și alte date sensibile. Distribuie doar unei persoane de încredere. Dacă repornești aplicația, înregistrarea se reia pentru timpul rămas, dar evenimentele anterioare se pierd.</string>
+  <string name="quran_sync_record_help">Înregistrarea poate conține notițele, marcajele, numele, adresa de e-mail și alte date sensibile. Distribuie doar unei persoane de încredere. Dacă repornești aplicația, înregistrarea se reia pentru timpul rămas. Înregistrarea este salvată pe acest dispozitiv și expiră la aproximativ 24 de ore de la începerea ei.</string>
   <string name="quran_sync_record_start">Înregistrează sincronizarea timp de 15 minute</string>
   <string name="quran_sync_record_stop">Oprește înregistrarea</string>
   <string name="quran_sync_record_delete">Șterge înregistrarea</string>

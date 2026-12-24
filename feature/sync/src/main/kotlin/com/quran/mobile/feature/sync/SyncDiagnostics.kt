@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.sync
 
+import com.quran.data.model.SyncRecording
 import com.quran.shared.auth.model.AuthState
 import com.quran.shared.logging.MobileSyncLogDetail
 import com.quran.shared.logging.MobileSyncLogSeverity
@@ -8,27 +9,28 @@ import com.quran.shared.logging.MobileSyncLogging
 import com.quran.shared.pipeline.SyncRun
 import com.quran.shared.pipeline.SyncStatus
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.security.MessageDigest
+import java.util.UUID
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
  * Install before graph creation so a restart can capture startup within the original opt-in window.
- * SAFE events survive process death. Only the deadline survives for a private recording.
+ * Keep private startup events in memory until the restored account matches the recording.
  */
 internal class SyncDiagnostics(
   private val environment: String,
   private val safeLog: SyncLogStore,
+  private val privateLog: SyncLogStore,
   private val history: suspend () -> List<SyncRun>,
   private val status: () -> SyncStatus,
-  initialDeadlineMillis: Long,
-  private val saveDeadline: (Long) -> Unit,
+  initialRecording: SyncRecording?,
+  private val saveRecording: (SyncRecording?) -> Unit,
   private val nowMillis: () -> Long = System::currentTimeMillis,
   private val configure: (MobileSyncLogSink, MobileSyncLogSeverity, MobileSyncLogDetail) -> Unit = MobileSyncLogging::configure
 ) {
@@ -40,19 +42,18 @@ internal class SyncDiagnostics(
   private var startup: EventLog? = EventLog()
   private var signedInSession: Int? = null
   private var loggerGeneration = 0
-  private var privateLog = EventLog()
-  private var deadline = initialDeadlineMillis
+  private var owner: String? = null
+  private var current = initialRecording
+  private var privateStartup = EventLog()
 
   init {
-    if (deadline != 0L) {
-      if (withinWindow()) state.value = Recording.RECORDING else updateDeadline(0L)
-    }
-    installLogger()
+    updateRecording(unexpiredRecording())
   }
 
   /** Hold startup events until the SDK can identify the owner of the restored session. */
   @Synchronized
   fun onSession(auth: AuthSession) {
+    checkExpiry()
     if (signedInSession != auth.signedInSession) {
       if (signedInSession != null) {
         startup = null
@@ -72,9 +73,26 @@ internal class SyncDiagnostics(
       if (startup == null) startup = EventLog()
       return
     }
-    safeLog.selectOwner(logOwner(auth))
+    val previousOwner = owner
+    val resolved = logOwner(auth)
+    owner = resolved
+    safeLog.selectOwner(resolved)
     startup?.snapshot()?.forEach(safeLog::append)
     startup = null
+
+    val saved = current ?: return
+    if (saved.owner != resolved) {
+      // A recording started here can follow the guest into login. A restored recording
+      // must match its owner before any of its contents become available.
+      if (saved.owner.isNotEmpty() && saved.owner != previousOwner) {
+        clear()
+        return
+      }
+      updateRecording(saved.copy(owner = resolved))
+    }
+    privateLog.selectOwner(saved.id)
+    privateStartup.snapshot().forEach(privateLog::append)
+    privateStartup = EventLog()
   }
 
   // A different account can be restored before the saved generation advances. Only persist
@@ -90,41 +108,61 @@ internal class SyncDiagnostics(
 
   @Synchronized
   fun start() {
+    checkExpiry()
     if (state.value != Recording.OFF) return
-    updateDeadline(nowMillis() + DURATION_MILLIS)
-    state.value = Recording.RECORDING
+    // An interrupted deletion must not mix two recordings from the same session.
+    val id = UUID.randomUUID().toString()
+    val resolved = if (startup == null) owner else null
+    if (resolved != null) privateLog.selectOwner(id)
+    updateRecording(SyncRecording(id, resolved.orEmpty(), nowMillis()))
+  }
+
+  private fun updateRecording(value: SyncRecording?) {
+    if (value != current) {
+      current = value
+      // A new recording stays in memory until we know which session owns it.
+      saveRecording(value?.takeIf { it.owner.isNotEmpty() })
+    }
+    if (value == null) {
+      // Also clean up an interrupted deletion at launch.
+      privateStartup = EventLog()
+      privateLog.selectOwner(null)
+    }
+    state.value = when {
+      value == null -> Recording.OFF
+      value.stopped -> Recording.STOPPED
+      else -> Recording.RECORDING
+    }
     installLogger()
   }
 
-  // A clock change must not turn a short recording into an open-ended one.
-  private fun withinWindow() = deadline - nowMillis() in 1..DURATION_MILLIS
-
-  private fun updateDeadline(value: Long) {
-    deadline = value
-    saveDeadline(value)
+  private fun unexpiredRecording(): SyncRecording? {
+    val saved = current ?: return null
+    val age = nowMillis() - saved.startedAtMillis
+    return when {
+      age !in 0 until RETENTION_MILLIS -> null
+      !saved.stopped && age >= DURATION_MILLIS -> saved.copy(stopped = true)
+      else -> saved
+    }
   }
 
   @Synchronized
   fun checkExpiry() {
-    if (state.value == Recording.RECORDING && !withinWindow()) stop()
+    val valid = unexpiredRecording()
+    if (valid != current) updateRecording(valid)
   }
 
   /** Resume SAFE logging and keep the private recording available for separate review. */
   @Synchronized
   fun stop() {
-    if (state.value != Recording.RECORDING) return
-    updateDeadline(0L)
-    state.value = Recording.STOPPED
-    installLogger()
+    checkExpiry()
+    val saved = current ?: return
+    if (saved.stopped) return
+    updateRecording(saved.copy(stopped = true))
   }
 
   @Synchronized
-  fun clear() {
-    if (deadline != 0L) updateDeadline(0L)
-    privateLog = EventLog()
-    state.value = Recording.OFF
-    installLogger()
-  }
+  fun clear() = updateRecording(null)
 
   private fun installLogger() {
     val generation = ++loggerGeneration
@@ -133,13 +171,16 @@ internal class SyncDiagnostics(
     configure({ severity, tag, message ->
       synchronized(this) {
         // A callback can arrive after stop, logout or a new recording. Never redirect it.
-        if (full) checkExpiry()
         if (generation != loggerGeneration) return@synchronized
+        checkExpiry()
+        if (full && state.value != Recording.RECORDING) return@synchronized
         val prefix = "${Clock.System.now()} $severity ${tag.take(64)} "
         val line = if (message.length > MAX_CHARS - prefix.length) {
           prefix + message.take(MAX_CHARS - prefix.length - TRUNCATED.length) + TRUNCATED
         } else prefix + message
-        if (full) privateLog.add(line)
+        if (full) {
+          if (startup == null) privateLog.append(line) else privateStartup.add(line)
+        }
         // The SDK guarantees identical INFO and higher messages in both modes. Keep those
         // summaries available even when the user chooses not to share the private recording.
         if (!full || severity >= MobileSyncLogSeverity.INFO) {
@@ -153,7 +194,10 @@ internal class SyncDiagnostics(
 
   /** Freeze the preview so the recipient gets precisely what was reviewed. */
   suspend fun report(includeRecording: Boolean = false): String {
-    val session = synchronized(this) { signedInSession }
+    val (session, recordingId) = synchronized(this) {
+      checkExpiry()
+      signedInSession to current?.id
+    }
     val runs = try {
       withTimeoutOrNull(3.seconds) { history() }
     } catch (e: CancellationException) {
@@ -162,14 +206,22 @@ internal class SyncDiagnostics(
       null
     }
     val details = synchronized(this) {
-      if (includeRecording) privateLog.snapshot() else startup?.snapshot()
-    } ?: withContext(Dispatchers.Default) {
+      when {
+        !includeRecording -> startup?.snapshot()
+        current == null || startup != null -> emptyList()
+        else -> null
+      }
+    } ?: run {
       val events = EventLog()
-      safeLog.read().lineSequence().filter { it.isNotEmpty() }.forEach(events::add)
+      val log = if (includeRecording) privateLog else safeLog
+      log.forEachEntry(events::add)
       events.snapshot()
     }
-    if (session != synchronized(this) { signedInSession }) {
-      throw CancellationException("Sync session changed")
+    synchronized(this) {
+      checkExpiry()
+      if (session != signedInSession || (includeRecording && recordingId != current?.id)) {
+        throw CancellationException("Sync session or recording changed")
+      }
     }
     return buildString {
       appendLine("Sync environment $environment")
@@ -227,6 +279,7 @@ internal class SyncDiagnostics(
 
   private companion object {
     val DURATION_MILLIS = 15.minutes.inWholeMilliseconds
+    val RETENTION_MILLIS = 24.hours.inWholeMilliseconds
     const val MAX_ENTRIES = 300
     const val MAX_CHARS = 2 * 1024 * 1024
     const val TRUNCATED = " [truncated]"

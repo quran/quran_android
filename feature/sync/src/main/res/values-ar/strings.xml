@@ -170,7 +170,7 @@
   <string name="quran_sync_review_report">مراجعة التقرير</string>
   <string name="quran_sync_share_report">مشاركة التقرير</string>
   <string name="quran_sync_review_recording">مراجعة التسجيل الخاص</string>
-  <string name="quran_sync_record_help">قد يشمل التسجيل ملاحظاتك وإشاراتك المرجعية واسمك وبريدك الإلكتروني وبيانات حساسة أخرى. لا تشاركه إلا مع شخص تثق به. عند إعادة تشغيل التطبيق، يُستأنف التسجيل للمدة المتبقية وتُفقد الأحداث السابقة.</string>
+  <string name="quran_sync_record_help">قد يشمل التسجيل ملاحظاتك وإشاراتك المرجعية واسمك وبريدك الإلكتروني وبيانات حساسة أخرى. لا تشاركه إلا مع شخص تثق به. عند إعادة تشغيل التطبيق، يُستأنف التسجيل للمدة المتبقية. يُحفظ التسجيل على هذا الجهاز وتنتهي صلاحيته بعد حوالي 24 ساعة من بدئه.</string>
   <string name="quran_sync_record_start">تسجيل المزامنة لمدة ١٥ دقيقة</string>
   <string name="quran_sync_record_stop">إيقاف التسجيل</string>
   <string name="quran_sync_record_delete">حذف التسجيل</string>

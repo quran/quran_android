@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">Hisobotni ko‘rish</string>
   <string name="quran_sync_share_report">Hisobotni ulashish</string>
   <string name="quran_sync_review_recording">Shaxsiy yozuvni tekshirish</string>
-  <string name="quran_sync_record_help">Yozuvda qaydlaringiz, xatcho‘plaringiz, ismingiz, elektron pochtangiz va boshqa maxfiy ma’lumotlar bo‘lishi mumkin. Uni faqat ishonchli odamga ulashing. Ilova qayta ishga tushirilganda yozuv qolgan vaqt davomida davom etadi, lekin avvalgi hodisalar yo‘qoladi.</string>
+  <string name="quran_sync_record_help">Yozuvda qaydlaringiz, xatcho‘plaringiz, ismingiz, elektron pochtangiz va boshqa maxfiy ma’lumotlar bo‘lishi mumkin. Uni faqat ishonchli odamga ulashing. Ilova qayta ishga tushirilganda yozuv qolgan vaqt davomida davom etadi. Yozuv shu qurilmada saqlanadi va yozish boshlanganidan taxminan 24 soat o‘tgach uning muddati tugaydi.</string>
   <string name="quran_sync_record_start">Sinxronlashni 15 daqiqa yozib olish</string>
   <string name="quran_sync_record_stop">Yozishni to‘xtatish</string>
   <string name="quran_sync_record_delete">Yozuvni o‘chirish</string>

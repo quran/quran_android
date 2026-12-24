@@ -130,7 +130,7 @@
   <string name="quran_sync_review_report">Xem lại báo cáo</string>
   <string name="quran_sync_share_report">Chia sẻ báo cáo</string>
   <string name="quran_sync_review_recording">Xem lại bản ghi riêng tư</string>
-  <string name="quran_sync_record_help">Bản ghi có thể chứa ghi chú, dấu trang, tên, email và các dữ liệu nhạy cảm khác của bạn. Chỉ chia sẻ với người bạn tin tưởng. Khi bạn khởi động lại ứng dụng, quá trình ghi sẽ tiếp tục trong thời gian còn lại, nhưng các sự kiện trước đó sẽ bị mất.</string>
+  <string name="quran_sync_record_help">Bản ghi có thể chứa ghi chú, dấu trang, tên, email và các dữ liệu nhạy cảm khác của bạn. Chỉ chia sẻ với người bạn tin tưởng. Khi bạn khởi động lại ứng dụng, quá trình ghi sẽ tiếp tục trong thời gian còn lại. Bản ghi được lưu trên thiết bị này và hết hạn sau khoảng 24 giờ kể từ khi bắt đầu ghi.</string>
   <string name="quran_sync_record_start">Ghi hoạt động đồng bộ trong 15 phút</string>
   <string name="quran_sync_record_stop">Dừng ghi</string>
   <string name="quran_sync_record_delete">Xóa bản ghi</string>

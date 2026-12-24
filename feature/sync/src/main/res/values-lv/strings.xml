@@ -146,7 +146,7 @@
   <string name="quran_sync_review_report">Pārskatīt pārskatu</string>
   <string name="quran_sync_share_report">Kopīgot pārskatu</string>
   <string name="quran_sync_review_recording">Pārskatīt privāto ierakstu</string>
-  <string name="quran_sync_record_help">Ierakstā var būt jūsu piezīmes, grāmatzīmes, vārds, e-pasts un citi sensitīvi dati. Kopīgojiet to tikai ar uzticamu personu. Restartējot lietotni, ierakstīšana turpinās atlikušo laiku, bet iepriekšējie notikumi tiek zaudēti.</string>
+  <string name="quran_sync_record_help">Ierakstā var būt jūsu piezīmes, grāmatzīmes, vārds, e-pasts un citi sensitīvi dati. Kopīgojiet to tikai ar uzticamu personu. Restartējot lietotni, ierakstīšana turpinās atlikušo laiku. Ieraksts tiek saglabāts šajā ierīcē, un tā derīguma termiņš beidzas aptuveni 24 stundas pēc ierakstīšanas sākuma.</string>
   <string name="quran_sync_record_start">Ierakstīt sinhronizāciju 15 minūtes</string>
   <string name="quran_sync_record_stop">Apturēt ierakstīšanu</string>
   <string name="quran_sync_record_delete">Dzēst ierakstu</string>

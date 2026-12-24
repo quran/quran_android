@@ -5,6 +5,7 @@ import com.quran.data.constant.DependencyInjectionConstants
 import com.quran.data.dao.Settings
 import com.quran.data.di.AppScope
 import com.quran.data.model.PageAppearance
+import com.quran.data.model.SyncRecording
 import com.quran.labs.androidquran.data.Constants
 import com.quran.mobile.feature.pagetheme.PageThemeConstants
 import dev.zacsweers.metro.Inject
@@ -52,10 +53,10 @@ class SettingsImpl @Inject constructor(
     // https://github.com/Kotlin/kotlinx.coroutines/issues/1061.
     .shareIn(scope, SharingStarted.WhileSubscribed())
 
-  override var syncRecordingUntilMillis: Long
-    get() = quranSettings.syncRecordingUntilMillis
+  override var syncRecording: SyncRecording?
+    get() = quranSettings.syncRecording
     set(value) {
-      quranSettings.syncRecordingUntilMillis = value
+      quranSettings.syncRecording = value
     }
 
   override suspend fun setVersion(version: Int) {

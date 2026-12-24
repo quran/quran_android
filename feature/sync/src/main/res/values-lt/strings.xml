@@ -154,7 +154,7 @@
   <string name="quran_sync_review_report">Peržiūrėti ataskaitą</string>
   <string name="quran_sync_share_report">Bendrinti ataskaitą</string>
   <string name="quran_sync_review_recording">Peržiūrėti privatų įrašą</string>
-  <string name="quran_sync_record_help">Įraše gali būti jūsų pastabų, žymelių, vardas, el. pašto adresas ir kitų neskelbtinų duomenų. Bendrinkite tik su patikimu žmogumi. Paleidus programą iš naujo, įrašymas tęsiamas likusį laiką, tačiau ankstesni įvykiai prarandami.</string>
+  <string name="quran_sync_record_help">Įraše gali būti jūsų pastabų, žymelių, vardas, el. pašto adresas ir kitų neskelbtinų duomenų. Bendrinkite tik su patikimu žmogumi. Paleidus programą iš naujo, įrašymas tęsiamas likusį laiką. Įrašas saugomas šiame įrenginyje ir nustoja galioti praėjus maždaug 24 valandoms nuo įrašymo pradžios.</string>
   <string name="quran_sync_record_start">Įrašyti sinchronizavimą 15 minučių</string>
   <string name="quran_sync_record_stop">Stabdyti įrašymą</string>
   <string name="quran_sync_record_delete">Ištrinti įrašą</string>

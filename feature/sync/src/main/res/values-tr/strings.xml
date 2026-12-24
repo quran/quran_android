@@ -138,7 +138,7 @@
   <string name="quran_sync_review_report">Raporu incele</string>
   <string name="quran_sync_share_report">Raporu paylaş</string>
   <string name="quran_sync_review_recording">Özel kaydı incele</string>
-  <string name="quran_sync_record_help">Bu kayıt notlarınızı, yer işaretlerinizi, adınızı, e-postanızı ve diğer hassas bilgilerinizi içerebilir. Yalnızca güvendiğiniz kişilerle paylaşın. Uygulamayı yeniden başlatırsanız kayıt kalan süre boyunca devam eder ancak önceki olaylar kaybolur.</string>
+  <string name="quran_sync_record_help">Bu kayıt notlarınızı, yer işaretlerinizi, adınızı, e-postanızı ve diğer hassas bilgilerinizi içerebilir. Yalnızca güvendiğiniz kişilerle paylaşın. Uygulamayı yeniden başlatırsanız kayıt kalan süre boyunca devam eder. Kayıt bu cihazda saklanır ve başlangıcından yaklaşık 24 saat sonra süresi dolar.</string>
   <string name="quran_sync_record_start">Senkronizasyonu 15 dakika kaydet</string>
   <string name="quran_sync_record_stop">Kaydı durdur</string>
   <string name="quran_sync_record_delete">Kaydı sil</string>

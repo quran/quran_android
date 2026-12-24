@@ -130,7 +130,7 @@
   <string name="quran_sync_review_report">Tinjau laporan</string>
   <string name="quran_sync_share_report">Bagikan laporan</string>
   <string name="quran_sync_review_recording">Tinjau rekaman pribadi</string>
-  <string name="quran_sync_record_help">Rekaman ini dapat memuat catatan, penanda, nama, email, dan data sensitif Anda lainnya. Bagikan hanya kepada orang yang Anda percaya. Jika aplikasi dimulai ulang, perekaman dilanjutkan selama sisa waktu, tetapi peristiwa sebelumnya akan hilang.</string>
+  <string name="quran_sync_record_help">Rekaman ini dapat memuat catatan, penanda, nama, email, dan data sensitif Anda lainnya. Bagikan hanya kepada orang yang Anda percaya. Jika aplikasi dimulai ulang, perekaman dilanjutkan selama sisa waktu. Rekaman disimpan di perangkat ini dan kedaluwarsa sekitar 24 jam setelah perekaman dimulai.</string>
   <string name="quran_sync_record_start">Rekam sinkronisasi selama 15 menit</string>
   <string name="quran_sync_record_stop">Hentikan perekaman</string>
   <string name="quran_sync_record_delete">Hapus rekaman</string>

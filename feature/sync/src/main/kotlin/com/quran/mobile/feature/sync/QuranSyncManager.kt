@@ -87,10 +87,11 @@ class QuranSyncManager(
   internal val diagnostics = SyncDiagnostics(
     environment = config.appEnvironment.name,
     safeLog = safeLog,
+    privateLog = SyncLogStore.privateRecording(File(context.noBackupFilesDir, "sync-detail")),
     history = { quranDataService.syncHistory.first() },
     status = { quranDataService.syncStatus.value },
-    initialDeadlineMillis = settings.syncRecordingUntilMillis,
-    saveDeadline = { settings.syncRecordingUntilMillis = it }
+    initialRecording = settings.syncRecording,
+    saveRecording = { settings.syncRecording = it }
   )
   private val graph: AppGraph = createGraph()
 

@@ -8,9 +8,11 @@ import android.graphics.Color;
 import android.preference.PreferenceManager;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.quran.common.upgrade.PreferencesUpgrade;
+import com.quran.data.model.SyncRecording;
 import com.quran.labs.androidquran.BuildConfig;
 import com.quran.labs.androidquran.R;
 import com.quran.labs.androidquran.data.Constants;
@@ -29,7 +31,10 @@ public class QuranSettings implements PageThemeSettings {
 
   private static final String LEGACY_BOOKMARK_PAGE_TYPE = "legacyBookmarkPageType";
   private static final String LEGACY_BOOKMARKS_DAMAGED_SEEN = "legacyBookmarksDamagedSeen";
-  private static final String SYNC_RECORDING_UNTIL_MILLIS = "sync_full_logging_until_ms";
+  private static final String SYNC_RECORDING_ID = "sync_recording_id";
+  private static final String SYNC_RECORDING_OWNER = "sync_recording_owner";
+  private static final String SYNC_RECORDING_START = "sync_recording_start_ms";
+  private static final String SYNC_RECORDING_STOPPED = "sync_recording_stopped";
 
   private static QuranSettings instance;
 
@@ -462,16 +467,29 @@ public class QuranSettings implements PageThemeSettings {
     return perInstallationPrefs;
   }
 
-  long getSyncRecordingUntilMillis() {
-    return perInstallationPrefs.getLong(SYNC_RECORDING_UNTIL_MILLIS, 0L);
+  @Nullable
+  SyncRecording getSyncRecording() {
+    // A deadline from a previous release only authorized in-memory recording.
+    String id = perInstallationPrefs.getString(SYNC_RECORDING_ID, null);
+    String owner = perInstallationPrefs.getString(SYNC_RECORDING_OWNER, null);
+    if (id == null || id.isEmpty() || owner == null || owner.isEmpty()) return null;
+    return new SyncRecording(id, owner,
+        perInstallationPrefs.getLong(SYNC_RECORDING_START, 0L),
+        perInstallationPrefs.getBoolean(SYNC_RECORDING_STOPPED, true));
   }
 
-  void setSyncRecordingUntilMillis(long deadlineMillis) {
-    if (deadlineMillis == 0L) {
-      perInstallationPrefs.edit().remove(SYNC_RECORDING_UNTIL_MILLIS).apply();
+  void setSyncRecording(@Nullable SyncRecording recording) {
+    SharedPreferences.Editor editor = perInstallationPrefs.edit().remove("sync_full_logging_until_ms");
+    if (recording == null) {
+      editor.remove(SYNC_RECORDING_ID).remove(SYNC_RECORDING_OWNER)
+          .remove(SYNC_RECORDING_START).remove(SYNC_RECORDING_STOPPED);
     } else {
-      perInstallationPrefs.edit().putLong(SYNC_RECORDING_UNTIL_MILLIS, deadlineMillis).apply();
+      editor.putString(SYNC_RECORDING_ID, recording.getId())
+          .putString(SYNC_RECORDING_OWNER, recording.getOwner())
+          .putLong(SYNC_RECORDING_START, recording.getStartedAtMillis())
+          .putBoolean(SYNC_RECORDING_STOPPED, recording.getStopped());
     }
+    editor.apply();
   }
 
   public void setActiveTranslations(Set<String> activeTranslations) {
