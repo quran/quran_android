@@ -333,6 +333,29 @@ class AyahMenuPresenterTest {
     }
   }
 
+  @Test fun `a failed save leaves the ayah as it was and later saves still work`() = runTest {
+    collections.collections.value = listOf(collection("default", isDefault = true))
+    collections.beforeWrite = {
+      collections.beforeWrite = {}
+      throw IllegalStateException("disk full")
+    }
+    selectFirst()
+
+    states().test {
+      val sink = awaitVisible().eventSink
+      sink(AyahMenuEvent.AddToFavorites)
+      runCurrent()
+      selectFirst()
+      runCurrent()
+      assertThat((expectMostRecentItem() as AyahMenuState.Visible).isFavorite).isFalse()
+
+      sink(AyahMenuEvent.AddToFavorites)
+      runCurrent()
+      assertThat(collections.writes).containsExactly(Triple(first, "default", true))
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
   @Test fun `the shared suggestion is kept when it is among the pins here`() = runTest {
     val earlier = pin(first, ReadingBookmarkType.TEAL, 1)
     val recent = pin(first, ReadingBookmarkType.RED, 2)

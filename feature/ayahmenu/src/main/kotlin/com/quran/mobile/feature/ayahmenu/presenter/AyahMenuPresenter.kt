@@ -35,6 +35,7 @@ import com.quran.recitation.presenter.RecitationPresenter
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -185,7 +186,15 @@ class AyahMenuPresenter(
 
   private fun enqueue(write: suspend () -> Unit) {
     appCoroutineScope.launch(Dispatchers.Main.immediate) {
-      writes.withLock { write() }
+      writes.withLock {
+        try {
+          write()
+        } catch (exception: CancellationException) {
+          throw exception
+        } catch (_: Exception) {
+          // storage can be full
+        }
+      }
     }
   }
 
