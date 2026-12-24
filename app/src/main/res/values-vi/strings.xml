@@ -148,8 +148,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Nơi Kinh Quran lưu dữ liệu</string>
   <string name="prefs_app_location_summary">Chọn nơi lưu trữ các tệp Kinh Quran</string>
-  <string name="prefs_send_logs_title">Gửi logs</string>
-  <string name="prefs_send_logs_summary">Gửi debug logs cho lập trình viên</string>
   <string name="prefs_sdcard_internal">Bộ nhớ trong</string>
   <string name="prefs_sdcard_external">Bộ nhớ ngoài %1$d</string>
   <string name="prefs_app_size">Kích cỡ dữ liệu hiện tại là</string>

@@ -207,8 +207,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Koran gegevensmap</string>
   <string name="prefs_app_location_summary">Kies waar Koran-bestanden moeten worden opgeslagen</string>
-  <string name="prefs_send_logs_title">Logs verzenden</string>
-  <string name="prefs_send_logs_summary">Debug logs naar de ontwikkelaar verzenden</string>
   <string name="prefs_sdcard_internal">Intern geheugen</string>
   <string name="prefs_sdcard_external">Externe opslag %1$d</string>
   <string name="prefs_app_size">Huidige gegevensgrootte is</string>
@@ -255,7 +253,6 @@
   <string name="move_down">Omlaag verplaatsen</string>
   <string name="delete_translation">Vertaling verwijderen</string>
 
-  <string name="logs_email" translatable="false">quranandroid+logs@gmail.com</string>
   <string name="warning">Waarschuwing</string>
   <string name="kitkat_external_message">Vanwege beperkingen in Android, als u ervoor kiest om
     Koran-gegevens op uw externe SD-kaart te plaatsen en later Koran Android verwijdert of gegevens

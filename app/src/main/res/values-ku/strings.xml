@@ -204,8 +204,6 @@
   <string name="prefs_highlight_bookmarks_title">نیشانەکان هایلایت بکە</string>
   <string name="prefs_highlight_bookmarks_summary">هایلایتکردنی ئایەتە نیشانکراوەکان لەکاتی خوێندنەوەدا</string>
   <string name="prefs_audio_manager_summary">بەڕیوەبردن و داگرتنی دەنگی قورئان</string>
-  <string name="prefs_send_logs_title">ناردنی لۆگەکان</string>
-  <string name="prefs_send_logs_summary">ناردنی لۆگەکانی دیباگ بۆ گەشەپێدەرەکە</string>
   <string name="prefs_calculating_app_size">ژماردنی قەبارەی کاربەرنامە</string>
   <string name="prefs_dual_page_mode_title">مۆدی پەڕەی دووانی</string>
   <string name="prefs_dual_page_mode_enabled">لە دیمەنی سروشتیدا، دوو لاپەرە شان بە شان دەردەکەون.</string>

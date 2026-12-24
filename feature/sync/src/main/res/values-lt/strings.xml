@@ -149,13 +149,19 @@
   <string name="quran_welcome_not_now">Ne dabar</string>
   <string name="quran_welcome_orbit_phone">Telefonas</string>
   <string name="quran_welcome_orbit_tablet">Planšetė</string>
-  <string name="quran_sync_diagnostics">Sinchronizavimo diagnostika</string>
-  <string name="quran_sync_report_summary">Peržiūrėkite naujausius sinchronizavimo rezultatus ir programėlės informaciją. Niekas nesiunčiama automatiškai.</string>
-  <string name="quran_sync_review_report">Peržiūrėti ataskaitą</string>
-  <string name="quran_sync_share_report">Bendrinti ataskaitą</string>
-  <string name="quran_sync_review_recording">Peržiūrėti privatų įrašą</string>
-  <string name="quran_sync_record_help">Įraše gali būti jūsų pastabų, žymelių, vardas, el. pašto adresas ir kitų neskelbtinų duomenų. Bendrinkite tik su patikimu žmogumi. Paleidus programą iš naujo, įrašymas tęsiamas likusį laiką. Įrašas saugomas šiame įrenginyje ir nustoja galioti praėjus maždaug 24 valandoms nuo įrašymo pradžios.</string>
-  <string name="quran_sync_record_start">Įrašyti sinchronizavimą 15 minučių</string>
-  <string name="quran_sync_record_stop">Stabdyti įrašymą</string>
+  <string name="quran_send_logs_title">Siųsti žurnalus</string>
+  <string name="quran_send_logs_problem">Kas nepavyko?</string>
+  <string name="quran_send_logs_hint">Ką darėte ir kas nutiko?</string>
+  <string name="quran_send_logs_help">Žurnalai padeda tik tada, kai žinome, ko ieškoti.</string>
+  <string name="quran_send_logs_detailed">Išsamūs sinchronizavimo žurnalai</string>
+  <string name="quran_send_logs_warning">Įjunkite šią parinktį tik tada, kai to paprašysime. Taip pat įrašomos jūsų pastabos, žymės, vardas ir el. pašto adresas. Įrašymas sustoja automatiškai, o įrašas ištrinamas maždaug po paros.</string>
+  <string name="quran_send_logs_reproduce">Dabar pakartokite veiksmus, dėl kurių kilo problema</string>
+  <string name="quran_send_logs_return">Tada grįžkite čia ir išsiųskite žurnalus.</string>
+  <string name="quran_send_logs_ready">Paruošta siųsti. Įrašas ištrinamas maždaug po paros.</string>
+  <string name="quran_send_logs_review">Peržiūrėti žurnalus</string>
+  <string name="quran_send_logs_include">Įtraukti išsamius sinchronizavimo žurnalus</string>
+  <string name="quran_send_logs_privacy">Gali būti matomos jūsų pastabos, žymės, vardas ir el. pašto adresas.</string>
+  <string name="quran_send_logs_share">Bendrinti žurnalus</string>
+  <string name="quran_send_logs_subject">„Android“ skirtos programėlės „Koranas“ žurnalai</string>
   <string name="quran_sync_record_delete">Ištrinti įrašą</string>
 </resources>

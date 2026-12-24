@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">اوس نه</string>
   <string name="quran_welcome_orbit_phone">ټیلیفون</string>
   <string name="quran_welcome_orbit_tablet">ټابلیټ</string>
-  <string name="quran_sync_diagnostics">د همغږۍ ستونزې موندل</string>
-  <string name="quran_sync_report_summary">د همغږۍ وروستۍ پایلې او د اپلېکېشن معلومات وګورئ. هېڅ شی په اتومات ډول نه لېږل کېږي.</string>
-  <string name="quran_sync_review_report">راپور وګورئ</string>
-  <string name="quran_sync_share_report">راپور شریک کړئ</string>
-  <string name="quran_sync_review_recording">شخصي ثبت وګورئ</string>
-  <string name="quran_sync_record_help">په دې ثبت کې ستاسو یادښتونه، نښې، نوم، برېښنالیک او نور حساس معلومات شاملېدای شي. یوازې له باوري کس سره یې شریک کړئ. که اپ بیا چالان کړئ، ثبت د پاتې وخت لپاره دوام کوي. ثبت په دې وسیله کې ساتل کېږي او له پیل څخه شاوخوا ۲۴ ساعته وروسته یې موده پای ته رسېږي.</string>
-  <string name="quran_sync_record_start">همغږي د ۱۵ دقیقو لپاره ثبت کړئ</string>
-  <string name="quran_sync_record_stop">ثبت ودروئ</string>
+  <string name="quran_send_logs_title">لاګونه ولېږئ</string>
+  <string name="quran_send_logs_problem">څه ستونزه پېښه شوه؟</string>
+  <string name="quran_send_logs_hint">تاسو څه وکړل او څه پېښ شول؟</string>
+  <string name="quran_send_logs_help">لاګونه یوازې هغه وخت ګټه لري چې پوه شو څه ولټوو.</string>
+  <string name="quran_send_logs_detailed">د همغږۍ تفصیلي لاګونه</string>
+  <string name="quran_send_logs_warning">دا یوازې هغه وخت چالان کړئ چې موږ یې درڅخه وغواړو. ستاسو یادښتونه، نښانونه، نوم او برېښنالیک هم ثبتېږي. ثبت په خپله درېږي او ریکارډ شاوخوا یوه ورځ وروسته ړنګېږي.</string>
+  <string name="quran_send_logs_reproduce">اوس هغه ګامونه بیا واخلئ چې ستونزه یې رامنځته کړه</string>
+  <string name="quran_send_logs_return">بیا د لاګونو لېږلو لپاره دلته بېرته راشئ.</string>
+  <string name="quran_send_logs_ready">لېږلو ته چمتو دی. ریکارډ شاوخوا یوه ورځ وروسته ړنګېږي.</string>
+  <string name="quran_send_logs_review">لاګونه وګورئ</string>
+  <string name="quran_send_logs_include">د همغږۍ تفصیلي لاګونه هم ورسره ولېږئ</string>
+  <string name="quran_send_logs_privacy">ښايي ستاسو یادښتونه، نښانونه، نوم او برېښنالیک پکې ښکاره شي.</string>
+  <string name="quran_send_logs_share">لاګونه شریک کړئ</string>
+  <string name="quran_send_logs_subject">د انډرایډ لپاره د قرآن اپ لاګونه</string>
   <string name="quran_sync_record_delete">ریکارډ ړنګ کړئ</string>
 </resources>

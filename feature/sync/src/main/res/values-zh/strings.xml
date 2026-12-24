@@ -125,13 +125,19 @@
   <string name="quran_welcome_not_now">以后再说</string>
   <string name="quran_welcome_orbit_phone">手机</string>
   <string name="quran_welcome_orbit_tablet">平板</string>
-  <string name="quran_sync_diagnostics">同步诊断</string>
-  <string name="quran_sync_report_summary">查看最近的同步结果和应用详情。系统不会自动发送任何信息。</string>
-  <string name="quran_sync_review_report">查看报告</string>
-  <string name="quran_sync_share_report">分享报告</string>
-  <string name="quran_sync_review_recording">查看私密记录</string>
-  <string name="quran_sync_record_help">记录可能包含您的笔记、书签、姓名、电子邮箱和其他敏感信息。请只与您信任的人分享。重启应用后，记录会在剩余时间内继续。记录保存在此设备上，自开始记录起 约 24 小时后失效。</string>
-  <string name="quran_sync_record_start">记录 15 分钟的同步活动</string>
-  <string name="quran_sync_record_stop">停止记录</string>
+  <string name="quran_send_logs_title">发送日志</string>
+  <string name="quran_send_logs_problem">出了什么问题？</string>
+  <string name="quran_send_logs_hint">你做了什么？之后发生了什么？</string>
+  <string name="quran_send_logs_help">只有知道要查找什么，日志才能帮助我们排查问题。</string>
+  <string name="quran_send_logs_detailed">详细同步日志</string>
+  <string name="quran_send_logs_warning">请仅在我们要求时开启此选项。你的笔记、书签、姓名和电子邮箱地址也会被记录。此选项会自动关闭，记录将在约一天后删除。</string>
+  <string name="quran_send_logs_reproduce">现在请重复之前的操作，让问题再次出现</string>
+  <string name="quran_send_logs_return">然后回到这里发送日志。</string>
+  <string name="quran_send_logs_ready">已准备好发送。记录将在约一天后删除。</string>
+  <string name="quran_send_logs_review">查看日志</string>
+  <string name="quran_send_logs_include">包含详细同步日志</string>
+  <string name="quran_send_logs_privacy">可能会显示你的笔记、书签、姓名和电子邮箱地址。</string>
+  <string name="quran_send_logs_share">分享日志</string>
+  <string name="quran_send_logs_subject">安卓版《古兰经》应用日志</string>
   <string name="quran_sync_record_delete">删除记录</string>
 </resources>

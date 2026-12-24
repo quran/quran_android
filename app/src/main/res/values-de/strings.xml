@@ -315,8 +315,6 @@
   <string name="storage_permission_please_restart">Bitte starten Sie die App neu, damit dies wirksam wird.</string>
   <string name="prefs_highlight_bookmarks_title">Lesezeichen hervorheben</string>
   <string name="prefs_highlight_bookmarks_summary">Markieren von mit Lesezeichen versehenen Ayahs beim Lesen</string>
-  <string name="prefs_send_logs_title">Protokolle senden</string>
-  <string name="prefs_send_logs_summary">Senden von Debug-Protokollen an den Entwickler</string>
   <string name="prefs_category_advanced">Erweiterte Optionen</string>
   <string name="prefs_category_advanced_summary">Lesezeichen importieren/exportieren, Koran-Datenverzeichnis festlegen usw.</string>
   <string name="prefs_import_title">Importieren</string>

@@ -149,13 +149,19 @@
   <string name="quran_welcome_not_now">Nie teraz</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnostyka synchronizacji</string>
-  <string name="quran_sync_report_summary">Sprawdź ostatnie wyniki synchronizacji i szczegóły aplikacji. Nic nie jest wysyłane automatycznie.</string>
-  <string name="quran_sync_review_report">Przejrzyj raport</string>
-  <string name="quran_sync_share_report">Udostępnij raport</string>
-  <string name="quran_sync_review_recording">Przejrzyj prywatny zapis</string>
-  <string name="quran_sync_record_help">Zapis może zawierać Twoje notatki, zakładki, imię, adres e-mail i inne dane wrażliwe. Udostępniaj go tylko zaufanej osobie. Po ponownym uruchomieniu aplikacji rejestrowanie będzie kontynuowane przez pozostały czas. Zapis jest przechowywany na tym urządzeniu i wygasa po około 24 godzinach od rozpoczęcia rejestrowania.</string>
-  <string name="quran_sync_record_start">Rejestruj synchronizację przez 15 minut</string>
-  <string name="quran_sync_record_stop">Zatrzymaj rejestrowanie</string>
+  <string name="quran_send_logs_title">Wyślij logi</string>
+  <string name="quran_send_logs_problem">Co poszło nie tak?</string>
+  <string name="quran_send_logs_hint">Jakie czynności wykonano i co się stało?</string>
+  <string name="quran_send_logs_help">Logi pomagają tylko wtedy, gdy wiemy, czego szukać.</string>
+  <string name="quran_send_logs_detailed">Szczegółowe logi synchronizacji</string>
+  <string name="quran_send_logs_warning">Włącz tę opcję tylko na naszą prośbę. Rejestrowane są też Twoje notatki, zakładki, imię i adres e-mail. Rejestrowanie kończy się automatycznie, a zapis jest usuwany po około dobie.</string>
+  <string name="quran_send_logs_reproduce">Teraz powtórz czynności, które wywołały problem</string>
+  <string name="quran_send_logs_return">Następnie wróć tutaj, aby wysłać logi.</string>
+  <string name="quran_send_logs_ready">Gotowe do wysłania. Zapis jest usuwany po około dobie.</string>
+  <string name="quran_send_logs_review">Przejrzyj logi</string>
+  <string name="quran_send_logs_include">Dołącz szczegółowe logi synchronizacji</string>
+  <string name="quran_send_logs_privacy">Mogą być widoczne Twoje notatki, zakładki, imię i adres e-mail.</string>
+  <string name="quran_send_logs_share">Udostępnij logi</string>
+  <string name="quran_send_logs_subject">Logi Koranu na Androida</string>
   <string name="quran_sync_record_delete">Usuń zapis</string>
 </resources>

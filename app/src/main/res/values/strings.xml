@@ -193,8 +193,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Quran data directory</string>
   <string name="prefs_app_location_summary">Choose where to store Quran files</string>
-  <string name="prefs_send_logs_title">Send logs</string>
-  <string name="prefs_send_logs_summary">Send debug logs to the developer</string>
   <string name="prefs_sdcard_internal">Internal storage</string>
   <string name="prefs_sdcard_external">External storage %1$d</string>
   <string name="prefs_app_size">Current data size is</string>
@@ -236,7 +234,6 @@
   <string name="move_down">Move Down</string>
   <string name="delete_translation">Remove Translation</string>
 
-  <string name="logs_email" translatable="false">quranandroid+logs@gmail.com</string>
   <string name="warning">Warning</string>
   <string name="kitkat_external_message">Due to Android limitations, if you choose to place Quran
         data on your external SD card and later uninstall or clear data for Quran Android, all Quran

@@ -194,8 +194,6 @@
   <string name="prefs_audio_manager_summary">管理和下载古兰经音频</string>
   <string name="prefs_app_location_title">古兰经数据目录</string>
   <string name="prefs_app_location_summary">选择存储古兰经文件的地方</string>
-  <string name="prefs_send_logs_title">发送日志</string>
-  <string name="prefs_send_logs_summary">发送调试日志给开发人员</string>
   <string name="prefs_sdcard_internal">内部存储</string>
   <string name="prefs_sdcard_external">外部存储 %1$d</string>
   <string name="prefs_app_size">目前的数据大小是</string>

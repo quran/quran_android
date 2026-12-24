@@ -137,8 +137,6 @@
   <string name="prefs_app_size">Uygulama büyüklüğü:</string>
   <string name="prefs_app_location_title">Uygulama konumu</string>
   <string name="prefs_app_location_summary">Lütfen hangi SD karta kopyalanacağını seçin</string>
-  <string name="prefs_send_logs_title">Günlükleri gönder</string>
-  <string name="prefs_send_logs_summary">Hata ayıklama günlüklerini geliştiriciye gönder</string>
   <string name="prefs_copying_app_files">Uygulama dosyaları kopyalanıyor</string>
   <string name="prefs_err_moving_app_files">Uygulama dosyalarını taşınamadı</string>
   <string name="prefs_no_enough_space_to_move_files">Uygulamayı taşımak için yeterli boş alan bulunamadı</string>

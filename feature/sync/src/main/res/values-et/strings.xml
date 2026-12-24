@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Mitte praegu</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tahvel</string>
-  <string name="quran_sync_diagnostics">Sünkroonimise diagnostika</string>
-  <string name="quran_sync_report_summary">Vaata hiljutisi sünkroonimistulemusi ja rakenduse andmeid. Midagi ei saadeta automaatselt.</string>
-  <string name="quran_sync_review_report">Vaata aruannet</string>
-  <string name="quran_sync_share_report">Jaga aruannet</string>
-  <string name="quran_sync_review_recording">Vaata privaatne salvestis üle</string>
-  <string name="quran_sync_record_help">Salvestis võib sisaldada sinu märkmeid, järjehoidjaid, nime, meiliaadressi ja muid tundlikke andmeid. Jaga seda ainult inimesega, keda usaldad. Rakenduse taaskäivitamisel jätkub salvestamine järelejäänud aja jooksul. Salvestis talletatakse selles seadmes ja see aegub umbes 24 tundi pärast salvestamise algust.</string>
-  <string name="quran_sync_record_start">Salvesta sünkroonimist 15 minutit</string>
-  <string name="quran_sync_record_stop">Peata salvestamine</string>
+  <string name="quran_send_logs_title">Saada logid</string>
+  <string name="quran_send_logs_problem">Mis läks valesti?</string>
+  <string name="quran_send_logs_hint">Mida te tegite ja mis juhtus?</string>
+  <string name="quran_send_logs_help">Logidest on abi ainult siis, kui teame, mida otsida.</string>
+  <string name="quran_send_logs_detailed">Üksikasjalikud sünkroonimislogid</string>
+  <string name="quran_send_logs_warning">Lülitage see sisse ainult siis, kui me seda palume. Salvestatakse ka teie märkmed, järjehoidjad, nimi ja e-posti aadress. Salvestamine lõpeb automaatselt ja salvestis kustutatakse umbes ööpäeva pärast.</string>
+  <string name="quran_send_logs_reproduce">Nüüd korrake probleemi põhjustanud toiminguid</string>
+  <string name="quran_send_logs_return">Seejärel tulge logide saatmiseks siia tagasi.</string>
+  <string name="quran_send_logs_ready">Saatmiseks valmis. Salvestis kustutatakse umbes ööpäeva pärast.</string>
+  <string name="quran_send_logs_review">Vaata logid üle</string>
+  <string name="quran_send_logs_include">Kaasa üksikasjalikud sünkroonimislogid</string>
+  <string name="quran_send_logs_privacy">Näha võivad olla teie märkmed, järjehoidjad, nimi ja e-posti aadress.</string>
+  <string name="quran_send_logs_share">Jaga logisid</string>
+  <string name="quran_send_logs_subject">Koraani Androidi rakenduse logid</string>
   <string name="quran_sync_record_delete">Kustuta salvestis</string>
 </resources>

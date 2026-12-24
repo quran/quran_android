@@ -143,8 +143,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Direktori data Quran</string>
   <string name="prefs_app_location_summary">Pilih lokasi penyimpanan berkas Quran</string>
-  <string name="prefs_send_logs_title">Kirim log</string>
-  <string name="prefs_send_logs_summary">Kirim log debug ke pengembang</string>
   <string name="prefs_sdcard_internal">Penyimpanan internal</string>
   <string name="prefs_sdcard_external">Penyimpanan eksternal %1$d</string>
   <string name="prefs_app_size">Ukuran data saat ini adalah</string>

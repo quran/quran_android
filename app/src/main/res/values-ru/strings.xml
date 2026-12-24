@@ -170,8 +170,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Расположение приложения</string>
   <string name="prefs_app_location_summary">Выберите место хранения файлов</string>
-  <string name="prefs_send_logs_title">Отправить журналы</string>
-  <string name="prefs_send_logs_summary">Отправить журналы отладки разработчику</string>
   <string name="prefs_sdcard_internal">Внутренняя память</string>
   <string name="prefs_sdcard_external">Внешняя память %1$d</string>
   <string name="prefs_app_size">Размер приложения</string>

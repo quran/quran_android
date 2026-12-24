@@ -125,13 +125,19 @@
   <string name="quran_welcome_not_now">나중에</string>
   <string name="quran_welcome_orbit_phone">휴대전화</string>
   <string name="quran_welcome_orbit_tablet">태블릿</string>
-  <string name="quran_sync_diagnostics">동기화 진단</string>
-  <string name="quran_sync_report_summary">최근 동기화 결과와 앱 정보를 확인하세요. 자동으로 전송되는 정보는 없습니다.</string>
-  <string name="quran_sync_review_report">보고서 검토</string>
-  <string name="quran_sync_share_report">보고서 공유</string>
-  <string name="quran_sync_review_recording">비공개 기록 검토</string>
-  <string name="quran_sync_record_help">메모, 북마크, 이름, 이메일 등 민감한 정보가 기록될 수 있습니다. 신뢰하는 사람에게만 공유하세요. 앱을 다시 시작하면 남은 시간 동안 기록이 재개됩니다. 기록은 이 기기에 저장되며 기록을 시작한 시점부터 약 24시간 후에 만료됩니다.</string>
-  <string name="quran_sync_record_start">15분 동안 동기화 기록</string>
-  <string name="quran_sync_record_stop">기록 중지</string>
+  <string name="quran_send_logs_title">로그 보내기</string>
+  <string name="quran_send_logs_problem">어떤 문제가 발생했나요?</string>
+  <string name="quran_send_logs_hint">무엇을 하셨고 어떤 일이 일어났나요?</string>
+  <string name="quran_send_logs_help">무엇을 찾아야 하는지 알아야 로그가 도움이 됩니다.</string>
+  <string name="quran_send_logs_detailed">상세 동기화 로그</string>
+  <string name="quran_send_logs_warning">저희가 요청한 경우에만 켜 주세요. 메모, 북마크, 이름, 이메일 주소도 기록됩니다. 기록은 자동으로 중지되며 약 하루 후에 삭제됩니다.</string>
+  <string name="quran_send_logs_reproduce">이제 문제가 발생했을 때와 같은 작업을 다시 해 주세요</string>
+  <string name="quran_send_logs_return">그런 다음 여기로 돌아와 로그를 보내 주세요.</string>
+  <string name="quran_send_logs_ready">보낼 준비가 되었습니다. 기록은 약 하루 후에 삭제됩니다.</string>
+  <string name="quran_send_logs_review">로그 검토</string>
+  <string name="quran_send_logs_include">상세 동기화 로그 포함</string>
+  <string name="quran_send_logs_privacy">메모, 북마크, 이름, 이메일 주소가 표시될 수 있습니다.</string>
+  <string name="quran_send_logs_share">로그 공유</string>
+  <string name="quran_send_logs_subject">Android용 꾸란 앱 로그</string>
   <string name="quran_sync_record_delete">기록 삭제</string>
 </resources>

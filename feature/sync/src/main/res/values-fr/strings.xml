@@ -141,13 +141,19 @@
   <string name="quran_welcome_not_now">Plus tard</string>
   <string name="quran_welcome_orbit_phone">Téléphone</string>
   <string name="quran_welcome_orbit_tablet">Tablette</string>
-  <string name="quran_sync_diagnostics">Diagnostic de synchronisation</string>
-  <string name="quran_sync_report_summary">Consultez les derniers résultats de synchronisation et les détails de l’application. Rien n’est envoyé automatiquement.</string>
-  <string name="quran_sync_review_report">Vérifier le rapport</string>
-  <string name="quran_sync_share_report">Partager le rapport</string>
-  <string name="quran_sync_review_recording">Vérifier le journal privé</string>
-  <string name="quran_sync_record_help">Ce journal peut contenir vos notes, vos favoris, votre nom, votre adresse e-mail et d’autres données sensibles. Ne le partagez qu’avec une personne de confiance. Si vous redémarrez l’application, l’enregistrement reprend pour le temps restant. Le journal est conservé sur cet appareil et expire environ 24 heures après le début de l’enregistrement.</string>
-  <string name="quran_sync_record_start">Enregistrer la synchronisation pendant 15 minutes</string>
-  <string name="quran_sync_record_stop">Arrêter l’enregistrement</string>
+  <string name="quran_send_logs_title">Envoyer les logs</string>
+  <string name="quran_send_logs_problem">Quel problème avez-vous rencontré ?</string>
+  <string name="quran_send_logs_hint">Qu’avez-vous fait et que s’est-il passé ?</string>
+  <string name="quran_send_logs_help">Les logs ne nous aident que si nous savons quoi chercher.</string>
+  <string name="quran_send_logs_detailed">Logs de synchronisation détaillés</string>
+  <string name="quran_send_logs_warning">N’activez cette option que si nous vous le demandons. Vos notes, vos signets, votre nom et votre adresse e-mail sont également enregistrés. L’enregistrement s’arrête automatiquement et est supprimé au bout d’environ un jour.</string>
+  <string name="quran_send_logs_reproduce">Reproduisez maintenant le problème</string>
+  <string name="quran_send_logs_return">Revenez ensuite ici pour envoyer les logs.</string>
+  <string name="quran_send_logs_ready">Prêt à envoyer. L’enregistrement est supprimé au bout d’environ un jour.</string>
+  <string name="quran_send_logs_review">Vérifier les logs</string>
+  <string name="quran_send_logs_include">Inclure les logs de synchronisation détaillés</string>
+  <string name="quran_send_logs_privacy">Vos notes, vos signets, votre nom et votre adresse e-mail peuvent être visibles.</string>
+  <string name="quran_send_logs_share">Partager les logs</string>
+  <string name="quran_send_logs_subject">Logs de Coran pour Android</string>
   <string name="quran_sync_record_delete">Supprimer l’enregistrement</string>
 </resources>

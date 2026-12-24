@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Не сега</string>
   <string name="quran_welcome_orbit_phone">Телефон</string>
   <string name="quran_welcome_orbit_tablet">Таблет</string>
-  <string name="quran_sync_diagnostics">Диагностика на синхронизирането</string>
-  <string name="quran_sync_report_summary">Прегледайте последните резултати от синхронизирането и данните за приложението. Нищо не се изпраща автоматично.</string>
-  <string name="quran_sync_review_report">Преглед на отчета</string>
-  <string name="quran_sync_share_report">Споделяне на отчета</string>
-  <string name="quran_sync_review_recording">Преглед на личния запис</string>
-  <string name="quran_sync_record_help">Записът може да съдържа бележки, отметки, име, имейл и други чувствителни данни. Споделяйте го само с доверен човек. При рестартиране на приложението записът продължава за оставащото време. Записът се съхранява на това устройство и срокът му на валидност изтича около 24 часа след началото му.</string>
-  <string name="quran_sync_record_start">Запис на синхронизирането за 15 минути</string>
-  <string name="quran_sync_record_stop">Спиране на записа</string>
+  <string name="quran_send_logs_title">Изпращане на регистрационни файлове</string>
+  <string name="quran_send_logs_problem">Какво се обърка?</string>
+  <string name="quran_send_logs_hint">Какво направихте и какво се случи?</string>
+  <string name="quran_send_logs_help">Регистрационните файлове помагат само ако знаем какво да търсим.</string>
+  <string name="quran_send_logs_detailed">Подробни регистрационни файлове за синхронизирането</string>
+  <string name="quran_send_logs_warning">Включете тази опция само ако ви помолим. Записват се също бележките, отметките, името и имейлът ви. Опцията се изключва автоматично, а записът се изтрива след около един ден.</string>
+  <string name="quran_send_logs_reproduce">Сега повторете действията, довели до проблема</string>
+  <string name="quran_send_logs_return">След това се върнете тук, за да изпратите регистрационните файлове.</string>
+  <string name="quran_send_logs_ready">Готово за изпращане. Записът се изтрива след около един ден.</string>
+  <string name="quran_send_logs_review">Преглед на регистрационните файлове</string>
+  <string name="quran_send_logs_include">Включване на подробните регистрационни файлове за синхронизирането</string>
+  <string name="quran_send_logs_privacy">Може да се виждат бележките, отметките, името и имейлът ви.</string>
+  <string name="quran_send_logs_share">Споделяне на регистрационните файлове</string>
+  <string name="quran_send_logs_subject">Регистрационни файлове на Коран за Android</string>
   <string name="quran_sync_record_delete">Изтриване на записа</string>
 </resources>

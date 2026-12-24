@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Nicht jetzt</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Synchronisierungsdiagnose</string>
-  <string name="quran_sync_report_summary">Prüfe die letzten Synchronisierungsergebnisse und App-Details. Es wird nichts automatisch gesendet.</string>
-  <string name="quran_sync_review_report">Bericht prüfen</string>
-  <string name="quran_sync_share_report">Bericht teilen</string>
-  <string name="quran_sync_review_recording">Private Aufzeichnung prüfen</string>
-  <string name="quran_sync_record_help">Die Aufzeichnung kann deine Notizen, Lesezeichen, deinen Namen, deine E-Mail-Adresse und weitere sensible Daten enthalten. Teile sie nur mit einer Person, der du vertraust. Nach einem App-Neustart läuft die Aufzeichnung für die restliche Zeit weiter. Die Aufzeichnung wird auf diesem Gerät gespeichert und läuft etwa 24 Stunden nach Beginn ab.</string>
-  <string name="quran_sync_record_start">Synchronisierung 15 Minuten aufzeichnen</string>
-  <string name="quran_sync_record_stop">Aufzeichnung stoppen</string>
+  <string name="quran_send_logs_title">Protokolle senden</string>
+  <string name="quran_send_logs_problem">Was ist schiefgelaufen?</string>
+  <string name="quran_send_logs_hint">Was hast du gemacht und was ist passiert?</string>
+  <string name="quran_send_logs_help">Protokolle helfen uns nur, wenn wir wissen, wonach wir suchen sollen.</string>
+  <string name="quran_send_logs_detailed">Detaillierte Synchronisierungsprotokolle</string>
+  <string name="quran_send_logs_warning">Aktiviere diese Option nur, wenn wir dich darum bitten. Auch deine Notizen, Lesezeichen, dein Name und deine E-Mail-Adresse werden aufgezeichnet. Die Aufzeichnung endet automatisch und wird nach etwa einem Tag gelöscht.</string>
+  <string name="quran_send_logs_reproduce">Wiederhole jetzt die Schritte, die zum Problem geführt haben</string>
+  <string name="quran_send_logs_return">Komm dann hierher zurück, um die Protokolle zu senden.</string>
+  <string name="quran_send_logs_ready">Bereit zum Senden. Die Aufzeichnung wird nach etwa einem Tag gelöscht.</string>
+  <string name="quran_send_logs_review">Protokolle prüfen</string>
+  <string name="quran_send_logs_include">Detaillierte Synchronisierungsprotokolle einschließen</string>
+  <string name="quran_send_logs_privacy">Deine Notizen, Lesezeichen, dein Name und deine E-Mail-Adresse können sichtbar sein.</string>
+  <string name="quran_send_logs_share">Protokolle teilen</string>
+  <string name="quran_send_logs_subject">Protokolle von Quran für Android</string>
   <string name="quran_sync_record_delete">Aufzeichnung löschen</string>
 </resources>

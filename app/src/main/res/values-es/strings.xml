@@ -184,8 +184,6 @@
   <string name="storage_permission_rationale">Quran para Android quiere su permiso para almacenar sus datos en el almacenamiento externo. Quran para Android funcionará sin este permiso, pero si borras los datos o desinstalas la aplicación, se eliminarán todas las páginas, el audio y los datos descargados. ¿Dar permiso a Quran para Android?</string>
   <string name="storage_permission_please_restart">Por favor, reinicie la aplicación para que esto tenga efecto.</string>
   <string name="prefs_audio_manager_summary">Gestionar y descargar el audio coránico</string>
-  <string name="prefs_send_logs_title">Enviar registros</string>
-  <string name="prefs_send_logs_summary">Enviar los registros de depuración al desarrollador</string>
   <string name="prefs_megabytes_int">%1$d MB</string>
   <string name="prefs_category_advanced">Opciones avanzadas</string>
   <string name="prefs_category_advanced_summary">Importar/exportar marcadores, establecer el directorio de datos del Corán, etc.</string>

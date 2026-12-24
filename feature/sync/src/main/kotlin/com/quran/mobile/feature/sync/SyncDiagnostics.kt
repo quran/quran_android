@@ -39,6 +39,10 @@ internal class SyncDiagnostics(
   private val state = MutableStateFlow(Recording.OFF)
   val recording = state.asStateFlow()
 
+  // A delete followed immediately by a new recording can skip OFF for collectors.
+  private val generation = MutableStateFlow(0)
+  val reportGeneration = generation.asStateFlow()
+
   private var startup: EventLog? = EventLog()
   private var signedInSession: Int? = null
   private var loggerGeneration = 0
@@ -63,6 +67,7 @@ internal class SyncDiagnostics(
         installLogger()
       }
       signedInSession = auth.signedInSession
+      generation.value++
     } else if (startup == null) {
       return // Profile refresh in the same session.
     }
@@ -119,6 +124,7 @@ internal class SyncDiagnostics(
 
   private fun updateRecording(value: SyncRecording?) {
     if (value != current) {
+      if (current?.id != value?.id) generation.value++
       current = value
       // A new recording stays in memory until we know which session owns it.
       saveRecording(value?.takeIf { it.owner.isNotEmpty() })
@@ -150,6 +156,13 @@ internal class SyncDiagnostics(
   fun checkExpiry() {
     val valid = unexpiredRecording()
     if (valid != current) updateRecording(valid)
+  }
+
+  @Synchronized
+  fun millisUntilRecordingChange(): Long? {
+    val saved = current ?: return null
+    val limit = if (saved.stopped) RETENTION_MILLIS else DURATION_MILLIS
+    return limit - (nowMillis() - saved.startedAtMillis)
   }
 
   /** Resume SAFE logging and keep the private recording available for separate review. */
@@ -192,12 +205,16 @@ internal class SyncDiagnostics(
     }, MobileSyncLogSeverity.DEBUG, detail)
   }
 
-  /** Freeze the preview so the recipient gets precisely what was reviewed. */
-  suspend fun report(includeRecording: Boolean = false): String {
-    val (session, recordingId) = synchronized(this) {
+  class Report(val safe: String, val detailed: String)
+
+  suspend fun report(): Report {
+    val version = synchronized(this) {
       checkExpiry()
-      signedInSession to current?.id
+      generation.value
     }
+    val events = synchronized(this) { startup?.snapshot() } ?: safeLog.recentEvents()
+    val includeDetails = synchronized(this) { current != null && startup == null }
+    val detailed = if (includeDetails) privateLog.recentEvents().joinToString("\n") else ""
     val runs = try {
       withTimeoutOrNull(3.seconds) { history() }
     } catch (e: CancellationException) {
@@ -205,25 +222,7 @@ internal class SyncDiagnostics(
     } catch (_: Exception) {
       null
     }
-    val details = synchronized(this) {
-      when {
-        !includeRecording -> startup?.snapshot()
-        current == null || startup != null -> emptyList()
-        else -> null
-      }
-    } ?: run {
-      val events = EventLog()
-      val log = if (includeRecording) privateLog else safeLog
-      log.forEachEntry(events::add)
-      events.snapshot()
-    }
-    synchronized(this) {
-      checkExpiry()
-      if (session != signedInSession || (includeRecording && recordingId != current?.id)) {
-        throw CancellationException("Sync session or recording changed")
-      }
-    }
-    return buildString {
+    val safe = buildString {
       appendLine("Sync environment $environment")
       appendLine("Generated ${Clock.System.now()}")
       // A running or retrying sync will not appear in the history until it finishes.
@@ -251,12 +250,23 @@ internal class SyncDiagnostics(
           appendLine()
         }
       }
-      if (details.isNotEmpty()) {
+      if (events.isNotEmpty()) {
         appendLine()
-        appendLine(if (includeRecording) "Private sync recording (oldest first)" else "Recent sync events (oldest first)")
-        details.forEach { appendLine(it) }
+        appendLine("Recent sync events (oldest first)")
+        events.forEach { appendLine(it) }
       }
     }
+    synchronized(this) {
+      checkExpiry()
+      if (version != generation.value) throw CancellationException("Sync session or recording changed")
+    }
+    return Report(safe, detailed)
+  }
+
+  private suspend fun SyncLogStore.recentEvents(): List<String> {
+    val events = EventLog()
+    forEachEntry(events::add)
+    return events.snapshot()
   }
 
   // One FULL message can contain an entire batch of notes. Bound total memory while retaining

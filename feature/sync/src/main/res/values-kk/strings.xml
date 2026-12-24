@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Қазір емес</string>
   <string name="quran_welcome_orbit_phone">Телефон</string>
   <string name="quran_welcome_orbit_tablet">Планшет</string>
-  <string name="quran_sync_diagnostics">Синхрондау диагностикасы</string>
-  <string name="quran_sync_report_summary">Соңғы синхрондау нәтижелері мен қолданба мәліметтерін тексеріңіз. Ештеңе автоматты түрде жіберілмейді.</string>
-  <string name="quran_sync_review_report">Есепті қарау</string>
-  <string name="quran_sync_share_report">Есепті бөлісу</string>
-  <string name="quran_sync_review_recording">Жеке жазбаны қарап шығу</string>
-  <string name="quran_sync_record_help">Жазбада ескертпелеріңіз, бетбелгілеріңіз, атыңыз, электрондық поштаңыз және басқа да құпия деректер болуы мүмкін. Оны тек сенімді адаммен бөлісіңіз. Қолданбаны қайта іске қосқанда жазу қалған уақытқа жалғасады. Жазба осы құрылғыда сақталады және жазу басталғаннан кейін шамамен 24 сағаттан соң оның мерзімі аяқталады.</string>
-  <string name="quran_sync_record_start">Синхрондауды 15 минут жазу</string>
-  <string name="quran_sync_record_stop">Жазуды тоқтату</string>
+  <string name="quran_send_logs_title">Журналдарды жіберу</string>
+  <string name="quran_send_logs_problem">Қандай мәселе туындады?</string>
+  <string name="quran_send_logs_hint">Не істедіңіз және не болды?</string>
+  <string name="quran_send_logs_help">Не іздеу керегін білсек қана журналдар бізге көмектеседі.</string>
+  <string name="quran_send_logs_detailed">Синхрондаудың егжей-тегжейлі журналдары</string>
+  <string name="quran_send_logs_warning">Бұл опцияны біз сұраған жағдайда ғана қосыңыз. Жазбаларыңыз, бетбелгілеріңіз, атыңыз бен электрондық пошта мекенжайыңыз да тіркеледі. Жазу өздігінен тоқтайды, ал жазба шамамен бір тәуліктен кейін жойылады.</string>
+  <string name="quran_send_logs_reproduce">Енді мәселеге себеп болған әрекеттерді қайталаңыз</string>
+  <string name="quran_send_logs_return">Содан кейін журналдарды жіберу үшін осында оралыңыз.</string>
+  <string name="quran_send_logs_ready">Жіберуге дайын. Жазба шамамен бір тәуліктен кейін жойылады.</string>
+  <string name="quran_send_logs_review">Журналдарды қарап шығу</string>
+  <string name="quran_send_logs_include">Синхрондаудың егжей-тегжейлі журналдарын қосу</string>
+  <string name="quran_send_logs_privacy">Жазбаларыңыз, бетбелгілеріңіз, атыңыз бен электрондық пошта мекенжайыңыз көрінуі мүмкін.</string>
+  <string name="quran_send_logs_share">Журналдармен бөлісу</string>
+  <string name="quran_send_logs_subject">Android жүйесіне арналған Құран қолданбасының журналдары</string>
   <string name="quran_sync_record_delete">Жазбаны жою</string>
 </resources>

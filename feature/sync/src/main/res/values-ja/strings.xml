@@ -125,13 +125,19 @@
   <string name="quran_welcome_not_now">後で</string>
   <string name="quran_welcome_orbit_phone">スマホ</string>
   <string name="quran_welcome_orbit_tablet">タブレット</string>
-  <string name="quran_sync_diagnostics">同期の診断</string>
-  <string name="quran_sync_report_summary">最近の同期結果とアプリの詳細を確認できます。自動送信されることはありません。</string>
-  <string name="quran_sync_review_report">レポートを確認</string>
-  <string name="quran_sync_share_report">レポートを共有</string>
-  <string name="quran_sync_review_recording">非公開の記録を確認</string>
-  <string name="quran_sync_record_help">メモ、ブックマーク、氏名、メールアドレスなどの機密情報が記録される場合があります。信頼できる相手にのみ共有してください。アプリを再起動すると、残り時間分の記録が再開されます。記録はこの端末に保存され、記録開始から約24時間後に有効期限が切れます。</string>
-  <string name="quran_sync_record_start">同期を15分間記録</string>
-  <string name="quran_sync_record_stop">記録を停止</string>
+  <string name="quran_send_logs_title">ログを送信</string>
+  <string name="quran_send_logs_problem">どのような問題が起きましたか？</string>
+  <string name="quran_send_logs_hint">どのような操作をして、何が起きましたか？</string>
+  <string name="quran_send_logs_help">ログを役立てるには、何を調べればよいかを知る必要があります。</string>
+  <string name="quran_send_logs_detailed">同期の詳細ログ</string>
+  <string name="quran_send_logs_warning">こちらからお願いした場合にのみオンにしてください。メモ、ブックマーク、氏名、メールアドレスも記録されます。記録は自動的に停止し、約1日後に削除されます。</string>
+  <string name="quran_send_logs_reproduce">問題が起きたときと同じ操作をもう一度行ってください</string>
+  <string name="quran_send_logs_return">その後、ここに戻ってログを送信してください。</string>
+  <string name="quran_send_logs_ready">送信の準備ができました。記録は約1日後に削除されます。</string>
+  <string name="quran_send_logs_review">ログを確認</string>
+  <string name="quran_send_logs_include">同期の詳細ログを含める</string>
+  <string name="quran_send_logs_privacy">メモ、ブックマーク、氏名、メールアドレスが表示されることがあります。</string>
+  <string name="quran_send_logs_share">ログを共有</string>
+  <string name="quran_send_logs_subject">Android 版クルアーンのログ</string>
   <string name="quran_sync_record_delete">記録を削除</string>
 </resources>

@@ -129,8 +129,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Databok över Koranen</string>
   <string name="prefs_app_location_summary">Välj var du vill lagra Quran-filer</string>
-  <string name="prefs_send_logs_title">Skicka loggar</string>
-  <string name="prefs_send_logs_summary">Skicka felsökningsloggar till utvecklaren</string>
   <string name="prefs_sdcard_internal">Intern lagring</string>
   <string name="prefs_sdcard_external">Extern lagring %1$d</string>
   <string name="prefs_app_size">Nuvarande datastorlek är</string>

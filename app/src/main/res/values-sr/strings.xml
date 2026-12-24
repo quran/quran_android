@@ -143,8 +143,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Direktoriji za podatke Kur\'ana</string>
   <string name="prefs_app_location_summary">Izaberite gde želite spremiti datoteke za Kur\'an</string>
-  <string name="prefs_send_logs_title">Šaljite logove</string>
-  <string name="prefs_send_logs_summary">Šaljite logove za otklanjanje neispravnosti programerima</string>
   <string name="prefs_sdcard_internal">Interna memorija</string>
   <string name="prefs_sdcard_external">Eksterna SD kartica %1$d</string>
   <string name="prefs_app_size">Trenutna količina podataka je</string>

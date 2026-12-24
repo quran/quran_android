@@ -149,13 +149,19 @@
   <string name="quran_welcome_not_now">Teraz nie</string>
   <string name="quran_welcome_orbit_phone">Telefón</string>
   <string name="quran_welcome_orbit_tablet">Tablet</string>
-  <string name="quran_sync_diagnostics">Diagnostika synchronizácie</string>
-  <string name="quran_sync_report_summary">Skontrolujte posledné výsledky synchronizácie a údaje o aplikácii. Nič sa neodosiela automaticky.</string>
-  <string name="quran_sync_review_report">Skontrolovať hlásenie</string>
-  <string name="quran_sync_share_report">Zdieľať hlásenie</string>
-  <string name="quran_sync_review_recording">Skontrolovať súkromný záznam</string>
-  <string name="quran_sync_record_help">Záznam môže obsahovať vaše poznámky, záložky, meno, e-mail a ďalšie citlivé údaje. Zdieľajte ho iba s niekým, komu dôverujete. Po reštarte aplikácie bude zaznamenávanie pokračovať počas zostávajúceho času. Záznam sa uloží do tohto zariadenia a jeho platnosť uplynie približne 24 hodín po začatí zaznamenávania.</string>
-  <string name="quran_sync_record_start">Zaznamenávať synchronizáciu 15 minút</string>
-  <string name="quran_sync_record_stop">Zastaviť záznam</string>
+  <string name="quran_send_logs_title">Odoslať denníky</string>
+  <string name="quran_send_logs_problem">Čo sa pokazilo?</string>
+  <string name="quran_send_logs_hint">Čo ste urobili a čo sa stalo?</string>
+  <string name="quran_send_logs_help">Denníky nám pomôžu len vtedy, keď vieme, čo hľadať.</string>
+  <string name="quran_send_logs_detailed">Podrobné denníky synchronizácie</string>
+  <string name="quran_send_logs_warning">Túto možnosť zapnite len vtedy, keď vás o to požiadame. Zaznamenajú sa aj vaše poznámky, záložky, meno a e-mail. Zaznamenávanie sa zastaví automaticky a záznam sa odstráni približne po jednom dni.</string>
+  <string name="quran_send_logs_reproduce">Teraz zopakujte kroky, ktoré viedli k problému</string>
+  <string name="quran_send_logs_return">Potom sa sem vráťte a odošlite denníky.</string>
+  <string name="quran_send_logs_ready">Pripravené na odoslanie. Záznam sa odstráni približne po jednom dni.</string>
+  <string name="quran_send_logs_review">Skontrolovať denníky</string>
+  <string name="quran_send_logs_include">Priložiť podrobné denníky synchronizácie</string>
+  <string name="quran_send_logs_privacy">Môžu byť viditeľné vaše poznámky, záložky, meno a e-mail.</string>
+  <string name="quran_send_logs_share">Zdieľať denníky</string>
+  <string name="quran_send_logs_subject">Denníky aplikácie Korán pre Android</string>
   <string name="quran_sync_record_delete">Odstrániť záznam</string>
 </resources>

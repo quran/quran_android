@@ -133,13 +133,19 @@
   <string name="quran_welcome_not_now">Ei nyt</string>
   <string name="quran_welcome_orbit_phone">Puhelin</string>
   <string name="quran_welcome_orbit_tablet">Tabletti</string>
-  <string name="quran_sync_diagnostics">Synkronoinnin diagnostiikka</string>
-  <string name="quran_sync_report_summary">Tarkista viimeisimmät synkronointitulokset ja sovelluksen tiedot. Mitään ei lähetetä automaattisesti.</string>
-  <string name="quran_sync_review_report">Tarkista raportti</string>
-  <string name="quran_sync_share_report">Jaa raportti</string>
-  <string name="quran_sync_review_recording">Tarkista yksityinen tallenne</string>
-  <string name="quran_sync_record_help">Tallenne voi sisältää muistiinpanosi, kirjanmerkkisi, nimesi, sähköpostiosoitteesi ja muita arkaluonteisia tietoja. Jaa se vain luotettavalle henkilölle. Jos käynnistät sovelluksen uudelleen, tallennus jatkuu jäljellä olevan ajan. Tallenne tallennetaan tälle laitteelle, ja se vanhenee noin 24 tunnin kuluttua tallennuksen alkamisesta.</string>
-  <string name="quran_sync_record_start">Tallenna synkronointia 15 minuuttia</string>
-  <string name="quran_sync_record_stop">Lopeta tallennus</string>
+  <string name="quran_send_logs_title">Lähetä lokit</string>
+  <string name="quran_send_logs_problem">Mikä meni vikaan?</string>
+  <string name="quran_send_logs_hint">Mitä teit ja mitä tapahtui?</string>
+  <string name="quran_send_logs_help">Lokeista on apua vain, jos tiedämme, mitä etsiä.</string>
+  <string name="quran_send_logs_detailed">Yksityiskohtaiset synkronointilokit</string>
+  <string name="quran_send_logs_warning">Ota tämä käyttöön vain, jos pyydämme sitä. Myös muistiinpanosi, kirjanmerkkisi, nimesi ja sähköpostiosoitteesi tallennetaan. Tallennus päättyy itsestään, ja tallenne poistetaan noin vuorokauden kuluttua.</string>
+  <string name="quran_send_logs_reproduce">Toista nyt ongelman aiheuttaneet vaiheet</string>
+  <string name="quran_send_logs_return">Palaa sitten tänne lähettämään lokit.</string>
+  <string name="quran_send_logs_ready">Valmis lähetettäväksi. Tallenne poistetaan noin vuorokauden kuluttua.</string>
+  <string name="quran_send_logs_review">Tarkista lokit</string>
+  <string name="quran_send_logs_include">Liitä yksityiskohtaiset synkronointilokit</string>
+  <string name="quran_send_logs_privacy">Muistiinpanosi, kirjanmerkkisi, nimesi ja sähköpostiosoitteesi saattavat näkyä.</string>
+  <string name="quran_send_logs_share">Jaa lokit</string>
+  <string name="quran_send_logs_subject">Androidin Koraani-sovelluksen lokit</string>
   <string name="quran_sync_record_delete">Poista tallenne</string>
 </resources>

@@ -141,13 +141,19 @@
   <string name="quran_welcome_not_now">Nu acum</string>
   <string name="quran_welcome_orbit_phone">Telefon</string>
   <string name="quran_welcome_orbit_tablet">Tabletă</string>
-  <string name="quran_sync_diagnostics">Diagnosticarea sincronizării</string>
-  <string name="quran_sync_report_summary">Verifică rezultatele recente ale sincronizării și detaliile aplicației. Nu se trimite nimic automat.</string>
-  <string name="quran_sync_review_report">Verifică raportul</string>
-  <string name="quran_sync_share_report">Distribuie raportul</string>
-  <string name="quran_sync_review_recording">Verifică înregistrarea privată</string>
-  <string name="quran_sync_record_help">Înregistrarea poate conține notițele, marcajele, numele, adresa de e-mail și alte date sensibile. Distribuie doar unei persoane de încredere. Dacă repornești aplicația, înregistrarea se reia pentru timpul rămas. Înregistrarea este salvată pe acest dispozitiv și expiră la aproximativ 24 de ore de la începerea ei.</string>
-  <string name="quran_sync_record_start">Înregistrează sincronizarea timp de 15 minute</string>
-  <string name="quran_sync_record_stop">Oprește înregistrarea</string>
+  <string name="quran_send_logs_title">Trimite jurnalele</string>
+  <string name="quran_send_logs_problem">Ce nu a mers bine?</string>
+  <string name="quran_send_logs_hint">Ce ai făcut și ce s-a întâmplat?</string>
+  <string name="quran_send_logs_help">Jurnalele ne ajută doar dacă știm ce să căutăm.</string>
+  <string name="quran_send_logs_detailed">Jurnale detaliate de sincronizare</string>
+  <string name="quran_send_logs_warning">Activează această opțiune doar dacă îți cerem noi. Se înregistrează și notele, marcajele, numele și adresa ta de e-mail. Înregistrarea se oprește automat și este ștearsă după aproximativ o zi.</string>
+  <string name="quran_send_logs_reproduce">Acum repetă pașii care au cauzat problema</string>
+  <string name="quran_send_logs_return">Apoi revino aici pentru a trimite jurnalele.</string>
+  <string name="quran_send_logs_ready">Gata de trimis. Înregistrarea este ștearsă după aproximativ o zi.</string>
+  <string name="quran_send_logs_review">Verifică jurnalele</string>
+  <string name="quran_send_logs_include">Include jurnalele detaliate de sincronizare</string>
+  <string name="quran_send_logs_privacy">Este posibil să fie vizibile notele, marcajele, numele și adresa ta de e-mail.</string>
+  <string name="quran_send_logs_share">Distribuie jurnalele</string>
+  <string name="quran_send_logs_subject">Jurnalele aplicației Coran pentru Android</string>
   <string name="quran_sync_record_delete">Șterge înregistrarea</string>
 </resources>

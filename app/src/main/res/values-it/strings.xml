@@ -115,8 +115,6 @@
   <string name="prefs_audio_manager_summary">Gestire e scaricare l\'audio coranico</string>
   <string name="downloaded_translations">Scaricato</string>
   <string name="available_translations">Disponibile per il download</string>
-  <string name="prefs_send_logs_title">Invia i registri</string>
-  <string name="prefs_send_logs_summary">Inviare i log di debug allo sviluppatore</string>
   <string name="prefs_dual_page_mode_title">Modalità doppia pagina</string>
   <string name="prefs_dual_page_mode_enabled">In orizzontale, due pagine appariranno una accanto all\'altra.</string>
   <string name="prefs_dual_page_mode_disabled">In orizzontale, apparirà solo una pagina.</string>

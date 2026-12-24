@@ -165,13 +165,19 @@
   <string name="quran_welcome_not_now">ليس الآن</string>
   <string name="quran_welcome_orbit_phone">هاتف</string>
   <string name="quran_welcome_orbit_tablet">جهاز لوحي</string>
-  <string name="quran_sync_diagnostics">تشخيص المزامنة</string>
-  <string name="quran_sync_report_summary">راجع نتائج المزامنة الأخيرة وتفاصيل التطبيق. لن يُرسل أي شيء تلقائيًا.</string>
-  <string name="quran_sync_review_report">مراجعة التقرير</string>
-  <string name="quran_sync_share_report">مشاركة التقرير</string>
-  <string name="quran_sync_review_recording">مراجعة التسجيل الخاص</string>
-  <string name="quran_sync_record_help">قد يشمل التسجيل ملاحظاتك وإشاراتك المرجعية واسمك وبريدك الإلكتروني وبيانات حساسة أخرى. لا تشاركه إلا مع شخص تثق به. عند إعادة تشغيل التطبيق، يُستأنف التسجيل للمدة المتبقية. يُحفظ التسجيل على هذا الجهاز وتنتهي صلاحيته بعد حوالي 24 ساعة من بدئه.</string>
-  <string name="quran_sync_record_start">تسجيل المزامنة لمدة ١٥ دقيقة</string>
-  <string name="quran_sync_record_stop">إيقاف التسجيل</string>
+  <string name="quran_send_logs_title">إرسال السجلات</string>
+  <string name="quran_send_logs_problem">ما المشكلة التي واجهتك؟</string>
+  <string name="quran_send_logs_hint">ماذا فعلت، وماذا حدث؟</string>
+  <string name="quran_send_logs_help">لا تفيدنا السجلات إلا إذا عرفنا ما نبحث عنه.</string>
+  <string name="quran_send_logs_detailed">سجلات المزامنة التفصيلية</string>
+  <string name="quran_send_logs_warning">لا تفعّل هذا الخيار إلا إذا طلبنا منك ذلك. فهو يسجّل أيضًا ملاحظاتك وعلاماتك المرجعية واسمك وبريدك الإلكتروني. يتوقف التسجيل تلقائيًا ويُحذف بعد نحو يوم.</string>
+  <string name="quran_send_logs_reproduce">كرّر الآن الخطوات التي أدّت إلى المشكلة</string>
+  <string name="quran_send_logs_return">ثم عُد إلى هنا لإرسال السجلات.</string>
+  <string name="quran_send_logs_ready">التسجيل جاهز للإرسال. سيُحذف بعد نحو يوم.</string>
+  <string name="quran_send_logs_review">مراجعة السجلات</string>
+  <string name="quran_send_logs_include">تضمين سجلات المزامنة التفصيلية</string>
+  <string name="quran_send_logs_privacy">قد تظهر فيها ملاحظاتك وعلاماتك المرجعية واسمك وبريدك الإلكتروني.</string>
+  <string name="quran_send_logs_share">مشاركة السجلات</string>
+  <string name="quran_send_logs_subject">سجلات تطبيق القرآن للأندرويد</string>
   <string name="quran_sync_record_delete">حذف التسجيل</string>
 </resources>

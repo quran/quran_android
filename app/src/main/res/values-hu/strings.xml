@@ -237,8 +237,6 @@
   <string name="search_entire_mushaf">Keresés a teljes mushafban</string>
   <string name="storage_permission_rationale">A Quran for Android engedélyt kér az adatok külső tárhelyen való tárolására. A Quran for Android ezen engedély nélkül is működik, de ha törli az adatokat vagy eltávolítja az alkalmazást, az összes letöltött oldal, hang és adat eltávolításra kerül. Engedélyt ad a Quran for Androidnak?</string>
   <string name="storage_permission_please_restart">Kérjük, indítsa újra az alkalmazást, hogy ez érvénybe lépjen.</string>
-  <string name="prefs_send_logs_title">Naplók küldése</string>
-  <string name="prefs_send_logs_summary">Hibakeresési naplók küldése a fejlesztőnek</string>
   <string name="prefs_dual_page_mode_title">Kettős oldal üzemmód</string>
   <string name="prefs_dual_page_mode_enabled">Tükörképben két oldal jelenik meg egymás mellett.</string>
   <string name="prefs_dual_page_mode_disabled">Tájképben csak egy oldal jelenik meg.</string>
