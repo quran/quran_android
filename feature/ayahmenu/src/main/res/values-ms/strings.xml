@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">Letak di sini</string>
   <string name="ayahmenu_reading_bookmark_clear">Kosongkan</string>
   <string name="ayahmenu_other_reading_bookmarks">Penanda bacaan lain</string>
+  <string name="ayahmenu_bookmark_ayah">Tandakan ayat ini</string>
+  <string name="ayahmenu_remove_from_favorites">Alih keluar daripada Kegemaran</string>
   <string name="ayahmenu_collections">Koleksi</string>
   <string name="ayahmenu_add_note">Tambah nota</string>
   <string name="ayahmenu_notes">Nota</string>

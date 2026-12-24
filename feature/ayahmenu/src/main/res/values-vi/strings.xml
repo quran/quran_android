@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">Đặt tại đây</string>
   <string name="ayahmenu_reading_bookmark_clear">Xóa</string>
   <string name="ayahmenu_other_reading_bookmarks">Dấu trang đọc khác</string>
+  <string name="ayahmenu_bookmark_ayah">Đánh dấu ayah này</string>
+  <string name="ayahmenu_remove_from_favorites">Xóa khỏi Yêu thích</string>
   <string name="ayahmenu_collections">Bộ sưu tập</string>
   <string name="ayahmenu_add_note">Thêm ghi chú</string>
   <string name="ayahmenu_notes">Ghi chú</string>

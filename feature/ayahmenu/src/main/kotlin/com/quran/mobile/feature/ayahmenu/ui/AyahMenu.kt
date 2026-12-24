@@ -65,7 +65,13 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
           )
         }
         state.collectionCount?.let { count ->
-          AyahMenuCollectionsRow(count, onClick = { state.eventSink(AyahMenuEvent.ShowCollections) })
+          AyahMenuBookmarkRow(
+            isFavorite = state.isFavorite,
+            collectionCount = count,
+            onAdd = { state.eventSink(AyahMenuEvent.AddToFavorites) },
+            onRemove = { state.eventSink(AyahMenuEvent.RemoveFromFavorites) },
+            onShowCollections = { state.eventSink(AyahMenuEvent.ShowCollections) }
+          )
         }
         AyahMenuNotesRow(
           count = state.noteCount,
@@ -103,6 +109,7 @@ private fun AyahMenuPreview() {
             EmptyReadingBookmark(ReadingBookmarkType.RED, Instant.DISTANT_PAST)
           )
         ),
+        isFavorite = true,
         collectionCount = 2,
         noteCount = 1
       )

@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">여기에 설정</string>
   <string name="ayahmenu_reading_bookmark_clear">지우기</string>
   <string name="ayahmenu_other_reading_bookmarks">다른 읽기 책갈피</string>
+  <string name="ayahmenu_bookmark_ayah">북마크 추가</string>
+  <string name="ayahmenu_remove_from_favorites">즐겨찾기에서 제거</string>
   <string name="ayahmenu_collections">컬렉션</string>
   <string name="ayahmenu_add_note">메모 추가</string>
   <string name="ayahmenu_notes">메모</string>

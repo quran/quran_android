@@ -7,13 +7,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -24,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -164,17 +171,56 @@ private fun ActionText(@StringRes text: Int) {
 }
 
 @Composable
-internal fun AyahMenuCollectionsRow(
-  count: Int,
-  onClick: () -> Unit,
+internal fun AyahMenuBookmarkRow(
+  isFavorite: Boolean,
+  collectionCount: Int,
+  onAdd: () -> Unit,
+  onRemove: () -> Unit,
+  onShowCollections: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  AyahMenuRow(
-    icon = QuranIcons.CollectionsBookmark,
-    label = stringResource(R.string.ayahmenu_collections),
-    onClick = onClick,
-    modifier = modifier
-  ) { MenuCount(count) }
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = modifier.height(IntrinsicSize.Min)
+  ) {
+    AyahMenuRow(
+      icon = if (isFavorite) BookmarkIcon else BookmarkOutlineIcon,
+      label = stringResource(
+        if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_bookmark_ayah
+      ),
+      onClick = if (isFavorite) onRemove else onAdd,
+      modifier = Modifier.weight(1f)
+    )
+    VerticalDivider(
+      color = MaterialTheme.colorScheme.outlineVariant,
+      modifier = Modifier.padding(vertical = 12.dp)
+    )
+    CollectionsButton(collectionCount, onShowCollections)
+  }
+}
+
+@Composable
+private fun CollectionsButton(count: Int, onClick: () -> Unit) {
+  val collections = stringResource(R.string.ayahmenu_collections)
+  val description = if (count > 0) "$collections, ${formattedCount(count)}" else collections
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier
+      .clip(AyahMenuItemShape)
+      .clickable(role = Role.Button, onClick = onClick)
+      .semantics { contentDescription = description }
+      .fillMaxHeight()
+      .widthIn(min = 48.dp)
+      .padding(start = 12.dp, end = 8.dp)
+  ) {
+    Box(modifier = Modifier.clearAndSetSemantics {}) { MenuCount(count) }
+    Icon(
+      imageVector = QuranIcons.ChevronRight,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+  }
 }
 
 @Composable
@@ -196,12 +242,17 @@ internal fun AyahMenuNotesRow(
 @Composable
 private fun MenuCount(count: Int) {
   if (count <= 0) return
-  val locale = LocalConfiguration.current.locales[0]
   Text(
-    text = remember(locale, count) { NumberFormat.getIntegerInstance(locale).format(count) },
+    text = formattedCount(count),
     style = MaterialTheme.typography.labelLarge,
     color = MaterialTheme.colorScheme.onSurfaceVariant
   )
+}
+
+@Composable
+private fun formattedCount(count: Int): String {
+  val locale = LocalConfiguration.current.locales[0]
+  return remember(locale, count) { NumberFormat.getIntegerInstance(locale).format(count) }
 }
 
 @Preview(name = "Set here", widthDp = 320)
@@ -247,7 +298,13 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
           onClear = {},
           onShowOthers = {}
         )
-        AyahMenuCollectionsRow(count = 3, onClick = {})
+        AyahMenuBookmarkRow(
+          isFavorite = isHere,
+          collectionCount = if (isHere) 3 else 0,
+          onAdd = {},
+          onRemove = {},
+          onShowCollections = {}
+        )
         AyahMenuNotesRow(count = 0, onAdd = {}, onShow = {})
       }
     }

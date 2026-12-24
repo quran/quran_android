@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
@@ -46,6 +47,26 @@ class AyahMenuTest {
     compose.runOnIdle {
       assertThat(events).containsExactly(AyahMenuEvent.AddNote, AyahMenuEvent.ShowNotes).inOrder()
     }
+  }
+
+  @Test
+  fun `the bookmark row sends each part's event and is only there for one ayah`() {
+    state.value = state.value.copy(collectionCount = 1)
+    compose.setContent { AyahMenu(state.value) }
+
+    compose.onNodeWithText("Bookmark this ayah").performClick()
+    compose.onNodeWithContentDescription("Collections, 1").performClick()
+    state.value = state.value.copy(isFavorite = true)
+    compose.onNodeWithText("Remove from Favorites").performClick()
+    compose.runOnIdle {
+      assertThat(events).containsExactly(
+        AyahMenuEvent.AddToFavorites, AyahMenuEvent.ShowCollections, AyahMenuEvent.RemoveFromFavorites
+      ).inOrder()
+    }
+
+    state.value = menuFor(SuraAyah(2, 33)).copy(end = SuraAyah(2, 35))
+    compose.onNodeWithText("Bookmark this ayah").assertDoesNotExist()
+    compose.onNodeWithContentDescription("Collections").assertDoesNotExist()
   }
 
   @Test

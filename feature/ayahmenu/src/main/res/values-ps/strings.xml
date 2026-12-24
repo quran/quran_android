@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">دلته یې کېږدئ</string>
   <string name="ayahmenu_reading_bookmark_clear">پاکول</string>
   <string name="ayahmenu_other_reading_bookmarks">د لوستلو نورې نښې</string>
+  <string name="ayahmenu_bookmark_ayah">نښان زیاتول</string>
+  <string name="ayahmenu_remove_from_favorites">له خوښو لرې کول</string>
   <string name="ayahmenu_collections">ټولګې</string>
   <string name="ayahmenu_add_note">یادښت زیاتول</string>
   <string name="ayahmenu_notes">یادښتونه</string>

@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">ここに設定</string>
   <string name="ayahmenu_reading_bookmark_clear">クリア</string>
   <string name="ayahmenu_other_reading_bookmarks">その他の読書ブックマーク</string>
+  <string name="ayahmenu_bookmark_ayah">このアーヤをブックマーク</string>
+  <string name="ayahmenu_remove_from_favorites">お気に入りから削除</string>
   <string name="ayahmenu_collections">コレクション</string>
   <string name="ayahmenu_add_note">メモを追加</string>
   <string name="ayahmenu_notes">メモ</string>

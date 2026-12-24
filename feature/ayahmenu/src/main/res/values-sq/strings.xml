@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">Vendose këtu</string>
   <string name="ayahmenu_reading_bookmark_clear">Hiq</string>
   <string name="ayahmenu_other_reading_bookmarks">Shënues të tjerë leximi</string>
+  <string name="ayahmenu_bookmark_ayah">Shto libërshënues</string>
+  <string name="ayahmenu_remove_from_favorites">Hiq nga Të preferuarat</string>
   <string name="ayahmenu_collections">Koleksionet</string>
   <string name="ayahmenu_add_note">Shto shënim</string>
   <string name="ayahmenu_notes">Shënimet</string>

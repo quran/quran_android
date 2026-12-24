@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">Postavi ovde</string>
   <string name="ayahmenu_reading_bookmark_clear">Ukloni</string>
   <string name="ayahmenu_other_reading_bookmarks">Ostali markeri čitanja</string>
+  <string name="ayahmenu_bookmark_ayah">Označi ovaj ajet</string>
+  <string name="ayahmenu_remove_from_favorites">Ukloni iz Omiljenog</string>
   <string name="ayahmenu_collections">Kolekcije</string>
   <string name="ayahmenu_add_note">Dodaj napomenu</string>
   <string name="ayahmenu_notes">Napomene</string>

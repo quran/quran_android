@@ -14,6 +14,8 @@
   <string name="ayahmenu_reading_bookmark_set">Поставити тут</string>
   <string name="ayahmenu_reading_bookmark_clear">Прибрати</string>
   <string name="ayahmenu_other_reading_bookmarks">Інші закладки читання</string>
+  <string name="ayahmenu_bookmark_ayah">Додати закладку</string>
+  <string name="ayahmenu_remove_from_favorites">Прибрати з Вибраного</string>
   <string name="ayahmenu_collections">Колекції</string>
   <string name="ayahmenu_add_note">Додати нотатку</string>
   <string name="ayahmenu_notes">Нотатки</string>
