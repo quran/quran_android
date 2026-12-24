@@ -34,6 +34,7 @@ import com.quran.recitation.presenter.RecitationPresenter
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -59,7 +60,7 @@ class AyahMenuPresenter(
     fun create(isSharingEnabled: Boolean, onAction: (AyahMenuAction) -> Unit): AyahMenuPresenter
   }
 
-  private val highlightWrites = Mutex()
+  private val writes = Mutex()
   private val locationResolver = quranNaming::readingBookmarkLocation
 
   @Composable
@@ -143,10 +144,10 @@ class AyahMenuPresenter(
       }
       AyahMenuEvent.AddNote -> onAction(AyahMenuAction.AddNote(start, end))
       AyahMenuEvent.ShowNotes -> onAction(AyahMenuAction.ShowNotes(start, end))
-      is AyahMenuEvent.SetHighlight -> writeHighlights {
+      is AyahMenuEvent.SetHighlight -> enqueue {
         ayatBetween(start, end).forEach { highlightsDao.setHighlight(it, event.color) }
       }
-      AyahMenuEvent.ClearHighlight -> writeHighlights {
+      AyahMenuEvent.ClearHighlight -> enqueue {
         ayatBetween(start, end).forEach { highlightsDao.clearHighlight(it) }
       }
       AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark -> {
@@ -164,9 +165,9 @@ class AyahMenuPresenter(
     }
   }
 
-  private fun writeHighlights(write: suspend () -> Unit) {
-    appCoroutineScope.launch {
-      highlightWrites.withLock { write() }
+  private fun enqueue(write: suspend () -> Unit) {
+    appCoroutineScope.launch(Dispatchers.Main.immediate) {
+      writes.withLock { write() }
     }
   }
 
