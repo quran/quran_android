@@ -33,9 +33,6 @@ class BookmarkUIConverter @Inject constructor(
           quranRowFactory.fromCurrentPage(context, page, rowData.recentPage.timestamp.epochSeconds)
         }
 
-        is BookmarkRowData.NotesHeader ->
-          quranRowFactory.fromNotesHeader(context, rowData.count)
-
         is BookmarkRowData.HighlightsHeader ->
           quranRowFactory.fromHighlightsHeader(context, rowData.isCollapsed)
 

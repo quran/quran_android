@@ -26,7 +26,7 @@ private const val INITIAL_PREVIEW_COUNT = 20
 internal data class NotesState(
   val notes: List<Note>?,
   val arabicText: Map<List<NoteRange>, String>,
-  val search: TextFieldState? = null,
+  val search: TextFieldState = TextFieldState(),
   val query: String = "",
   val noMatches: Boolean = false,
   val selectedIds: Set<String> = emptySet(),
@@ -36,6 +36,9 @@ internal data class NotesState(
   val eventSink: (NotesEvent) -> Unit
 ) {
   val isSelecting get() = selectedIds.isNotEmpty()
+  val canSearch get() = noMatches || !notes.isNullOrEmpty()
+  val canGoBack get() = isSelecting || canSearch && search.text.isNotEmpty()
+  val canShareAll get() = !isSelecting && query.isEmpty() && !notes.isNullOrEmpty()
 }
 
 internal sealed interface NotesEvent {
@@ -43,7 +46,6 @@ internal sealed interface NotesEvent {
   data class LongPress(val id: String) : NotesEvent
   data class OpenAyah(val ayah: SuraAyah) : NotesEvent
   data class DeleteNote(val id: String) : NotesEvent
-  data object Search : NotesEvent
   data object ClearSearch : NotesEvent
   data object ShareSelected : NotesEvent
   data object ShareAll : NotesEvent
@@ -60,8 +62,7 @@ internal class NotesPresenter(
   private val matchingSuras: (String) -> Set<Int>,
   private val onOpenNote: (String) -> Unit,
   private val onOpenAyah: (SuraAyah) -> Unit,
-  private val onShare: suspend (List<Note>) -> Unit,
-  private val onBack: () -> Unit
+  private val onShare: suspend (List<Note>) -> Unit
 ) {
   private var shareJob: Job? = null
   private var shareFailed by mutableStateOf(false)
@@ -93,7 +94,7 @@ internal class NotesPresenter(
 
     val visible = if (session.hasHiddenNotes) notes?.filterNot { session.isHidden(it.id) } else notes
     val search = session.search
-    val query = search?.text?.trim()?.toString().orEmpty()
+    val query = search.text.trim().toString()
     val foldedBodies by remember(notes) {
       lazy { notes.orEmpty().associate { it.id to foldNoteTextForSearch(it.body) } }
     }
@@ -123,10 +124,7 @@ internal class NotesPresenter(
       shareFailed = shareFailed
     ) { event ->
       when (event) {
-        NotesEvent.Search -> if (session.selectedIds.isEmpty() && session.search == null) {
-          session.search = TextFieldState()
-        }
-        NotesEvent.ClearSearch -> session.search?.clearText()
+        NotesEvent.ClearSearch -> session.search.clearText()
         is NotesEvent.Tap -> onNoteClick(event.id, notes, longPress = false)
         is NotesEvent.LongPress -> onNoteClick(event.id, notes, longPress = true)
         is NotesEvent.OpenAyah -> if (session.selectedIds.isEmpty()) {
@@ -134,7 +132,7 @@ internal class NotesPresenter(
           onOpenAyah(event.ayah)
         }
         NotesEvent.ShareSelected -> share(scope, notes, selectedOnly = true)
-        NotesEvent.ShareAll -> if (session.search == null) share(scope, notes, selectedOnly = false)
+        NotesEvent.ShareAll -> if (query.isEmpty()) share(scope, notes, selectedOnly = false)
         is NotesEvent.DeleteNote -> if (session.selectedIds.isEmpty() && notes.orEmpty().any { it.id == event.id }) {
           session.delete(setOf(event.id))
         }
@@ -148,13 +146,10 @@ internal class NotesPresenter(
           shareJob?.cancel()
           session.commitPending()
         }
-        NotesEvent.Back -> when {
-          session.selectedIds.isNotEmpty() -> session.selectedIds = emptySet()
-          session.search != null -> session.search = null
-          else -> {
-            shareJob?.cancel()
-            onBack()
-          }
+        NotesEvent.Back -> if (session.selectedIds.isNotEmpty()) {
+          session.selectedIds = emptySet()
+        } else {
+          session.search.clearText()
         }
       }
     }

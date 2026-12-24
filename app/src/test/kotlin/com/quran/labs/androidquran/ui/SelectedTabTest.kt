@@ -2,8 +2,12 @@ package com.quran.labs.androidquran.ui
 
 import androidx.viewpager.widget.ViewPager
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.model.bookmark.Tag
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.base.TestApplication
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
+import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.test.TestDispatcherRule
 import org.junit.After
@@ -15,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import com.quran.mobile.feature.notes.R as NotesR
 
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
@@ -26,6 +31,7 @@ class SelectedTabTest {
   private val suras = R.string.quran_sura
   private val juzs = R.string.quran_juz2
   private val bookmarks = R.string.menu_bookmarks
+  private val notes = NotesR.string.notes_title
 
   @After
   fun tearDown() {
@@ -46,7 +52,7 @@ class SelectedTabTest {
 
   @Test
   fun `recreating the screen keeps the selected tab`() = home {
-    for (tab in listOf(juzs, bookmarks, suras)) {
+    for (tab in listOf(juzs, bookmarks, notes, suras)) {
       select(tab)
       recreateAndSettle()
       assertSelected(tab)
@@ -55,12 +61,27 @@ class SelectedTabTest {
 
   @Test
   fun `changing the layout direction keeps the selected tab`() = home {
-    for (tab in listOf(suras, juzs, bookmarks)) {
+    for (tab in listOf(suras, juzs, bookmarks, notes)) {
       select(tab)
       switchTo("ar-rEG-ldrtl", rtl = true)
       assertSelected(tab)
       switchTo("en-rUS-ldltr", rtl = false)
       assertSelected(tab)
+    }
+  }
+
+  @Test
+  fun `leaving Bookmarks ends its selection`() = home {
+    for (tab in listOf(juzs, notes)) {
+      select(bookmarks)
+      val fragment = get().supportFragmentManager.fragments.filterIsInstance<BookmarksFragment>().single()
+      val tag = Tag("1", "Review")
+      val data = BookmarkRawResult(listOf(BookmarkRowData.TagHeader(tag)), mapOf(tag.id to tag))
+      fragment.onNewRawData(data)
+      fragment.onLongClick(fragment.bookmarkUIConverter.convertToUIResult(get(), data).rows.single(), 0)
+      assertThat(fragment.bookmarksContextualModePresenter.isInActionMode()).isTrue()
+      select(tab)
+      assertThat(fragment.bookmarksContextualModePresenter.isInActionMode()).isFalse()
     }
   }
 

@@ -43,6 +43,7 @@
       android:id="@+id/openIcon"
       android:layout_width="48dp"
       android:layout_height="48dp"
+      android:focusable="true"
       android:scaleType="center"
       android:background="@drawable/transparent_row_ripple"
       android:src="@drawable/ic_chevron_right_24"

@@ -47,7 +47,6 @@ import com.quran.labs.androidquran.ui.helpers.QuranListAdapter
 import com.quran.labs.androidquran.ui.helpers.QuranListAdapter.QuranTouchListener
 import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.ui.helpers.SingleViewAdapter
-import com.quran.mobile.feature.notes.NotesActivity
 import com.quran.mobile.feature.sync.QuranSyncManager
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.combine
@@ -231,6 +230,14 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private fun updatePullToRefresh(canTriggerSync: Boolean, isSyncing: Boolean) {
     bookmarksSwipeRefresh?.isEnabled = canTriggerSync
     bookmarksSwipeRefresh?.isRefreshing = canTriggerSync && isSyncing
+  }
+
+  // The pager calls this when the selected tab changes.
+  override fun setMenuVisibility(menuVisible: Boolean) {
+    super.setMenuVisibility(menuVisible)
+    if (!menuVisible && ::bookmarksContextualModePresenter.isInitialized) {
+      bookmarksContextualModePresenter.finishActionMode()
+    }
   }
 
   override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -469,10 +476,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       // trailing chevron is what opens the collection as a screen
       row.isBookmarkHeader && row.isCollapsible -> {
         bookmarkPresenter.toggleCollectionCollapsed(row.tagId ?: return)
-      }
-
-      row.isNotesHeader -> {
-        startActivity(NotesActivity.intent(requireContext()))
       }
 
       row.isHighlightsHeader -> {

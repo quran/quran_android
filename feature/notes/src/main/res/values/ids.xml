@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <item name="notes_compose_view" type="id" />
+  <item name="notes_share_all" type="id" />
+</resources>

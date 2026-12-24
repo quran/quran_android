@@ -63,6 +63,7 @@ import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.view.SlidingTabLayout
 import com.quran.mobile.di.ExtraScreenProvider
+import com.quran.mobile.feature.notes.NotesFragment
 import dev.zacsweers.metro.Inject
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Completable
@@ -71,13 +72,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit.MILLISECONDS
+import com.quran.mobile.feature.notes.R as NotesR
 
 /**
- * The home screen activity for the app. Displays a toolbar and 3 fragments:
+ * The home screen activity for the app. Displays a toolbar and 4 fragments:
  *
  *  * [SuraListFragment]
  *  * [JuzListFragment]
  *  * [BookmarksFragment]
+ *  * [NotesFragment]
  *
  * When this activity is created, it may run a background check to see if updated translations
  * are available, and if so, show a dialog asking the user if they want to download them.
@@ -575,42 +578,28 @@ class QuranActivity : AppCompatActivity(),
   private inner class PagerAdapter(fm: FragmentManager) :
       FragmentPagerAdapter(fm) {
 
-    override fun getCount() = 3
+    override fun getCount() = TITLES.size
 
     override fun getItem(position: Int): Fragment {
       return when (mirrorIfRtl(position)) {
         SURA_LIST -> SuraListFragment.newInstance()
         JUZ2_LIST -> JuzListFragment.newInstance()
         BOOKMARKS_LIST -> BookmarksFragment.newInstance()
-        else -> BookmarksFragment.newInstance()
+        else -> NotesFragment()
       }
     }
 
-    override fun getItemId(position: Int): Long {
-      return when (mirrorIfRtl(position)) {
-        SURA_LIST -> SURA_LIST.toLong()
-        JUZ2_LIST -> JUZ2_LIST.toLong()
-        BOOKMARKS_LIST -> BOOKMARKS_LIST.toLong()
-        else -> BOOKMARKS_LIST.toLong()
-      }
-    }
+    override fun getItemId(position: Int): Long = mirrorIfRtl(position).toLong()
 
-    override fun getPageTitle(position: Int): CharSequence {
-      val resId = if (isRtl) ARABIC_TITLES[position] else TITLES[position]
-      return getString(resId)
-    }
+    override fun getPageTitle(position: Int): CharSequence = getString(TITLES[mirrorIfRtl(position)])
   }
 
   companion object {
     private val TITLES = intArrayOf(
         R.string.quran_sura,
         R.string.quran_juz2,
-        R.string.menu_bookmarks
-    )
-    private val ARABIC_TITLES = intArrayOf(
         R.string.menu_bookmarks,
-        R.string.quran_juz2,
-        R.string.quran_sura
+        NotesR.string.notes_title
     )
     const val EXTRA_SHOW_TRANSLATION_UPGRADE = "transUp"
     private const val SI_SHOWED_UPGRADE_DIALOG = "si_showed_dialog"

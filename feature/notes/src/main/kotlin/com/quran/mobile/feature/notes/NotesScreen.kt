@@ -1,19 +1,22 @@
 package com.quran.mobile.feature.notes
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -22,26 +25,21 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -49,8 +47,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -69,7 +65,6 @@ import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesState
 import com.quran.page.common.data.QuranNaming
 import com.quran.page.common.data.UthmaniTypefaceProvider
-import kotlinx.coroutines.flow.first
 import androidx.appcompat.R as AppCompatR
 
 @Composable
@@ -78,54 +73,17 @@ internal fun NotesScreen(
   quranNaming: QuranNaming,
   typefaceProvider: UthmaniTypefaceProvider
 ) {
-  var focusSearch by remember { mutableStateOf(false) }
-  BackHandler(enabled = state.isSelecting || state.search != null) { state.eventSink(NotesEvent.Back) }
   Scaffold(
     modifier = Modifier.imePadding(),
+    // the home screen handles the other sides
+    contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Bottom),
     snackbarHost = { NotesSnackbar(state) },
     topBar = {
-      TopAppBar(
-        title = {
-          when {
-            state.isSelecting -> Text(stringResource(R.string.notes_selected, state.selectedIds.size))
-            state.search != null -> NotesSearchField(
-              search = state.search,
-              focusOnOpen = focusSearch,
-              onFocused = { focusSearch = false },
-              onClear = { state.eventSink(NotesEvent.ClearSearch) }
-            )
-            else -> Text(stringResource(R.string.notes_title))
-          }
-        },
-        navigationIcon = {
-          IconButton(onClick = { state.eventSink(NotesEvent.Back) }) {
-            Icon(
-              imageVector = QuranIcons.ArrowBack,
-              contentDescription = stringResource(
-                if (state.isSelecting) R.string.notes_close else AppCompatR.string.abc_action_bar_up_description
-              )
-            )
-          }
-        },
-        actions = {
-          if (state.isSelecting) {
-            IconButton(onClick = { state.eventSink(NotesEvent.ShareSelected) }) {
-              Icon(QuranIcons.Share, stringResource(R.string.notes_share))
-            }
-            IconButton(onClick = { state.eventSink(NotesEvent.Delete) }) {
-              Icon(QuranIcons.Close, stringResource(R.string.notes_delete))
-            }
-          } else if (state.search == null && !state.notes.isNullOrEmpty()) {
-            IconButton(onClick = {
-              focusSearch = true
-              state.eventSink(NotesEvent.Search)
-            }) {
-              Icon(QuranIcons.Search, stringResource(AppCompatR.string.abc_searchview_description_search))
-            }
-            NotesMenu { state.eventSink(NotesEvent.ShareAll) }
-          }
-        }
-      )
+      if (state.isSelecting) {
+        NotesBar { NotesSelection(state) }
+      } else if (state.canSearch) {
+        NotesBar { NotesSearchField(state.search, onClear = { state.eventSink(NotesEvent.ClearSearch) }) }
+      }
     }
   ) { padding ->
     val notes = state.notes ?: return@Scaffold
@@ -153,38 +111,63 @@ internal fun NotesScreen(
 }
 
 @Composable
-private fun NotesSearchField(
-  search: TextFieldState,
-  focusOnOpen: Boolean,
-  onFocused: () -> Unit,
-  onClear: () -> Unit
-) {
-  val focus = remember { FocusRequester() }
-  val keyboard = LocalSoftwareKeyboardController.current
-  val window = LocalWindowInfo.current
-  LaunchedEffect(focusOnOpen) {
-    if (focusOnOpen) {
-      snapshotFlow { window.isWindowFocused }.first { it }
-      focus.requestFocus()
-      keyboard?.show()
-      onFocused()
+private fun NotesBar(content: @Composable RowScope.() -> Unit) {
+  // a Surface keeps touches from reaching the notes scrolled behind it
+  Surface(color = MaterialTheme.colorScheme.background) {
+    Column {
+      Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+      )
+      HorizontalDivider()
     }
   }
+}
+
+@Composable
+private fun RowScope.NotesSelection(state: NotesState) {
+  IconButton(onClick = { state.eventSink(NotesEvent.Back) }, modifier = Modifier.padding(start = 4.dp)) {
+    Icon(QuranIcons.ArrowBack, stringResource(R.string.notes_close))
+  }
+  Text(
+    text = stringResource(R.string.notes_selected, state.selectedIds.size),
+    style = MaterialTheme.typography.titleMedium,
+    modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+  )
+  IconButton(onClick = { state.eventSink(NotesEvent.ShareSelected) }) {
+    Icon(QuranIcons.Share, stringResource(R.string.notes_share))
+  }
+  IconButton(onClick = { state.eventSink(NotesEvent.Delete) }, modifier = Modifier.padding(end = 4.dp)) {
+    Icon(QuranIcons.Close, stringResource(R.string.notes_delete))
+  }
+}
+
+@Composable
+private fun RowScope.NotesSearchField(search: TextFieldState, onClear: () -> Unit) {
+  val focus = remember { FocusRequester() }
+  val keyboard = LocalSoftwareKeyboardController.current
   val style = MaterialTheme.typography.bodyLarge.copy(
     color = MaterialTheme.colorScheme.onSurface,
     textDirection = TextDirection.Content
   )
-  Row(verticalAlignment = Alignment.CenterVertically) {
-    BasicTextField(
-      state = search,
-      modifier = Modifier.weight(1f).heightIn(min = 48.dp).focusRequester(focus),
-      lineLimits = TextFieldLineLimits.SingleLine,
-      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-      onKeyboardAction = { keyboard?.hide() },
-      textStyle = style,
-      cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-      decorator = { field ->
-        Box(contentAlignment = Alignment.CenterStart) {
+  BasicTextField(
+    state = search,
+    modifier = Modifier.weight(1f).heightIn(min = 56.dp).focusRequester(focus),
+    lineLimits = TextFieldLineLimits.SingleLine,
+    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+    onKeyboardAction = { keyboard?.hide() },
+    textStyle = style,
+    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+    decorator = { field ->
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+          imageVector = QuranIcons.Search,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(start = 20.dp, end = 12.dp)
+        )
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
           if (search.text.isEmpty()) {
             Text(
               text = stringResource(R.string.notes_search_placeholder),
@@ -198,37 +181,20 @@ private fun NotesSearchField(
           Box(modifier = Modifier.fillMaxWidth(), propagateMinConstraints = true) { field() }
         }
       }
-    )
-    if (search.text.isNotEmpty()) {
-      IconButton(onClick = {
+    }
+  )
+  if (search.text.isEmpty()) {
+    Spacer(Modifier.width(20.dp))
+  } else {
+    IconButton(
+      onClick = {
         onClear()
         focus.requestFocus()
         keyboard?.show()
-      }) {
-        Icon(QuranIcons.Close, stringResource(AppCompatR.string.abc_searchview_description_clear))
-      }
-    }
-  }
-}
-
-@Composable
-private fun NotesMenu(onShareAll: () -> Unit) {
-  var expanded by remember { mutableStateOf(false) }
-  Box {
-    IconButton(onClick = { expanded = true }) {
-      Icon(
-        painterResource(AppCompatR.drawable.abc_ic_menu_overflow_material),
-        stringResource(AppCompatR.string.abc_action_menu_overflow_description)
-      )
-    }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-      DropdownMenuItem(
-        text = { Text(stringResource(R.string.notes_share_all)) },
-        onClick = {
-          expanded = false
-          onShareAll()
-        }
-      )
+      },
+      modifier = Modifier.padding(end = 4.dp)
+    ) {
+      Icon(QuranIcons.Close, stringResource(AppCompatR.string.abc_searchview_description_clear))
     }
   }
 }
