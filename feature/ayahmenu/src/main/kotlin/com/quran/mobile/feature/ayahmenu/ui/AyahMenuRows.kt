@@ -246,6 +246,7 @@ private fun ActionText(@StringRes text: Int) {
 
 @Composable
 internal fun AyahMenuBookmarkRow(
+  isBookmarked: Boolean,
   isFavorite: Boolean,
   otherCollectionCount: Int,
   onAdd: () -> Unit,
@@ -255,13 +256,34 @@ internal fun AyahMenuBookmarkRow(
 ) {
   Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
     AyahMenuRow(
-      icon = if (isFavorite) QuranIcons.Bookmark else QuranIcons.BookmarkBorder,
-      label = stringResource(
-        if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_bookmark_ayah
-      ),
-      onClick = if (isFavorite) onRemove else onAdd,
-      modifier = Modifier.weight(1f)
-    )
+      leading = {
+        Icon(
+          imageVector = if (isBookmarked) QuranIcons.Bookmark else QuranIcons.BookmarkBorder,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+      },
+      modifier = Modifier
+        .weight(1f)
+        .clip(AyahMenuItemShape)
+        .clickable(role = Role.Button, onClick = if (isFavorite) onRemove else onAdd)
+    ) {
+      Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+        Text(
+          text = stringResource(
+            if (isBookmarked) R.string.ayahmenu_bookmarked else R.string.ayahmenu_bookmark
+          ),
+          style = MaterialTheme.typography.labelLarge
+        )
+        Text(
+          text = stringResource(
+            if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_add_to_favorites
+          ),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+      }
+    }
     CollectionsButton(otherCollectionCount, onShowCollections)
   }
 }
@@ -364,6 +386,7 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
     Surface {
       Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
         AyahMenuBookmarkRow(
+          isBookmarked = isHere,
           isFavorite = isHere,
           otherCollectionCount = if (isHere) 3 else 0,
           onAdd = {},

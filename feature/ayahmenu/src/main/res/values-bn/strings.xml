@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">পঠন বুকমার্ক</string>
   <string name="ayahmenu_other_reading_bookmarks">অন্যান্য পঠন বুকমার্ক</string>
   <string name="ayahmenu_other_reading_bookmarks_short">অন্যান্য</string>
-  <string name="ayahmenu_bookmark_ayah">এই আয়াত বুকমার্ক করুন</string>
+  <string name="ayahmenu_bookmark">বুকমার্ক</string>
+  <string name="ayahmenu_bookmarked">বুকমার্ক করা হয়েছে</string>
+  <string name="ayahmenu_add_to_favorites">প্রিয়তে যোগ করুন</string>
   <string name="ayahmenu_remove_from_favorites">প্রিয় থেকে সরান</string>
   <string name="ayahmenu_collections">সংগ্রহ</string>
   <string name="ayahmenu_add_note">নোট যোগ করুন</string>

@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">Lasīšanas grāmatzīmes</string>
   <string name="ayahmenu_other_reading_bookmarks">Citas lasīšanas grāmatzīmes</string>
   <string name="ayahmenu_other_reading_bookmarks_short">Citas</string>
-  <string name="ayahmenu_bookmark_ayah">Pievienot grāmatzīmi</string>
+  <string name="ayahmenu_bookmark">Grāmatzīme</string>
+  <string name="ayahmenu_bookmarked">Ar grāmatzīmi</string>
+  <string name="ayahmenu_add_to_favorites">Pievienot Izlasei</string>
   <string name="ayahmenu_remove_from_favorites">Noņemt no Izlases</string>
   <string name="ayahmenu_collections">Kolekcijas</string>
   <string name="ayahmenu_add_note">Pievienot piezīmi</string>

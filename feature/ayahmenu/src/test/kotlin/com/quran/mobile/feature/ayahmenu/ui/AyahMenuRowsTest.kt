@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.click
@@ -128,11 +129,11 @@ class AyahMenuRowsTest {
     val count = mutableIntStateOf(0)
     compose.setContent {
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        BookmarkRow(isFavorite = false, count = count.intValue)
+        BookmarkRow(isBookmarked = count.intValue > 0, isFavorite = false, count = count.intValue)
       }
     }
     val tag = compose.onNodeWithContentDescription("المجموعات").getUnclippedBoundsInRoot()
-    val label = compose.onNodeWithText("أضف الآية إلى المرجعيات").getUnclippedBoundsInRoot()
+    val label = compose.onNodeWithText("مرجعية").getUnclippedBoundsInRoot()
     assertThat(tag.right <= label.left).isTrue()
 
     compose.runOnIdle { count.intValue = 3 }
@@ -141,17 +142,22 @@ class AyahMenuRowsTest {
   }
 
   @Test
-  fun `the bookmark row adds to Favorites or removes from it`() {
+  fun `the bookmark row says whether the ayah is saved and what a tap does to Favorites`() {
+    val isBookmarked = mutableStateOf(false)
     val isFavorite = mutableStateOf(false)
-    compose.setContent { BookmarkRow(isFavorite.value, count = 1) }
+    compose.setContent { BookmarkRow(isBookmarked.value, isFavorite.value, count = 0) }
 
-    compose.onNodeWithText("Bookmark this ayah").performClick()
+    compose.onNodeWithText("Bookmark").assertTextEquals("Bookmark", "Add to Favorites").performClick()
+
+    compose.runOnIdle { isBookmarked.value = true }
+    compose.onNodeWithText("Bookmarked").assertTextEquals("Bookmarked", "Add to Favorites").performClick()
+
     compose.runOnIdle { isFavorite.value = true }
-    compose.onNodeWithText("Bookmark this ayah").assertDoesNotExist()
-    compose.onNodeWithText("Remove from Favorites").performClick()
+    compose.onNodeWithText("Bookmarked").assertTextEquals("Bookmarked", "Remove from Favorites").performClick()
     compose.runOnIdle {
-      assertThat(events)
-        .containsExactly(AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites).inOrder()
+      assertThat(events).containsExactly(
+        AyahMenuEvent.AddToFavorites, AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites
+      ).inOrder()
     }
   }
 
@@ -160,11 +166,13 @@ class AyahMenuRowsTest {
   fun `at 2x the tag stays beside a wrapped label`() {
     compose.setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-        Column(modifier = Modifier.width(320.dp).padding(8.dp)) { BookmarkRow(isFavorite = true, count = 12) }
+        Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
+          BookmarkRow(isBookmarked = true, isFavorite = true, count = 12)
+        }
       }
     }
 
-    val label = compose.onNodeWithText("Remove from Favorites").getUnclippedBoundsInRoot()
+    val label = compose.onNodeWithText("Bookmarked").getUnclippedBoundsInRoot()
     val tag = compose.onNodeWithContentDescription("Collections, 12").getUnclippedBoundsInRoot()
     assertThat((label.bottom - label.top).value).isGreaterThan(48f)
     assertThat(tag.right.value).isAtMost(312f)
@@ -174,7 +182,9 @@ class AyahMenuRowsTest {
   @Test
   fun `the tag has a full size touch target`() {
     compose.setContent {
-      Column(modifier = Modifier.width(320.dp).padding(8.dp)) { BookmarkRow(isFavorite = false, count = 0) }
+      Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
+        BookmarkRow(isBookmarked = false, isFavorite = false, count = 0)
+      }
     }
     compose.onNodeWithContentDescription("Collections")
       .assertTouchWidthIsEqualTo(48.dp)
@@ -182,8 +192,9 @@ class AyahMenuRowsTest {
   }
 
   @Composable
-  private fun BookmarkRow(isFavorite: Boolean, count: Int) {
+  private fun BookmarkRow(isBookmarked: Boolean, isFavorite: Boolean, count: Int) {
     AyahMenuBookmarkRow(
+      isBookmarked = isBookmarked,
       isFavorite = isFavorite,
       otherCollectionCount = count,
       onAdd = { events += AyahMenuEvent.AddToFavorites },

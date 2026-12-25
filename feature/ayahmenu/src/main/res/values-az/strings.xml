@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">Oxu əlfəcinləri</string>
   <string name="ayahmenu_other_reading_bookmarks">Digər oxu əlfəcinləri</string>
   <string name="ayahmenu_other_reading_bookmarks_short">Digərləri</string>
-  <string name="ayahmenu_bookmark_ayah">Bu ayəni əlfəcinlərə əlavə edin</string>
+  <string name="ayahmenu_bookmark">Əlfəcin</string>
+  <string name="ayahmenu_bookmarked">Əlfəcinlərdə</string>
+  <string name="ayahmenu_add_to_favorites">Sevimlilərə əlavə edin</string>
   <string name="ayahmenu_remove_from_favorites">Sevimlilərdən silin</string>
   <string name="ayahmenu_collections">Kolleksiyalar</string>
   <string name="ayahmenu_add_note">Qeyd əlavə edin</string>
