@@ -58,10 +58,10 @@
   <style name="BottomNavTheme" parent="Theme.MaterialComponents.DayNight.Bridge">
     <item name="colorPrimary">@color/accent_color</item>
     <item name="colorSurface">@color/toolbar</item>
-    <item name="colorOnSurface">@color/color_control_normal</item>
-    <item name="colorControlNormal">@color/color_control_normal</item>
-    <item name="android:textColorPrimary">@color/color_control_normal</item>
-    <item name="iconTint">@color/color_control_normal</item>
+    <item name="colorOnSurface">@color/toolbar_icon_tint</item>
+    <item name="colorControlNormal">@color/toolbar_icon_tint</item>
+    <item name="android:textColorPrimary">@color/toolbar_icon_tint</item>
+    <item name="iconTint">@color/toolbar_icon_tint</item>
     <item name="elevationOverlayEnabled">false</item>
   </style>
 </resources>
