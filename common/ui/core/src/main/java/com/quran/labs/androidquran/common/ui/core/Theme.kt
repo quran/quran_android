@@ -83,8 +83,10 @@ object QuranIcons {
   val AccountCircle: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.AccountCircle
   val ArrowBack: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ArrowBack
   val ArrowCircleDown: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ArrowCircleDown
+  val Bookmark: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Bookmark
   val BookmarkBorder: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.BookmarkBorder
   val Chat: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Chat
+  val ChatOutlined: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ChatOutlined
   val Check: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Check
   val CheckCircle: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.CheckCircle
   val ChevronRight: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ChevronRight
@@ -95,6 +97,8 @@ object QuranIcons {
   val FastForward: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.FastForward
   val FastRewind: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.FastRewind
   val HighlightOff: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.HighlightOff
+  val LocalOffer: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.LocalOffer
+  val LocalOfferOutlined: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.LocalOfferOutlined
   val Logout: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Logout
   val MenuBook: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.MenuBook
   val Mic: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Mic
