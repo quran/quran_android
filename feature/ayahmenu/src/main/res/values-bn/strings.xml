@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">এখানে সরান</string>
   <string name="ayahmenu_reading_bookmark_set">এখানে রাখুন</string>
   <string name="ayahmenu_reading_bookmark_clear">মুছুন</string>
+  <string name="ayahmenu_reading_bookmarks">পঠন বুকমার্ক</string>
   <string name="ayahmenu_other_reading_bookmarks">অন্যান্য পঠন বুকমার্ক</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">অন্যান্য</string>
   <string name="ayahmenu_bookmark_ayah">এই আয়াত বুকমার্ক করুন</string>
   <string name="ayahmenu_remove_from_favorites">প্রিয় থেকে সরান</string>
   <string name="ayahmenu_collections">সংগ্রহ</string>

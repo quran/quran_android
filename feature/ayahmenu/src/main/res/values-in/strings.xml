@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Pindahkan ke sini</string>
   <string name="ayahmenu_reading_bookmark_set">Letakkan di sini</string>
   <string name="ayahmenu_reading_bookmark_clear">Hapus</string>
+  <string name="ayahmenu_reading_bookmarks">Penanda bacaan</string>
   <string name="ayahmenu_other_reading_bookmarks">Penanda bacaan lainnya</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Lainnya</string>
   <string name="ayahmenu_bookmark_ayah">Tandai ayat ini</string>
   <string name="ayahmenu_remove_from_favorites">Hapus dari Favorit</string>
   <string name="ayahmenu_collections">Koleksi</string>

@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Flyt hertil</string>
   <string name="ayahmenu_reading_bookmark_set">Sæt her</string>
   <string name="ayahmenu_reading_bookmark_clear">Ryd</string>
+  <string name="ayahmenu_reading_bookmarks">Læsebogmærker</string>
   <string name="ayahmenu_other_reading_bookmarks">Andre læsebogmærker</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Andre</string>
   <string name="ayahmenu_bookmark_ayah">Tilføj bogmærke</string>
   <string name="ayahmenu_remove_from_favorites">Fjern fra Favoritter</string>
   <string name="ayahmenu_collections">Samlinger</string>

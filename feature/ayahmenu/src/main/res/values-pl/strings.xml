@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Przenieś tutaj</string>
   <string name="ayahmenu_reading_bookmark_set">Ustaw tutaj</string>
   <string name="ayahmenu_reading_bookmark_clear">Wyczyść</string>
+  <string name="ayahmenu_reading_bookmarks">Zakładki czytania</string>
   <string name="ayahmenu_other_reading_bookmarks">Inne zakładki czytania</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Inne</string>
   <string name="ayahmenu_bookmark_ayah">Dodaj ten ajat do zakładek</string>
   <string name="ayahmenu_remove_from_favorites">Usuń z Ulubionych</string>
   <string name="ayahmenu_collections">Kolekcje</string>

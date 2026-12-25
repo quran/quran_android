@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Премести тук</string>
   <string name="ayahmenu_reading_bookmark_set">Постави тук</string>
   <string name="ayahmenu_reading_bookmark_clear">Изчисти</string>
+  <string name="ayahmenu_reading_bookmarks">Маркери за четене</string>
   <string name="ayahmenu_other_reading_bookmarks">Други маркери за четене</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Други</string>
   <string name="ayahmenu_bookmark_ayah">Добавяне на отметка</string>
   <string name="ayahmenu_remove_from_favorites">Премахване от Любими</string>
   <string name="ayahmenu_collections">Колекции</string>

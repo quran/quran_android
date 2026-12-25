@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Premakni sem</string>
   <string name="ayahmenu_reading_bookmark_set">Nastavi sem</string>
   <string name="ayahmenu_reading_bookmark_clear">Odstrani</string>
+  <string name="ayahmenu_reading_bookmarks">Bralni zaznamki</string>
   <string name="ayahmenu_other_reading_bookmarks">Druge bralne zaznamke</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Drugi</string>
   <string name="ayahmenu_bookmark_ayah">Dodaj zaznamek</string>
   <string name="ayahmenu_remove_from_favorites">Odstrani iz Priljubljenih</string>
   <string name="ayahmenu_collections">Zbirke</string>

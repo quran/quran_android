@@ -25,7 +25,6 @@ import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.labs.androidquran.common.ui.core.HighlightSwatches
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
-import com.quran.mobile.feature.ayahmenu.R
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
@@ -54,16 +53,6 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
           isNoneSelected = state.highlight == null && !state.hasMixedHighlights
         )
         MenuDivider()
-        state.readingBookmarks?.let { bookmarks ->
-          AyahMenuReadingBookmarkRows(
-            bookmarks = bookmarks,
-            hereLabel = R.string.ayahmenu_reading_bookmark_on_this_ayah,
-            locationResolver = state.locationResolver,
-            onPlace = { state.eventSink(AyahMenuEvent.PlaceReadingBookmark) },
-            onClear = { state.eventSink(AyahMenuEvent.ClearReadingBookmark) },
-            onShowOthers = { state.eventSink(AyahMenuEvent.ShowOtherReadingBookmarks) }
-          )
-        }
         state.otherCollectionCount?.let { count ->
           AyahMenuBookmarkRow(
             isFavorite = state.isFavorite,
@@ -72,6 +61,17 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
             onRemove = { state.eventSink(AyahMenuEvent.RemoveFromFavorites) },
             onShowCollections = { state.eventSink(AyahMenuEvent.ShowCollections) }
           )
+          MenuDivider()
+        }
+        state.readingBookmarks?.let { bookmarks ->
+          AyahMenuReadingBookmarkSection(
+            bookmarks = bookmarks,
+            locationResolver = state.locationResolver,
+            onPlace = { state.eventSink(AyahMenuEvent.PlaceReadingBookmark) },
+            onClear = { state.eventSink(AyahMenuEvent.ClearReadingBookmark) },
+            onShowOthers = { state.eventSink(AyahMenuEvent.ShowOtherReadingBookmarks) }
+          )
+          MenuDivider()
         }
         AyahMenuNotesRow(
           count = state.noteCount,

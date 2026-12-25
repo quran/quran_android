@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Mută aici</string>
   <string name="ayahmenu_reading_bookmark_set">Setează aici</string>
   <string name="ayahmenu_reading_bookmark_clear">Șterge</string>
+  <string name="ayahmenu_reading_bookmarks">Semne de carte de lectură</string>
   <string name="ayahmenu_other_reading_bookmarks">Alte semne de carte de lectură</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Altele</string>
   <string name="ayahmenu_bookmark_ayah">Adaugă un marcaj</string>
   <string name="ayahmenu_remove_from_favorites">Elimină din Favorite</string>
   <string name="ayahmenu_collections">Colecții</string>

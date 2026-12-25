@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Buraya taşı</string>
   <string name="ayahmenu_reading_bookmark_set">Buraya koy</string>
   <string name="ayahmenu_reading_bookmark_clear">Kaldır</string>
+  <string name="ayahmenu_reading_bookmarks">Okuma yer imleri</string>
   <string name="ayahmenu_other_reading_bookmarks">Diğer okuma yer imleri</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Diğerleri</string>
   <string name="ayahmenu_bookmark_ayah">Bu âyeti işaretle</string>
   <string name="ayahmenu_remove_from_favorites">Favorilerden kaldır</string>
   <string name="ayahmenu_collections">Koleksiyonlar</string>

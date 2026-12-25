@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Přesunout sem</string>
   <string name="ayahmenu_reading_bookmark_set">Nastavit zde</string>
   <string name="ayahmenu_reading_bookmark_clear">Vymazat</string>
+  <string name="ayahmenu_reading_bookmarks">Záložky čtení</string>
   <string name="ayahmenu_other_reading_bookmarks">Další záložky čtení</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Další</string>
   <string name="ayahmenu_bookmark_ayah">Přidat záložku</string>
   <string name="ayahmenu_remove_from_favorites">Odebrat z Oblíbených</string>
   <string name="ayahmenu_collections">Kolekce</string>

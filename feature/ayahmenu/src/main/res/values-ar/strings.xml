@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">انقل إلى هنا</string>
   <string name="ayahmenu_reading_bookmark_set">ضع هنا</string>
   <string name="ayahmenu_reading_bookmark_clear">إزالة</string>
+  <string name="ayahmenu_reading_bookmarks">علامات موضع القراءة</string>
   <string name="ayahmenu_other_reading_bookmarks">علامات قراءة أخرى</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">علامات أخرى</string>
   <string name="ayahmenu_bookmark_ayah">أضف الآية إلى المرجعيات</string>
   <string name="ayahmenu_remove_from_favorites">أزل الآية من المفضلة</string>
   <string name="ayahmenu_collections">المجموعات</string>

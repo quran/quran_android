@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">انتقال به اینجا</string>
   <string name="ayahmenu_reading_bookmark_set">قرار دادن در اینجا</string>
   <string name="ayahmenu_reading_bookmark_clear">پاک کردن</string>
+  <string name="ayahmenu_reading_bookmarks">نشانک‌های مطالعه</string>
   <string name="ayahmenu_other_reading_bookmarks">سایر نشانک‌های مطالعه</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">سایر نشانک‌ها</string>
   <string name="ayahmenu_bookmark_ayah">نشانک‌گذاری بر آیه</string>
   <string name="ayahmenu_remove_from_favorites">حذف از برگزیده‌ها</string>
   <string name="ayahmenu_collections">مجموعه‌ها</string>
