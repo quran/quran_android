@@ -42,6 +42,10 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
   private PageController pageController;
   private SpacerDecoration spacerDecoration;
 
+  // the row to keep still while the verses reload, until the new rows are laid out
+  @Nullable private TranslationViewRow anchorRow;
+  private int anchorTop;
+
   public TranslationView(Context context) {
     this(context, null);
   }
@@ -136,7 +140,7 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
         if (wantTranslationHeaders) {
           rows.add(new TranslationViewRow(TranslationViewRow.Type.TRANSLATOR,
               verse,
-              translation.resolveTranslatorName()));
+              translation.resolveTranslatorName(), j));
         }
         rows.add(new TranslationViewRow(
             TranslationViewRow.Type.TRANSLATION_TEXT, verse, ayahTranslation.getText(), j,
@@ -151,8 +155,32 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
       rows.add(new TranslationViewRow(TranslationViewRow.Type.SPACER, verse));
     }
 
+    // keep the reader's place by ayah, since changing translations changes the number of rows
+    if (anchorRow == null) {
+      final int anchor = translationAdapter.anchorPosition(
+          layoutManager.findFirstVisibleItemPosition(), layoutManager.findLastVisibleItemPosition());
+      final View anchorView = layoutManager.findViewByPosition(anchor);
+      if (anchorView != null) {
+        anchorRow = translationAdapter.rowAt(anchor);
+        anchorTop = layoutManager.getDecoratedTop(anchorView);
+      }
+    }
     translationAdapter.setData(rows);
     translationAdapter.notifyDataSetChanged();
+    if (anchorRow != null) {
+      scrollToAnchor();
+      // setData also posts a scroll to the highlighted ayah
+      post(() -> {
+        scrollToAnchor();
+        anchorRow = null;
+      });
+    }
+  }
+
+  private void scrollToAnchor() {
+    if (anchorRow != null) {
+      layoutManager.scrollToPositionWithOffset(translationAdapter.positionOf(anchorRow), anchorTop);
+    }
   }
 
   public void refresh(@NonNull QuranSettings quranSettings) {

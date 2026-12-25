@@ -117,6 +117,21 @@ internal class TranslationAdapter(
     }
   }
 
+  fun rowAt(position: Int): TranslationViewRow? = data.getOrNull(position)
+
+  /** The first ayah number between these rows, which every set of translations has, or else the first row. */
+  fun anchorPosition(first: Int, last: Int): Int =
+    (first..last).firstOrNull { rowAt(it)?.type == TranslationViewRow.Type.VERSE_NUMBER } ?: first
+
+  /** The position of the matching row for the same ayah, or else of the ayah's first row. */
+  fun positionOf(row: TranslationViewRow): Int {
+    val ayahId = row.ayahInfo.ayahId
+    val position = data.indexOfFirst {
+      it.ayahInfo.ayahId == ayahId && it.type == row.type && it.translationIndex == row.translationIndex
+    }
+    return if (position != -1) position else data.indexOfFirst { it.ayahInfo.ayahId == ayahId }
+  }
+
   fun highlightedAyahInfo(): QuranAyahInfo? {
     return data.firstOrNull { it.ayahInfo.ayahId == highlightedAyah }?.ayahInfo
   }
