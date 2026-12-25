@@ -33,6 +33,7 @@ import com.quran.labs.androidquran.ui.helpers.ExpandFootnoteSpan
 import com.quran.labs.androidquran.ui.helpers.ExpandTafseerSpan
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes
 import com.quran.labs.androidquran.ui.helpers.UthmaniSpan
+import com.quran.labs.androidquran.ui.helpers.collectionIcon
 import com.quran.labs.androidquran.ui.util.TypefaceManager
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
@@ -454,7 +455,7 @@ internal class TranslationAdapter(
       )
     }
     val collection = collectionLabel?.let {
-      AyahNumberView.Indicator(R.drawable.ic_star_24, neutralColor, it, isReadingBookmark = false)
+      AyahNumberView.Indicator(collectionIcon(collections), neutralColor, it, isReadingBookmark = false)
     }
 
     val noteLabel = when (val count = indicators.noteCount) {

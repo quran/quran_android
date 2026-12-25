@@ -19,7 +19,6 @@ import com.quran.labs.androidquran.common.ui.core.HighlightColors
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.dao.bookmark.AyahMark
 import com.quran.labs.androidquran.data.QuranDisplayData
-import com.quran.labs.androidquran.presenter.bookmark.isOldPageBookmarks
 import com.quran.labs.androidquran.util.QuranUtils
 import dev.zacsweers.metro.Inject
 import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
@@ -185,12 +184,11 @@ class QuranRowFactory @Inject constructor(
   }
 
   fun fromCollection(context: Context, tag: Tag, count: Int): QuranRow {
-    val icon = if (tag.isOldPageBookmarks()) R.drawable.ic_menu_book_24 else R.drawable.ic_star_24
     return QuranRow.Builder()
       .withType(QuranRow.COLLECTION)
       .withText(CollectionNames.displayName(context, tag))
       .withCollection(tag)
-      .withImageResource(icon)
+      .withImageResource(collectionIcon(listOf(tag)))
       .withImageOverlayColorResource(R.color.unhighlighted_bookmark_color)
       .withItemCount(count)
       .build()
