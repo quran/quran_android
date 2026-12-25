@@ -120,9 +120,10 @@ class AyahMenuPresenter(
       readingBookmarks = remember(start, loadedBookmarks, suggestedType) {
         readingBookmarksFor(ReadingBookmarkTarget.Ayah(start), loadedBookmarks, suggestedType)
       },
-      collectionCount = remember(start, loadedCollections) {
+      otherCollectionCount = remember(start, loadedCollections) {
         loadedCollections.count { collection ->
-          collection.bookmarks.any { it.sura == start.sura && it.ayah == start.ayah }
+          !collection.readingCollection.isDefault &&
+            collection.bookmarks.any { it.sura == start.sura && it.ayah == start.ayah }
         }
       }
     )

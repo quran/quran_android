@@ -13,6 +13,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
@@ -118,16 +120,16 @@ class AyahMenuRowsTest {
 
   @Test
   @Config(qualifiers = "ar-rEG-ldrtl")
-  fun `the arrow counts collections in the local numerals and opens them`() {
+  fun `the tag counts collections in the local numerals and opens them`() {
     val count = mutableIntStateOf(0)
     compose.setContent {
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         BookmarkRow(isFavorite = false, count = count.intValue)
       }
     }
-    val arrow = compose.onNodeWithContentDescription("المجموعات").getUnclippedBoundsInRoot()
+    val tag = compose.onNodeWithContentDescription("المجموعات").getUnclippedBoundsInRoot()
     val label = compose.onNodeWithText("أضف الآية إلى المرجعيات").getUnclippedBoundsInRoot()
-    assertThat(arrow.right <= label.left).isTrue()
+    assertThat(tag.right <= label.left).isTrue()
 
     compose.runOnIdle { count.intValue = 3 }
     compose.onNodeWithContentDescription("المجموعات, ٣").performClick()
@@ -151,7 +153,7 @@ class AyahMenuRowsTest {
 
   @Test
   @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `at 2x both parts of the bookmark row stay tappable`() {
+  fun `at 2x the tag stays beside a wrapped label`() {
     compose.setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
         Column(modifier = Modifier.width(320.dp).padding(8.dp)) { BookmarkRow(isFavorite = true, count = 12) }
@@ -159,19 +161,26 @@ class AyahMenuRowsTest {
     }
 
     val label = compose.onNodeWithText("Remove from Favorites").getUnclippedBoundsInRoot()
-    val arrow = compose.onNodeWithContentDescription("Collections, 12").getUnclippedBoundsInRoot()
-    assertThat((arrow.right - arrow.left).value).isAtLeast(48f)
-    assertThat(arrow.right.value).isAtMost(312f)
-    assertThat(label.right <= arrow.left).isTrue()
-    assertThat(arrow.top).isEqualTo(label.top)
-    assertThat(arrow.bottom).isEqualTo(label.bottom)
+    val tag = compose.onNodeWithContentDescription("Collections, 12").getUnclippedBoundsInRoot()
+    assertThat(tag.right.value).isAtMost(312f)
+    assertThat(label.right <= tag.left).isTrue()
+  }
+
+  @Test
+  fun `the tag has a full size touch target`() {
+    compose.setContent {
+      Column(modifier = Modifier.width(320.dp).padding(8.dp)) { BookmarkRow(isFavorite = false, count = 0) }
+    }
+    compose.onNodeWithContentDescription("Collections")
+      .assertTouchWidthIsEqualTo(48.dp)
+      .assertTouchHeightIsEqualTo(48.dp)
   }
 
   @Composable
   private fun BookmarkRow(isFavorite: Boolean, count: Int) {
     AyahMenuBookmarkRow(
       isFavorite = isFavorite,
-      collectionCount = count,
+      otherCollectionCount = count,
       onAdd = { events += AyahMenuEvent.AddToFavorites },
       onRemove = { events += AyahMenuEvent.RemoveFromFavorites },
       onShowCollections = { events += AyahMenuEvent.ShowCollections }

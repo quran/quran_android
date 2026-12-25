@@ -2,24 +2,22 @@ package com.quran.mobile.feature.ayahmenu.ui
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,8 +41,6 @@ import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkStack
-import com.quran.labs.androidquran.common.ui.core.icons.BookmarkIcon
-import com.quran.labs.androidquran.common.ui.core.icons.BookmarkOutlineIcon
 import com.quran.mobile.feature.ayahmenu.R
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import java.text.NumberFormat
@@ -112,7 +108,7 @@ private fun SuggestedReadingBookmarkRow(
   AyahMenuRow(
     leading = {
       Icon(
-        imageVector = if (isPlaced) BookmarkIcon else BookmarkOutlineIcon,
+        imageVector = if (isPlaced) QuranIcons.Bookmark else QuranIcons.BookmarkBorder,
         contentDescription = null,
         tint = colorResource(ReadingBookmarkSlots[suggested.slot].colorResourceId)
       )
@@ -173,53 +169,51 @@ private fun ActionText(@StringRes text: Int) {
 @Composable
 internal fun AyahMenuBookmarkRow(
   isFavorite: Boolean,
-  collectionCount: Int,
+  otherCollectionCount: Int,
   onAdd: () -> Unit,
   onRemove: () -> Unit,
   onShowCollections: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
-    modifier = modifier.height(IntrinsicSize.Min)
-  ) {
+  Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
     AyahMenuRow(
-      icon = if (isFavorite) BookmarkIcon else BookmarkOutlineIcon,
+      icon = if (isFavorite) QuranIcons.Bookmark else QuranIcons.BookmarkBorder,
       label = stringResource(
         if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_bookmark_ayah
       ),
       onClick = if (isFavorite) onRemove else onAdd,
       modifier = Modifier.weight(1f)
     )
-    VerticalDivider(
-      color = MaterialTheme.colorScheme.outlineVariant,
-      modifier = Modifier.padding(vertical = 12.dp)
-    )
-    CollectionsButton(collectionCount, onShowCollections)
+    CollectionsButton(otherCollectionCount, onShowCollections)
   }
 }
 
 @Composable
 private fun CollectionsButton(count: Int, onClick: () -> Unit) {
   val collections = stringResource(R.string.ayahmenu_collections)
-  val description = if (count > 0) "$collections, ${formattedCount(count)}" else collections
+  val hasCollections = count > 0
+  val description = if (hasCollections) "$collections, ${formattedCount(count)}" else collections
   Row(
-    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier
-      .clip(AyahMenuItemShape)
+      .padding(start = 10.dp, end = 2.dp)
+      .clip(CircleShape)
+      .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
       .clickable(role = Role.Button, onClick = onClick)
       .semantics { contentDescription = description }
-      .fillMaxHeight()
-      .widthIn(min = 48.dp)
-      .padding(start = 12.dp, end = 8.dp)
+      .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
+      .padding(horizontal = if (hasCollections) 11.dp else 0.dp)
   ) {
-    Box(modifier = Modifier.clearAndSetSemantics {}) { MenuCount(count) }
     Icon(
-      imageVector = QuranIcons.ChevronRight,
+      imageVector = if (hasCollections) QuranIcons.LocalOffer else QuranIcons.LocalOfferOutlined,
       contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSurfaceVariant
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.size(20.dp)
     )
+    if (hasCollections) {
+      Box(modifier = Modifier.clearAndSetSemantics {}) { MenuCount(count) }
+    }
   }
 }
 
@@ -232,7 +226,8 @@ internal fun AyahMenuNotesRow(
 ) {
   val hasNotes = count > 0
   AyahMenuRow(
-    icon = QuranIcons.Chat,
+    icon = if (hasNotes) QuranIcons.Chat else QuranIcons.ChatOutlined,
+    iconSize = 22.dp,
     label = stringResource(if (hasNotes) R.string.ayahmenu_notes else R.string.ayahmenu_add_note),
     onClick = if (hasNotes) onShow else onAdd,
     modifier = modifier
@@ -300,7 +295,7 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
         )
         AyahMenuBookmarkRow(
           isFavorite = isHere,
-          collectionCount = if (isHere) 3 else 0,
+          otherCollectionCount = if (isHere) 3 else 0,
           onAdd = {},
           onRemove = {},
           onShowCollections = {}
