@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">نیشانەکانی خوێندنەوە</string>
   <string name="ayahmenu_other_reading_bookmarks">نیشانەکانی خوێندنەوەی تر</string>
   <string name="ayahmenu_other_reading_bookmarks_short">ئەوانی تر</string>
-  <string name="ayahmenu_bookmark_ayah">نیشانەکردنی ئەم ئایەتە</string>
+  <string name="ayahmenu_bookmark">نیشانە</string>
+  <string name="ayahmenu_bookmarked">نیشانەکراو</string>
+  <string name="ayahmenu_add_to_favorites">زیادکردن بۆ دڵخوازەکان</string>
   <string name="ayahmenu_remove_from_favorites">لابردن لە دڵخوازەکان</string>
   <string name="ayahmenu_collections">کۆکراوەکان</string>
   <string name="ayahmenu_add_note">زیادکردنی تێبینی</string>

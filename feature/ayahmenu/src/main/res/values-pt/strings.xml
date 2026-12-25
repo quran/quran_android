@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">Marcadores de leitura</string>
   <string name="ayahmenu_other_reading_bookmarks">Outros marcadores de leitura</string>
   <string name="ayahmenu_other_reading_bookmarks_short">Outros</string>
-  <string name="ayahmenu_bookmark_ayah">Adicionar aos Favoritos</string>
+  <string name="ayahmenu_bookmark">Marcador</string>
+  <string name="ayahmenu_bookmarked">Com marcador</string>
+  <string name="ayahmenu_add_to_favorites">Adicionar aos Favoritos</string>
   <string name="ayahmenu_remove_from_favorites">Remover dos Favoritos</string>
   <string name="ayahmenu_collections">Coleções</string>
   <string name="ayahmenu_add_note">Adicionar nota</string>

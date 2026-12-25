@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">Leesbladwijzers</string>
   <string name="ayahmenu_other_reading_bookmarks">Andere leesbladwijzers</string>
   <string name="ayahmenu_other_reading_bookmarks_short">Andere</string>
-  <string name="ayahmenu_bookmark_ayah">Voeg bladwijzer toe</string>
+  <string name="ayahmenu_bookmark">Bladwijzer</string>
+  <string name="ayahmenu_bookmarked">In bladwijzers</string>
+  <string name="ayahmenu_add_to_favorites">Voeg toe aan Favorieten</string>
   <string name="ayahmenu_remove_from_favorites">Verwijder uit Favorieten</string>
   <string name="ayahmenu_collections">Collecties</string>
   <string name="ayahmenu_add_note">Voeg notitie toe</string>

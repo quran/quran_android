@@ -64,7 +64,7 @@ class AyahMenuTest {
   fun `one ayah shows its bookmark first, then the reading bookmarks, then notes`() {
     showSingleAyah()
 
-    val tops = listOf("Bookmark this ayah", "Reading bookmarks", "Orange", "Others", "Add note")
+    val tops = listOf("Bookmark", "Reading bookmarks", "Orange", "Others", "Add note")
       .map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
     assertThat(tops).isInStrictOrder()
     assertThat(menuHeight()).isWithin(1f).of(378f)
@@ -78,7 +78,7 @@ class AyahMenuTest {
       state.value = state.value.copy(end = SuraAyah(2, 35), otherCollectionCount = null, readingBookmarks = null)
     }
 
-    for (text in listOf("Bookmark this ayah", "Reading bookmarks", "Others")) {
+    for (text in listOf("Bookmark", "Reading bookmarks", "Others")) {
       compose.onNodeWithText(text).assertDoesNotExist()
     }
     compose.onNodeWithContentDescription("Collections").assertDoesNotExist()
@@ -90,12 +90,12 @@ class AyahMenuTest {
   fun `each part of the bookmark and reading bookmark rows sends its own event`() {
     showSingleAyah()
 
-    compose.onNodeWithText("Bookmark this ayah").performClick()
+    compose.onNodeWithText("Bookmark").performClick()
     compose.onNodeWithContentDescription("Collections").performClick()
     compose.onNodeWithText("Set here").performClick()
     compose.onNodeWithText("Others").performClick()
-    compose.runOnIdle { state.value = state.value.copy(isFavorite = true) }
-    compose.onNodeWithText("Remove from Favorites").performClick()
+    compose.runOnIdle { state.value = state.value.copy(isBookmarked = true, isFavorite = true) }
+    compose.onNodeWithText("Bookmarked").performClick()
     compose.runOnIdle {
       assertThat(events).containsExactly(
         AyahMenuEvent.AddToFavorites, AyahMenuEvent.ShowCollections, AyahMenuEvent.PlaceReadingBookmark,

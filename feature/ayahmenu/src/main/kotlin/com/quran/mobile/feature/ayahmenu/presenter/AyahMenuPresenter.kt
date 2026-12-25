@@ -17,6 +17,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.isAt
+import com.quran.data.model.collection.OldPageBookmarksCollection
 import com.quran.data.model.collection.ReadingCollectionBookmarks
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.AyahSelection
@@ -112,19 +113,17 @@ class AyahMenuPresenter(
 
     val loadedBookmarks = readingBookmarks.value ?: return AyahMenuState.Hidden
     val loadedCollections = collections.value ?: return AyahMenuState.Hidden
+    val savedIn = remember(start, loadedCollections) {
+      loadedCollections
+        .filter { collection -> collection.bookmarks.any { it.sura == start.sura && it.ayah == start.ayah } }
+        .map { it.readingCollection }
+    }
     return visible.copy(
-      isFavorite = remember(start, loadedCollections) {
-        loadedCollections.favorites()?.bookmarks.orEmpty()
-          .any { it.sura == start.sura && it.ayah == start.ayah }
-      },
+      isBookmarked = savedIn.any { !OldPageBookmarksCollection.matches(it.name) },
+      isFavorite = savedIn.any { it.isDefault },
+      otherCollectionCount = savedIn.count { !it.isDefault },
       readingBookmarks = remember(start, loadedBookmarks, suggestedType) {
         readingBookmarksFor(ReadingBookmarkTarget.Ayah(start), loadedBookmarks, suggestedType)
-      },
-      otherCollectionCount = remember(start, loadedCollections) {
-        loadedCollections.count { collection ->
-          !collection.readingCollection.isDefault &&
-            collection.bookmarks.any { it.sura == start.sura && it.ayah == start.ayah }
-        }
       }
     )
   }
@@ -152,7 +151,7 @@ class AyahMenuPresenter(
       }
       AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites -> {
         if (ayah == null) return
-        val favorites = collections?.favorites() ?: return
+        val favorites = collections?.find { it.readingCollection.isDefault } ?: return
         val isMember = event == AyahMenuEvent.AddToFavorites
         enqueue {
           bookmarksDao.setAyahBookmarkInCollection(ayah, favorites.readingCollection.id, isMember)
@@ -198,8 +197,6 @@ class AyahMenuPresenter(
       }
     }
   }
-
-  private fun List<ReadingCollectionBookmarks>.favorites() = find { it.readingCollection.isDefault }
 
   private fun ayatBetween(start: SuraAyah, end: SuraAyah): Sequence<SuraAyah> =
     generateSequence(start) { it.next(quranInfo) }.takeWhile { it <= end }

@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">Olvasójelzők</string>
   <string name="ayahmenu_other_reading_bookmarks">További olvasójelzők</string>
   <string name="ayahmenu_other_reading_bookmarks_short">Továbbiak</string>
-  <string name="ayahmenu_bookmark_ayah">Könyvjelző hozzáadása</string>
+  <string name="ayahmenu_bookmark">Könyvjelző</string>
+  <string name="ayahmenu_bookmarked">Könyvjelzőzve</string>
+  <string name="ayahmenu_add_to_favorites">Hozzáadás a Kedvencekhez</string>
   <string name="ayahmenu_remove_from_favorites">Eltávolítás a Kedvencekből</string>
   <string name="ayahmenu_collections">Gyűjtemények</string>
   <string name="ayahmenu_add_note">Jegyzet hozzáadása</string>

@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">Záložky čítania</string>
   <string name="ayahmenu_other_reading_bookmarks">Ďalšie záložky čítania</string>
   <string name="ayahmenu_other_reading_bookmarks_short">Ďalšie</string>
-  <string name="ayahmenu_bookmark_ayah">Pridať záložku</string>
+  <string name="ayahmenu_bookmark">Záložka</string>
+  <string name="ayahmenu_bookmarked">V záložkách</string>
+  <string name="ayahmenu_add_to_favorites">Pridať do Obľúbených</string>
   <string name="ayahmenu_remove_from_favorites">Odstrániť z Obľúbených</string>
   <string name="ayahmenu_collections">Kolekcie</string>
   <string name="ayahmenu_add_note">Pridať poznámku</string>

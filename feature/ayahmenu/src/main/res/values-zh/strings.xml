@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">阅读书签</string>
   <string name="ayahmenu_other_reading_bookmarks">其他阅读书签</string>
   <string name="ayahmenu_other_reading_bookmarks_short">其他</string>
-  <string name="ayahmenu_bookmark_ayah">收藏此节</string>
+  <string name="ayahmenu_bookmark">书签</string>
+  <string name="ayahmenu_bookmarked">已加书签</string>
+  <string name="ayahmenu_add_to_favorites">加入收藏</string>
   <string name="ayahmenu_remove_from_favorites">取消收藏</string>
   <string name="ayahmenu_collections">收藏集</string>
   <string name="ayahmenu_add_note">添加笔记</string>

@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">Skaitymo žymos</string>
   <string name="ayahmenu_other_reading_bookmarks">Kitos skaitymo žymos</string>
   <string name="ayahmenu_other_reading_bookmarks_short">Kitos</string>
-  <string name="ayahmenu_bookmark_ayah">Pridėti žymę</string>
+  <string name="ayahmenu_bookmark">Žymė</string>
+  <string name="ayahmenu_bookmarked">Pažymėta</string>
+  <string name="ayahmenu_add_to_favorites">Pridėti prie Mėgstamiausių</string>
   <string name="ayahmenu_remove_from_favorites">Pašalinti iš Mėgstamiausių</string>
   <string name="ayahmenu_collections">Rinkiniai</string>
   <string name="ayahmenu_add_note">Pridėti pastabą</string>

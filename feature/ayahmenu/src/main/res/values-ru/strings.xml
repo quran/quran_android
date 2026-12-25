@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">Закладки чтения</string>
   <string name="ayahmenu_other_reading_bookmarks">Другие закладки чтения</string>
   <string name="ayahmenu_other_reading_bookmarks_short">Другие</string>
-  <string name="ayahmenu_bookmark_ayah">Добавить закладку</string>
+  <string name="ayahmenu_bookmark">Закладка</string>
+  <string name="ayahmenu_bookmarked">В закладках</string>
+  <string name="ayahmenu_add_to_favorites">Добавить в Избранное</string>
   <string name="ayahmenu_remove_from_favorites">Убрать из Избранного</string>
   <string name="ayahmenu_collections">Коллекции</string>
   <string name="ayahmenu_add_note">Добавить заметку</string>

@@ -248,6 +248,30 @@ class AyahMenuPresenterTest {
     }
   }
 
+  @Test fun `an ayah saved in any collection is bookmarked, unless only its page was`() = runTest {
+    val favorites = collection("default", first, isDefault = true)
+    val study = collection("Study", first)
+    val oldPages = collection("Old Page Bookmarks", first)
+    collections.collections.value = emptyList()
+    selectFirst()
+
+    states().test {
+      assertThat(awaitVisible().savedState()).isEqualTo(listOf(false, false, 0))
+      val expected = listOf(
+        listOf(favorites) to listOf(true, true, 0),
+        listOf(study) to listOf(true, false, 1),
+        listOf(favorites, study) to listOf(true, true, 1),
+        listOf(oldPages) to listOf(false, false, 1),
+        listOf(favorites, oldPages) to listOf(true, true, 1),
+        listOf(study, oldPages) to listOf(true, false, 2)
+      )
+      for ((saved, state) in expected) {
+        collections.collections.value = saved
+        assertThat(awaitVisible().savedState()).isEqualTo(state)
+      }
+    }
+  }
+
   @Test fun `bookmarking adds the current ayah to the default collection only and ends selection`() = runTest {
     collections.collections.value = listOf(
       collection("default", isDefault = true), collection("Favorites", second), collection("Duas")
@@ -291,6 +315,9 @@ class AyahMenuPresenterTest {
       assertThat(collections.collections.value).containsExactly(
         collection("default", second, isDefault = true), collection("Duas", first)
       )
+
+      selectFirst()
+      assertThat(awaitVisible().savedState()).isEqualTo(listOf(true, false, 1))
     }
   }
 
@@ -564,6 +591,8 @@ class AyahMenuPresenterTest {
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }
+
+  private fun AyahMenuState.Visible.savedState() = listOf(isBookmarked, isFavorite, otherCollectionCount)
 
   private fun selectFirst() = selection.onAyahSelection(firstSelection)
 

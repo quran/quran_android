@@ -16,7 +16,9 @@
   <string name="ayahmenu_reading_bookmarks">نشانک‌های مطالعه</string>
   <string name="ayahmenu_other_reading_bookmarks">سایر نشانک‌های مطالعه</string>
   <string name="ayahmenu_other_reading_bookmarks_short">سایر نشانک‌ها</string>
-  <string name="ayahmenu_bookmark_ayah">نشانک‌گذاری بر آیه</string>
+  <string name="ayahmenu_bookmark">نشانک</string>
+  <string name="ayahmenu_bookmarked">نشانک‌گذاری‌شده</string>
+  <string name="ayahmenu_add_to_favorites">افزودن به برگزیده‌ها</string>
   <string name="ayahmenu_remove_from_favorites">حذف از برگزیده‌ها</string>
   <string name="ayahmenu_collections">مجموعه‌ها</string>
   <string name="ayahmenu_add_note">افزودن یادداشت</string>
