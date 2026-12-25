@@ -50,7 +50,7 @@ class AyahMenuTest {
   }
 
   @Test
-  fun `the bookmark row sends each part's event and is only there for one ayah`() {
+  fun `the bookmark row sends each part's event and hides without a collection count`() {
     state.value = state.value.copy(otherCollectionCount = 1)
     compose.setContent { AyahMenu(state.value) }
 
