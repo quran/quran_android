@@ -144,18 +144,20 @@ class BookmarkUIConverterTest {
     val rows = converter.convertToUIResult(context, listOf(
       BookmarkRowData.HighlightColorItem(HighlightColor.BLUE, 0),
       BookmarkRowData.SavedAyahs(0),
-      BookmarkRowData.CollectionItem(Tag("1", "Review"), 0),
-      BookmarkRowData.CollectionItem(Tag("2", "Old Page Bookmarks"), 0)
+      BookmarkRowData.CollectionItem(Tag("1", "Favorites", isDefault = true), 0),
+      BookmarkRowData.CollectionItem(Tag("2", "Review"), 0),
+      BookmarkRowData.CollectionItem(Tag("3", "Old Page Bookmarks"), 0)
     ))
     assertThat(rows.drop(1).map { it.imageResource }).containsExactly(
-      R.drawable.ic_bookmark_filled_24, R.drawable.ic_star_24, R.drawable.ic_menu_book_24
+      R.drawable.ic_bookmark_filled_24, R.drawable.ic_star_24,
+      R.drawable.ic_local_offer_24, R.drawable.ic_menu_book_24
     ).inOrder()
     val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
     val adapter = QuranListAdapter(context, recyclerView, rows.toTypedArray(), true)
     val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
     adapter.onBindViewHolder(holder, 0)
     assertThat(holder.title.alpha).isLessThan(1f)
-    for (position in 1..3) {
+    for (position in 1..4) {
       adapter.onBindViewHolder(holder, position)
       assertThat(rows[position].imageFilterColorResource).isEqualTo(R.color.unhighlighted_bookmark_color)
       assertThat(holder.title.alpha).isEqualTo(1f)

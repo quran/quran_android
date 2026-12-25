@@ -33,6 +33,7 @@ import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.LocalQuranColors
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
+import com.quran.labs.androidquran.common.ui.core.icons.LocalOfferOutlined
 import com.quran.mobile.feature.sync.state.HeldItemRowState
 import com.quran.mobile.feature.sync.state.HeldItemRowState.Title
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
@@ -196,7 +197,7 @@ private fun heldItemTitle(title: Title, verses: QuranVerses): String = when (tit
 private val SyncResourceType.icon: ImageVector
   get() = when (this) {
     SyncResourceType.NOTE -> QuranIcons.Notes
-    SyncResourceType.COLLECTION -> QuranIcons.Star
+    SyncResourceType.COLLECTION -> LocalOfferOutlined
     SyncResourceType.COLLECTION_BOOKMARK,
     SyncResourceType.READING_BOOKMARK,
     SyncResourceType.READING_SESSION -> QuranIcons.BookmarkBorder

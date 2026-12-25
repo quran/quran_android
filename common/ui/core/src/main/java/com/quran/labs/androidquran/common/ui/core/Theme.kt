@@ -112,7 +112,6 @@ object QuranIcons {
   val Settings: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Settings
   val Share: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Share
   val Speed: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Speed
-  val Star: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Star
   val Stop: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Stop
   val Sync: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Sync
   val Translate: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Translate
