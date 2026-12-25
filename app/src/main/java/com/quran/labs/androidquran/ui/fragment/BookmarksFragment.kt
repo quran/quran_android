@@ -17,8 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -153,23 +151,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     emptyStateAdapter.isShown = false
     this.emptyStateAdapter = emptyStateAdapter
     recyclerView.setAdapter(ConcatAdapter(migrationNotice, oldPageBookmarksAdapter, bookmarksAdapter, emptyStateAdapter))
-
-    ViewCompat.setOnApplyWindowInsetsListener(
-      recyclerView
-    ) { v: View, insets: WindowInsetsCompat ->
-      val innerPadding = insets.getInsets(
-        WindowInsetsCompat.Type.systemBars() or
-            WindowInsetsCompat.Type.displayCutout()
-      )
-      // top, left, right are handled by QuranActivity
-      v.setPadding(
-        0,
-        0,
-        0,
-        innerPadding.bottom
-      )
-      insets
-    }
+    // top, left, right insets are handled by QuranActivity; the bottom inset is owned by the
+    // bottom navigation bar, so the list itself needs no inset padding.
     viewLifecycleOwner.lifecycleScope.launch {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         launch {
