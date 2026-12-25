@@ -48,6 +48,17 @@ class AyahSplitConsolidationTrackerItem(
     translationTrackerItem.onUnHighlightAyahType(type)
   }
 
+  override fun showJump(sura: Int, ayah: Int): Boolean {
+    val isImageShown = imageTrackerItem.showJump(sura, ayah)
+    val isTranslationShown = translationTrackerItem.showJump(sura, ayah)
+    return isImageShown && isTranslationShown
+  }
+
+  override fun hideJump() {
+    imageTrackerItem.hideJump()
+    translationTrackerItem.hideJump()
+  }
+
   override fun onAyahIndicators(indicators: Map<SuraAyah, AyahIndicators>) {
     translationTrackerItem.onAyahIndicators(indicators)
   }

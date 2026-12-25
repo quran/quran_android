@@ -174,7 +174,7 @@ class AyahMenuPresenter(
     generateSequence(start) { it.next(quranInfo) }.takeWhile { it <= end }
 
   private fun AyahSelection.menuPosition(): SelectionIndicator? = when (val position = selectionIndicator()) {
-    SelectionIndicator.None, SelectionIndicator.ScrollOnly -> null
+    SelectionIndicator.None -> null
     else -> position
   }
 }

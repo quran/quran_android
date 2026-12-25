@@ -13,6 +13,8 @@ import com.quran.mobile.common.ui.core.R as UiCoreR
 object HighlightTypes {
 
   @JvmField
+  val JUMP =      HighlightType(0,  R.color.selection_highlight, HIGHLIGHT, isSingle = true)
+  @JvmField
   val SELECTION = HighlightType(1,  R.color.selection_highlight, HIGHLIGHT, isSingle = true)
   @JvmField
   val AUDIO =     HighlightType(2,  R.color.audio_highlight,     HIGHLIGHT, isSingle = true, isTransitionAnimated = true)

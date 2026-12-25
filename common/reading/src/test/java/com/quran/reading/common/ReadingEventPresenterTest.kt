@@ -6,10 +6,84 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.data.source.QuranDataSource
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ReadingEventPresenterTest {
   private val presenter = ReadingEventPresenter(QuranInfo(FakeQuranDataSource))
+
+  @Test
+  fun aJumpLastsThreeSecondsFromWhenItsPageIsShown() = runTest {
+    backgroundScope.launch { presenter.expireJumps() }
+    presenter.onJump(SuraAyah(2, 6))
+    advance(5.seconds)
+    assertThat(jumpedAyah).isEqualTo(SuraAyah(2, 6))
+
+    presenter.ayahJumpFlow.value?.onShown()
+    advance(2_999.milliseconds)
+    assertThat(jumpedAyah).isEqualTo(SuraAyah(2, 6))
+
+    advance(1.milliseconds)
+    assertThat(jumpedAyah).isNull()
+  }
+
+  @Test
+  fun aSecondJumpGetsItsOwnThreeSeconds() = runTest {
+    backgroundScope.launch { presenter.expireJumps() }
+    presenter.onJump(SuraAyah(2, 6))
+    val first = presenter.ayahJumpFlow.value
+    first?.onShown()
+    advance(2.seconds)
+
+    presenter.onJump(SuraAyah(2, 6))
+    assertThat(presenter.ayahJumpFlow.value).isNotEqualTo(first)
+    presenter.ayahJumpFlow.value?.onShown()
+    advance(2.seconds)
+    assertThat(jumpedAyah).isEqualTo(SuraAyah(2, 6))
+
+    advance(1.seconds)
+    assertThat(jumpedAyah).isNull()
+  }
+
+  @Test
+  fun aJumpWhosePageNeverLoadsIsDropped() = runTest {
+    backgroundScope.launch { presenter.expireJumps() }
+    presenter.onJump(SuraAyah(2, 6))
+    advance(13.seconds)
+    assertThat(jumpedAyah).isNull()
+  }
+
+  @Test
+  fun aJumpReplacesTheSelectionAndASelectionReplacesTheJump() {
+    val selection = AyahSelection.Ayah(SuraAyah(2, 3), SelectionIndicator.None)
+    presenter.onAyahSelection(selection)
+
+    presenter.onJump(SuraAyah(2, 6))
+    assertThat(presenter.currentAyahSelection()).isEqualTo(AyahSelection.None)
+    assertThat(jumpedAyah).isEqualTo(SuraAyah(2, 6))
+
+    presenter.onAyahSelection(selection)
+    assertThat(presenter.currentAyahSelection()).isEqualTo(selection)
+    assertThat(jumpedAyah).isNull()
+  }
+
+  private val jumpedAyah: SuraAyah?
+    get() = presenter.ayahJumpFlow.value?.suraAyah
+
+  private fun TestScope.advance(duration: Duration) {
+    runCurrent()
+    advanceTimeBy(duration)
+    runCurrent()
+  }
 
   @Test
   fun panelAyahDoesNotSelect() {

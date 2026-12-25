@@ -51,6 +51,5 @@ class AyahMenuOffsetTest {
   @Test
   fun `indicators without coordinates have no placement`() {
     assertThat(ayahMenuOffset(SelectionIndicator.None, safeArea, menu, 4)).isNull()
-    assertThat(ayahMenuOffset(SelectionIndicator.ScrollOnly, safeArea, menu, 4)).isNull()
   }
 }

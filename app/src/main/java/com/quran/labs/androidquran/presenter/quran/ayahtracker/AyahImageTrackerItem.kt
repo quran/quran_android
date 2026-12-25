@@ -8,6 +8,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.highlight.HighlightType
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.labs.androidquran.data.QuranDisplayData
+import com.quran.labs.androidquran.ui.helpers.HighlightTypes
 import com.quran.labs.androidquran.ui.helpers.QuranDisplayHelper
 import com.quran.labs.androidquran.ui.util.ImageAyahUtils
 import com.quran.labs.androidquran.util.QuranUtils
@@ -98,6 +99,15 @@ open class AyahImageTrackerItem @JvmOverloads constructor(
 
   override fun onUnHighlightAyahType(type: HighlightType) {
     ayahView.unHighlight(type)
+  }
+
+  override fun showJump(sura: Int, ayah: Int): Boolean {
+    val hasCoordinates = onHighlightAyah(page, sura, ayah, -1, HighlightTypes.JUMP, true)
+    return hasCoordinates && ayahView.drawable != null
+  }
+
+  override fun hideJump() {
+    ayahView.unHighlight(HighlightTypes.JUMP)
   }
 
   override fun getToolBarPosition(page: Int, sura: Int, ayah: Int): SelectionIndicator {

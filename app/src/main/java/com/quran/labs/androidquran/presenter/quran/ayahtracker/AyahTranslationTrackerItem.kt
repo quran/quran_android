@@ -35,6 +35,12 @@ class AyahTranslationTrackerItem(
     ayahView.unhighlightAyat(type)
   }
 
+  override fun showJump(sura: Int, ayah: Int): Boolean = ayahView.showJump(quranInfo.getAyahId(sura, ayah))
+
+  override fun hideJump() {
+    ayahView.hideJump()
+  }
+
   override fun onAyahIndicators(indicators: Map<SuraAyah, AyahIndicators>) {
     ayahView.setAyahIndicators(indicators)
   }

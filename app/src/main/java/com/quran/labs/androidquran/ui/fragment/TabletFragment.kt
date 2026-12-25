@@ -372,6 +372,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
       val imageView: ImageView? = if (page == pageNumber) rightImageView else leftImageView
       imageView?.setImageDrawable(BitmapDrawable(resources, pageBitmap))
     }
+    ayahTrackerPresenter.showJump()
   }
 
   override fun hidePageDownloadError() {
@@ -403,6 +404,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
         leftTranslation?.setVerses(quranDisplayData, translations, verses)
       }
     }
+    ayahTrackerPresenter.showJump()
   }
 
   override fun updateScrollPosition() {

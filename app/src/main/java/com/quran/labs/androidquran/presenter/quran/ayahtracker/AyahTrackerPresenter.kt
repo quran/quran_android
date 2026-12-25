@@ -106,6 +106,14 @@ class AyahTrackerPresenter @Inject constructor(
       .onEach { onAudioSelectionChanged(it.currentPlaybackAyah()) }
       .launchIn(scope)
 
+    // after audio, so that the page ends up scrolled to the ayah jumped to
+    readingEventPresenter.ayahJumpFlow
+      .onEach { jump ->
+        items.forEach { it.hideJump() }
+        if (jump != null) showJump()
+      }
+      .launchIn(scope)
+
     items.forEach { trackerItem ->
       bookmarksDao.bookmarksForPage(trackerItem.page)
         .onEach { bookmarks -> onBookmarksChanged(bookmarks) }
@@ -165,8 +173,20 @@ class AyahTrackerPresenter @Inject constructor(
       )
     }
 
+    showJump()
+
     if (isRecitationEnabled) {
       recitationHighlightsPresenter.refresh()
+    }
+  }
+
+  /** Shows the current jump if it's to this page. Call again whenever more of the page loads. */
+  fun showJump() {
+    val jump = readingEventPresenter.ayahJumpFlow.value ?: return
+    val (sura, ayah) = jump.suraAyah
+    val page = quranInfo.getPageFromSuraAyah(sura, ayah)
+    if (items.any { it.page == page && it.showJump(sura, ayah) }) {
+      jump.onShown()
     }
   }
 
@@ -183,8 +203,7 @@ class AyahTrackerPresenter @Inject constructor(
     when (ayahSelection) {
       is AyahSelection.Ayah -> {
         val suraAyah = ayahSelection.suraAyah
-        val scrollToAyah = ayahSelection.selectionIndicator == SelectionIndicator.ScrollOnly
-        highlightAyah(suraAyah.sura, suraAyah.ayah, -1, HighlightTypes.SELECTION, scrollToAyah)
+        highlightAyah(suraAyah.sura, suraAyah.ayah, -1, HighlightTypes.SELECTION, false)
       }
       is AyahSelection.AyahRange -> {
         val highlightAyatIterator =
@@ -301,7 +320,7 @@ class AyahTrackerPresenter @Inject constructor(
     val page = quranInfo.getPageFromSuraAyah(sura, ayah)
     for (item in items) {
       val position = item.getToolBarPosition(page, sura, ayah)
-      if (position != SelectionIndicator.None && position != SelectionIndicator.ScrollOnly) {
+      if (position != SelectionIndicator.None) {
         return position
       }
     }
