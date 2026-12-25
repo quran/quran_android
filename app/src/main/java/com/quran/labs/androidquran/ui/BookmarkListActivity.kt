@@ -388,8 +388,10 @@ class BookmarkListActivity : AppCompatActivity(),
 
       val size = toRemove.size
       val message = when (mode) {
-        BookmarkListMode.SavedAyahs, is BookmarkListMode.Collection ->
+        BookmarkListMode.SavedAyahs ->
           resources.getQuantityString(R.plurals.bookmark_tag_deleted, size, size)
+
+        is BookmarkListMode.Collection -> getString(R.string.removed_from_collection)
 
         is BookmarkListMode.Highlights ->
           resources.getQuantityString(R.plurals.removed_highlights, size, size)

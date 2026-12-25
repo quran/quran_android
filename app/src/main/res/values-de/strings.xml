@@ -280,11 +280,11 @@
   </string-array>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Ein Schlagwort zum Lesezeichen hinzufügen</string>
-  <string name="delete_tag">Schlagwort löschen</string>
+  <string name="tag_bookmark">Zu Sammlung hinzufügen</string>
+  <string name="delete_tag">Aus Sammlung entfernen</string>
+  <string name="removed_from_collection">Aus Sammlung entfernt</string>
   <string name="delete">Löschen</string>
-  <string name="edit_tag">Schlagwort bearbeiten</string>
-  <string name="new_tag">Neues Schlagwort</string>
+  <string name="edit_tag">Sammlung umbenennen</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Keine Lesezeichen</string>
@@ -318,9 +318,10 @@
   <string name="prefs_category_advanced">Erweiterte Optionen</string>
   <string name="prefs_category_advanced_summary">Lesezeichen importieren/exportieren, Koran-Datenverzeichnis festlegen usw.</string>
   <string name="prefs_import_title">Importieren</string>
-  <string name="prefs_import_summary">Lesezeichen und Tags importieren</string>
+  <string name="prefs_import_summary">Lesezeichen und Sammlungen importieren</string>
   <string name="prefs_export_title">Exportieren</string>
-  <string name="prefs_export_summary">Exportieren einer Kopie von Lesezeichen und Tags</string>
+  <string name="prefs_export_summary">Exportieren einer Kopie von Lesezeichen und Sammlungen</string>
+  <string name="prefs_export_csv_summary">Exportieren einer Kopie von Lesezeichen und Sammlungen als CSV</string>
   <string name="prefs_page_type_title">Seitentyp (experimentell)</string>
   <string name="prefs_page_type_summary">Wählen Sie die Art der Leseseiten</string>
   <string name="prefs_sura_translated_name_summary">Zeigen Sie die Übersetzung des Namens der Sūra an</string>
@@ -330,8 +331,8 @@
   <string name="import_data_permissions_error">Die Sicherungsdatei kann aufgrund eines Berechtigungsfehlers nicht gelesen werden.</string>
   <string name="import_data_error">Ungültige Sicherungsdatei (oder Sicherungsdatei kann nicht gelesen werden).</string>
   <string name="import_data">Daten importieren</string>
-  <string name="import_data_and_merge">Wenn Sie diese Datei importieren, werden %1$d Lesezeichen und %2$d Tags zu Ihren aktuellen Daten hinzugefügt. Importieren?</string>
-  <string name="import_data_with_reading_bookmarks">Jedes verschiebbare Lesezeichen in dieser Sicherung ersetzt die gespeicherte Position und den Namen des gleichfarbigen Lesezeichens.\n\nLesezeichen (%1$d) und Tags (%2$d) werden mit Ihren vorhandenen Daten zusammengeführt.\n\nWenn Sie angemeldet sind, werden diese Änderungen mit Ihren anderen Geräten synchronisiert.</string>
+  <string name="import_data_and_merge">Wenn Sie diese Datei importieren, werden Lesezeichen (%1$d) und Sammlungen (%2$d) zu Ihren aktuellen Daten hinzugefügt. Importieren?</string>
+  <string name="import_data_with_reading_bookmarks">Jedes verschiebbare Lesezeichen in dieser Sicherung ersetzt die gespeicherte Position und den Namen des gleichfarbigen Lesezeichens.\n\nLesezeichen (%1$d) und Sammlungen (%2$d) werden mit Ihren vorhandenen Daten zusammengeführt.\n\nWenn Sie angemeldet sind, werden diese Änderungen mit Ihren anderen Geräten synchronisiert.</string>
   <string name="import_successful">Import erfolgreich</string>
   <string name="export_data_error">Fehler beim Exportieren von Daten</string>
   <string name="exported_data">In %1$s exportierte Daten</string>
@@ -353,9 +354,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Lesezeichen konnten nicht geladen werden</string>
   <string name="bookmark_migration_storage_title">Nicht genügend Speicherplatz</string>
-  <string name="bookmark_migration_message">Lesezeichen, Tags und Leseverlauf von vor diesem Update konnten nicht geladen werden und werden erst synchronisiert, wenn sie geladen sind. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
-  <string name="bookmark_migration_storage">Geben Sie etwas Speicherplatz frei, um Ihre Lesezeichen, Tags und Ihren Leseverlauf zu laden. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
-  <string name="bookmark_migration_damaged">Lesezeichen, Tags und Leseverlauf aus einer früheren Version der App konnten nicht gelesen werden. Die ursprüngliche Datei befindet sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_message">Lesezeichen, Sammlungen und Leseverlauf von vor diesem Update konnten nicht geladen werden und werden erst synchronisiert, wenn sie geladen sind. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_storage">Geben Sie etwas Speicherplatz frei, um Ihre Lesezeichen, Sammlungen und Ihren Leseverlauf zu laden. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_damaged">Lesezeichen, Sammlungen und Leseverlauf aus einer früheren Version der App konnten nicht gelesen werden. Die ursprüngliche Datei befindet sich weiterhin auf diesem Gerät.</string>
   <string name="bookmark_migration_on_restart">Wir versuchen es erneut, wenn die App neu gestartet wird.</string>
   <string name="bookmark_migration_done">Ihre Lesezeichen sind wieder da</string>
   <string name="bookmark_migration_still_failing">Lesezeichen konnten weiterhin nicht geladen werden</string>

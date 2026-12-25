@@ -163,9 +163,9 @@
   <string name="prefs_category_advanced">Ilgʻor</string>
   <string name="prefs_category_advanced_summary">Xatchoʻplarni import/eksport qilish, maʼlumotlar jildini tanlash va h.k.</string>
   <string name="prefs_export_title">Eksport</string>
-  <string name="prefs_export_summary">Xatchoʻp va teglarni eksport qilish</string>
+  <string name="prefs_export_summary">Xatchoʻp va toʻplamlarni eksport qilish</string>
   <string name="prefs_import_title">Import</string>
-  <string name="prefs_import_summary">Xatchoʻp va teglarni import qilish</string>
+  <string name="prefs_import_summary">Xatchoʻp va toʻplamlarni import qilish</string>
   <string name="prefs_page_type_title">Sahifa turi (eksperimental)</string>
   <string name="prefs_page_type_summary">Qurʼon sahifalari turini tanlash</string>
   <string name="prefs_sura_translated_name_title">Sura nomi tarjimasi</string>
@@ -173,14 +173,14 @@
   <string name="prefs_preview">Oldindan koʻrish</string>
   <string name="prefs_ayah_text_title">Oyat matni hajmi</string>
   <string name="prefs_export_csv_title">CSV formatda eksport</string>
-  <string name="prefs_export_csv_summary">Xatchoʻp va teglarni CSV formatda eksport qilish</string>
+  <string name="prefs_export_csv_summary">Xatchoʻp va toʻplamlarni CSV formatda eksport qilish</string>
 
   <string name="more_translations">Yana tarjimalar</string>
   <string name="import_data_permissions_error">Ruxsat xatoliklari tufayli zaxira faylini oʻqib boʻlmadi.</string>
   <string name="import_data_error">Yaroqsiz zaxira fayl (yoxud zaxira faylni oʻqib boʻlmadi).</string>
   <string name="import_data">Import</string>
-  <string name="import_data_and_merge">Ushbu fayl import qilinsa, joriy maʼlumotlaringizga %1$d ta xatchoʻp va %2$d ta teg qoʻshiladi. Import qilinsinmi?</string>
-  <string name="import_data_with_reading_bookmarks">Bu zaxira nusxadagi har bir oʻqish xatchoʻpi bir xil rangdagi xatchoʻpning saqlangan joyi va nomini almashtiradi.\n\n%1$d ta xatchoʻp va %2$d ta teg joriy maʼlumotlaringiz bilan birlashtiriladi.\n\nHisobingizga kirgan boʻlsangiz, bu oʻzgarishlar boshqa qurilmalaringiz bilan ham sinxronlanadi.</string>
+  <string name="import_data_and_merge">Ushbu fayl import qilinsa, joriy maʼlumotlaringizga %1$d ta xatchoʻp va %2$d ta toʻplam qoʻshiladi. Import qilinsinmi?</string>
+  <string name="import_data_with_reading_bookmarks">Bu zaxira nusxadagi har bir oʻqish xatchoʻpi bir xil rangdagi xatchoʻpning saqlangan joyi va nomini almashtiradi.\n\n%1$d ta xatchoʻp va %2$d ta toʻplam joriy maʼlumotlaringiz bilan birlashtiriladi.\n\nHisobingizga kirgan boʻlsangiz, bu oʻzgarishlar boshqa qurilmalaringiz bilan ham sinxronlanadi.</string>
   <string name="import_successful">Muvaffaqiyatli import qilindi</string>
   <string name="export_data_error">Eksport qilishda xatolik yuz berdi</string>
   <string name="exported_data">Maʼlumotlar \"%1$s\"ga eksport qilindi</string>
@@ -294,11 +294,11 @@
   <string name="starting_page_label">Sahifa boshlanishi</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Xatchoʻpni teglash</string>
-  <string name="delete_tag">Tegni oʻchirish</string>
+  <string name="tag_bookmark">Toʻplamga qoʻshish</string>
+  <string name="delete_tag">Toʻplamdan olib tashlash</string>
+  <string name="removed_from_collection">Toʻplamdan olib tashlandi</string>
   <string name="delete">Oʻchirish</string>
-  <string name="edit_tag">Tegni tahrir qilish</string>
-  <string name="new_tag">Yangi teg</string>
+  <string name="edit_tag">Toʻplam nomini oʻzgartirish</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="one">Bitta element oʻchirildi</item>
     <item quantity="other">%d ta element oʻchirildi</item>
@@ -308,9 +308,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Xatchoʻplaringizni koʻrsatib boʻlmadi</string>
   <string name="bookmark_migration_storage_title">Xotira yetarli emas</string>
-  <string name="bookmark_migration_message">Bu yangilanishdan oldingi xatchoʻplar, teglar va oʻqish tarixini koʻrsatib boʻlmadi va ular koʻrsatilmaguncha sinxronlanmaydi. Asl maʼlumotlaringiz hali ham shu qurilmada.</string>
-  <string name="bookmark_migration_storage">Xatchoʻplar, teglar va oʻqish tarixini koʻrsatish uchun biroz joy boʻshating. Asl maʼlumotlaringiz hali ham shu qurilmada.</string>
-  <string name="bookmark_migration_damaged">Ilovaning oldingi versiyasidagi xatchoʻplar, teglar va oʻqish tarixini oʻqib boʻlmadi. Asl fayl hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_message">Bu yangilanishdan oldingi xatchoʻplar, toʻplamlar va oʻqish tarixini koʻrsatib boʻlmadi va ular koʻrsatilmaguncha sinxronlanmaydi. Asl maʼlumotlaringiz hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_storage">Xatchoʻplar, toʻplamlar va oʻqish tarixini koʻrsatish uchun biroz joy boʻshating. Asl maʼlumotlaringiz hali ham shu qurilmada.</string>
+  <string name="bookmark_migration_damaged">Ilovaning oldingi versiyasidagi xatchoʻplar, toʻplamlar va oʻqish tarixini oʻqib boʻlmadi. Asl fayl hali ham shu qurilmada.</string>
   <string name="bookmark_migration_on_restart">Ilova qayta ishga tushganda yana urinib koʻramiz.</string>
   <string name="bookmark_migration_done">Xatchoʻplaringiz qaytdi</string>
   <string name="bookmark_migration_still_failing">Xatchoʻplaringizni hali ham koʻrsatib boʻlmadi</string>

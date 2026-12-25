@@ -143,9 +143,10 @@
   <string name="prefs_category_advanced">Avancerade alternativ</string>
   <string name="prefs_category_advanced_summary">Importera/exportera bokmärken, ställa in en katalog för korandata osv.</string>
   <string name="prefs_import_title">Import</string>
-  <string name="prefs_import_summary">Importera bokmärken och taggar</string>
+  <string name="prefs_import_summary">Importera bokmärken och samlingar</string>
   <string name="prefs_export_title">Exportera</string>
-  <string name="prefs_export_summary">Exportera en kopia av bokmärken och taggar</string>
+  <string name="prefs_export_summary">Exportera en kopia av bokmärken och samlingar</string>
+  <string name="prefs_export_csv_summary">Exportera en kopia av bokmärken och samlingar som CSV</string>
   <string name="prefs_page_type_title">Sidtyp (experimentell)</string>
   <string name="prefs_page_type_summary">Välj typ av lässidor</string>
   <string name="prefs_sura_translated_name_summary">Visa översättningen av surah-namnet</string>
@@ -156,8 +157,8 @@
   <string name="import_data_permissions_error">Det går inte att läsa säkerhetskopian på grund av fel i behörigheterna.</string>
   <string name="import_data_error">Ogiltig säkerhetskopieringsfil (eller kan inte läsa säkerhetskopieringsfilen).</string>
   <string name="import_data">Importera data</string>
-  <string name="import_data_and_merge">Om du importerar den här filen läggs %1$d bokmärken och %2$d taggar till i dina nuvarande data. Importera?</string>
-  <string name="import_data_with_reading_bookmarks">Varje läsbokmärke i säkerhetskopian ersätter den sparade positionen och namnet för bokmärket med samma färg.\n\nBokmärken (%1$d) och taggar (%2$d) slås ihop med dina befintliga data.\n\nOm du är inloggad synkroniseras ändringarna med dina andra enheter.</string>
+  <string name="import_data_and_merge">Om du importerar den här filen läggs bokmärken (%1$d) och samlingar (%2$d) till i dina nuvarande data. Importera?</string>
+  <string name="import_data_with_reading_bookmarks">Varje läsbokmärke i säkerhetskopian ersätter den sparade positionen och namnet för bokmärket med samma färg.\n\nBokmärken (%1$d) och samlingar (%2$d) slås ihop med dina befintliga data.\n\nOm du är inloggad synkroniseras ändringarna med dina andra enheter.</string>
   <string name="import_successful">Import lyckad</string>
   <string name="export_data_error">Fel vid export av data</string>
   <string name="exported_data">Uppgifter som exporteras till %1$s</string>
@@ -261,11 +262,11 @@
   <string name="starting_page_label">Början av sidan</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Tag Bookmark</string>
-  <string name="delete_tag">Ta bort tagg</string>
+  <string name="tag_bookmark">Lägg till i samling</string>
+  <string name="delete_tag">Ta bort från samlingen</string>
+  <string name="removed_from_collection">Togs bort från samlingen</string>
   <string name="delete">Ta bort</string>
-  <string name="edit_tag">Redigera tagg</string>
-  <string name="new_tag">Ny tagg</string>
+  <string name="edit_tag">Byt namn på samlingen</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="one">En punkt har strukits.</item>
     <item quantity="other">Borttagna %d poster</item>
@@ -275,9 +276,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Det gick inte att läsa in dina bokmärken</string>
   <string name="bookmark_migration_storage_title">Inte tillräckligt med lagringsutrymme</string>
-  <string name="bookmark_migration_message">Bokmärken, taggar och läshistorik från före den här uppdateringen kunde inte läsas in och synkas inte förrän de har lästs in. Dina ursprungliga data finns kvar på den här enheten.</string>
-  <string name="bookmark_migration_storage">Frigör lite utrymme för att läsa in dina bokmärken, taggar och din läshistorik. Dina ursprungliga data finns kvar på den här enheten.</string>
-  <string name="bookmark_migration_damaged">Bokmärken, taggar och läshistorik från en tidigare version av appen kunde inte läsas. Originalfilen finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_message">Bokmärken, samlingar och läshistorik från före den här uppdateringen kunde inte läsas in och synkas inte förrän de har lästs in. Dina ursprungliga data finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_storage">Frigör lite utrymme för att läsa in dina bokmärken, samlingar och din läshistorik. Dina ursprungliga data finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_damaged">Bokmärken, samlingar och läshistorik från en tidigare version av appen kunde inte läsas. Originalfilen finns kvar på den här enheten.</string>
   <string name="bookmark_migration_on_restart">Vi försöker igen när appen startas om.</string>
   <string name="bookmark_migration_done">Dina bokmärken är tillbaka</string>
   <string name="bookmark_migration_still_failing">Det gick fortfarande inte att läsa in dina bokmärken</string>

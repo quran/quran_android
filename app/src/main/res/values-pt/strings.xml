@@ -185,11 +185,11 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   </plurals>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Tagear Marcador</string>
-  <string name="delete_tag">Deletar Tag</string>
+  <string name="tag_bookmark">Adicionar a uma coleção</string>
+  <string name="delete_tag">Remover da coleção</string>
+  <string name="removed_from_collection">Removido da coleção</string>
   <string name="delete">Excluir</string>
-  <string name="edit_tag">Editar Tag</string>
-  <string name="new_tag">Sem Tag</string>
+  <string name="edit_tag">Renomear coleção</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Sem Marcadores</string>
@@ -222,9 +222,10 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="prefs_category_advanced">Opções avançadas</string>
   <string name="prefs_category_advanced_summary">Importar/exportar marcadores, definir diretório de dados do Alcorão, etc.</string>
   <string name="prefs_import_title">Importação</string>
-  <string name="prefs_import_summary">Importação de marcadores e etiquetas</string>
+  <string name="prefs_import_summary">Importação de marcadores e coleções</string>
   <string name="prefs_export_title">Exportação</string>
-  <string name="prefs_export_summary">Exportar uma cópia dos marcadores e tags</string>
+  <string name="prefs_export_summary">Exportar uma cópia dos marcadores e das coleções</string>
+  <string name="prefs_export_csv_summary">Exportar uma cópia dos marcadores e das coleções em CSV</string>
   <string name="prefs_page_type_title">Tipo de página (experimental)</string>
   <string name="prefs_page_type_summary">Selecione o tipo de página de leitura</string>
   <string name="prefs_sura_translated_name_summary">Mostrar a tradução do nome sura</string>
@@ -234,8 +235,8 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="import_data_permissions_error">Não foi possível ler o arquivo de backup devido a erro de permissão.</string>
   <string name="import_data_error">Arquivo de backup inválido (ou incapaz de ler o arquivo de backup).</string>
   <string name="import_data">Dados de importação</string>
-  <string name="import_data_and_merge">Se você importar este arquivo, ele adicionará %1$d favoritos e %2$d tags aos seus dados atuais. Importar?</string>
-  <string name="import_data_with_reading_bookmarks">Cada marcador de leitura deste backup substituirá a posição e o nome salvos para o marcador da mesma cor.\n\nOs favoritos (%1$d) e as tags (%2$d) serão mesclados com seus dados atuais.\n\nSe você estiver conectado à sua conta, essas alterações serão sincronizadas com seus outros dispositivos.</string>
+  <string name="import_data_and_merge">Se você importar este arquivo, ele adicionará favoritos (%1$d) e coleções (%2$d) aos seus dados atuais. Importar?</string>
+  <string name="import_data_with_reading_bookmarks">Cada marcador de leitura deste backup substituirá a posição e o nome salvos para o marcador da mesma cor.\n\nOs favoritos (%1$d) e as coleções (%2$d) serão mesclados com seus dados atuais.\n\nSe você estiver conectado à sua conta, essas alterações serão sincronizadas com seus outros dispositivos.</string>
   <string name="import_successful">Importação bem sucedida</string>
   <string name="export_data_error">Erro ao exportar dados</string>
   <string name="exported_data">Dados exportados para %1$s</string>
@@ -267,9 +268,9 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Não foi possível carregar seus marcadores</string>
   <string name="bookmark_migration_storage_title">Armazenamento insuficiente</string>
-  <string name="bookmark_migration_message">Não foi possível carregar os marcadores, etiquetas e histórico de leitura de antes desta atualização, e eles não serão sincronizados até serem carregados. Seus dados originais continuam neste dispositivo.</string>
-  <string name="bookmark_migration_storage">Libere um pouco de espaço para carregar seus marcadores, etiquetas e histórico de leitura. Seus dados originais continuam neste dispositivo.</string>
-  <string name="bookmark_migration_damaged">Não foi possível ler os marcadores, etiquetas e histórico de leitura de uma versão anterior do app. O arquivo original continua neste dispositivo.</string>
+  <string name="bookmark_migration_message">Não foi possível carregar os marcadores, coleções e histórico de leitura de antes desta atualização, e eles não serão sincronizados até serem carregados. Seus dados originais continuam neste dispositivo.</string>
+  <string name="bookmark_migration_storage">Libere um pouco de espaço para carregar seus marcadores, coleções e histórico de leitura. Seus dados originais continuam neste dispositivo.</string>
+  <string name="bookmark_migration_damaged">Não foi possível ler os marcadores, coleções e histórico de leitura de uma versão anterior do app. O arquivo original continua neste dispositivo.</string>
   <string name="bookmark_migration_on_restart">Tentaremos novamente quando o app for reiniciado.</string>
   <string name="bookmark_migration_done">Seus marcadores estão de volta</string>
   <string name="bookmark_migration_still_failing">Ainda não foi possível carregar seus marcadores</string>

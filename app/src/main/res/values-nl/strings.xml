@@ -226,11 +226,11 @@
   <string name="prefs_category_advanced_summary">Bladwijzers importeren/exporteren,
     Koran-gegevensdirectory instellen, enzovoort.</string>
   <string name="prefs_import_title">Importeren</string>
-  <string name="prefs_import_summary">Importeer bladwijzers en tags</string>
+  <string name="prefs_import_summary">Importeer bladwijzers en collecties</string>
   <string name="prefs_export_title">Exporteren</string>
-  <string name="prefs_export_summary">Exporteer een kopie van bladwijzers en tags</string>
+  <string name="prefs_export_summary">Exporteer een kopie van bladwijzers en collecties</string>
   <string name="prefs_export_csv_title">Exporteren naar CSV</string>
-  <string name="prefs_export_csv_summary">Exporteer een kopie van bladwijzers en tags naar CSV</string>
+  <string name="prefs_export_csv_summary">Exporteer een kopie van bladwijzers en collecties naar CSV</string>
   <string name="prefs_page_type_title">Paginatype (experimenteel)</string>
   <string name="prefs_page_type_summary">Selecteer het type leespagina\'s</string>
   <string name="prefs_sura_translated_name_summary">Toon de vertaling van de naam van de soera</string>
@@ -243,8 +243,8 @@
     toestemmingsfout.</string>
   <string name="import_data_error">Ongeldig back-upbestand (of kan back-upbestand niet lezen).</string>
   <string name="import_data">Gegevens importeren</string>
-  <string name="import_data_and_merge">Als je dit bestand importeert, worden %1$d bladwijzers en %2$d tags aan je huidige gegevens toegevoegd. Importeren?</string>
-  <string name="import_data_with_reading_bookmarks">Elke leesbladwijzer in deze back-up vervangt de opgeslagen positie en naam van de bladwijzer met dezelfde kleur.\n\nBladwijzers (%1$d) en tags (%2$d) worden samengevoegd met je bestaande gegevens.\n\nAls je bent ingelogd, worden deze wijzigingen gesynchroniseerd met je andere apparaten.</string>
+  <string name="import_data_and_merge">Als je dit bestand importeert, worden bladwijzers (%1$d) en collecties (%2$d) aan je huidige gegevens toegevoegd. Importeren?</string>
+  <string name="import_data_with_reading_bookmarks">Elke leesbladwijzer in deze back-up vervangt de opgeslagen positie en naam van de bladwijzer met dezelfde kleur.\n\nBladwijzers (%1$d) en collecties (%2$d) worden samengevoegd met je bestaande gegevens.\n\nAls je bent ingelogd, worden deze wijzigingen gesynchroniseerd met je andere apparaten.</string>
   <string name="import_successful">Importeren voltooid</string>
   <string name="export_data_error">Fout bij exporteren van gegevens</string>
   <string name="exported_data">Gegevens geëxporteerd naar %1$s</string>
@@ -363,11 +363,11 @@
   <string name="starting_page_label">Begin van Pagina</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Tag Bladwijzer</string>
-  <string name="delete_tag">Verwijder Tag</string>
+  <string name="tag_bookmark">Toevoegen aan collectie</string>
+  <string name="delete_tag">Verwijderen uit collectie</string>
+  <string name="removed_from_collection">Verwijderd uit collectie</string>
   <string name="delete">Verwijderen</string>
-  <string name="edit_tag">Bewerk Tag</string>
-  <string name="new_tag">Nieuwe Tag</string>
+  <string name="edit_tag">Naam van collectie wijzigen</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="one">Eén item verwijderd</item>
     <item quantity="other">%d items verwijderd</item>
@@ -377,9 +377,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Kan je bladwijzers niet laden</string>
   <string name="bookmark_migration_storage_title">Onvoldoende opslagruimte</string>
-  <string name="bookmark_migration_message">Bladwijzers, tags en leesgeschiedenis van vóór deze update konden niet worden geladen en worden pas gesynchroniseerd als dat lukt. Je oorspronkelijke gegevens staan nog op dit apparaat.</string>
-  <string name="bookmark_migration_storage">Maak wat ruimte vrij om je bladwijzers, tags en leesgeschiedenis te laden. Je oorspronkelijke gegevens staan nog op dit apparaat.</string>
-  <string name="bookmark_migration_damaged">Bladwijzers, tags en leesgeschiedenis uit een eerdere versie van de app konden niet worden gelezen. Het oorspronkelijke bestand staat nog op dit apparaat.</string>
+  <string name="bookmark_migration_message">Bladwijzers, collecties en leesgeschiedenis van vóór deze update konden niet worden geladen en worden pas gesynchroniseerd als dat lukt. Je oorspronkelijke gegevens staan nog op dit apparaat.</string>
+  <string name="bookmark_migration_storage">Maak wat ruimte vrij om je bladwijzers, collecties en leesgeschiedenis te laden. Je oorspronkelijke gegevens staan nog op dit apparaat.</string>
+  <string name="bookmark_migration_damaged">Bladwijzers, collecties en leesgeschiedenis uit een eerdere versie van de app konden niet worden gelezen. Het oorspronkelijke bestand staat nog op dit apparaat.</string>
   <string name="bookmark_migration_on_restart">We proberen het opnieuw wanneer de app opnieuw wordt gestart.</string>
   <string name="bookmark_migration_done">Je bladwijzers zijn terug</string>
   <string name="bookmark_migration_still_failing">Kan je bladwijzers nog steeds niet laden</string>

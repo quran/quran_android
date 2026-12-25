@@ -22,6 +22,7 @@ import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.presenter.bookmark.TagBookmarkPresenter
+import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
 import com.quran.mobile.feature.sync.SignInReminder
 import dev.zacsweers.metro.HasMemberInjections
 import dev.zacsweers.metro.Inject
@@ -146,7 +147,7 @@ open class TagBookmarkDialog : DialogFragment() {
 
     private val inflater: LayoutInflater = LayoutInflater.from(context)
     private val tagBookmarkPresenter: TagBookmarkPresenter = presenter
-    private val newTagString: String = context.getString(R.string.new_tag)
+    private val newTagString: String = context.getString(AyahBookmarkR.string.ayahbookmark_new_collection)
     private var tags: List<Tag> = emptyList()
     private var checkedTags = HashSet<String>()
 

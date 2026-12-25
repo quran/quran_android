@@ -130,13 +130,14 @@
   <string name="prefs_dual_page_mode_disabled">En orientation paysage, seulement une page s\'affichera.</string>
   <string name="prefs_category_advanced">Options avancées</string>
   <string name="prefs_export_title">Exporter</string>
-  <string name="prefs_export_summary">Exporter une sauvegarde des marque-pages et des tags.</string>
+  <string name="prefs_export_summary">Exporter une sauvegarde des marque-pages et des collections.</string>
+  <string name="prefs_export_csv_summary">Exporter une sauvegarde des marque-pages et des collections au format CSV.</string>
 
   <string name="import_data_permissions_error">Impossible de lire le fichier de sauvegarde à cause d\'une erreur de permissions.</string>
   <string name="import_data_error">Fichier de sauvegarde invalide (ou impossible de lire le fichier de sauvegarde).</string>
   <string name="import_data">Importer des données</string>
-  <string name="import_data_and_merge">Si vous importez ce fichier, %1$d favori(s) et %2$d tag(s) seront ajoutés à vos données actuelles. Importer ?</string>
-  <string name="import_data_with_reading_bookmarks">Chaque signet de lecture de cette sauvegarde remplacera la position et le nom enregistrés pour le signet de même couleur.\n\nLes favoris (%1$d) et les tags (%2$d) seront fusionnés avec vos données actuelles.\n\nSi vous êtes connecté, ces changements seront synchronisés avec vos autres appareils.</string>
+  <string name="import_data_and_merge">Si vous importez ce fichier, %1$d favori(s) et %2$d collection(s) seront ajoutés à vos données actuelles. Importer ?</string>
+  <string name="import_data_with_reading_bookmarks">Chaque signet de lecture de cette sauvegarde remplacera la position et le nom enregistrés pour le signet de même couleur.\n\nLes favoris (%1$d) et les collections (%2$d) seront fusionnés avec vos données actuelles.\n\nSi vous êtes connecté, ces changements seront synchronisés avec vos autres appareils.</string>
   <string name="import_successful">Données importées avec succès</string>
   <string name="export_data_error">Erreur lors de l\'export des données.</string>
   <string name="exported_data">Données exportées dans %1$s.</string>
@@ -233,11 +234,11 @@
   </string-array>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Étiqueter le favori</string>
-  <string name="delete_tag">Supprimez l\'étiquette</string>
+  <string name="tag_bookmark">Ajouter à une collection</string>
+  <string name="delete_tag">Retirer de la collection</string>
+  <string name="removed_from_collection">Retiré de la collection</string>
   <string name="delete">Supprimer</string>
-  <string name="edit_tag">Modifier l\'étiquette</string>
-  <string name="new_tag">Nouvelle étiquette</string>
+  <string name="edit_tag">Renommer la collection</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Aucun favori</string>
@@ -253,9 +254,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Impossible de charger vos favoris</string>
   <string name="bookmark_migration_storage_title">Stockage insuffisant</string>
-  <string name="bookmark_migration_message">Les favoris, étiquettes et l’historique de lecture d’avant cette mise à jour n’ont pas pu être chargés et ne seront pas synchronisés tant qu’ils ne le seront pas. Vos données d’origine se trouvent toujours sur cet appareil.</string>
-  <string name="bookmark_migration_storage">Libérez de l’espace pour charger vos favoris, vos étiquettes et votre historique de lecture. Vos données d’origine se trouvent toujours sur cet appareil.</string>
-  <string name="bookmark_migration_damaged">Les favoris, étiquettes et l’historique de lecture d’une version précédente de l’application n’ont pas pu être lus. Le fichier d’origine se trouve toujours sur cet appareil.</string>
+  <string name="bookmark_migration_message">Les favoris, collections et l’historique de lecture d’avant cette mise à jour n’ont pas pu être chargés et ne seront pas synchronisés tant qu’ils ne le seront pas. Vos données d’origine se trouvent toujours sur cet appareil.</string>
+  <string name="bookmark_migration_storage">Libérez de l’espace pour charger vos favoris, vos collections et votre historique de lecture. Vos données d’origine se trouvent toujours sur cet appareil.</string>
+  <string name="bookmark_migration_damaged">Les favoris, collections et l’historique de lecture d’une version précédente de l’application n’ont pas pu être lus. Le fichier d’origine se trouve toujours sur cet appareil.</string>
   <string name="bookmark_migration_on_restart">Nous réessaierons au redémarrage de l’application.</string>
   <string name="bookmark_migration_done">Vos favoris sont de retour</string>
   <string name="bookmark_migration_still_failing">Toujours impossible de charger vos favoris</string>
@@ -294,7 +295,7 @@
   <string name="about_furqan_summary">Police de caractères Ottoman et explication en arabe</string>
   <string name="prefs_category_advanced_summary">Importer/exporter des signets, définir le répertoire des données, etc.</string>
   <string name="prefs_import_title">Importer</string>
-  <string name="prefs_import_summary">Importer des signets et des tags</string>
+  <string name="prefs_import_summary">Importer des signets et des collections</string>
   <string name="prefs_page_type_summary">Choisir le type d\'affichage pour la lecture</string>
   <string name="more_translations">Autres traductions</string>
   <string name="see_tafseer_of_verse">Les explications de ce verset sont inclus dans l\'explication du verset %d (Cliquez pour plus d\'info).</string>

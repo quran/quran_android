@@ -157,9 +157,10 @@
   <string name="prefs_category_advanced">Napredne opcije</string>
   <string name="prefs_category_advanced_summary">Import/eksport bilješki, postavke direktoriji za datoteke aplikacije, itd.</string>
   <string name="prefs_import_title">Uvoz</string>
-  <string name="prefs_import_summary">Uvezi zabilješke i oznake</string>
+  <string name="prefs_import_summary">Uvezi zabilješke i kolekcije</string>
   <string name="prefs_export_title">Izvoz</string>
-  <string name="prefs_export_summary">Izvezi kopije zabiljeških i oznaka</string>
+  <string name="prefs_export_summary">Izvezi kopije zabilješki i kolekcija</string>
+  <string name="prefs_export_csv_summary">Izvezi kopije zabilješki i kolekcija u CSV formatu</string>
   <string name="prefs_page_type_title">Vrsta stranica (eksperimentalno)</string>
   <string name="prefs_page_type_summary">Izaberite način prikaza stranica za čitanje</string>
 
@@ -167,8 +168,8 @@
   <string name="import_data_permissions_error">Nije moguće pročitati backup datoteke zbog grešaka sa dozvolama.</string>
   <string name="import_data_error">Nevalidna backup datoteka (ili nije moguće da se pročita backup datoteka).</string>
   <string name="import_data">Uvezi podatke</string>
-  <string name="import_data_and_merge">Ako uvezete ovu datoteku, dodat će %1$d bilješki i %2$d oznaka vašim postojećim podacima. Uvesti?</string>
-  <string name="import_data_with_reading_bookmarks">Svaka čitalačka oznaka iz ove sigurnosne kopije zamijenit će sačuvano mjesto i naziv oznake iste boje.\n\nBilješke (%1$d) i oznake (%2$d) spojit će se s vašim postojećim podacima.\n\nAko ste prijavljeni, ove promjene će se sinhronizirati s vašim drugim uređajima.</string>
+  <string name="import_data_and_merge">Ako uvezete ovu datoteku, dodat će bilješke (%1$d) i kolekcije (%2$d) vašim postojećim podacima. Uvesti?</string>
+  <string name="import_data_with_reading_bookmarks">Svaka čitalačka oznaka iz ove sigurnosne kopije zamijenit će sačuvano mjesto i naziv oznake iste boje.\n\nBilješke (%1$d) i kolekcije (%2$d) spojit će se s vašim postojećim podacima.\n\nAko ste prijavljeni, ove promjene će se sinhronizirati s vašim drugim uređajima.</string>
   <string name="import_successful">Uvoz uspješno završen</string>
   <string name="export_data_error">Problem izvoza podataka.</string>
   <string name="exported_data">Podaci izvezeni na %1$s.</string>
@@ -272,11 +273,11 @@
   <string name="starting_page_label">Početak stranice</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Označi zabilješku</string>
-  <string name="delete_tag">Izbriši oznaku</string>
+  <string name="tag_bookmark">Dodaj u kolekciju</string>
+  <string name="delete_tag">Ukloni iz kolekcije</string>
+  <string name="removed_from_collection">Uklonjeno iz kolekcije</string>
   <string name="delete">Izbriši</string>
-  <string name="edit_tag">Uredi oznaku</string>
-  <string name="new_tag">Nova oznaka</string>
+  <string name="edit_tag">Preimenuj kolekciju</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="one">Izbrisana %d stavka</item>
     <item quantity="few">Izbrisano %d stavke</item>
@@ -287,9 +288,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Nije moguće učitati vaše bilješke</string>
   <string name="bookmark_migration_storage_title">Nema dovoljno prostora za pohranu</string>
-  <string name="bookmark_migration_message">Bilješke, oznake i historija čitanja od prije ovog ažuriranja nisu se mogli učitati i neće se sinhronizirati dok se ne učitaju. Vaši originalni podaci su i dalje na ovom uređaju.</string>
-  <string name="bookmark_migration_storage">Oslobodite malo prostora da biste učitali svoje bilješke, oznake i historiju čitanja. Vaši originalni podaci su i dalje na ovom uređaju.</string>
-  <string name="bookmark_migration_damaged">Bilješke, oznake i historija čitanja iz ranije verzije aplikacije nisu se mogli pročitati. Originalna datoteka je i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_message">Bilješke, kolekcije i historija čitanja od prije ovog ažuriranja nisu se mogle učitati i neće se sinhronizirati dok se ne učitaju. Vaši originalni podaci su i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_storage">Oslobodite malo prostora da biste učitali svoje bilješke, kolekcije i historiju čitanja. Vaši originalni podaci su i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_damaged">Bilješke, kolekcije i historija čitanja iz ranije verzije aplikacije nisu se mogle pročitati. Originalna datoteka je i dalje na ovom uređaju.</string>
   <string name="bookmark_migration_on_restart">Pokušat ćemo ponovo kada se aplikacija ponovo pokrene.</string>
   <string name="bookmark_migration_done">Vaše bilješke su vraćene</string>
   <string name="bookmark_migration_still_failing">I dalje nije moguće učitati vaše bilješke</string>

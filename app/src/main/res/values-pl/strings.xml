@@ -144,11 +144,11 @@
   <string name="prefs_category_advanced">Opcje zaawansowane</string>
   <string name="prefs_category_advanced_summary">Importuj i eksportuj zakładki, ustaw katalog danych Koranu itp.</string>
   <string name="prefs_import_title">Import</string>
-  <string name="prefs_import_summary">Importuj zakładki i tagi</string>
+  <string name="prefs_import_summary">Importuj zakładki i kolekcje</string>
   <string name="prefs_export_title">Eksport</string>
-  <string name="prefs_export_summary">Eksportuj zakładki i tagi</string>
+  <string name="prefs_export_summary">Eksportuj zakładki i kolekcje</string>
   <string name="prefs_export_csv_title">Eksport do pliku CSV</string>
-  <string name="prefs_export_csv_summary">Eksportuj zakładki i tagi do pliku CSV</string>
+  <string name="prefs_export_csv_summary">Eksportuj zakładki i kolekcje do pliku CSV</string>
   <string name="prefs_page_type_title">Typ strony (eksperymentalne)</string>
   <string name="prefs_page_type_summary">Wybierz typ strony do czytania</string>
   <string name="prefs_sura_translated_name_summary">Pokazuj przetłumaczone nazwy Sur</string>
@@ -159,8 +159,8 @@
   <string name="import_data_permissions_error">Nie można odczytać pliku kopii zapasowej z powodu błędu uprawnień.</string>
   <string name="import_data_error">Nieprawidłowy plik kopii zapasowej (lub błąd przy jego odczycie).</string>
   <string name="import_data">Zaimportuj dane</string>
-  <string name="import_data_and_merge">Zaimportowanie tego pliku doda %1$d zakładkę/zakładki i %2$d tag/tagi do bieżących danych. Zaimportować?</string>
-  <string name="import_data_with_reading_bookmarks">Każda zakładka czytania z tej kopii zapasowej zastąpi zapisaną pozycję i nazwę zakładki tego samego koloru.\n\nZ bieżącymi danymi zostaną scalone zakładki (%1$d) i tagi (%2$d).\n\nJeśli jesteś zalogowany, zmiany zostaną zsynchronizowane z Twoimi pozostałymi urządzeniami.</string>
+  <string name="import_data_and_merge">Zaimportowanie tego pliku doda zakładki (%1$d) i kolekcje (%2$d) do bieżących danych. Zaimportować?</string>
+  <string name="import_data_with_reading_bookmarks">Każda zakładka czytania z tej kopii zapasowej zastąpi zapisaną pozycję i nazwę zakładki tego samego koloru.\n\nZ bieżącymi danymi zostaną scalone zakładki (%1$d) i kolekcje (%2$d).\n\nJeśli jesteś zalogowany, zmiany zostaną zsynchronizowane z Twoimi pozostałymi urządzeniami.</string>
   <string name="import_successful">Import danych zakończony sukcesem</string>
   <string name="export_data_error">Błąd przy eksporcie danych</string>
   <string name="exported_data">Dane zostały wyeksportowane do %1$s</string>
@@ -268,24 +268,24 @@
   <string name="starting_page_label">Początku strony</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Otaguj zakładkę</string>
-  <string name="delete_tag">Usuń tag</string>
+  <string name="tag_bookmark">Dodaj do kolekcji</string>
+  <string name="delete_tag">Usuń z kolekcji</string>
+  <string name="removed_from_collection">Usunięto z kolekcji</string>
   <string name="delete">Usuń</string>
-  <string name="edit_tag">Edytuj tag</string>
-  <string name="new_tag">Nowy tag</string>
+  <string name="edit_tag">Zmień nazwę kolekcji</string>
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">Usunięto jeden tag</item>
-    <item quantity="few">Usunięto %d tagi(ów)</item>
-    <item quantity="many">Usunięto %d tagów</item>
+    <item quantity="one">Usunięto jeden element</item>
+    <item quantity="few">Usunięto %d elementy</item>
+    <item quantity="many">Usunięto %d elementów</item>
   </plurals>
   <string name="undo">Cofnij</string>
 
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Nie udało się wczytać zakładek</string>
   <string name="bookmark_migration_storage_title">Za mało miejsca na urządzeniu</string>
-  <string name="bookmark_migration_message">Nie udało się wczytać zakładek, tagów i historii czytania sprzed tej aktualizacji. Nie zostaną zsynchronizowane, dopóki nie zostaną wczytane. Twoje oryginalne dane nadal są na tym urządzeniu.</string>
-  <string name="bookmark_migration_storage">Zwolnij trochę miejsca, aby wczytać zakładki, tagi i historię czytania. Twoje oryginalne dane nadal są na tym urządzeniu.</string>
-  <string name="bookmark_migration_damaged">Nie udało się odczytać zakładek, tagów i historii czytania z wcześniejszej wersji aplikacji. Oryginalny plik nadal jest na tym urządzeniu.</string>
+  <string name="bookmark_migration_message">Nie udało się wczytać zakładek, kolekcji i historii czytania sprzed tej aktualizacji. Nie zostaną zsynchronizowane, dopóki nie zostaną wczytane. Twoje oryginalne dane nadal są na tym urządzeniu.</string>
+  <string name="bookmark_migration_storage">Zwolnij trochę miejsca, aby wczytać zakładki, kolekcje i historię czytania. Twoje oryginalne dane nadal są na tym urządzeniu.</string>
+  <string name="bookmark_migration_damaged">Nie udało się odczytać zakładek, kolekcji i historii czytania z wcześniejszej wersji aplikacji. Oryginalny plik nadal jest na tym urządzeniu.</string>
   <string name="bookmark_migration_on_restart">Spróbujemy ponownie po ponownym uruchomieniu aplikacji.</string>
   <string name="bookmark_migration_done">Zakładki wróciły</string>
   <string name="bookmark_migration_still_failing">Nadal nie udało się wczytać zakładek</string>

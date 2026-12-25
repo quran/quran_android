@@ -205,11 +205,11 @@
     </string-array>
 
       <!-- bookmarks & tags contextual action bar -->
-    <string name="tag_bookmark">Könyvelző címkézése</string>
-    <string name="delete_tag">Címke törlése</string>
+    <string name="tag_bookmark">Hozzáadás gyűjteményhez</string>
+    <string name="delete_tag">Eltávolítás a gyűjteményből</string>
+    <string name="removed_from_collection">Eltávolítva a gyűjteményből</string>
     <string name="delete">Törlés</string>
-    <string name="edit_tag">Címke szerkesztése</string>
-    <string name="new_tag">Új címke</string>
+    <string name="edit_tag">Gyűjtemény átnevezése</string>
 
     <!-- bookmark & tag list -->
     <string name="bookmarks_list_empty">Nincs könyvjelző</string>
@@ -243,9 +243,10 @@
   <string name="prefs_category_advanced">Speciális beállítások</string>
   <string name="prefs_category_advanced_summary">Könyvjelzők importálása/exportálása, Korán-adatkönyvtár beállítása stb.</string>
   <string name="prefs_import_title">Import</string>
-  <string name="prefs_import_summary">Könyvjelzők és címkék importálása</string>
+  <string name="prefs_import_summary">Könyvjelzők és gyűjtemények importálása</string>
   <string name="prefs_export_title">Exportálás</string>
-  <string name="prefs_export_summary">A könyvjelzők és címkék másolatának exportálása</string>
+  <string name="prefs_export_summary">A könyvjelzők és gyűjtemények másolatának exportálása</string>
+  <string name="prefs_export_csv_summary">A könyvjelzők és gyűjtemények másolatának exportálása CSV-fájlba</string>
   <string name="prefs_page_type_title">Oldaltípus (kísérleti)</string>
   <string name="prefs_page_type_summary">Válassza ki az olvasási oldalak típusát</string>
   <string name="prefs_sura_translated_name_summary">Mutasd a szúra nevének fordítását</string>
@@ -255,8 +256,8 @@
   <string name="import_data_permissions_error">Jogosultsági hiba miatt nem lehetett beolvasni a mentési fájlt.</string>
   <string name="import_data_error">Érvénytelen mentési fájl (vagy a mentési fájl nem olvasható).</string>
   <string name="import_data">Adatok importálása</string>
-  <string name="import_data_and_merge">Ha importálja ezt a fájlt, %1$d könyvjelző és %2$d címke hozzáadódik a jelenlegi adataihoz. Importálja?</string>
-  <string name="import_data_with_reading_bookmarks">A biztonsági mentésben lévő minden olvasási könyvjelző felülírja az azonos színű könyvjelző mentett helyét és nevét.\n\n%1$d könyvjelzőt és %2$d címkét egyesítünk a meglévő adataival.\n\nHa be van jelentkezve, a módosítások a többi eszközére is szinkronizálódnak.</string>
+  <string name="import_data_and_merge">Ha importálja ezt a fájlt, %1$d könyvjelző és %2$d gyűjtemény hozzáadódik a jelenlegi adataihoz. Importálja?</string>
+  <string name="import_data_with_reading_bookmarks">A biztonsági mentésben lévő minden olvasási könyvjelző felülírja az azonos színű könyvjelző mentett helyét és nevét.\n\n%1$d könyvjelzőt és %2$d gyűjteményt egyesítünk a meglévő adataival.\n\nHa be van jelentkezve, a módosítások a többi eszközére is szinkronizálódnak.</string>
   <string name="import_successful">Sikeres importálás</string>
   <string name="export_data_error">Hiba az adatok exportálásában</string>
   <string name="exported_data">A %1$s címre exportált adatok</string>
@@ -279,9 +280,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Nem sikerült betölteni a könyvjelzőidet</string>
   <string name="bookmark_migration_storage_title">Nincs elég tárhely</string>
-  <string name="bookmark_migration_message">A frissítés előtti könyvjelzőket, címkéket és olvasási előzményeket nem sikerült betölteni, és a betöltésükig nem szinkronizálódnak. Az eredeti adataid továbbra is ezen az eszközön vannak.</string>
-  <string name="bookmark_migration_storage">Szabadíts fel egy kis helyet a könyvjelzők, címkék és olvasási előzmények betöltéséhez. Az eredeti adataid továbbra is ezen az eszközön vannak.</string>
-  <string name="bookmark_migration_damaged">Az alkalmazás egy korábbi verziójából származó könyvjelzőket, címkéket és olvasási előzményeket nem sikerült beolvasni. Az eredeti fájl továbbra is ezen az eszközön van.</string>
+  <string name="bookmark_migration_message">A frissítés előtti könyvjelzőket, gyűjteményeket és olvasási előzményeket nem sikerült betölteni, és a betöltésükig nem szinkronizálódnak. Az eredeti adataid továbbra is ezen az eszközön vannak.</string>
+  <string name="bookmark_migration_storage">Szabadíts fel egy kis helyet a könyvjelzők, gyűjtemények és olvasási előzmények betöltéséhez. Az eredeti adataid továbbra is ezen az eszközön vannak.</string>
+  <string name="bookmark_migration_damaged">Az alkalmazás egy korábbi verziójából származó könyvjelzőket, gyűjteményeket és olvasási előzményeket nem sikerült beolvasni. Az eredeti fájl továbbra is ezen az eszközön van.</string>
   <string name="bookmark_migration_on_restart">Az alkalmazás újraindulásakor újra megpróbáljuk.</string>
   <string name="bookmark_migration_done">A könyvjelzőid visszakerültek</string>
   <string name="bookmark_migration_still_failing">Továbbra sem sikerült betölteni a könyvjelzőidet</string>
