@@ -334,7 +334,7 @@ class AyahMenuPresenterTest {
     }
   }
 
-  @Test fun `the last request wins even when an earlier save is slow`() = runTest {
+  @Test fun `saves run in the order they were asked for, even when one is slow`() = runTest {
     val slowSave = CompletableDeferred<Unit>()
     collections.collections.value = listOf(collection("default", isDefault = true))
     collections.beforeWrite = {

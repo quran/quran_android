@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -255,33 +256,36 @@ internal fun AyahMenuBookmarkRow(
   modifier: Modifier = Modifier
 ) {
   Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-    AyahMenuRow(
-      leading = {
-        Icon(
-          imageVector = if (isBookmarked) QuranIcons.Bookmark else QuranIcons.BookmarkBorder,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-      },
-      modifier = Modifier
-        .weight(1f)
-        .clip(AyahMenuItemShape)
-        .clickable(role = Role.Button, onClick = if (isFavorite) onRemove else onAdd)
-    ) {
-      Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
-        Text(
-          text = stringResource(
-            if (isBookmarked) R.string.ayahmenu_bookmarked else R.string.ayahmenu_bookmark
-          ),
-          style = MaterialTheme.typography.labelLarge
-        )
-        Text(
-          text = stringResource(
-            if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_add_to_favorites
-          ),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    // a save landing mid-press cancels it rather than flipping it
+    key(isFavorite) {
+      AyahMenuRow(
+        leading = {
+          Icon(
+            imageVector = if (isBookmarked) QuranIcons.Bookmark else QuranIcons.BookmarkBorder,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+        },
+        modifier = Modifier
+          .weight(1f)
+          .clip(AyahMenuItemShape)
+          .clickable(role = Role.Button, onClick = if (isFavorite) onRemove else onAdd)
+      ) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+          Text(
+            text = stringResource(
+              if (isBookmarked) R.string.ayahmenu_bookmarked else R.string.ayahmenu_bookmark
+            ),
+            style = MaterialTheme.typography.labelLarge
+          )
+          Text(
+            text = stringResource(
+              if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_add_to_favorites
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+        }
       }
     }
     CollectionsButton(otherCollectionCount, onShowCollections)
