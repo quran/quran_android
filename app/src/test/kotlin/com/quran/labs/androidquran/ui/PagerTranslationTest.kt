@@ -1,10 +1,8 @@
 package com.quran.labs.androidquran.ui
 
 import android.content.Intent
-import android.content.SharedPreferences
 import android.graphics.drawable.ColorDrawable
 import android.os.Looper
-import android.preference.PreferenceManager
 import android.view.ViewGroup
 import androidx.core.view.descendants
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -31,6 +29,7 @@ import com.quran.labs.test.FakeSettings
 import com.quran.mobile.common.download.DownloadInfo
 import com.quran.mobile.feature.pagetheme.PageThemeConstants.PAGE_APPEARANCE_DARK
 import com.quran.mobile.feature.pagetheme.PageThemeConstants.PAGE_APPEARANCE_LIGHT
+import com.quran.mobile.feature.pagetheme.PageThemeConstants.PAGE_THEME_LIGHT
 import com.quran.mobile.feature.pagetheme.PageThemeConstants.PAGE_THEME_SEPIA
 import com.quran.mobile.feature.sync.ReadingSessionWrites
 import com.quran.mobile.translation.model.LocalTranslation
@@ -38,7 +37,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.After
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -52,8 +50,6 @@ import java.time.Duration
 @Config(application = TestApplication::class, sdk = [33], qualifiers = "en-w411dp-h891dp")
 @RunWith(RobolectricTestRunner::class)
 class PagerTranslationTest {
-  private lateinit var preferences: SharedPreferences
-  private lateinit var settings: QuranSettings
   private val quranInfo = QuranInfo(MadaniDataSource())
   private val range = quranInfo.getVerseRangeForPage(PAGE)
   private val model = FakeTranslationModel()
@@ -61,23 +57,17 @@ class PagerTranslationTest {
     FakeRecentPagesDao(), FakeSettings(), ReadingSessionWrites(MutableStateFlow(0))
   )
 
-  @Before fun setup() {
-    val context = RuntimeEnvironment.getApplication()
-    preferences = PreferenceManager.getDefaultSharedPreferences(context)
-    preferences.edit().clear().commit()
-    QuranSettings.setInstance(null)
-    settings = QuranSettings.getInstance(context)
-  }
-
   @After fun tearDown() {
-    preferences.edit().clear().commit()
     QuranSettings.setInstance(null)
   }
 
   @Test fun `changing page colors keeps the reader's place`() {
-    settings.pageAppearance = PAGE_APPEARANCE_LIGHT
     withTranslation { controller ->
       val reader = controller.get()
+      val settings = reader.quranSettings
+      settings.pageAppearance = PAGE_APPEARANCE_LIGHT
+      settings.pageTheme = PAGE_THEME_LIGHT
+      settle()
       val page = reader.translationFragment().requireView()
       val list = reader.translationLists().single().layoutManager as LinearLayoutManager
       list.scrollToPosition(LAST_ROW)
@@ -126,7 +116,7 @@ class PagerTranslationTest {
       val reader = controller.create().get()
       reader.recentPagePresenter = RecentPagePresenter(tracker, "madani")
       controller.start().resume().visible()
-      val presenter = translationPresenter()
+      val presenter = translationPresenter(reader.quranSettings)
       when (val fragment = reader.translationFragment()) {
         is TranslationFragment -> {
           fragment.presenter.unbind(fragment)
@@ -154,7 +144,7 @@ class PagerTranslationTest {
   private fun PagerActivity.translationLists() =
     (translationFragment().requireView() as ViewGroup).descendants.filterIsInstance<RecyclerView>().toList()
 
-  private fun translationPresenter(): TranslationPresenter {
+  private fun translationPresenter(settings: QuranSettings): TranslationPresenter {
     val translation = LocalTranslation(filename = "test.db")
     model.setTranslationText(
       range, translation.filename, (1..VERSES).map { QuranText(3, it, "Long text ".repeat(100)) }
