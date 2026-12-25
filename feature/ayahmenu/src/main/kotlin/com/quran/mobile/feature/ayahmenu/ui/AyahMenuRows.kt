@@ -89,7 +89,6 @@ internal fun AyahMenuReadingBookmarkSection(
   onShowOthers: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  val othersDescription = stringResource(R.string.ayahmenu_other_reading_bookmarks)
   Column(modifier = modifier) {
     Text(
       text = stringResource(R.string.ayahmenu_reading_bookmarks),
@@ -111,7 +110,7 @@ internal fun AyahMenuReadingBookmarkSection(
       label = stringResource(R.string.ayahmenu_other_reading_bookmarks_short),
       leading = { OtherRibbons(bookmarks.others) },
       onClick = onShowOthers,
-      labelModifier = Modifier.semantics { contentDescription = othersDescription }
+      description = stringResource(R.string.ayahmenu_other_reading_bookmarks)
     )
   }
 }
@@ -139,7 +138,7 @@ private fun OtherReadingBookmarksRow(
   label: String,
   leading: @Composable () -> Unit,
   onClick: () -> Unit,
-  labelModifier: Modifier = Modifier
+  description: String = label
 ) {
   AyahMenuRow(
     leading = leading,
@@ -150,7 +149,7 @@ private fun OtherReadingBookmarksRow(
     Text(
       text = label,
       style = MaterialTheme.typography.labelLarge,
-      modifier = labelModifier.weight(1f)
+      modifier = Modifier.weight(1f).semantics { contentDescription = description }
     )
     Icon(
       imageVector = QuranIcons.ChevronRight,
