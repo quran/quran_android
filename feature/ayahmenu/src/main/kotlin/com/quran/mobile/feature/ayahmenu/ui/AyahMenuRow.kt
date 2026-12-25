@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 internal val AyahMenuItemShape = RoundedCornerShape(8.dp)
@@ -31,11 +32,12 @@ internal fun AyahMenuRow(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+  iconSize: Dp = 24.dp,
   onClickLabel: String? = null,
   trailing: @Composable RowScope.() -> Unit = {}
 ) {
   AyahMenuRow(
-    leading = { Icon(icon, contentDescription = null, tint = iconTint) },
+    leading = { Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(iconSize)) },
     modifier = modifier
       .clip(AyahMenuItemShape)
       .clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)

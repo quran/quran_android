@@ -209,7 +209,7 @@ class AyahMenuPresenterTest {
     states().test {
       val visible = awaitVisible()
       assertThat(visible.readingBookmarks).isNotNull()
-      assertThat(visible.collectionCount).isEqualTo(0)
+      assertThat(visible.otherCollectionCount).isEqualTo(0)
 
       visible.eventSink(AyahMenuEvent.ShowCollections)
       assertThat(actions).containsExactly(AyahMenuAction.ShowCollections(first))
@@ -227,7 +227,7 @@ class AyahMenuPresenterTest {
       assertThat(visible.start).isEqualTo(first)
       assertThat(visible.end).isEqualTo(second)
       assertThat(visible.readingBookmarks).isNull()
-      assertThat(visible.collectionCount).isNull()
+      assertThat(visible.otherCollectionCount).isNull()
 
       val sink = visible.eventSink
       sink(AyahMenuEvent.PlaceReadingBookmark)
@@ -257,7 +257,7 @@ class AyahMenuPresenterTest {
       selection.onAyahSelection(secondSelection)
       val visible = awaitVisible()
       assertThat(visible.isFavorite).isFalse()
-      assertThat(visible.collectionCount).isEqualTo(1)
+      assertThat(visible.otherCollectionCount).isEqualTo(1)
 
       sink(AyahMenuEvent.AddToFavorites)
       assertThat(selection.currentAyahSelection()).isEqualTo(AyahSelection.None)
@@ -268,7 +268,7 @@ class AyahMenuPresenterTest {
       selection.onAyahSelection(secondSelection)
       val saved = awaitVisible()
       assertThat(saved.isFavorite).isTrue()
-      assertThat(saved.collectionCount).isEqualTo(2)
+      assertThat(saved.otherCollectionCount).isEqualTo(1)
     }
   }
 
@@ -281,6 +281,7 @@ class AyahMenuPresenterTest {
     states().test {
       val visible = awaitVisible()
       assertThat(visible.isFavorite).isTrue()
+      assertThat(visible.otherCollectionCount).isEqualTo(1)
 
       visible.eventSink(AyahMenuEvent.RemoveFromFavorites)
       runCurrent()
@@ -424,7 +425,7 @@ class AyahMenuPresenterTest {
       val bookmarks = checkNotNull(visible.readingBookmarks)
       assertThat(bookmarks.suggested).isEqualTo(emptyPin(ReadingBookmarkType.ORANGE))
       assertThat(bookmarks.isSuggestedHere).isFalse()
-      assertThat(visible.collectionCount).isEqualTo(0)
+      assertThat(visible.otherCollectionCount).isEqualTo(0)
     }
   }
 
@@ -482,14 +483,14 @@ class AyahMenuPresenterTest {
       val opened = awaitItem() as AyahMenuState.Visible
       assertThat(opened.highlight).isEqualTo(HighlightColor.BLUE)
       assertThat(opened.readingBookmarks?.suggested).isEqualTo(firstPin)
-      assertThat(opened.collectionCount).isEqualTo(1)
+      assertThat(opened.otherCollectionCount).isEqualTo(1)
 
       selection.onAyahSelection(secondSelection)
       val moved = awaitItem() as AyahMenuState.Visible
       assertThat(moved.start).isEqualTo(second)
       assertThat(moved.highlight).isEqualTo(HighlightColor.GREEN)
       assertThat(moved.readingBookmarks?.suggested).isEqualTo(secondPin)
-      assertThat(moved.collectionCount).isEqualTo(2)
+      assertThat(moved.otherCollectionCount).isEqualTo(2)
     }
   }
 
@@ -501,7 +502,7 @@ class AyahMenuPresenterTest {
       runCurrent()
       expectNoEvents()
       collections.collections.value = listOf(collection("first", first))
-      assertThat((awaitItem() as AyahMenuState.Visible).collectionCount).isEqualTo(1)
+      assertThat((awaitItem() as AyahMenuState.Visible).otherCollectionCount).isEqualTo(1)
     }
   }
 

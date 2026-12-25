@@ -35,13 +35,13 @@ class AyahMenuTest {
 
   @Test
   fun `the notes row offers to add a note or opens the counted notes`() {
-    state.value = state.value.copy(collectionCount = 0)
+    state.value = state.value.copy(otherCollectionCount = 0)
     compose.setContent { AyahMenu(state.value) }
 
     compose.onNodeWithText("Add note").assertIsDisplayed().assertTextEquals("Add note").performClick()
     compose.onNodeWithText("Notes").assertDoesNotExist()
 
-    state.value = state.value.copy(end = SuraAyah(2, 35), collectionCount = null, noteCount = 2)
+    state.value = state.value.copy(end = SuraAyah(2, 35), otherCollectionCount = null, noteCount = 2)
     compose.onNodeWithText("Add note").assertDoesNotExist()
     compose.onNodeWithText("Notes").assertIsDisplayed().assertTextEquals("Notes", "2").performClick()
     compose.runOnIdle {
@@ -51,7 +51,7 @@ class AyahMenuTest {
 
   @Test
   fun `the bookmark row sends each part's event and is only there for one ayah`() {
-    state.value = state.value.copy(collectionCount = 1)
+    state.value = state.value.copy(otherCollectionCount = 1)
     compose.setContent { AyahMenu(state.value) }
 
     compose.onNodeWithText("Bookmark this ayah").performClick()
