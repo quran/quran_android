@@ -40,6 +40,7 @@ import com.quran.labs.androidquran.view.QuranTranslationPageLayout
 import com.quran.labs.androidquran.view.TabletView
 import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
+import com.quran.mobile.translation.verse.TranslationVerseResult
 import com.quran.page.common.data.AyahCoordinates
 import com.quran.page.common.data.PageCoordinates
 import com.quran.page.common.draw.ImageDrawHelper
@@ -74,6 +75,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
   private var ayahTrackerItemsStorage: Array<AyahTrackerItem>? = null
   private var splitTranslationView: TranslationView? = null
   private var splitImageView: HighlightingImageView? = null
+  private val shownVerses = mutableMapOf<Int, TranslationVerseResult>()
   private var lastLongPressPage = -1
 
   private lateinit var mainView: TabletView
@@ -111,6 +113,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
     container: ViewGroup?, savedInstanceState: Bundle?
   ): View {
     val context: Context? = activity
+    shownVerses.clear()
     mainView = TabletView(context)
     if (mode == Mode.ARABIC) {
       mainView.init(
@@ -194,20 +197,8 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
       } else {
         translationPresenter.value.bind(this)
       }
+      refresh()
     }
-  }
-
-  override fun onPause() {
-    if (mode == Mode.TRANSLATION) {
-      val rightTranslation = rightTranslation
-      val splitTranslationView = splitTranslationView
-      if (isSplitScreen && splitTranslationView != null) {
-        translationScrollPosition = splitTranslationView.findFirstCompletelyVisibleItemPosition()
-      } else if (rightTranslation != null) {
-        translationScrollPosition = rightTranslation.findFirstCompletelyVisibleItemPosition()
-      }
-    }
-    super.onPause()
   }
 
   override fun onStop() {
@@ -393,20 +384,15 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
     mainView.isClickable = false
   }
 
-  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    super.onViewCreated(view, savedInstanceState)
-    if (mode == Mode.TRANSLATION) {
-      scope.launch {
-        translationPresenter.value.refresh()
-      }
-    }
-  }
-
   override fun setVerses(
     page: Int,
     translations: List<LocalTranslation>,
     verses: List<QuranAyahInfo>
   ) {
+    // showing the same verses again would close expanded tafsirs and scroll to a highlighted ayah
+    val result = TranslationVerseResult(translations, verses)
+    if (shownVerses.put(page, result) == result) return
+
     if (isSplitScreen) {
       splitTranslationView?.setVerses(quranDisplayData, translations, verses)
     } else {
@@ -419,10 +405,11 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
   }
 
   override fun updateScrollPosition() {
-    if (isSplitScreen) {
-      splitTranslationView?.setScrollPosition(translationScrollPosition)
-    } else {
-      rightTranslation?.setScrollPosition(translationScrollPosition)
+    // only restores the saved position, the views keep their own place after that
+    if (translationScrollPosition > 0) {
+      val translationView = if (isSplitScreen) splitTranslationView else rightTranslation
+      translationView?.setScrollPosition(translationScrollPosition)
+      translationScrollPosition = 0
     }
   }
 
