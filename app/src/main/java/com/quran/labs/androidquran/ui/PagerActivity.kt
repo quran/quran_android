@@ -199,7 +199,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private var isFoldableDeviceOpenAndVertical = false
 
   private var readingBookmarkToastView: View? = null
-  private val bottomToastHost by lazy { BottomToastHost(this, audioStatusBar) }
+  private val bottomToastHost by lazy { BottomToastHost(this, bottomBarArea) }
 
   private var translationNames: Array<String> = emptyArray()
   private var translations: List<LocalTranslation>? = null
