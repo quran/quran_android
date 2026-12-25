@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -34,14 +33,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.datasource.cache.CacheDataSource
-import androidx.media3.datasource.cache.CacheKeyFactory
-import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
-import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.Renderer
@@ -69,11 +63,11 @@ import com.quran.labs.androidquran.data.QuranFileConstants
 import com.quran.labs.androidquran.data.TimingRepository
 import com.quran.labs.androidquran.extension.requiresBasmallah
 import com.quran.labs.androidquran.presenter.audio.service.AudioQueue
+import com.quran.labs.androidquran.service.util.AudioStreamCache
 import com.quran.labs.androidquran.service.util.QuranDownloadNotifier
 import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.util.AudioUtils
 import com.quran.labs.androidquran.util.NotificationChannelUtil.setupNotificationChannel
-import com.quran.labs.androidquran.util.QuranSettings
 import dev.zacsweers.metro.Inject
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.disposables.CompositeDisposable
@@ -172,7 +166,7 @@ class AudioService : Service(), Player.Listener {
   lateinit var timingRepository: TimingRepository
 
   @Inject
-  lateinit var quranSettings: QuranSettings
+  lateinit var audioStreamCache: AudioStreamCache
 
   private inner class ServiceHandler(looper: Looper) : Handler(looper) {
     override fun handleMessage(msg: Message) {
@@ -251,26 +245,9 @@ class AudioService : Service(), Player.Listener {
   }
 
   @OptIn(UnstableApi::class)
-  private fun buildCachedDataSourceFactory(): DataSource.Factory {
-    return CacheDataSource.Factory()
-      .setCache(getAudioStreamCache(applicationContext))
-      .setCacheKeyFactory(streamCacheKeyFactory())
-      .setUpstreamDataSourceFactory(buildDefaultDataSourceFactory())
-      .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-  }
-
-  @OptIn(UnstableApi::class)
-  private fun streamCacheKeyFactory(): CacheKeyFactory {
-    return CacheKeyFactory { dataSpec ->
-      val baseKey = dataSpec.key ?: dataSpec.uri.toString()
-      "$baseKey|audio_revision=${quranSettings.currentAudioRevision}"
-    }
-  }
-
-  @OptIn(UnstableApi::class)
   private fun buildMediaSource(uri: Uri): MediaSource {
     val dataSourceFactory = if (uri.scheme == "http" || uri.scheme == "https") {
-      buildCachedDataSourceFactory()
+      audioStreamCache.dataSourceFactory()
     } else {
       buildDefaultDataSourceFactory()
     }
@@ -1398,35 +1375,5 @@ class AudioService : Service(), Player.Listener {
 
     // 5 minutes
     private const val EXO_BACK_BUFFER_MS = 300_000
-    private const val STREAM_CACHE_DIR = "audio_stream_cache"
-    private const val STREAM_CACHE_SIZE_BYTES = 128L * 1024L * 1024L
-
-    @Volatile
-    @UnstableApi
-    private var audioStreamCache: SimpleCache? = null
-
-    @OptIn(UnstableApi::class)
-    private fun getAudioStreamCache(context: Context): SimpleCache {
-      val existing = audioStreamCache
-      if (existing != null) {
-        return existing
-      }
-
-      return synchronized(this) {
-        val initialized = audioStreamCache
-        if (initialized != null) {
-          initialized
-        } else {
-          val cacheDirectory = File(context.cacheDir, STREAM_CACHE_DIR)
-          val cache = SimpleCache(
-            cacheDirectory,
-            LeastRecentlyUsedCacheEvictor(STREAM_CACHE_SIZE_BYTES),
-            StandaloneDatabaseProvider(context)
-          )
-          audioStreamCache = cache
-          cache
-        }
-      }
-    }
   }
 }
