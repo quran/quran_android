@@ -1267,19 +1267,23 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   private val translationItemChangedListener =
     TranslationsSpinnerAdapter.OnSelectionChangedListener { selectedItems: Set<String?>? ->
       quranSettings.activeTranslations = selectedItems
-      val pos = viewPager.currentItem - 1
-      for (count in 0..2) {
-        if (pos + count < 0) {
-          continue
-        }
-        val f = pagerAdapter.getFragmentIfExists(pos + count)
-        if (f is TranslationFragment) {
-          f.refresh()
-        } else if (f is TabletFragment) {
-          f.refresh()
-        }
+      reloadTranslations()
+    }
+
+  private fun reloadTranslations() {
+    val pos = viewPager.currentItem - 1
+    for (count in 0..2) {
+      if (pos + count < 0) {
+        continue
+      }
+      val f = pagerAdapter.getFragmentIfExists(pos + count)
+      if (f is TranslationFragment) {
+        f.refresh()
+      } else if (f is TabletFragment) {
+        f.refresh()
       }
     }
+  }
 
   override fun onAddTagSelected() {
     val fm = supportFragmentManager
@@ -1355,6 +1359,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   private fun onDownloadSuccess() {
     refreshQuranPages()
+    // the Arabic text might have just been downloaded
+    reloadTranslations()
     audioPresenter.onDownloadSuccess()
   }
 

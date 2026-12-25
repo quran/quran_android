@@ -97,7 +97,6 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
   override fun updateView() {
     if (isAdded) {
       mainView.updateView(quranSettings)
-      refresh()
     }
   }
 
@@ -123,6 +122,7 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
     ayahTrackerPresenter.bind(this)
     presenter.bind(this)
     updateView()
+    refresh()
   }
 
   override fun onPause() {
