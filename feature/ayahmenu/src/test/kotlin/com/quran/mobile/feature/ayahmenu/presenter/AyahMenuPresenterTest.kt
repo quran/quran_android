@@ -334,7 +334,7 @@ class AyahMenuPresenterTest {
     }
   }
 
-  @Test fun `a failed save leaves the ayah as it was and later saves still work`() = runTest {
+  @Test fun `saving works again after a failed save`() = runTest {
     collections.collections.value = listOf(collection("default", isDefault = true))
     collections.beforeWrite = {
       collections.beforeWrite = {}

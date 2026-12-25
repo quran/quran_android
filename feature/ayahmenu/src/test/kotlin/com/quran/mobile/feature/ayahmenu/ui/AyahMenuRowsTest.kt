@@ -162,6 +162,7 @@ class AyahMenuRowsTest {
 
     val label = compose.onNodeWithText("Remove from Favorites").getUnclippedBoundsInRoot()
     val tag = compose.onNodeWithContentDescription("Collections, 12").getUnclippedBoundsInRoot()
+    assertThat((label.bottom - label.top).value).isGreaterThan(48f)
     assertThat(tag.right.value).isAtMost(312f)
     assertThat(label.right <= tag.left).isTrue()
   }
