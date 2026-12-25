@@ -144,9 +144,10 @@
   <string name="prefs_category_advanced">Додаткові параметри</string>
   <string name="prefs_category_advanced_summary">Імпорт/експорт закладок, встановлення каталогу даних Корану тощо.</string>
   <string name="prefs_import_title">Імпорт</string>
-  <string name="prefs_import_summary">Імпорт закладок і тегів</string>
+  <string name="prefs_import_summary">Імпорт закладок і колекцій</string>
   <string name="prefs_export_title">Експорт</string>
-  <string name="prefs_export_summary">Експорт копії закладок і тегів</string>
+  <string name="prefs_export_summary">Експорт копії закладок і колекцій</string>
+  <string name="prefs_export_csv_summary">Експорт копії закладок і колекцій у форматі CSV</string>
   <string name="prefs_page_type_title">Тип сторінки (експериментальний)</string>
   <string name="prefs_page_type_summary">Виберіть тип сторінок читання</string>
   <string name="prefs_sura_translated_name_summary">Показати переклад Сура ім\'я</string>
@@ -157,8 +158,8 @@
   <string name="import_data_permissions_error">Не вдалося прочитати файл резервної копії через помилку дозволів.</string>
   <string name="import_data_error">Неприпустимий файл резервної копії (або не вдалося прочитати файл резервної копії).</string>
   <string name="import_data">Імпорт даних</string>
-  <string name="import_data_and_merge">Якщо ви імпортуєте цей файл, до поточних даних буде додано %1$d закладок і %2$d тегів. Імпортувати?</string>
-  <string name="import_data_with_reading_bookmarks">Кожна закладка для читання з цієї резервної копії замінить збережену позицію та назву закладки того самого кольору.\n\nЗакладки (%1$d) і теги (%2$d) буде об’єднано з вашими поточними даними.\n\nЯкщо ви ввійшли в обліковий запис, ці зміни синхронізуються з іншими вашими пристроями.</string>
+  <string name="import_data_and_merge">Якщо ви імпортуєте цей файл, до поточних даних буде додано закладки (%1$d) і колекції (%2$d). Імпортувати?</string>
+  <string name="import_data_with_reading_bookmarks">Кожна закладка для читання з цієї резервної копії замінить збережену позицію та назву закладки того самого кольору.\n\nЗакладки (%1$d) і колекції (%2$d) буде об’єднано з вашими поточними даними.\n\nЯкщо ви ввійшли в обліковий запис, ці зміни синхронізуються з іншими вашими пристроями.</string>
   <string name="import_successful">Імпорт успішний</string>
   <string name="export_data_error">Помилка експорту даних</string>
   <string name="exported_data">Дані експортуються до %1$s</string>
@@ -263,11 +264,11 @@
   <string name="starting_page_label">Початок сторінки</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Закладка тега</string>
-  <string name="delete_tag">Видалити тег</string>
+  <string name="tag_bookmark">Додати до колекції</string>
+  <string name="delete_tag">Вилучити з колекції</string>
+  <string name="removed_from_collection">Вилучено з колекції</string>
   <string name="delete">Видалити</string>
-  <string name="edit_tag">Змінити тег</string>
-  <string name="new_tag">Створити тег</string>
+  <string name="edit_tag">Перейменувати колекцію</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="one">Видалено %d елемент</item>
     <item quantity="few">Видалено %d елементи</item>
@@ -278,9 +279,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Не вдалося завантажити закладки</string>
   <string name="bookmark_migration_storage_title">Недостатньо місця</string>
-  <string name="bookmark_migration_message">Закладки, теги та історію читання, збережені до цього оновлення, не вдалося завантажити. Вони не синхронізуватимуться, доки не завантажаться. Ваші початкові дані досі на цьому пристрої.</string>
-  <string name="bookmark_migration_storage">Звільніть трохи місця, щоб завантажити закладки, теги та історію читання. Ваші початкові дані досі на цьому пристрої.</string>
-  <string name="bookmark_migration_damaged">Не вдалося прочитати закладки, теги та історію читання з попередньої версії застосунку. Початковий файл досі на цьому пристрої.</string>
+  <string name="bookmark_migration_message">Закладки, колекції та історію читання, збережені до цього оновлення, не вдалося завантажити. Вони не синхронізуватимуться, доки не завантажаться. Ваші початкові дані досі на цьому пристрої.</string>
+  <string name="bookmark_migration_storage">Звільніть трохи місця, щоб завантажити закладки, колекції та історію читання. Ваші початкові дані досі на цьому пристрої.</string>
+  <string name="bookmark_migration_damaged">Не вдалося прочитати закладки, колекції та історію читання з попередньої версії застосунку. Початковий файл досі на цьому пристрої.</string>
   <string name="bookmark_migration_on_restart">Ми спробуємо ще раз після перезапуску застосунку.</string>
   <string name="bookmark_migration_done">Закладки повернулися</string>
   <string name="bookmark_migration_still_failing">Досі не вдалося завантажити закладки</string>

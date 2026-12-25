@@ -155,11 +155,11 @@
   </plurals>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">为收藏加标签</string>
-  <string name="delete_tag">删除标签</string>
+  <string name="tag_bookmark">添加到收藏集</string>
+  <string name="delete_tag">从收藏集中移除</string>
+  <string name="removed_from_collection">已从收藏集中移除</string>
   <string name="delete">删除</string>
-  <string name="edit_tag">编辑标签</string>
-  <string name="new_tag">新建标签</string>
+  <string name="edit_tag">重命名收藏集</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">没有收藏</string>
@@ -207,9 +207,10 @@
   <string name="prefs_category_advanced">高级选项</string>
   <string name="prefs_category_advanced_summary">导入/导出书签，设置古兰经数据目录，等等。</string>
   <string name="prefs_import_title">进口</string>
-  <string name="prefs_import_summary">导入书签和标签</string>
+  <string name="prefs_import_summary">导入书签和收藏集</string>
   <string name="prefs_export_title">出口</string>
-  <string name="prefs_export_summary">导出书签和标签的副本</string>
+  <string name="prefs_export_summary">导出书签和收藏集的副本</string>
+  <string name="prefs_export_csv_summary">以 CSV 格式导出书签和收藏集的副本</string>
   <string name="prefs_page_type_title">页面类型（实验性）</string>
   <string name="prefs_page_type_summary">选择阅读页的类型</string>
   <string name="prefs_sura_translated_name_summary">显示Surah名称的翻译</string>
@@ -219,8 +220,8 @@
   <string name="import_data_permissions_error">由于权限错误，无法读取备份文件。</string>
   <string name="import_data_error">无效的备份文件（或无法读取备份文件）。</string>
   <string name="import_data">进口数据</string>
-  <string name="import_data_and_merge">如果导入此文件，它会将 %1$d 个书签和 %2$d 个标签添加到你当前的数据中。导入？</string>
-  <string name="import_data_with_reading_bookmarks">此备份中的每个阅读书签都会替换同色书签已保存的位置和名称。\n\n%1$d 个书签和 %2$d 个标签将与现有数据合并。\n\n如果你已登录，这些更改将同步到你的其他设备。</string>
+  <string name="import_data_and_merge">如果导入此文件，它会将 %1$d 个书签和 %2$d 个收藏集添加到你当前的数据中。导入？</string>
+  <string name="import_data_with_reading_bookmarks">此备份中的每个阅读书签都会替换同色书签已保存的位置和名称。\n\n%1$d 个书签和 %2$d 个收藏集将与现有数据合并。\n\n如果你已登录，这些更改将同步到你的其他设备。</string>
   <string name="import_successful">进口成功</string>
   <string name="export_data_error">输出数据时出错</string>
   <string name="exported_data">数据导出到%1$s</string>
@@ -252,9 +253,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">无法加载你的收藏</string>
   <string name="bookmark_migration_storage_title">存储空间不足</string>
-  <string name="bookmark_migration_message">无法加载此次更新前的收藏、标签和阅读记录，加载完成前不会同步。你的原始数据仍保存在此设备上。</string>
-  <string name="bookmark_migration_storage">请释放一些空间以加载你的收藏、标签和阅读记录。你的原始数据仍保存在此设备上。</string>
-  <string name="bookmark_migration_damaged">无法读取旧版应用中的收藏、标签和阅读记录。原始文件仍保存在此设备上。</string>
+  <string name="bookmark_migration_message">无法加载此次更新前的收藏、收藏集和阅读记录，加载完成前不会同步。你的原始数据仍保存在此设备上。</string>
+  <string name="bookmark_migration_storage">请释放一些空间以加载你的收藏、收藏集和阅读记录。你的原始数据仍保存在此设备上。</string>
+  <string name="bookmark_migration_damaged">无法读取旧版应用中的收藏、收藏集和阅读记录。原始文件仍保存在此设备上。</string>
   <string name="bookmark_migration_on_restart">应用重新启动后我们会再试一次。</string>
   <string name="bookmark_migration_done">你的收藏已恢复</string>
   <string name="bookmark_migration_still_failing">仍无法加载你的收藏</string>

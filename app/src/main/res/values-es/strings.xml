@@ -152,11 +152,11 @@
 
   <!-- long press -->
   <!--bookmarks & tags contextual action bar-->
-  <string name="tag_bookmark">Etiquetar Favorito</string>
-  <string name="delete_tag">Borrar Etiqueta</string>
+  <string name="tag_bookmark">Añadir a una colección</string>
+  <string name="delete_tag">Quitar de la colección</string>
+  <string name="removed_from_collection">Quitado de la colección</string>
   <string name="delete">Eliminar</string>
-  <string name="edit_tag">Editar Etiqueta</string>
-  <string name="new_tag">Nueva Etiqueta</string>
+  <string name="edit_tag">Cambiar el nombre de la colección</string>
   <!--bookmark & tag list-->
   <string name="bookmarks_list_empty">Sin Favoritos</string>
     <string name="about_quran_enc" translatable="false">Enciclopedia del Sagrado Corán</string>
@@ -188,9 +188,10 @@
   <string name="prefs_category_advanced">Opciones avanzadas</string>
   <string name="prefs_category_advanced_summary">Importar/exportar marcadores, establecer el directorio de datos del Corán, etc.</string>
   <string name="prefs_import_title">Importar</string>
-  <string name="prefs_import_summary">Importar marcadores y etiquetas</string>
+  <string name="prefs_import_summary">Importar marcadores y colecciones</string>
   <string name="prefs_export_title">Exportar</string>
-  <string name="prefs_export_summary">Exportar una copia de los marcadores y etiquetas</string>
+  <string name="prefs_export_summary">Exportar una copia de los marcadores y las colecciones</string>
+  <string name="prefs_export_csv_summary">Exportar una copia de los marcadores y las colecciones en CSV</string>
   <string name="prefs_page_type_title">Tipo de página (experimental)</string>
   <string name="prefs_page_type_summary">Seleccione el tipo de páginas de lectura</string>
   <string name="prefs_sura_translated_name_summary">Mostrar la traducción del nombre de la sura</string>
@@ -200,8 +201,8 @@
   <string name="import_data_permissions_error">No se puede leer el archivo de copia de seguridad debido a un error de permisos.</string>
   <string name="import_data_error">Archivo de copia de seguridad no válido (o no se puede leer el archivo de copia de seguridad).</string>
   <string name="import_data">Importar datos</string>
-  <string name="import_data_and_merge">Si importas este archivo, agregará %1$d marcador(es) y %2$d etiqueta(s) a tus datos actuales. ¿Importar?</string>
-  <string name="import_data_with_reading_bookmarks">Cada marcador de lectura de esta copia de seguridad reemplazará la posición y el nombre guardados para el marcador del mismo color.\n\nLos marcadores (%1$d) y las etiquetas (%2$d) se combinarán con tus datos actuales.\n\nSi has iniciado sesión, estos cambios se sincronizarán con tus otros dispositivos.</string>
+  <string name="import_data_and_merge">Si importas este archivo, se agregarán marcadores (%1$d) y colecciones (%2$d) a tus datos actuales. ¿Importar?</string>
+  <string name="import_data_with_reading_bookmarks">Cada marcador de lectura de esta copia de seguridad reemplazará la posición y el nombre guardados para el marcador del mismo color.\n\nLos marcadores (%1$d) y las colecciones (%2$d) se combinarán con tus datos actuales.\n\nSi has iniciado sesión, estos cambios se sincronizarán con tus otros dispositivos.</string>
   <string name="import_successful">Importar con éxito</string>
   <string name="export_data_error">Error en la exportación de datos</string>
   <string name="exported_data">Datos exportados a %1$s</string>
@@ -223,9 +224,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">No se pudieron cargar tus favoritos</string>
   <string name="bookmark_migration_storage_title">Almacenamiento insuficiente</string>
-  <string name="bookmark_migration_message">No se pudieron cargar los favoritos, etiquetas e historial de lectura de antes de esta actualización, y no se sincronizarán hasta que se carguen. Tus datos originales siguen en este dispositivo.</string>
-  <string name="bookmark_migration_storage">Libera algo de espacio para cargar tus favoritos, etiquetas e historial de lectura. Tus datos originales siguen en este dispositivo.</string>
-  <string name="bookmark_migration_damaged">No se pudieron leer los favoritos, etiquetas e historial de lectura de una versión anterior de la app. El archivo original sigue en este dispositivo.</string>
+  <string name="bookmark_migration_message">No se pudieron cargar los favoritos, colecciones e historial de lectura de antes de esta actualización, y no se sincronizarán hasta que se carguen. Tus datos originales siguen en este dispositivo.</string>
+  <string name="bookmark_migration_storage">Libera algo de espacio para cargar tus favoritos, colecciones e historial de lectura. Tus datos originales siguen en este dispositivo.</string>
+  <string name="bookmark_migration_damaged">No se pudieron leer los favoritos, colecciones e historial de lectura de una versión anterior de la app. El archivo original sigue en este dispositivo.</string>
   <string name="bookmark_migration_on_restart">Lo volveremos a intentar cuando se reinicie la app.</string>
   <string name="bookmark_migration_done">Tus favoritos están de vuelta</string>
   <string name="bookmark_migration_still_failing">Aún no se pudieron cargar tus favoritos</string>

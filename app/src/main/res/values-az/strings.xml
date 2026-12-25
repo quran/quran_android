@@ -113,9 +113,10 @@
   <string name="prefs_category_advanced">Gelişmiş seçenekler</string>
   <string name="prefs_category_advanced_summary">İşaretleri içe/dışa aktar, uygulama konumunu ayarla, vb.</string>
   <string name="prefs_import_title">İçe aktar</string>
-  <string name="prefs_import_summary">İşaret ve etiketleri içe aktar</string>
+  <string name="prefs_import_summary">Əlfəcinləri və kolleksiyaları idxal et</string>
   <string name="prefs_export_title">Dışa aktar</string>
-  <string name="prefs_export_summary">İşaret ve etiketleri dışa aktar</string>
+  <string name="prefs_export_summary">Əlfəcinlərin və kolleksiyaların surətini ixrac et</string>
+  <string name="prefs_export_csv_summary">Əlfəcinlərin və kolleksiyaların surətini CSV formatında ixrac et</string>
   <string name="prefs_streaming_title">Akıcı</string>
   <string name="prefs_streaming_summary">Online olarak ses akışı sağla</string>
   <string name="prefs_sdcard_internal">Dahili hafıza</string>
@@ -148,8 +149,8 @@
   <string name="import_data_permissions_error">İzinler hatası nedeniyle yedekleme dosyası okunamıyor</string>
   <string name="import_data_error">Geçersiz yedekleme dosyası (veya yedekleme dosyası okunamıyor)</string>
   <string name="import_data">Verileri içe aktar</string>
-  <string name="import_data_and_merge">Bu faylı içə aktarsanız, cari məlumatlarınıza %1$d işarə və %2$d etiket əlavə ediləcək. İdxal edilsin?</string>
-  <string name="import_data_with_reading_bookmarks">Bu ehtiyat nüsxədəki hər oxu əlfəcini eyni rəngli əlfəcinin yadda saxlanmış yerini və adını əvəz edəcək.\n\n%1$d işarə və %2$d etiket mövcud məlumatlarınızla birləşdiriləcək.\n\nHesabınıza daxil olmusunuzsa, bu dəyişikliklər digər cihazlarınızla sinxronlaşdırılacaq.</string>
+  <string name="import_data_and_merge">Bu faylı içə aktarsanız, cari məlumatlarınıza %1$d işarə və %2$d kolleksiya əlavə ediləcək. İdxal edilsin?</string>
+  <string name="import_data_with_reading_bookmarks">Bu ehtiyat nüsxədəki hər oxu əlfəcini eyni rəngli əlfəcinin yadda saxlanmış yerini və adını əvəz edəcək.\n\n%1$d işarə və %2$d kolleksiya mövcud məlumatlarınızla birləşdiriləcək.\n\nHesabınıza daxil olmusunuzsa, bu dəyişikliklər digər cihazlarınızla sinxronlaşdırılacaq.</string>
   <string name="import_successful">İçe aktarma başarıyla tamamlandı</string>
   <string name="export_data_error">Veriler dışa aktarılırken hata oluştu</string>
   <string name="exported_data">"Veriler %1$s'e aktarıldı"</string>
@@ -253,23 +254,23 @@
   <string name="starting_page_label">Sayfa başlangıcı</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Sayfa işareti etiketi</string>
-  <string name="delete_tag">Etiketi kaldır</string>
+  <string name="tag_bookmark">Kolleksiyaya əlavə et</string>
+  <string name="delete_tag">Kolleksiyadan çıxar</string>
+  <string name="removed_from_collection">Kolleksiyadan çıxarıldı</string>
   <string name="delete">Sil</string>
-  <string name="edit_tag">Etiket güncelle</string>
-  <string name="new_tag">Yeni etiket</string>
+  <string name="edit_tag">Kolleksiyanın adını dəyiş</string>
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">Bir etiket silindi</item>
-    <item quantity="other">%d etiket silindi</item>
+    <item quantity="one">Bir element silindi</item>
+    <item quantity="other">%d element silindi</item>
   </plurals>
   <string name="undo">Geri alma</string>
 
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Əlfəcinlərinizi yükləmək mümkün olmadı</string>
   <string name="bookmark_migration_storage_title">Kifayət qədər yaddaş yoxdur</string>
-  <string name="bookmark_migration_message">Bu yeniləmədən əvvəlki əlfəcinlər, etiketlər və oxu tarixçəsi yüklənə bilmədi və yüklənənə qədər sinxronlaşdırılmayacaq. Orijinal məlumatlarınız hələ də bu cihazdadır.</string>
-  <string name="bookmark_migration_storage">Əlfəcinlərinizi, etiketlərinizi və oxu tarixçənizi yükləmək üçün bir az yer boşaldın. Orijinal məlumatlarınız hələ də bu cihazdadır.</string>
-  <string name="bookmark_migration_damaged">Tətbiqin əvvəlki versiyasından qalan əlfəcinlər, etiketlər və oxu tarixçəsi oxuna bilmədi. Orijinal fayl hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_message">Bu yeniləmədən əvvəlki əlfəcinlər, kolleksiyalar və oxu tarixçəsi yüklənə bilmədi və yüklənənə qədər sinxronlaşdırılmayacaq. Orijinal məlumatlarınız hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_storage">Əlfəcinlərinizi, kolleksiyalarınızı və oxu tarixçənizi yükləmək üçün bir az yer boşaldın. Orijinal məlumatlarınız hələ də bu cihazdadır.</string>
+  <string name="bookmark_migration_damaged">Tətbiqin əvvəlki versiyasından qalan əlfəcinlər, kolleksiyalar və oxu tarixçəsi oxuna bilmədi. Orijinal fayl hələ də bu cihazdadır.</string>
   <string name="bookmark_migration_on_restart">Tətbiq yenidən başladıqda yenidən cəhd edəcəyik.</string>
   <string name="bookmark_migration_done">Əlfəcinləriniz geri qayıtdı</string>
   <string name="bookmark_migration_still_failing">Əlfəcinlərinizi hələ də yükləmək mümkün olmadı</string>

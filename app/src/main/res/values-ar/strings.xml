@@ -111,7 +111,7 @@
   <string name="prefs_dual_page_mode_enabled">عرض صفحتين متجاورتين في الوضع الأفقي</string>
   <string name="prefs_dual_page_mode_disabled">عرض صفحة واحدة في الوضع الأفقي</string>
   <string name="prefs_import_title">استيراد</string>
-  <string name="prefs_import_summary">استيراد الإشارات المرجعية والعلامات</string>
+  <string name="prefs_import_summary">استيراد الإشارات المرجعية والمجموعات</string>
   <string name="prefs_sura_translated_name_summary">إظهار أسماء السور مترجمة</string>
   <string name="prefs_sura_translated_name_title">ترجمة أسماء السور</string>
   <!-- Preferences End -->
@@ -208,11 +208,11 @@
   <string name="starting_page_label">أول الصفحة</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">تصنيف المرجعية</string>
-  <string name="delete_tag">حذف التصنيف</string>
+  <string name="tag_bookmark">إضافة إلى مجموعة</string>
+  <string name="delete_tag">إزالة من المجموعة</string>
+  <string name="removed_from_collection">تمت الإزالة من المجموعة</string>
   <string name="delete">حذف</string>
-  <string name="edit_tag">تعديل الصنف</string>
-  <string name="new_tag">صنف جديد</string>
+  <string name="edit_tag">إعادة تسمية المجموعة</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">لا توجد أي مرجعيات</string>
@@ -232,13 +232,14 @@
   <string name="prefs_category_advanced">خيارات متقدمة</string>
   <string name="prefs_category_advanced_summary">استيراد وتصدير المرجعيات وإعدادات أخرى</string>
   <string name="prefs_export_title">تصدير</string>
-  <string name="prefs_export_summary">تصدير نسخة من المرجعيات و التصنيفات.</string>
+  <string name="prefs_export_summary">تصدير نسخة من المرجعيات والمجموعات</string>
+  <string name="prefs_export_csv_summary">تصدير نسخة من المرجعيات والمجموعات بصيغة CSV</string>
   <string name="prefs_page_type_title">نوع طباعة المصحف (تجريبي )</string>
   <string name="prefs_page_type_summary">اختر نوع الصفحات</string>
 
   <string name="import_data">استيراد البيانات</string>
-  <string name="import_data_and_merge">إذا قمت باستيراد هذا الملف، فسيضيف %1$d مرجعيات و %2$d تصنيفات إلى بياناتك الحالية. استيراد؟</string>
-  <string name="import_data_with_reading_bookmarks">ستحلّ كل علامة قراءة في هذه النسخة الاحتياطية محلّ العلامة من اللون نفسه، بما في ذلك موضعها المحفوظ واسمها.\n\nسيتم دمج المرجعيات (%1$d) والتصنيفات (%2$d) مع بياناتك الحالية.\n\nإذا كنت مسجّل الدخول، فستتم مزامنة هذه التغييرات مع أجهزتك الأخرى.</string>
+  <string name="import_data_and_merge">إذا قمت باستيراد هذا الملف، فستُضاف مرجعيات (%1$d) ومجموعات (%2$d) إلى بياناتك الحالية. استيراد؟</string>
+  <string name="import_data_with_reading_bookmarks">ستحلّ كل علامة قراءة في هذه النسخة الاحتياطية محلّ العلامة من اللون نفسه، بما في ذلك موضعها المحفوظ واسمها.\n\nسيتم دمج المرجعيات (%1$d) والمجموعات (%2$d) مع بياناتك الحالية.\n\nإذا كنت مسجّل الدخول، فستتم مزامنة هذه التغييرات مع أجهزتك الأخرى.</string>
   <string name="import_successful">تم الاستيراد بنجاح</string>
   <string name="export_data_error">خطأ في استيراد البيانات.</string>
   <string name="warning">تحذير</string>
@@ -263,9 +264,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">تعذّر عرض المرجعيات</string>
   <string name="bookmark_migration_storage_title">لا توجد مساحة تخزين كافية</string>
-  <string name="bookmark_migration_message">تعذّر عرض المرجعيات والوسوم وسجل القراءة المحفوظة قبل هذا التحديث، ولن تتم مزامنتها حتى تظهر. لا تزال بياناتك الأصلية على هذا الجهاز.</string>
-  <string name="bookmark_migration_storage">وفّر بعض المساحة لعرض المرجعيات والوسوم وسجل القراءة. لا تزال بياناتك الأصلية على هذا الجهاز.</string>
-  <string name="bookmark_migration_damaged">تعذّرت قراءة المرجعيات والوسوم وسجل القراءة المحفوظة من إصدار سابق من التطبيق. لا يزال الملف الأصلي على هذا الجهاز.</string>
+  <string name="bookmark_migration_message">تعذّر عرض المرجعيات والمجموعات وسجل القراءة المحفوظة قبل هذا التحديث، ولن تتم مزامنتها حتى تظهر. لا تزال بياناتك الأصلية على هذا الجهاز.</string>
+  <string name="bookmark_migration_storage">وفّر بعض المساحة لعرض المرجعيات والمجموعات وسجل القراءة. لا تزال بياناتك الأصلية على هذا الجهاز.</string>
+  <string name="bookmark_migration_damaged">تعذّرت قراءة المرجعيات والمجموعات وسجل القراءة المحفوظة من إصدار سابق من التطبيق. لا يزال الملف الأصلي على هذا الجهاز.</string>
   <string name="bookmark_migration_on_restart">سنحاول مجددًا عند إعادة تشغيل التطبيق.</string>
   <string name="bookmark_migration_done">عادت المرجعيات</string>
   <string name="bookmark_migration_still_failing">لا يزال عرض المرجعيات متعذرًا</string>

@@ -137,9 +137,10 @@
   <string name="prefs_category_advanced">Pilihan lanjutan</string>
   <string name="prefs_category_advanced_summary">Import/export penanda, tetapkan direktori data Quran, dll.</string>
   <string name="prefs_import_title">Import</string>
-  <string name="prefs_import_summary">Import penanda dan tag</string>
+  <string name="prefs_import_summary">Import penanda dan koleksi</string>
   <string name="prefs_export_title">Export</string>
-  <string name="prefs_export_summary">Export salinan penanda dan tag</string>
+  <string name="prefs_export_summary">Export salinan penanda dan koleksi</string>
+  <string name="prefs_export_csv_summary">Export salinan penanda dan koleksi dalam format CSV</string>
   <string name="prefs_page_type_title">Jenis mukasurat (dalam cubaan)</string>
   <string name="prefs_page_type_summary">Pilih jenis mukasurat bacaan</string>
   <!-- Preferences End -->
@@ -229,11 +230,11 @@
   <string name="starting_page_label">Mula muka surat</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Beri Label pada Penanda</string>
-  <string name="delete_tag">Hapus Label</string>
+  <string name="tag_bookmark">Tambah pada koleksi</string>
+  <string name="delete_tag">Alih keluar daripada koleksi</string>
+  <string name="removed_from_collection">Dialih keluar daripada koleksi</string>
   <string name="delete">Padam</string>
-  <string name="edit_tag">Sunting Label</string>
-  <string name="new_tag">Label Baru</string>
+  <string name="edit_tag">Namakan semula koleksi</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="other">%d penanda telah dipadam</item>
   </plurals>
@@ -242,9 +243,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Tidak dapat memuatkan penanda anda</string>
   <string name="bookmark_migration_storage_title">Storan tidak mencukupi</string>
-  <string name="bookmark_migration_message">Penanda, tag dan sejarah bacaan dari sebelum kemas kini ini tidak dapat dimuatkan dan tidak akan disegerakkan sehingga ia dimuatkan. Data asal anda masih ada pada peranti ini.</string>
-  <string name="bookmark_migration_storage">Kosongkan sedikit ruang untuk memuatkan penanda, tag dan sejarah bacaan anda. Data asal anda masih ada pada peranti ini.</string>
-  <string name="bookmark_migration_damaged">Penanda, tag dan sejarah bacaan daripada versi aplikasi yang lebih awal tidak dapat dibaca. Fail asal masih ada pada peranti ini.</string>
+  <string name="bookmark_migration_message">Penanda, koleksi dan sejarah bacaan dari sebelum kemas kini ini tidak dapat dimuatkan dan tidak akan disegerakkan sehingga ia dimuatkan. Data asal anda masih ada pada peranti ini.</string>
+  <string name="bookmark_migration_storage">Kosongkan sedikit ruang untuk memuatkan penanda, koleksi dan sejarah bacaan anda. Data asal anda masih ada pada peranti ini.</string>
+  <string name="bookmark_migration_damaged">Penanda, koleksi dan sejarah bacaan daripada versi aplikasi yang lebih awal tidak dapat dibaca. Fail asal masih ada pada peranti ini.</string>
   <string name="bookmark_migration_on_restart">Kami akan cuba lagi apabila aplikasi dimulakan semula.</string>
   <string name="bookmark_migration_done">Penanda anda sudah kembali</string>
   <string name="bookmark_migration_still_failing">Masih tidak dapat memuatkan penanda anda</string>
@@ -298,8 +299,8 @@
   <string name="import_data_permissions_error">Tidak bisa membaca berkas cadangan karena masalah otentikasi.</string>
   <string name="import_data_error">Berkas cadangan tidak sah (atau tak bisa membaca berkas cadangan).</string>
   <string name="import_data">Impor Data</string>
-  <string name="import_data_and_merge">Jika anda mengimport fail ini, ia akan menambah %1$d penanda halaman dan %2$d tag pada data semasa anda. Import?</string>
-  <string name="import_data_with_reading_bookmarks">Setiap penanda bacaan dalam sandaran ini akan menggantikan kedudukan dan nama yang disimpan untuk penanda yang sama warna.\n\n%1$d penanda halaman dan %2$d tag akan digabungkan dengan data sedia ada anda.\n\nJika anda telah log masuk, perubahan ini akan disegerakkan dengan peranti anda yang lain.</string>
+  <string name="import_data_and_merge">Jika anda mengimport fail ini, ia akan menambah %1$d penanda halaman dan %2$d koleksi pada data semasa anda. Import?</string>
+  <string name="import_data_with_reading_bookmarks">Setiap penanda bacaan dalam sandaran ini akan menggantikan kedudukan dan nama yang disimpan untuk penanda yang sama warna.\n\n%1$d penanda halaman dan %2$d koleksi akan digabungkan dengan data sedia ada anda.\n\nJika anda telah log masuk, perubahan ini akan disegerakkan dengan peranti anda yang lain.</string>
   <string name="import_successful">Impor Berhasil</string>
   <string name="export_data_error">Kesalahan dalam mengekspor data.</string>
   <string name="exported_data">Data diekspor ke %1$s.</string>

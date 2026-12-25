@@ -208,11 +208,11 @@
   <string name="prefs_category_advanced">Advanced Options</string>
   <string name="prefs_category_advanced_summary">Import/export bookmarks, set Quran data directory, etc.</string>
   <string name="prefs_import_title">Import</string>
-  <string name="prefs_import_summary">Import bookmarks and tags</string>
+  <string name="prefs_import_summary">Import bookmarks and collections</string>
   <string name="prefs_export_title">Export</string>
-  <string name="prefs_export_summary">Export a copy of bookmarks and tags</string>
+  <string name="prefs_export_summary">Export a copy of bookmarks and collections</string>
   <string name="prefs_export_csv_title">Export CSV</string>
-  <string name="prefs_export_csv_summary">Export a copy of bookmarks and tags in CSV</string>
+  <string name="prefs_export_csv_summary">Export a copy of bookmarks and collections in CSV</string>
   <string name="prefs_page_type_title">Page Type (experimental)</string>
   <string name="prefs_page_type_summary">Select the type of reading pages</string>
   <string name="prefs_sura_translated_name_summary">Show the translation of surah name</string>
@@ -224,8 +224,8 @@
   <string name="import_data_permissions_error">Unable to read backup file due to permissions error.</string>
   <string name="import_data_error">Invalid backup file (or unable to read backup file).</string>
   <string name="import_data">Import Data</string>
-  <string name="import_data_and_merge">If you import this file, it will add %1$d bookmark(s) and %2$d tag(s) to your current data. Import?</string>
-  <string name="import_data_with_reading_bookmarks">Each reading bookmark in this backup will replace the position and name saved for that color.\n\nBookmarks (%1$d) and tags (%2$d) will be merged with your existing data.\n\nIf you\'re signed in, these changes will sync to your other devices.</string>
+  <string name="import_data_and_merge">If you import this file, it will add %1$d bookmark(s) and %2$d collection(s) to your current data. Import?</string>
+  <string name="import_data_with_reading_bookmarks">Each reading bookmark in this backup will replace the position and name saved for that color.\n\nBookmarks (%1$d) and collections (%2$d) will be merged with your existing data.\n\nIf you\'re signed in, these changes will sync to your other devices.</string>
   <string name="import_successful">Import Successful</string>
   <string name="export_data_error">Error exporting data</string>
   <string name="exported_data">Data exported to %1$s</string>
@@ -341,11 +341,11 @@
   <string name="starting_page_label">Beginning of Page</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Tag Bookmark</string>
-  <string name="delete_tag">Delete Tag</string>
+  <string name="tag_bookmark">Add to collection</string>
+  <string name="delete_tag">Remove from collection</string>
+  <string name="removed_from_collection">Removed from collection</string>
   <string name="delete">Delete</string>
-  <string name="edit_tag">Edit Tag</string>
-  <string name="new_tag">New Tag</string>
+  <string name="edit_tag">Rename collection</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="one">Deleted one item</item>
     <item quantity="other">Deleted %d items</item>
@@ -355,9 +355,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Couldn’t load your bookmarks</string>
   <string name="bookmark_migration_storage_title">Not enough storage</string>
-  <string name="bookmark_migration_message">Bookmarks, tags and reading history from before this update couldn’t be loaded, and won’t sync until they are. Your original data is still on this device.</string>
-  <string name="bookmark_migration_storage">Free up some space to load your bookmarks, tags and reading history. Your original data is still on this device.</string>
-  <string name="bookmark_migration_damaged">Bookmarks, tags and reading history from an earlier version of the app couldn’t be read. The original file is still on this device.</string>
+  <string name="bookmark_migration_message">Bookmarks, collections and reading history from before this update couldn’t be loaded, and won’t sync until they are. Your original data is still on this device.</string>
+  <string name="bookmark_migration_storage">Free up some space to load your bookmarks, collections and reading history. Your original data is still on this device.</string>
+  <string name="bookmark_migration_damaged">Bookmarks, collections and reading history from an earlier version of the app couldn’t be read. The original file is still on this device.</string>
   <string name="bookmark_migration_on_restart">We’ll try again when the app restarts.</string>
   <string name="bookmark_migration_done">Your bookmarks are back</string>
   <string name="bookmark_migration_still_failing">Still couldn’t load your bookmarks</string>

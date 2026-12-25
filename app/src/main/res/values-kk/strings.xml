@@ -160,13 +160,14 @@
   <string name="prefs_dual_page_mode_disabled">Көлденең режимде тек бір бет көрсетіледі.</string>
   <string name="prefs_category_advanced">Қосымша</string>
   <string name="prefs_export_title">Экспорт</string>
-  <string name="prefs_export_summary">Бетбелгілерді экспорттау</string>
+  <string name="prefs_export_summary">Бетбелгілер мен жинақтардың көшірмесін экспорттау</string>
+  <string name="prefs_export_csv_summary">Бетбелгілер мен жинақтардың көшірмесін CSV форматында экспорттау</string>
 
   <string name="import_data_permissions_error">Рұқсат қателіктеріне байланысты резервтік файлдарды оқу мүмкін емес.</string>
   <string name="import_data_error">Жарамсыз резервтік файл (немесе резервтік файл оқылмайды).</string>
   <string name="import_data">Импорт</string>
-  <string name="import_data_and_merge">Бұл файлды импорттасаңыз, ағымдағы деректеріңізге %1$d бетбелгі және %2$d белгі қосылады. Импорттау керек пе?</string>
-  <string name="import_data_with_reading_bookmarks">Осы сақтық көшірмедегі әр оқу бетбелгісі түсі бірдей бетбелгінің сақталған орны мен атауын ауыстырады.\n\n%1$d бетбелгі мен %2$d белгі ағымдағы деректеріңізбен біріктіріледі.\n\nЕсептік жазбаңызға кірген болсаңыз, бұл өзгерістер басқа құрылғыларыңызбен синхрондалады.</string>
+  <string name="import_data_and_merge">Бұл файлды импорттасаңыз, ағымдағы деректеріңізге %1$d бетбелгі және %2$d жинақ қосылады. Импорттау керек пе?</string>
+  <string name="import_data_with_reading_bookmarks">Осы сақтық көшірмедегі әр оқу бетбелгісі түсі бірдей бетбелгінің сақталған орны мен атауын ауыстырады.\n\n%1$d бетбелгі мен %2$d жинақ ағымдағы деректеріңізбен біріктіріледі.\n\nЕсептік жазбаңызға кірген болсаңыз, бұл өзгерістер басқа құрылғыларыңызбен синхрондалады.</string>
   <string name="import_successful">Деректер импортталды</string>
   <string name="export_data_error">Экспорт қателігі</string>
   <string name="exported_data">Деректер %1$s жеріне экспортталды</string>
@@ -261,11 +262,11 @@
   </string-array>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Бетбелгіні белгілеу</string>
-  <string name="delete_tag">Белгіні жою</string>
+  <string name="tag_bookmark">Жинаққа қосу</string>
+  <string name="delete_tag">Жинақтан алып тастау</string>
+  <string name="removed_from_collection">Жинақтан алып тасталды</string>
   <string name="delete">Жою</string>
-  <string name="edit_tag">Белгіні өзгерту</string>
-  <string name="new_tag">Жаңа белгі</string>
+  <string name="edit_tag">Жинақтың атын өзгерту</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="one">1 элемент өшірілді</item>
     <item quantity="other">%d элемент өшірілді</item>
@@ -275,9 +276,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Бетбелгілерді көрсету мүмкін болмады</string>
   <string name="bookmark_migration_storage_title">Құрылғыда орын жеткіліксіз</string>
-  <string name="bookmark_migration_message">Осы жаңартуға дейінгі бетбелгілер, тегтер мен оқу тарихы көрсетілмеді және олар көрсетілгенше синхрондалмайды. Бастапқы деректеріңіз әлі осы құрылғыда.</string>
-  <string name="bookmark_migration_storage">Бетбелгілерді, тегтерді және оқу тарихын көрсету үшін біраз орын босатыңыз. Бастапқы деректеріңіз әлі осы құрылғыда.</string>
-  <string name="bookmark_migration_damaged">Қолданбаның алдыңғы нұсқасындағы бетбелгілер, тегтер мен оқу тарихы оқылмады. Бастапқы файл әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_message">Осы жаңартуға дейінгі бетбелгілер, жинақтар мен оқу тарихы көрсетілмеді және олар көрсетілгенше синхрондалмайды. Бастапқы деректеріңіз әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_storage">Бетбелгілерді, жинақтарды және оқу тарихын көрсету үшін біраз орын босатыңыз. Бастапқы деректеріңіз әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_damaged">Қолданбаның алдыңғы нұсқасындағы бетбелгілер, жинақтар мен оқу тарихы оқылмады. Бастапқы файл әлі осы құрылғыда.</string>
   <string name="bookmark_migration_on_restart">Қолданба қайта іске қосылғанда қайта әрекет етеміз.</string>
   <string name="bookmark_migration_done">Бетбелгілеріңіз қайта оралды</string>
   <string name="bookmark_migration_still_failing">Бетбелгілерді әлі де көрсету мүмкін болмады</string>
@@ -317,7 +318,7 @@
   <string name="search_entire_mushaf">Бүкіл мушафты іздеу</string>
   <string name="prefs_category_advanced_summary">Бетбелгілерді импорттау/экспорттау, Құран деректер каталогын орнату және т.б.</string>
   <string name="prefs_import_title">Импорттау</string>
-  <string name="prefs_import_summary">Бетбелгілер мен тегтерді импорттау</string>
+  <string name="prefs_import_summary">Бетбелгілер мен жинақтарды импорттау</string>
   <string name="prefs_page_type_title">Бет түрі (эксперименттік)</string>
   <string name="prefs_page_type_summary">Оқу беттерінің түрін таңдау</string>
   <string name="prefs_sura_translated_name_summary">Сура атауының аудармасын көрсету</string>

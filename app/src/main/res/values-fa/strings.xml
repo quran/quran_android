@@ -153,11 +153,11 @@
   </plurals>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">تعیین برچسب برای نشانک</string>
-  <string name="delete_tag">حذف برچسب</string>
+  <string name="tag_bookmark">افزودن به مجموعه</string>
+  <string name="delete_tag">حذف از مجموعه</string>
+  <string name="removed_from_collection">از مجموعه حذف شد</string>
   <string name="delete">حذف</string>
-  <string name="edit_tag">تغییر برچسب</string>
-  <string name="new_tag">برچسب جدید</string>
+  <string name="edit_tag">تغییر نام مجموعه</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">نشانکی وجود ندارد</string>
@@ -182,8 +182,8 @@
   <string name="exported_data">بُرون‌برد به %1$s انجام گرفت.</string>
   <string name="get_translations">دریافت ترجمه‌ها</string>
   <string name="import_data">درون‌بُرد داده‌ها</string>
-  <string name="import_data_and_merge">اگر این پرونده را درون‌ریزی کنید، %1$d نشانک و %2$d برچسب به داده‌های فعلی شما افزوده می‌شود. درون‌ریزی شود؟</string>
-  <string name="import_data_with_reading_bookmarks">هر نشانک مطالعه در این نسخهٔ پشتیبان جایگزین نشانک هم‌رنگ آن می‌شود، از جمله موقعیت و نام ذخیره‌شدهٔ آن.\n\n%1$d نشانک و %2$d برچسب با داده‌های فعلی شما ادغام می‌شوند.\n\nاگر وارد حسابتان شده باشید، این تغییرات با دستگاه‌های دیگرتان همگام‌سازی می‌شوند.</string>
+  <string name="import_data_and_merge">اگر این پرونده را درون‌ریزی کنید، %1$d نشانک و %2$d مجموعه به داده‌های فعلی شما افزوده می‌شود. درون‌ریزی شود؟</string>
+  <string name="import_data_with_reading_bookmarks">هر نشانک مطالعه در این نسخهٔ پشتیبان جایگزین نشانک هم‌رنگ آن می‌شود، از جمله موقعیت و نام ذخیره‌شدهٔ آن.\n\n%1$d نشانک و %2$d مجموعه با داده‌های فعلی شما ادغام می‌شوند.\n\nاگر وارد حسابتان شده باشید، این تغییرات با دستگاه‌های دیگرتان همگام‌سازی می‌شوند.</string>
   <string name="import_successful">درون‌بُرد موفقیت‌آمیز</string>
   <string name="import_data_permissions_error">هنگام عملیات درون‌برد خطای دسترسی رخ داد.</string>
   <string name="import_data_error">درون‌برد با خطا مواجه شد.  داده‌ها معتبر نیست.</string>
@@ -210,13 +210,14 @@
   <string name="prefs_audio_manager_summary">بارگذاری و مدیریت فایل‌های صوتی</string>
   <string name="prefs_calculating_app_size">محاسبه حجم برنامه</string>
   <string name="prefs_category_advanced">گزینه‌های پیشرفته</string>
-  <string name="prefs_category_advanced_summary">درون‌برد و برون‌برد نشانک‌ها و برچسب‌ها، تعیین پوشه داده‌های قرآن و …</string>
+  <string name="prefs_category_advanced_summary">درون‌برد و برون‌برد نشانک‌ها و مجموعه‌ها، تعیین پوشه داده‌های قرآن و …</string>
   <string name="prefs_copying_app_files">در حال کپی نمودن فایل‌های برنامه</string>
   <string name="prefs_download_amount_title">حجم بارگذاری</string>
   <string name="prefs_err_moving_app_files">خطا در جابجایی فایل‌های برنامه</string>
   <string name="prefs_import_title">درون‌برد</string>
-  <string name="prefs_import_summary">درون‌برد نشانک‌ها و برچسب‌ها</string>
-  <string name="prefs_export_summary">برون‌بُرد نشانک‌ها و برچسب‌ها</string>
+  <string name="prefs_import_summary">درون‌برد نشانک‌ها و مجموعه‌ها</string>
+  <string name="prefs_export_summary">برون‌بُرد نشانک‌ها و مجموعه‌ها</string>
+  <string name="prefs_export_csv_summary">برون‌بُرد نشانک‌ها و مجموعه‌ها در قالب CSV</string>
   <string name="prefs_export_title">برون‌بُرد</string>
   <string name="prefs_highlight_bookmarks_summary">برجسته‌سازی آیه‌های نشانکدار</string>
   <string name="prefs_highlight_bookmarks_title">برجسته‌سازی نشانک‌ها</string>
@@ -237,9 +238,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">نمایش نشانک‌ها ممکن نشد</string>
   <string name="bookmark_migration_storage_title">فضای ذخیره‌سازی کافی نیست</string>
-  <string name="bookmark_migration_message">نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندنِ پیش از این به‌روزرسانی نمایش داده نشدند و تا زمانی که نمایش داده نشوند همگام‌سازی نخواهند شد. داده‌های اصلی شما همچنان روی این دستگاه است.</string>
-  <string name="bookmark_migration_storage">برای نمایش نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندن، مقداری فضا آزاد کنید. داده‌های اصلی شما همچنان روی این دستگاه است.</string>
-  <string name="bookmark_migration_damaged">نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندنِ نسخهٔ قبلی برنامه خوانده نشدند. فایل اصلی همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_message">نشانک‌ها، مجموعه‌ها و تاریخچهٔ خواندنِ پیش از این به‌روزرسانی نمایش داده نشدند و تا زمانی که نمایش داده نشوند همگام‌سازی نخواهند شد. داده‌های اصلی شما همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_storage">برای نمایش نشانک‌ها، مجموعه‌ها و تاریخچهٔ خواندن، مقداری فضا آزاد کنید. داده‌های اصلی شما همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_damaged">نشانک‌ها، مجموعه‌ها و تاریخچهٔ خواندنِ نسخهٔ قبلی برنامه خوانده نشدند. فایل اصلی همچنان روی این دستگاه است.</string>
   <string name="bookmark_migration_on_restart">پس از راه‌اندازی دوبارهٔ برنامه دوباره تلاش می‌کنیم.</string>
   <string name="bookmark_migration_done">نشانک‌های شما برگشتند</string>
   <string name="bookmark_migration_still_failing">نمایش نشانک‌ها همچنان ممکن نشد</string>
@@ -278,8 +279,8 @@
   <string name="storage_permission_please_restart">برنامه را از نو آغاز کنید تا تغییرات اثر کند.</string>
 
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">%d برچسب حذف شد</item>
-    <item quantity="other">%d برچسب حذف شد</item>
+    <item quantity="one">%d مورد حذف شد</item>
+    <item quantity="other">%d مورد حذف شد</item>
   </plurals>
 
   <string-array name="repeatValues">

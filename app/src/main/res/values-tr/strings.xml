@@ -113,9 +113,10 @@
   <string name="prefs_category_advanced">Gelişmiş seçenekler</string>
   <string name="prefs_category_advanced_summary">İşaretleri içe/dışa aktar, uygulama konumunu ayarla, vb.</string>
   <string name="prefs_import_title">İçe aktar</string>
-  <string name="prefs_import_summary">İşaret ve etiketleri içe aktar</string>
+  <string name="prefs_import_summary">İşaretleri ve koleksiyonları içe aktar</string>
   <string name="prefs_export_title">Dışa aktar</string>
-  <string name="prefs_export_summary">İşaret ve etiketleri dışa aktar</string>
+  <string name="prefs_export_summary">İşaretleri ve koleksiyonları dışa aktar</string>
+  <string name="prefs_export_csv_summary">İşaretleri ve koleksiyonları CSV olarak dışa aktar</string>
   <string name="prefs_streaming_title">Akıcı</string>
   <string name="prefs_streaming_summary">Online olarak ses akışı sağla</string>
   <string name="prefs_sdcard_internal">Dahili hafıza</string>
@@ -148,8 +149,8 @@
   <string name="import_data_permissions_error">İzinler hatası nedeniyle yedekleme dosyası okunamıyor</string>
   <string name="import_data_error">Geçersiz yedekleme dosyası (veya yedekleme dosyası okunamıyor)</string>
   <string name="import_data">Verileri içe aktar</string>
-  <string name="import_data_and_merge">Bu dosyayı içe aktarırsanız, mevcut verilerinize %1$d işaret ve %2$d etiket eklenecek. İçe aktarılsın mı?</string>
-  <string name="import_data_with_reading_bookmarks">Bu yedekteki her okuma yer imi, aynı renkteki yer iminin kayıtlı konumunu ve adını değiştirecek.\n\n%1$d işaret ve %2$d etiket mevcut verilerinizle birleştirilecek.\n\nOturum açtıysanız bu değişiklikler diğer cihazlarınızla da senkronize edilecek.</string>
+  <string name="import_data_and_merge">Bu dosyayı içe aktarırsanız, mevcut verilerinize %1$d işaret ve %2$d koleksiyon eklenecek. İçe aktarılsın mı?</string>
+  <string name="import_data_with_reading_bookmarks">Bu yedekteki her okuma yer imi, aynı renkteki yer iminin kayıtlı konumunu ve adını değiştirecek.\n\n%1$d işaret ve %2$d koleksiyon mevcut verilerinizle birleştirilecek.\n\nOturum açtıysanız bu değişiklikler diğer cihazlarınızla da senkronize edilecek.</string>
   <string name="import_successful">İçe aktarma başarıyla tamamlandı</string>
   <string name="export_data_error">Veriler dışa aktarılırken hata oluştu</string>
   <string name="exported_data">"Veriler %1$s'e aktarıldı"</string>
@@ -253,23 +254,23 @@
   <string name="starting_page_label">Sayfa başlangıcı</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Sayfa işareti etiketi</string>
-  <string name="delete_tag">Etiketi kaldır</string>
+  <string name="tag_bookmark">Koleksiyona ekle</string>
+  <string name="delete_tag">Koleksiyondan çıkar</string>
+  <string name="removed_from_collection">Koleksiyondan çıkarıldı</string>
   <string name="delete">Sil</string>
-  <string name="edit_tag">Etiket güncelle</string>
-  <string name="new_tag">Yeni etiket</string>
+  <string name="edit_tag">Koleksiyonu yeniden adlandır</string>
   <plurals name="bookmark_tag_deleted">
-    <item quantity="one">Bir etiket silindi</item>
-    <item quantity="other">%d etiket silindi</item>
+    <item quantity="one">Bir öge silindi</item>
+    <item quantity="other">%d öge silindi</item>
   </plurals>
   <string name="undo">Geri alma</string>
 
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">Sayfa işaretleriniz yüklenemedi</string>
   <string name="bookmark_migration_storage_title">Yeterli depolama alanı yok</string>
-  <string name="bookmark_migration_message">Bu güncellemeden önceki sayfa işaretleri, etiketler ve okuma geçmişi yüklenemedi ve yüklenene kadar senkronize edilmez. Orijinal verileriniz hâlâ bu cihazda.</string>
-  <string name="bookmark_migration_storage">Sayfa işaretlerinizi, etiketlerinizi ve okuma geçmişinizi yüklemek için biraz yer açın. Orijinal verileriniz hâlâ bu cihazda.</string>
-  <string name="bookmark_migration_damaged">Uygulamanın önceki bir sürümünden kalan sayfa işaretleri, etiketler ve okuma geçmişi okunamadı. Orijinal dosya hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_message">Bu güncellemeden önceki sayfa işaretleri, koleksiyonlar ve okuma geçmişi yüklenemedi ve yüklenene kadar senkronize edilmez. Orijinal verileriniz hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_storage">Sayfa işaretlerinizi, koleksiyonlarınızı ve okuma geçmişinizi yüklemek için biraz yer açın. Orijinal verileriniz hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_damaged">Uygulamanın önceki bir sürümünden kalan sayfa işaretleri, koleksiyonlar ve okuma geçmişi okunamadı. Orijinal dosya hâlâ bu cihazda.</string>
   <string name="bookmark_migration_on_restart">Uygulama yeniden başlatıldığında tekrar deneyeceğiz.</string>
   <string name="bookmark_migration_done">Sayfa işaretleriniz geri geldi</string>
   <string name="bookmark_migration_still_failing">Sayfa işaretleriniz hâlâ yüklenemedi</string>
