@@ -28,8 +28,10 @@ class AccountSettingsPresenterTest {
   private val syncStatus = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
   private val observing = MutableStateFlow(true)
   private var syncs = 0
+  private val pendingLogin = MutableStateFlow(false)
   private val presenter = AccountSettingsPresenter(
     authState,
+    pendingLogin,
     SyncActivityPresenter(syncStatus, MutableStateFlow(emptyList()), MutableStateFlow(emptyList())),
     triggerSync = { syncs++ }
   )
@@ -38,9 +40,10 @@ class AccountSettingsPresenterTest {
     presenter.present(observing)
   }
 
-  @Test fun `signed in only while auth succeeds`() = runTest {
+  @Test fun `restoring a session goes directly from loading to the account`() = runTest {
+    authState.value = AuthState.Restoring
     states().test {
-      assertEquals(AccountSettingsState.SignedOut, awaitItem())
+      assertEquals(AccountSettingsState.Loading, awaitItem())
 
       authState.value = AuthState.Success(user)
       runCurrent()
@@ -49,6 +52,28 @@ class AccountSettingsPresenterTest {
       assertEquals(Status.NeverSynced, signedIn.activity.status)
 
       authState.value = AuthState.Idle
+      runCurrent()
+      assertEquals(AccountSettingsState.SignedOut, expectMostRecentItem())
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test fun `the sign-in card stays up but can't start another sign-in while the browser is open`() = runTest {
+    authState.value = AuthState.Loading
+    states().test {
+      assertEquals(AccountSettingsState.SigningIn, awaitItem())
+      authState.value = AuthState.Idle
+      runCurrent()
+      assertEquals(AccountSettingsState.SignedOut, expectMostRecentItem())
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test fun `a sign-in waiting behind a sign-out also holds the card`() = runTest {
+    pendingLogin.value = true
+    states().test {
+      assertEquals(AccountSettingsState.SigningIn, awaitItem())
+      pendingLogin.value = false
       runCurrent()
       assertEquals(AccountSettingsState.SignedOut, expectMostRecentItem())
       cancelAndIgnoreRemainingEvents()

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Note</string>
+  <string name="notes_search_placeholder">Cerca nelle tue note</string>
+  <string name="notes_search_empty_title">Nessuna nota corrisponde a «%1$s»</string>
+  <string name="notes_search_empty_hint">Prova con un\'altra parola di una nota che hai salvato o con il nome di una sura.</string>
+  <string name="notes_selected">Note selezionate: %1$d</string>
+  <string name="notes_share">Condividi</string>
+  <string name="notes_share_all">Condividi tutte le note</string>
+  <string name="notes_share_failed">Impossibile condividere le note. Riprova.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d nota eliminata</item>
+    <item quantity="many">%1$d note eliminate</item>
+    <item quantity="other">%1$d note eliminate</item>
+  </plurals>
+  <string name="notes_undo">Annulla</string>
+  <string name="notes_go_to_ayah">Vai all\'ayah</string>
+  <string name="notes_empty_title">Ancora nessuna nota</string>
+  <string name="notes_empty_hint">Durante la lettura, tieni premuto sull\'ayah, poi tocca «Aggiungi nota».</string>
+  <string name="notes_new_note">Nuova nota</string>
+  <string name="notes_ayah">Ayah %1$s</string>
+  <string name="notes_ayahs">Ayah %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Chiudi</string>
+  <string name="notes_edit">Modifica</string>
+  <string name="notes_save">Salva</string>
+  <string name="notes_edited">Ultima modifica: %1$s</string>
+  <string name="notes_placeholder">Scrivi la tua nota</string>
+  <string name="notes_min_length">Almeno %1$d caratteri</string>
+  <string name="notes_delete_note">Elimina nota</string>
+  <string name="notes_confirm_delete">Eliminare questa nota?</string>
+  <string name="notes_delete">Elimina</string>
+  <string name="notes_confirm_discard">Scartare le modifiche?</string>
+  <string name="notes_keep_editing">Continua a modificare</string>
+  <string name="notes_discard">Scarta</string>
+  <string name="notes_too_long">La nota è troppo lunga. Riducila a un massimo di %1$,d caratteri e riprova.</string>
+  <string name="notes_load_failed">Impossibile caricare questa nota.</string>
+  <string name="notes_missing">Questa nota non esiste più.</string>
+  <string name="notes_missing_draft">Questa nota non esiste più. Puoi ancora selezionare e copiare il testo nell\'editor.</string>
+  <string name="notes_save_failed">Impossibile salvare questa nota. Riprova.</string>
+  <string name="notes_delete_failed">Impossibile eliminare questa nota. Riprova.</string>
+</resources>

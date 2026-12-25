@@ -3,6 +3,7 @@ package com.quran.mobile.bookmark.model
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.dao.Settings
 import com.quran.data.model.PageAppearance
+import com.quran.data.model.SyncRecording
 import com.quran.data.source.MushafType
 import com.quran.shared.persistence.model.Mushaf
 import kotlinx.coroutines.flow.Flow
@@ -51,6 +52,10 @@ class ReadingBookmarkPageMapperTest {
 
   /** The mushaf lookups never read settings. */
   private class UnavailableSettings : Settings {
+    override var syncRecording: SyncRecording?
+      get() = unused()
+      set(value) = unused()
+
     override suspend fun setVersion(version: Int) = unused()
 
     override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) = unused()
@@ -71,6 +76,8 @@ class ReadingBookmarkPageMapperTest {
 
     override suspend fun pageType(): String = unused()
 
+    override fun pageTypeFlow(): Flow<String> = unused()
+
     override suspend fun setPageType(pageType: String) = unused()
 
     override suspend fun showSidelines(): Boolean = unused()
@@ -83,7 +90,15 @@ class ReadingBookmarkPageMapperTest {
 
     override suspend fun setAyahTextSize(value: Int) = unused()
 
+    override fun ayahTextSizeFlow(): Flow<Int> = unused()
+
     override suspend fun translationTextSize(): Int = unused()
+
+    override fun translationTextSizeFlow(): Flow<Int> = unused()
+
+    override fun activeTranslationsFlow(): Flow<Set<String>> = unused()
+
+    override fun setActiveTranslations(filenames: Set<String>) = unused()
 
     override fun preferencesFlow(): Flow<String> = emptyFlow()
 

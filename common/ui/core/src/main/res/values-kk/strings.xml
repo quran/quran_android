@@ -11,10 +11,20 @@
     <item quantity="one">%d жинақ</item>
     <item quantity="other">%d жинақ</item>
   </plurals>
+  <string name="ayah_note">Жазба</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d жазба</item>
+    <item quantity="other">%d жазба</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Жоқ</string>
   <string name="highlight_color_yellow">Сары</string>
   <string name="highlight_color_green">Жасыл</string>
   <string name="highlight_color_blue">Көк</string>
+  <string name="highlight_color_pink">Қызғылт</string>
   <string name="highlight_color_purple">Күлгін</string>
+  <string name="reading_bookmark_teal">Көкшіл жасыл</string>
+  <string name="reading_bookmark_orange">Қызғылт сары</string>
   <string name="reading_bookmark_red">Қызыл</string>
+  <string name="reading_bookmark_accessibility">Оқу бетбелгісі: %1$s</string>
 </resources>

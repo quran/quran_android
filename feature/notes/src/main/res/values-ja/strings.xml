@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">メモ</string>
+  <string name="notes_search_placeholder">メモを検索</string>
+  <string name="notes_search_empty_title">「%1$s」に一致するメモはありません</string>
+  <string name="notes_search_empty_hint">保存したメモにある別の単語か、スーラの名前をお試しください。</string>
+  <string name="notes_selected">%1$d件選択中</string>
+  <string name="notes_share">共有</string>
+  <string name="notes_share_all">すべてのメモを共有</string>
+  <string name="notes_share_failed">メモを共有できませんでした。もう一度お試しください。</string>
+  <plurals name="notes_deleted">
+    <item quantity="other">メモを%1$d件削除しました</item>
+  </plurals>
+  <string name="notes_undo">元に戻す</string>
+  <string name="notes_go_to_ayah">アーヤに移動</string>
+  <string name="notes_empty_title">まだメモはありません</string>
+  <string name="notes_empty_hint">読んでいるアーヤを長押しして、「メモを追加」をタップしてください。</string>
+  <string name="notes_new_note">新しいメモ</string>
+  <string name="notes_ayah">アーヤ%1$s</string>
+  <string name="notes_ayahs">アーヤ%1$s〜%2$s</string>
+  <string name="notes_sura_ayahs">%1$s、%2$s</string>
+  <string name="notes_cross_sura">%1$s〜%2$s</string>
+  <string name="notes_range_separator">"、"</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">閉じる</string>
+  <string name="notes_edit">編集</string>
+  <string name="notes_save">保存</string>
+  <string name="notes_edited">最終編集：%1$s</string>
+  <string name="notes_placeholder">メモを入力</string>
+  <string name="notes_min_length">%1$d文字以上</string>
+  <string name="notes_delete_note">メモを削除</string>
+  <string name="notes_confirm_delete">このメモを削除しますか？</string>
+  <string name="notes_delete">削除</string>
+  <string name="notes_confirm_discard">変更を破棄しますか？</string>
+  <string name="notes_keep_editing">編集を続ける</string>
+  <string name="notes_discard">破棄</string>
+  <string name="notes_too_long">メモが長すぎます。%1$,d文字以内に短くして、もう一度お試しください。</string>
+  <string name="notes_load_failed">このメモを読み込めませんでした。</string>
+  <string name="notes_missing">このメモはすでに削除されています。</string>
+  <string name="notes_missing_draft">このメモはすでに削除されています。入力した内容は、編集画面で選択してコピーできます。</string>
+  <string name="notes_save_failed">このメモを保存できませんでした。もう一度お試しください。</string>
+  <string name="notes_delete_failed">このメモを削除できませんでした。もう一度お試しください。</string>
+</resources>

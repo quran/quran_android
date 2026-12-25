@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">هەڵبژاردەکانی دەنگ</string>
+  <string name="audio_play">لێدان</string>
+  <string name="audio_pause">ڕاگرتنی کاتی</string>
+  <string name="audio_stop">وەستاندن</string>
+  <string name="audio_previous_ayah">ئایەتی پێشوو</string>
+  <string name="audio_next_ayah">ئایەتی دواتر</string>
+  <string name="audio_repeat">دووبارەکردنەوە</string>
+  <string name="audio_playback_speed">خێرایی لێدان</string>
+  <string name="audio_recite">خوێندنەوە</string>
+  <string name="audio_stop_reciting">ڕاگرتنی خوێندنەوە</string>
+  <string name="audio_toggle_verses">پیشاندان یان شاردنەوەی ئایەتەکان</string>
+  <string name="audio_end_recitation">کۆتاییهێنان بە دانیشتنی خوێندنەوە</string>
+  <string name="audio_recitation_transcript">دەق</string>
+</resources>

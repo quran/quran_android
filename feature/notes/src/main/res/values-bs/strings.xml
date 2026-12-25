@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Napomene</string>
+  <string name="notes_search_placeholder">Pretražite svoje napomene</string>
+  <string name="notes_search_empty_title">Nijedna napomena ne odgovara upitu „%1$s“</string>
+  <string name="notes_search_empty_hint">Pokušajte s drugom riječju iz napomene koju ste sačuvali ili s nazivom sure.</string>
+  <string name="notes_selected">Izabrano: %1$d</string>
+  <string name="notes_share">Dijeli</string>
+  <string name="notes_share_all">Podijeli sve napomene</string>
+  <string name="notes_share_failed">Nije moguće podijeliti napomene. Pokušajte ponovo.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Izbrisana je %1$d napomena</item>
+    <item quantity="few">Izbrisane su %1$d napomene</item>
+    <item quantity="other">Izbrisano je %1$d napomena</item>
+  </plurals>
+  <string name="notes_undo">Poništi</string>
+  <string name="notes_go_to_ayah">Idi na ajet</string>
+  <string name="notes_empty_title">Još nema napomena</string>
+  <string name="notes_empty_hint">Dok čitate, pritisnite i zadržite ajet, a zatim dodirnite „Dodaj napomenu“.</string>
+  <string name="notes_new_note">Nova napomena</string>
+  <string name="notes_ayah">ajet %1$s</string>
+  <string name="notes_ayahs">ajeti %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Zatvori</string>
+  <string name="notes_edit">Uredi</string>
+  <string name="notes_save">Sačuvaj</string>
+  <string name="notes_edited">Posljednja izmjena: %1$s</string>
+  <string name="notes_placeholder">Napišite napomenu</string>
+  <string name="notes_min_length">Najmanje %1$d znakova</string>
+  <string name="notes_delete_note">Izbriši napomenu</string>
+  <string name="notes_confirm_delete">Želite li izbrisati napomenu?</string>
+  <string name="notes_delete">Izbriši</string>
+  <string name="notes_confirm_discard">Želite li odbaciti izmjene?</string>
+  <string name="notes_keep_editing">Nastavi uređivanje</string>
+  <string name="notes_discard">Odbaci</string>
+  <string name="notes_too_long">Napomena je preduga. Skratite je na najviše %1$,d znakova i pokušajte ponovo.</string>
+  <string name="notes_load_failed">Nije moguće učitati ovu napomenu.</string>
+  <string name="notes_missing">Ova napomena više ne postoji.</string>
+  <string name="notes_missing_draft">Ova napomena više ne postoji. I dalje možete označiti i kopirati svoj tekst u uređivaču.</string>
+  <string name="notes_save_failed">Nije moguće sačuvati ovu napomenu. Pokušajte ponovo.</string>
+  <string name="notes_delete_failed">Nije moguće izbrisati ovu napomenu. Pokušajte ponovo.</string>
+</resources>

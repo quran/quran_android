@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">یادښتونه</string>
+  <string name="notes_search_placeholder">په خپلو یادښتونو کې ولټوئ</string>
+  <string name="notes_search_empty_title">هېڅ یادښت له “%1$s” سره سمون نه لري</string>
+  <string name="notes_search_empty_hint">د خپل یوه خوندي شوي یادښت بله کلمه یا د یوه سورت نوم وازمویئ.</string>
+  <string name="notes_selected">ټاکل شوي: %1$d</string>
+  <string name="notes_share">شریکول</string>
+  <string name="notes_share_all">ټول یادښتونه شریکول</string>
+  <string name="notes_share_failed">یادښتونه شریک نه شول. بیا هڅه وکړئ.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d یادښت ړنګ شو</item>
+    <item quantity="other">%1$d یادښتونه ړنګ شول</item>
+  </plurals>
+  <string name="notes_undo">بېرته راګرځول</string>
+  <string name="notes_go_to_ayah">آیت ته تلل</string>
+  <string name="notes_empty_title">لا تر اوسه یادښت نشته</string>
+  <string name="notes_empty_hint">د لوستلو پر مهال پر یوه آیت ګوته کېږدئ او لږ یې ونیسئ، بیا پر “یادښت زیاتول” ټک وکړئ.</string>
+  <string name="notes_new_note">نوی یادښت</string>
+  <string name="notes_ayah">آیت %1$s</string>
+  <string name="notes_ayahs">آیتونه %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s، %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">"، "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">تړل</string>
+  <string name="notes_edit">سمول</string>
+  <string name="notes_save">خوندي کول</string>
+  <string name="notes_edited">وروستی سمون: %1$s</string>
+  <string name="notes_placeholder">خپل یادښت ولیکئ</string>
+  <string name="notes_min_length">لږ تر لږه %1$d توري</string>
+  <string name="notes_delete_note">یادښت ړنګول</string>
+  <string name="notes_confirm_delete">یادښت ړنګ کړئ؟</string>
+  <string name="notes_delete">ړنګول</string>
+  <string name="notes_confirm_discard">بدلونونه لغوه کړئ؟</string>
+  <string name="notes_keep_editing">سمون ته دوام ورکول</string>
+  <string name="notes_discard">بدلونونه لغوه کول</string>
+  <string name="notes_too_long">یادښت مو ډېر اوږد دی. دومره یې لنډ کړئ چې تر %1$,d تورو زیات نه وي، بیا هڅه وکړئ.</string>
+  <string name="notes_load_failed">دا یادښت پرانیستل نه شو.</string>
+  <string name="notes_missing">دا یادښت نور نشته.</string>
+  <string name="notes_missing_draft">دا یادښت نور نشته. لا هم کولی شئ د سمون په برخه کې خپل متن وټاکئ او کاپي یې کړئ.</string>
+  <string name="notes_save_failed">دا یادښت خوندي نه شو. بیا هڅه وکړئ.</string>
+  <string name="notes_delete_failed">دا یادښت ړنګ نه شو. بیا هڅه وکړئ.</string>
+</resources>

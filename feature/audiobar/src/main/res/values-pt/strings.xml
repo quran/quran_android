@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Opções de áudio</string>
+  <string name="audio_play">Reproduzir</string>
+  <string name="audio_pause">Pausar</string>
+  <string name="audio_stop">Parar</string>
+  <string name="audio_previous_ayah">Ayah anterior</string>
+  <string name="audio_next_ayah">Próxima ayah</string>
+  <string name="audio_repeat">Repetir</string>
+  <string name="audio_playback_speed">Velocidade de reprodução</string>
+  <string name="audio_recite">Recitar</string>
+  <string name="audio_stop_reciting">Parar de recitar</string>
+  <string name="audio_toggle_verses">Mostrar ou ocultar versículos</string>
+  <string name="audio_end_recitation">Encerrar sessão de recitação</string>
+  <string name="audio_recitation_transcript">Transcrição</string>
+</resources>

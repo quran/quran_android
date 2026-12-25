@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Instant
 
@@ -35,6 +37,7 @@ class SyncActivityPresenterTest {
 
   @Test fun `retry stays visible through attempts and updates its reason until final failure`() = runTest {
     states().test {
+      assertFalse(awaitItem().hasHeldSnapshot)
       assertEquals(Status.NeverSynced, awaitItem().status)
 
       syncStatus.value = retrying(SyncErrorKind.NETWORK)
@@ -58,6 +61,7 @@ class SyncActivityPresenterTest {
   @Test fun `success ends an existing retry and a later run can show syncing`() = runTest {
     syncStatus.value = retrying(SyncErrorKind.NETWORK)
     states().test {
+      assertFalse(awaitItem().hasHeldSnapshot)
       assertEquals(Status.Retrying(SyncErrorKind.NETWORK), awaitItem().status)
       syncStatus.value = SyncStatus.Syncing
       runCurrent()
@@ -74,7 +78,7 @@ class SyncActivityPresenterTest {
   @Test fun `pausing keeps the last state and resuming catches up`() = runTest {
     states().test {
       assertEquals(Status.NeverSynced, awaitItem().status)
-      runCurrent()
+      assertTrue(awaitItem().hasHeldSnapshot)
 
       observing.value = false
       runCurrent()

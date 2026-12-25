@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Opombe</string>
+  <string name="notes_search_placeholder">Iščite po svojih opombah</string>
+  <string name="notes_search_empty_title">Nobena opomba se ne ujema z iskalnim izrazom »%1$s«</string>
+  <string name="notes_search_empty_hint">Poskusite z drugo besedo iz opombe, ki ste jo shranili, ali z imenom sure.</string>
+  <string name="notes_selected">Izbrano: %1$d</string>
+  <string name="notes_share">Deljenje</string>
+  <string name="notes_share_all">Deli vse opombe</string>
+  <string name="notes_share_failed">Opomb ni bilo mogoče deliti. Poskusite znova.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Izbrisana je %1$d opomba</item>
+    <item quantity="two">Izbrisani sta %1$d opombi</item>
+    <item quantity="few">Izbrisane so %1$d opombe</item>
+    <item quantity="other">Izbrisanih je %1$d opomb</item>
+  </plurals>
+  <string name="notes_undo">Razveljavi</string>
+  <string name="notes_go_to_ayah">Pojdi na ajet</string>
+  <string name="notes_empty_title">Ni še opomb</string>
+  <string name="notes_empty_hint">Med branjem pridržite prst na ajetu, nato tapnite »Dodaj opombo«.</string>
+  <string name="notes_new_note">Nova opomba</string>
+  <string name="notes_ayah">ajet %1$s</string>
+  <string name="notes_ayahs">ajeti %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Zapri</string>
+  <string name="notes_edit">Uredi</string>
+  <string name="notes_save">Shrani</string>
+  <string name="notes_edited">Zadnja sprememba: %1$s</string>
+  <string name="notes_placeholder">Napišite opombo</string>
+  <string name="notes_min_length">Najmanj %1$d znakov</string>
+  <string name="notes_delete_note">Izbriši opombo</string>
+  <string name="notes_confirm_delete">Želite izbrisati opombo?</string>
+  <string name="notes_delete">Izbriši</string>
+  <string name="notes_confirm_discard">Želite zavreči spremembe?</string>
+  <string name="notes_keep_editing">Nadaljuj urejanje</string>
+  <string name="notes_discard">Zavrzi</string>
+  <string name="notes_too_long">Opomba je predolga. Skrajšajte jo na največ %1$,d znakov in poskusite znova.</string>
+  <string name="notes_load_failed">Te opombe ni bilo mogoče naložiti.</string>
+  <string name="notes_missing">Ta opomba ne obstaja več.</string>
+  <string name="notes_missing_draft">Ta opomba ne obstaja več. V urejevalniku lahko še vedno označite in kopirate svoje besedilo.</string>
+  <string name="notes_save_failed">Te opombe ni bilo mogoče shraniti. Poskusite znova.</string>
+  <string name="notes_delete_failed">Te opombe ni bilo mogoče izbrisati. Poskusite znova.</string>
+</resources>

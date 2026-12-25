@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Tùy chọn âm thanh</string>
+  <string name="audio_play">Phát</string>
+  <string name="audio_pause">Tạm dừng</string>
+  <string name="audio_stop">Dừng</string>
+  <string name="audio_previous_ayah">Ayah trước</string>
+  <string name="audio_next_ayah">Ayah tiếp theo</string>
+  <string name="audio_repeat">Lặp lại</string>
+  <string name="audio_playback_speed">Tốc độ phát</string>
+  <string name="audio_recite">Đọc</string>
+  <string name="audio_stop_reciting">Dừng đọc</string>
+  <string name="audio_toggle_verses">Hiện hoặc ẩn ayah</string>
+  <string name="audio_end_recitation">Kết thúc phiên đọc</string>
+  <string name="audio_recitation_transcript">Bản ghi</string>
+</resources>

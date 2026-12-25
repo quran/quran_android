@@ -12,7 +12,6 @@ import com.quran.mobile.feature.audiobar.AudioBarWrapper
 import com.quran.mobile.feature.ayahbookmark.AyahBookmarkWrapper
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.ReadingBookmarkSheetWrapper
 import com.quran.mobile.feature.qarilist.QariListWrapper
-import com.quran.page.common.toolbar.AyahToolBar
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
 
@@ -23,7 +22,6 @@ interface PagerActivityComponent : QuranReadingActivityComponent {
   fun quranPageComponentFactory(): QuranPageComponent.Factory
 
   fun inject(pagerActivity: PagerActivity)
-  fun inject(ayahToolBar: AyahToolBar)
 
   fun inject(ayahPlaybackFragment: AyahPlaybackFragment)
   fun inject(ayahTranslationFragment: AyahTranslationFragment)

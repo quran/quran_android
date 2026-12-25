@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Notes</string>
+  <string name="notes_search_placeholder">Search your notes</string>
+  <string name="notes_search_empty_title">No notes match “%1$s”</string>
+  <string name="notes_search_empty_hint">Try a different word from a note you saved, or a surah name.</string>
+  <string name="notes_selected">%1$d selected</string>
+  <string name="notes_share">Share</string>
+  <string name="notes_share_all">Share all notes</string>
+  <string name="notes_share_failed">Couldn’t share notes. Please try again.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d note deleted</item>
+    <item quantity="other">%1$d notes deleted</item>
+  </plurals>
+  <string name="notes_undo">Undo</string>
+  <string name="notes_go_to_ayah">Go to ayah</string>
+  <string name="notes_empty_title">No notes yet</string>
+  <string name="notes_empty_hint">Press and hold an ayah while reading, then tap Add note.</string>
+  <string name="notes_new_note">New note</string>
+  <string name="notes_ayah">Ayah %1$s</string>
+  <string name="notes_ayahs">Ayahs %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Close</string>
+  <string name="notes_edit">Edit</string>
+  <string name="notes_save">Save</string>
+  <string name="notes_edited">Edited %1$s</string>
+  <string name="notes_placeholder">Write your note</string>
+  <string name="notes_min_length">At least %1$d characters</string>
+  <string name="notes_delete_note">Delete note</string>
+  <string name="notes_confirm_delete">Delete note?</string>
+  <string name="notes_delete">Delete</string>
+  <string name="notes_confirm_discard">Discard changes?</string>
+  <string name="notes_keep_editing">Keep editing</string>
+  <string name="notes_discard">Discard</string>
+  <string name="notes_too_long">Your note is too long. Shorten it to %1$,d characters or fewer and try again.</string>
+  <string name="notes_load_failed">Couldn’t load this note.</string>
+  <string name="notes_missing">This note no longer exists.</string>
+  <string name="notes_missing_draft">This note no longer exists. You can still select and copy your text in the editor.</string>
+  <string name="notes_save_failed">Couldn’t save this note. Please try again.</string>
+  <string name="notes_delete_failed">Couldn’t delete this note. Please try again.</string>
+</resources>

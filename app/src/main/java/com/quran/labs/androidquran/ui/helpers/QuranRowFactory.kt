@@ -19,8 +19,10 @@ import com.quran.labs.androidquran.common.ui.core.HighlightColors
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.dao.bookmark.AyahMark
 import com.quran.labs.androidquran.data.QuranDisplayData
+import com.quran.labs.androidquran.presenter.bookmark.isOldPageBookmarks
 import com.quran.labs.androidquran.util.QuranUtils
 import dev.zacsweers.metro.Inject
+import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
 
 class QuranRowFactory @Inject constructor(
   private val quranInfo: QuranInfo,
@@ -35,16 +37,11 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  fun fromPageBookmarksHeader(context: Context): QuranRow {
+  fun fromCollectionsHeader(context: Context): QuranRow {
     return QuranRow.Builder()
-      .withText(context.getString(R.string.menu_bookmarks_page))
-      .withType(QuranRow.HEADER).build()
-  }
-
-  fun fromAyahBookmarksHeader(context: Context): QuranRow {
-    return QuranRow.Builder()
-      .withText(context.getString(R.string.ayahs))
-      .withType(QuranRow.HEADER).build()
+      .withText(context.getString(AyahBookmarkR.string.ayahbookmark_collections_header))
+      .withType(QuranRow.COLLECTIONS_HEADER)
+      .build()
   }
 
   fun fromReadingBookmarkHeader(context: Context, count: Int): QuranRow {
@@ -56,13 +53,12 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  fun fromCurrentPage(context: Context, page: Int, timeStamp: Long): QuranRow {
+  fun fromCurrentPage(context: Context, page: Int): QuranRow {
     return QuranRow.Builder()
       .withText(quranDisplayData.getAllSuraNamesForPageString(context, page))
       .withMetadata(quranDisplayData.getPageSubtitle(context, page))
       .withSura(quranDisplayData.safelyGetSuraOnPage(page))
       .withPage(page)
-      .withDate(timeStamp)
       .withImageResource(R.drawable.bookmark_currentpage)
       .withImageOverlayColorResource(R.color.icon_tint)
       .build()
@@ -116,18 +112,13 @@ class QuranRowFactory @Inject constructor(
       }
     }
 
-    val placedAt = readingBookmark.timestamp.toEpochMilliseconds()
-    val placed = DateUtils.getRelativeTimeSpanString(
-      placedAt,
-      maxOf(System.currentTimeMillis(), placedAt + DateUtils.MINUTE_IN_MILLIS),
-      DateUtils.MINUTE_IN_MILLIS
-    )
     val juzDescription =
       context.getString(R.string.juz2_description, QuranUtils.getLocalizedNumber(juz))
     return builder
       .withReadingBookmarkType(readingBookmark.slot)
-      .withMetadata(context.getString(R.string.reading_bookmark_details, juzDescription, placed))
-      .withDate(readingBookmark.timestamp.epochSeconds)
+      .withMetadata(
+        withRelativeDate(context, juzDescription, readingBookmark.timestamp.toEpochMilliseconds())
+      )
       .withImageResource(R.drawable.ic_bookmark_filled_24)
       .withImageOverlayColorResource(ReadingBookmarkSlots[readingBookmark.slot].colorResourceId)
       .withImageContentDescription(name)
@@ -138,8 +129,8 @@ class QuranRowFactory @Inject constructor(
   fun fromBookmark(
     context: Context,
     bookmark: Bookmark,
-    tagId: String? = null,
-    mark: AyahMark = AyahMark.Bookmark
+    mark: AyahMark = AyahMark.Bookmark,
+    showRelativeDate: Boolean = false
   ): QuranRow {
     val builder = QuranRow.Builder()
 
@@ -149,49 +140,59 @@ class QuranRowFactory @Inject constructor(
         .withMetadata(quranDisplayData.getPageSubtitle(context, bookmark.page))
         .withType(QuranRow.PAGE_BOOKMARK)
         .withBookmark(bookmark)
-        .withDate(bookmark.timestamp)
         .withSura(sura)
-        .withImageResource(com.quran.labs.androidquran.common.toolbar.R.drawable.ic_favorite)
+        .withImageResource(R.drawable.ic_favorite)
         .withImageOverlayColorResource(R.color.icon_tint)
     } else {
       val ayahText = bookmark.ayahText
-
-      val title: String
       val metadata: String
       if (ayahText == null) {
-        title = quranDisplayData.getAyahString(bookmark.sura!!, bookmark.ayah!!, context)
+        builder.withText(quranDisplayData.getAyahString(bookmark.sura!!, bookmark.ayah!!, context))
         metadata = quranDisplayData.getPageSubtitle(context, bookmark.page)
       } else {
-        title = "$ayahText..."
+        builder.withUthmaniText("$ayahText...")
         metadata = quranDisplayData.getAyahMetadata(
           bookmark.sura!!, bookmark.ayah!!,
           bookmark.page, context
         )
       }
 
-      builder.withText(title)
-        .withMetadata(metadata)
+      builder
+        .withMetadata(
+          if (showRelativeDate) {
+            withRelativeDate(context, metadata, bookmark.timestamp * DateUtils.SECOND_IN_MILLIS)
+          } else {
+            metadata
+          }
+        )
         .withType(QuranRow.AYAH_BOOKMARK)
         .withBookmark(bookmark)
-        .withDate(bookmark.timestamp)
         .withImageResource(ribbonFor(mark))
         .withImageOverlayColorResource(ribbonColorFor(mark))
     }
 
-    if (tagId != null) {
-      builder.withTagId(tagId)
-    }
     return builder.build()
   }
 
-  fun fromTag(context: Context, tag: Tag, count: Int, isCollapsed: Boolean): QuranRow {
+  fun fromSavedAyahs(context: Context, count: Int): QuranRow {
     return QuranRow.Builder()
-      .withType(QuranRow.BOOKMARK_HEADER)
-      .withText(CollectionNames.displayName(context, tag))
-      .withTagId(tag.id)
+      .withType(QuranRow.SAVED_AYAHS)
+      .withText(context.getString(R.string.saved_ayahs))
+      .withImageResource(R.drawable.ic_bookmark_filled_24)
+      .withImageOverlayColorResource(R.color.unhighlighted_bookmark_color)
       .withItemCount(count)
-      .withCollapsedState(isCollapsed)
-      .withReadOnlyCollection(tag.isReadOnly)
+      .build()
+  }
+
+  fun fromCollection(context: Context, tag: Tag, count: Int): QuranRow {
+    val icon = if (tag.isOldPageBookmarks()) R.drawable.ic_menu_book_24 else R.drawable.ic_star_24
+    return QuranRow.Builder()
+      .withType(QuranRow.COLLECTION)
+      .withText(CollectionNames.displayName(context, tag))
+      .withCollection(tag)
+      .withImageResource(icon)
+      .withImageOverlayColorResource(R.color.unhighlighted_bookmark_color)
+      .withItemCount(count)
       .build()
   }
 
@@ -209,6 +210,7 @@ class QuranRowFactory @Inject constructor(
       .withType(QuranRow.HIGHLIGHT_COLOR)
       .withText(context.getString(HighlightColors[color].nameResourceId))
       .withHighlightColor(color)
+      .withImageResource(R.drawable.highlight_color_swatch)
       .withImageOverlayColorResource(listColorFor(color))
       .withItemCount(count)
       .build()
@@ -223,40 +225,41 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  @JvmOverloads
-  fun fromHighlight(
-    context: Context,
-    highlight: Highlight,
-    ayahText: String? = null
-  ): QuranRow {
+  fun fromHighlight(context: Context, highlight: Highlight, ayahText: String?): QuranRow {
     val sura = highlight.suraAyah.sura
     val ayah = highlight.suraAyah.ayah
     val page = quranInfo.getPageFromSuraAyah(sura, ayah).takeIf(quranInfo::isValidPage) ?: 1
 
     // without the arabic database there is no ayah text to show, so the row falls back to naming
     // the ayah in its title and to the page subtitle underneath, the way bookmark rows do
-    val title: String
+    val builder = QuranRow.Builder()
     val metadata: String
     if (ayahText == null) {
-      title = quranDisplayData.getAyahString(sura, ayah, context)
+      builder.withText(quranDisplayData.getAyahString(sura, ayah, context))
       metadata = quranDisplayData.getPageSubtitle(context, page)
     } else {
-      title = "$ayahText..."
+      builder.withUthmaniText("$ayahText...")
       metadata = quranDisplayData.getAyahMetadata(sura, ayah, page, context)
     }
 
-    return QuranRow.Builder()
+    return builder
       .withType(QuranRow.HIGHLIGHTED_AYAH)
-      .withText(title)
-      .withMetadata(metadata)
+      .withMetadata(withRelativeDate(context, metadata, highlight.timestamp.toEpochMilliseconds()))
       .withSura(sura)
       .withAyah(ayah)
       .withPage(page)
-      .withDate(highlight.timestamp.epochSeconds)
-      .withHighlightColor(highlight.color)
       .withImageResource(ribbonFor(AyahMark.Highlighted(highlight.color)))
       .withImageOverlayColorResource(ribbonColorFor(AyahMark.Highlighted(highlight.color)))
       .build()
+  }
+
+  private fun withRelativeDate(context: Context, details: String, timeInMillis: Long): String {
+    val date = DateUtils.getRelativeTimeSpanString(
+      timeInMillis,
+      maxOf(System.currentTimeMillis(), timeInMillis + DateUtils.MINUTE_IN_MILLIS),
+      DateUtils.MINUTE_IN_MILLIS
+    )
+    return context.getString(R.string.reading_bookmark_details, details, date)
   }
 
   @DrawableRes

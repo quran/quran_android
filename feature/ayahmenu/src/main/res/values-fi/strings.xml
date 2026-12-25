@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Toista</string>
+  <string name="ayahmenu_translation">Käännös</string>
+  <string name="ayahmenu_copy">Kopioi</string>
+  <string name="ayahmenu_share">Jaa</string>
+  <string name="ayahmenu_share_link">Jaa linkki</string>
+  <string name="ayahmenu_share_text">Jaa teksti</string>
+  <string name="ayahmenu_recite">Lausu tästä</string>
+  <string name="ayahmenu_back">Takaisin</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">Tässä jakeessa</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">Tällä sivulla</string>
+  <string name="ayahmenu_reading_bookmark_move">Siirrä tähän</string>
+  <string name="ayahmenu_reading_bookmark_set">Aseta tähän</string>
+  <string name="ayahmenu_reading_bookmark_clear">Poista</string>
+  <string name="ayahmenu_other_reading_bookmarks">Muut lukumerkit</string>
+  <string name="ayahmenu_collections">Kokoelmat</string>
+  <string name="ayahmenu_add_note">Lisää muistiinpano</string>
+  <string name="ayahmenu_notes">Muistiinpanot</string>
+</resources>

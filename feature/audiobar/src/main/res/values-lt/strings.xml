@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Garso parinktys</string>
+  <string name="audio_play">Leisti</string>
+  <string name="audio_pause">Pristabdyti</string>
+  <string name="audio_stop">Sustabdyti</string>
+  <string name="audio_previous_ayah">Ankstesnis ajatas</string>
+  <string name="audio_next_ayah">Kitas ajatas</string>
+  <string name="audio_repeat">Kartoti</string>
+  <string name="audio_playback_speed">Atkūrimo greitis</string>
+  <string name="audio_recite">Deklamuoti</string>
+  <string name="audio_stop_reciting">Nustoti deklamuoti</string>
+  <string name="audio_toggle_verses">Rodyti arba slėpti eilutes</string>
+  <string name="audio_end_recitation">Baigti deklamavimo sesiją</string>
+  <string name="audio_recitation_transcript">Transkripcija</string>
+</resources>

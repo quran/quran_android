@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">메모</string>
+  <string name="notes_search_placeholder">내 메모 검색</string>
+  <string name="notes_search_empty_title">‘%1$s’ 검색어와 일치하는 메모가 없습니다</string>
+  <string name="notes_search_empty_hint">저장한 메모에 있는 다른 단어나 수라 이름으로 검색해 보세요.</string>
+  <string name="notes_selected">%1$d개 선택됨</string>
+  <string name="notes_share">공유</string>
+  <string name="notes_share_all">모든 메모 공유</string>
+  <string name="notes_share_failed">메모를 공유하지 못했습니다. 다시 시도해 주세요.</string>
+  <plurals name="notes_deleted">
+    <item quantity="other">메모 %1$d개를 삭제했습니다</item>
+  </plurals>
+  <string name="notes_undo">실행 취소</string>
+  <string name="notes_go_to_ayah">아야로 이동</string>
+  <string name="notes_empty_title">아직 메모가 없습니다</string>
+  <string name="notes_empty_hint">읽는 중에 아야를 길게 누른 다음 ‘메모 추가’를 탭하세요.</string>
+  <string name="notes_new_note">새 메모</string>
+  <string name="notes_ayah">아야 %1$s</string>
+  <string name="notes_ayahs">아야 %1$s~%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s~%2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">닫기</string>
+  <string name="notes_edit">편집</string>
+  <string name="notes_save">저장</string>
+  <string name="notes_edited">마지막 수정: %1$s</string>
+  <string name="notes_placeholder">메모를 입력하세요</string>
+  <string name="notes_min_length">최소 %1$d자</string>
+  <string name="notes_delete_note">메모 삭제</string>
+  <string name="notes_confirm_delete">이 메모를 삭제할까요?</string>
+  <string name="notes_delete">삭제</string>
+  <string name="notes_confirm_discard">변경사항을 저장하지 않고 닫을까요?</string>
+  <string name="notes_keep_editing">계속 편집</string>
+  <string name="notes_discard">저장 안 함</string>
+  <string name="notes_too_long">메모가 너무 깁니다. %1$,d자 이하로 줄인 후 다시 시도해 주세요.</string>
+  <string name="notes_load_failed">이 메모를 불러오지 못했습니다.</string>
+  <string name="notes_missing">이미 삭제된 메모입니다.</string>
+  <string name="notes_missing_draft">이미 삭제된 메모입니다. 작성한 내용은 편집 화면에서 선택해 복사할 수 있습니다.</string>
+  <string name="notes_save_failed">이 메모를 저장하지 못했습니다. 다시 시도해 주세요.</string>
+  <string name="notes_delete_failed">이 메모를 삭제하지 못했습니다. 다시 시도해 주세요.</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Märkmed</string>
+  <string name="notes_search_placeholder">Otsige oma märkmetest</string>
+  <string name="notes_search_empty_title">Otsingule „%1$s“ vastavaid märkmeid ei leitud</string>
+  <string name="notes_search_empty_hint">Proovige mõnda muud sõna oma salvestatud märkmest või suura nime.</string>
+  <string name="notes_selected">Valitud: %1$d</string>
+  <string name="notes_share">Jaga</string>
+  <string name="notes_share_all">Jaga kõiki märkmeid</string>
+  <string name="notes_share_failed">Märkmeid ei õnnestunud jagada. Proovige uuesti.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d märge kustutatud</item>
+    <item quantity="other">%1$d märget kustutatud</item>
+  </plurals>
+  <string name="notes_undo">Võta tagasi</string>
+  <string name="notes_go_to_ayah">Ava salm</string>
+  <string name="notes_empty_title">Märkmeid veel pole</string>
+  <string name="notes_empty_hint">Vajutage lugemise ajal pikalt salmile ja puudutage seejärel valikut „Lisa märge“.</string>
+  <string name="notes_new_note">Uus märge</string>
+  <string name="notes_ayah">Salm %1$s</string>
+  <string name="notes_ayahs">Salmid %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Sulge</string>
+  <string name="notes_edit">Muuda</string>
+  <string name="notes_save">Salvesta</string>
+  <string name="notes_edited">Muudetud: %1$s</string>
+  <string name="notes_placeholder">Kirjutage oma märge</string>
+  <string name="notes_min_length">Vähemalt %1$d tähemärki</string>
+  <string name="notes_delete_note">Kustuta märge</string>
+  <string name="notes_confirm_delete">Kas kustutada märge?</string>
+  <string name="notes_delete">Kustuta</string>
+  <string name="notes_confirm_discard">Kas loobuda muudatustest?</string>
+  <string name="notes_keep_editing">Jätka muutmist</string>
+  <string name="notes_discard">Loobu</string>
+  <string name="notes_too_long">Teie märge on liiga pikk. Lühendage seda kuni %1$,d tähemärgini ja proovige uuesti.</string>
+  <string name="notes_load_failed">Märget ei õnnestunud laadida.</string>
+  <string name="notes_missing">Seda märget pole enam.</string>
+  <string name="notes_missing_draft">Seda märget pole enam. Saate oma teksti redaktoris endiselt valida ja kopeerida.</string>
+  <string name="notes_save_failed">Märget ei õnnestunud salvestada. Proovige uuesti.</string>
+  <string name="notes_delete_failed">Märget ei õnnestunud kustutada. Proovige uuesti.</string>
+</resources>

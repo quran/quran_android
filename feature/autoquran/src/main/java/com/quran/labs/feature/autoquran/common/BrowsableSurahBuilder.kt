@@ -1,25 +1,38 @@
 package com.quran.labs.feature.autoquran.common
 
 import android.content.Context
+import android.content.res.Configuration
+import android.net.Uri
+import android.os.Bundle
+import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaConstants
 import com.google.common.collect.ImmutableList
+import com.quran.common.search.normalizeNameForSearch
 import com.quran.data.model.audio.Qari
 import com.quran.data.source.PageProvider
+import com.quran.labs.androidquran.common.audio.repository.CurrentQariManager
 import com.quran.labs.androidquran.common.audio.util.AudioExtensionDecider
+import com.quran.labs.androidquran.common.ui.core.findSuraNameMatches
 import com.quran.labs.feature.autoquran.R
+import com.quran.labs.feature.autoquran.service.page
 import com.quran.mobile.di.qualifier.ApplicationContext
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 class BrowsableSurahBuilder @Inject constructor(
   @param:ApplicationContext private val appContext: Context,
   private val pageProvider: PageProvider,
   private val audioExtensionDecider: AudioExtensionDecider,
+  private val downloadedAudioProvider: DownloadedAudioProvider,
   private val qariArtworkProvider: QariArtworkProvider,
   private val recentQariManager: RecentQariManager,
+  private val currentQariManager: CurrentQariManager,
 ) {
 
   private val qariMediaItem: MediaItem by lazy {
@@ -67,7 +80,6 @@ class BrowsableSurahBuilder @Inject constructor(
       } else if (parentId == QARI_ID) {
         val items = pageProvider.getQaris()
           .filter { it.isGapless }
-          .take(2)
           .map { qari -> makeMediaItem(qari) }
         ImmutableList.copyOf(items)
       } else {
@@ -117,14 +129,126 @@ class BrowsableSurahBuilder @Inject constructor(
     }
   }
 
-  suspend fun search(query: String): List<MediaItem> {
-    return withContext(Dispatchers.IO) {
-      val matchingQaris = pageProvider.getQaris()
-        .filter { it.isGapless && appContext.getString(it.nameResource).contains(query, true) }
-        .map { makeMediaItem(it) }
+  suspend fun searchCount(query: String): Int = withContext(Dispatchers.IO) {
+    findSearchMatches(query).size
+  }
 
-      // TODO: add sura search
-      matchingQaris
+  suspend fun search(
+    query: String,
+    page: Int = 0,
+    pageSize: Int = Int.MAX_VALUE,
+  ): List<MediaItem> = withContext(Dispatchers.IO) {
+    findSearchMatches(query).page(page, pageSize).map { match ->
+      if (match.sura == null) {
+        makeMediaItem(match.qari, match.qariName)
+      } else {
+        makeSuraMediaItem(match.qari, match.sura, showQariSubtitle = true, qariName = match.qariName)
+      }
+    }
+  }
+
+  // Keep folder-first, then sura/reciter catalog order shared by counting and paging.
+  private fun findSearchMatches(query: String): List<SearchMatch> {
+    val searchQuery = query.trim()
+    val normalizedQuery = normalizeNameForSearch(searchQuery)
+    if (normalizedQuery.isEmpty()) return emptyList()
+
+    val qaris = pageProvider.getQaris()
+      .filter { it.isGapless }
+      .map { it to appContext.getString(it.nameResource) }
+    val filters = parseAudioSearchQuery(searchQuery)
+    val matchingQaris = findQariMatches(qaris, filters?.qariName ?: searchQuery)
+    val qariFolders = if (filters == null) {
+      matchingQaris.map { (qari, name) -> SearchMatch(qari, name) }
+    } else {
+      emptyList()
+    }
+    val suraQuery = filters?.suraName ?: searchQuery
+    val suraQaris = if (filters?.qariName == null) qaris else matchingQaris
+    val matchingSuras = findSuraNameMatches(appContext, suraQuery).keys.flatMap { sura ->
+      suraQaris.map { (qari, name) -> SearchMatch(qari, name, sura) }
+    }
+
+    return qariFolders + matchingSuras
+  }
+
+  private data class SearchMatch(val qari: Qari, val qariName: String, val sura: Int? = null)
+
+  private fun findQariMatches(
+    qaris: List<Pair<Qari, String>>,
+    query: String,
+  ): List<Pair<Qari, String>> {
+    val normalizedQuery = normalizeNameForSearch(query)
+    if (normalizedQuery.isEmpty()) return emptyList()
+
+    val searchContexts = listOf(Locale.forLanguageTag("ar"), Locale.ENGLISH).map { locale ->
+      val configuration = Configuration(appContext.resources.configuration).apply {
+        setLocale(locale)
+      }
+      appContext.createConfigurationContext(configuration)
+    }
+    return qaris.filter { (qari, name) ->
+      normalizeNameForSearch(name).contains(normalizedQuery) || searchContexts.any { context ->
+        normalizeNameForSearch(context.getString(qari.nameResource)).contains(normalizedQuery)
+      }
+    }
+  }
+
+  private fun findSuraMatchesForPlayback(query: String): Set<Int> =
+    findSuraNameMatches(appContext, query, exactMatch = true).keys.ifEmpty {
+      findSuraNameMatches(appContext, query).keys
+    }
+
+  /** Resolves a media ID or search request to a single playable recording. */
+  suspend fun resolveForPlayback(request: MediaItem): MediaItem? = withContext(Dispatchers.IO) {
+    val qaris = pageProvider.getQaris().filter { it.isGapless }
+    if (request.mediaId.isNotEmpty()) {
+      val qariId = request.mediaId.substringAfterLast("_").toIntOrNull()
+      val qari = qaris.firstOrNull { it.id == qariId }
+      if (qari == null) {
+        null
+      } else {
+        if (request.mediaId == "quran_${qari.id}") {
+          makeSuraMediaItem(qari, 1)
+        } else {
+          child(request.mediaId)?.takeIf { it.mediaMetadata.isPlayable == true }
+        }
+      }
+    } else {
+      val query = request.requestMetadata.searchQuery
+      val namedQaris = qaris.map { it to appContext.getString(it.nameResource) }
+      val filters = request.audioSearchQuery(
+        findSuraMatches = ::findSuraMatchesForPlayback,
+        findQariMatches = { name -> findQariMatches(namedQaris, name).map { it.first.id }.toSet() },
+        isExactSuraName = { name -> findSuraNameMatches(appContext, name, exactMatch = true).isNotEmpty() },
+      )
+      if (query == null && filters == null) return@withContext null
+
+      val suraQuery = filters?.suraName ?: query.takeIf { filters == null }
+      val sura = suraQuery?.let {
+        findSuraMatchesForPlayback(it).firstOrNull()
+      }
+      val qariQuery = filters?.qariName
+        ?: query?.takeIf { filters == null && sura == null && it.isNotBlank() }
+      val candidates = when {
+        filters?.suraName != null && sura == null -> emptyList()
+        qariQuery != null -> findQariMatches(namedQaris, qariQuery).map { it.first }
+        else -> qaris
+      }
+
+      if (candidates.isEmpty()) {
+        null
+      } else {
+        val recents = recentQariManager.getRecentQaris().filter { recent ->
+          recent.lastSura in 1..114 && candidates.any { it.id == recent.qariId }
+        }
+        val qari = candidates.firstOrNull { it.id == recents.firstOrNull()?.qariId }
+          ?: candidates.firstOrNull { it.id == currentQariManager.currentQariId() }
+          ?: candidates.firstOrNull { it.id == pageProvider.getDefaultQariId() }
+          ?: candidates.first()
+        val startSura = sura ?: recents.firstOrNull { it.qariId == qari.id }?.lastSura ?: 1
+        makeSuraMediaItem(qari, startSura)
+      }
     }
   }
 
@@ -169,14 +293,17 @@ class BrowsableSurahBuilder @Inject constructor(
   /**
    * Make a [MediaItem] representing a [Qari] folder
    */
-  private fun makeMediaItem(qari: Qari): MediaItem {
+  private fun makeMediaItem(
+    qari: Qari,
+    qariName: String = appContext.getString(qari.nameResource)
+  ): MediaItem {
     val mediaId = "quran_${qari.id}"
     val artworkUri = qariArtworkProvider.artworkUriFor(qari)
     return MediaItem.Builder()
       .setMediaId(mediaId)
       .setMediaMetadata(
         MediaMetadata.Builder()
-          .setTitle(appContext.getString(qari.nameResource))
+          .setTitle(qariName)
           .setIsBrowsable(true)
           .setMediaType(MediaMetadata.MEDIA_TYPE_ARTIST)
           .apply { setArtworkUri(artworkUri) }
@@ -189,20 +316,24 @@ class BrowsableSurahBuilder @Inject constructor(
   /**
    * Make a [MediaItem] representing a sura for a [Qari]
    */
+  @OptIn(UnstableApi::class)
   private fun makeSuraMediaItem(
     qari: Qari,
     sura: Int,
-    showQariSubtitle: Boolean = false
+    showQariSubtitle: Boolean = false,
+    qariName: String = appContext.getString(qari.nameResource)
   ): MediaItem {
     val suraName = getSuraName(appContext, sura, wantPrefix = true, wantTranslation = false)
-    val extension = audioExtensionDecider.audioExtensionForQari(qari)
+    val localFile = downloadedAudioProvider.fileFor(qari, sura)
+    val extension = localFile?.extension ?: audioExtensionDecider.audioExtensionForQari(qari)
     val (baseUrl, mimeType) = if (extension == "opus" && qari.opusUrl != null) {
       qari.opusUrl to MimeTypes.AUDIO_OPUS
     } else {
       qari.url to MimeTypes.AUDIO_MPEG
     }
+    val uri = localFile?.let(Uri::fromFile)
+      ?: Uri.parse(baseUrl + makeThreeDigit(sura) + ".$extension")
     val artworkUri = qariArtworkProvider.suraArtworkUriFor(qari, sura)
-    val qariName = appContext.getString(qari.nameResource)
 
     return MediaItem.Builder()
       .setMediaId("sura_${sura}_${qari.id}")
@@ -215,6 +346,13 @@ class BrowsableSurahBuilder @Inject constructor(
           .setTrackNumber(sura)
           .setTotalTrackCount(114)
           .setArtist(qariName)
+          .setExtras(Bundle().apply {
+            putLong(
+              MediaConstants.EXTRAS_KEY_DOWNLOAD_STATUS,
+              if (localFile != null) MediaConstants.EXTRAS_VALUE_STATUS_DOWNLOADED
+              else MediaConstants.EXTRAS_VALUE_STATUS_NOT_DOWNLOADED,
+            )
+          })
           .apply {
             if (showQariSubtitle) setSubtitle(qariName)
             setArtworkUri(artworkUri)
@@ -222,7 +360,7 @@ class BrowsableSurahBuilder @Inject constructor(
           .build()
       )
       .setMimeType(mimeType)
-      .setUri(baseUrl + makeThreeDigit(sura) + ".$extension")
+      .setUri(uri)
       .build()
   }
 

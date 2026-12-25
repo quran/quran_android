@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Note</string>
+  <string name="notes_search_placeholder">Caută în notele tale</string>
+  <string name="notes_search_empty_title">Nicio notă nu corespunde căutării „%1$s”</string>
+  <string name="notes_search_empty_hint">Încearcă un alt cuvânt dintr-o notă pe care ai salvat-o sau numele unei sure.</string>
+  <string name="notes_selected">Note selectate: %1$d</string>
+  <string name="notes_share">Trimite</string>
+  <string name="notes_share_all">Trimite toate notele</string>
+  <string name="notes_share_failed">Nu s-au putut trimite notele. Încearcă din nou.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d notă ștearsă</item>
+    <item quantity="few">%1$d note șterse</item>
+    <item quantity="other">%1$d de note șterse</item>
+  </plurals>
+  <string name="notes_undo">Anulează</string>
+  <string name="notes_go_to_ayah">Mergi la verset</string>
+  <string name="notes_empty_title">Încă nu ai note</string>
+  <string name="notes_empty_hint">În timp ce citești, apasă lung pe un verset, apoi atinge „Adaugă o notă”.</string>
+  <string name="notes_new_note">Notă nouă</string>
+  <string name="notes_ayah">Versetul %1$s</string>
+  <string name="notes_ayahs">Versetele %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Închide</string>
+  <string name="notes_edit">Editează</string>
+  <string name="notes_save">Salvează</string>
+  <string name="notes_edited">Ultima modificare: %1$s</string>
+  <string name="notes_placeholder">Scrie o notă</string>
+  <string name="notes_min_length">Cel puțin %1$d caractere</string>
+  <string name="notes_delete_note">Șterge nota</string>
+  <string name="notes_confirm_delete">Ștergi nota?</string>
+  <string name="notes_delete">Șterge</string>
+  <string name="notes_confirm_discard">Renunți la modificări?</string>
+  <string name="notes_keep_editing">Continuă editarea</string>
+  <string name="notes_discard">Renunță</string>
+  <string name="notes_too_long">Nota este prea lungă. Scurteaz-o la cel mult %1$,d de caractere și încearcă din nou.</string>
+  <string name="notes_load_failed">Nu s-a putut încărca această notă.</string>
+  <string name="notes_missing">Această notă nu mai există.</string>
+  <string name="notes_missing_draft">Această notă nu mai există. Încă poți selecta și copia textul din editor.</string>
+  <string name="notes_save_failed">Nu s-a putut salva această notă. Încearcă din nou.</string>
+  <string name="notes_delete_failed">Nu s-a putut șterge această notă. Încearcă din nou.</string>
+</resources>

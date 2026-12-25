@@ -13,10 +13,22 @@
     <item quantity="many">%d kolekcji</item>
     <item quantity="other">%d kolekcji</item>
   </plurals>
+  <string name="ayah_note">Notatka</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d notatka</item>
+    <item quantity="few">%d notatki</item>
+    <item quantity="many">%d notatek</item>
+    <item quantity="other">%d notatki</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Brak</string>
   <string name="highlight_color_yellow">Żółty</string>
   <string name="highlight_color_green">Zielony</string>
   <string name="highlight_color_blue">Niebieski</string>
+  <string name="highlight_color_pink">Różowy</string>
   <string name="highlight_color_purple">Fioletowy</string>
+  <string name="reading_bookmark_teal">Morski</string>
+  <string name="reading_bookmark_orange">Pomarańczowy</string>
   <string name="reading_bookmark_red">Czerwony</string>
+  <string name="reading_bookmark_accessibility">Zakładka czytania: %1$s</string>
 </resources>

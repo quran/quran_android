@@ -19,6 +19,11 @@ internal class HeldItemLookup(
   private val readingBookmarksById = readingBookmarks.associateBy { it.id }
 
   fun edit(item: HeldSyncItem): Edit? = when (item.type) {
+    SyncResourceType.NOTE -> when (item.reason) {
+      HeldReason.TOO_SHORT, HeldReason.TOO_LONG, HeldReason.REJECTED_BY_SERVER -> notesById[item.id]
+        ?.let { Edit.Note(it.id) }
+      else -> null
+    }
     SyncResourceType.COLLECTION -> when (item.reason) {
       HeldReason.TOO_SHORT, HeldReason.TOO_LONG, HeldReason.RESERVED_NAME,
       HeldReason.REJECTED_BY_SERVER, HeldReason.WAITING_ON_OTHER_ITEM -> collectionsById[item.id]
@@ -31,8 +36,7 @@ internal class HeldItemLookup(
         ?.let { Edit.ReadingBookmark(it.id, it.slot, it.name.orEmpty()) }
       else -> null
     }
-    // Notes can be edited here once Android has a note editor.
-    SyncResourceType.NOTE, SyncResourceType.COLLECTION_BOOKMARK, SyncResourceType.READING_SESSION -> null
+    SyncResourceType.COLLECTION_BOOKMARK, SyncResourceType.READING_SESSION -> null
   }
 
   fun title(item: HeldSyncItem): Title = when (item.type) {

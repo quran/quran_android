@@ -12,10 +12,21 @@
     <item quantity="many">%d raccolte</item>
     <item quantity="other">%d raccolte</item>
   </plurals>
+  <string name="ayah_note">Nota</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d nota</item>
+    <item quantity="many">%d note</item>
+    <item quantity="other">%d note</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Nessuno</string>
   <string name="highlight_color_yellow">Giallo</string>
   <string name="highlight_color_green">Verde</string>
   <string name="highlight_color_blue">Blu</string>
+  <string name="highlight_color_pink">Rosa</string>
   <string name="highlight_color_purple">Viola</string>
+  <string name="reading_bookmark_teal">Verde petrolio</string>
+  <string name="reading_bookmark_orange">Arancione</string>
   <string name="reading_bookmark_red">Rosso</string>
+  <string name="reading_bookmark_accessibility">Segnalibro di lettura: %1$s</string>
 </resources>

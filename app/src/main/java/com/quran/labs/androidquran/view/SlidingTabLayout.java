@@ -57,8 +57,8 @@ import java.util.Locale;
  * The views used as tabs can be customized by calling {@link #setCustomTabView(int, int)},
  * providing the layout ID of your custom layout.
  *
- * Modified for Quran Android to evenly distribute tabs, while allowing
- * horizontal scrolling when it makes sense.
+ * Modified for Quran Android to evenly distribute tabs when they fit, size them
+ * to their titles when they don't, and scroll horizontally as a last resort.
  */
 public class SlidingTabLayout extends HorizontalScrollView {
 
@@ -213,24 +213,19 @@ public class SlidingTabLayout extends HorizontalScrollView {
     paint.setTextSize(fontSize);
     paint.setTypeface(Typeface.DEFAULT_BOLD);
 
-    int targetWidth = 0;
     final int tabs = adapter.getCount();
+    final int[] titleWidths = new int[tabs];
+    int widestTitle = 0;
     for (int i = 0; i < tabs; i++) {
       String str = adapter.getPageTitle(i).toString();
       str = str.toUpperCase(Locale.getDefault());
 
-      int width = (int) paint.measureText(str);
-      width = width + 2 * mTabPadding;
-      if (width > targetWidth) {
-        targetWidth = width;
-      }
+      titleWidths[i] = (int) Math.ceil(paint.measureText(str)) + 2 * mTabPadding;
+      widestTitle = Math.max(widestTitle, titleWidths[i]);
     }
+    final boolean equalWidths = widestTitle * tabs <= metrics.widthPixels;
 
-    if (targetWidth * tabs < metrics.widthPixels) {
-      targetWidth = metrics.widthPixels / tabs;
-    }
-
-    for (int i = 0; i < adapter.getCount(); i++) {
+    for (int i = 0; i < tabs; i++) {
       View tabView = null;
       TextView tabTitleView = null;
 
@@ -254,8 +249,9 @@ public class SlidingTabLayout extends HorizontalScrollView {
       }
       tabView.setOnClickListener(tabClickListener);
 
+      // the weight shares out any width the titles leave
       final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-          targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+          equalWidths ? widestTitle : titleWidths[i], ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
       mTabStrip.addView(tabView, params);
     }
   }

@@ -10,10 +10,19 @@
   <plurals name="ayah_collections">
     <item quantity="other">%d 个收藏集</item>
   </plurals>
+  <string name="ayah_note">笔记</string>
+  <plurals name="ayah_notes">
+    <item quantity="other">%d 条笔记</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">无</string>
   <string name="highlight_color_yellow">黄色</string>
   <string name="highlight_color_green">绿色</string>
   <string name="highlight_color_blue">蓝色</string>
+  <string name="highlight_color_pink">粉色</string>
   <string name="highlight_color_purple">紫色</string>
+  <string name="reading_bookmark_teal">蓝绿色</string>
+  <string name="reading_bookmark_orange">橙色</string>
   <string name="reading_bookmark_red">红色</string>
+  <string name="reading_bookmark_accessibility">阅读书签：%1$s</string>
 </resources>

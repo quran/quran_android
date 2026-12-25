@@ -19,8 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -40,27 +38,17 @@ class ReadingBookmarkPresenter @Inject constructor(
   private var toastTimeoutJob: Job? = null
   private var screen: Screen? = null
 
-  fun bind(pageFlow: Flow<Int>, screen: Screen) {
+  fun bind(screen: Screen) {
     currentJob?.cancel()
     this.screen = screen
-    currentJob = combine(
-      pageFlow,
-      readingBookmarksDao.readingBookmarksFlow()
-    ) { page, bookmarks -> page to bookmarks }
-      .onEach { (page, bookmarks) ->
-        readingBookmarks = bookmarks
-        // any of the three pins sitting on this page fills the action bar icon
-        screen.setPageReadingBookmarkSelected(
-          bookmarks.any { it.isAt(ReadingBookmarkTarget.Page(page)) }
-        )
-      }
+    currentJob = readingBookmarksDao.readingBookmarksFlow()
+      .onEach { readingBookmarks = it }
       .launchIn(scope)
   }
 
   fun unbind(screen: Screen) {
     if (this.screen === screen) {
       this.screen = null
-      readingBookmarks = emptyList()
       toastTimeoutJob?.cancel()
       toastTimeoutJob = null
       currentJob?.cancel()
@@ -89,8 +77,10 @@ class ReadingBookmarkPresenter @Inject constructor(
         }
       }
 
+      // undo applies only to the page that was saved, not the one beside it
+      val placedAt = if (target is ReadingBookmarkTarget.Page) target.copy(otherPage = null) else target
       showToast(
-        change = ReadingBookmarkChange.Placed(slot, nameFor(slot), target, previous),
+        change = ReadingBookmarkChange.Placed(slot, nameFor(slot), placedAt, previous),
         isEducation = quranSettings.markMovableBookmarkEducationSeen()
       )
     }
@@ -155,7 +145,6 @@ class ReadingBookmarkPresenter @Inject constructor(
   }
 
   interface Screen {
-    fun setPageReadingBookmarkSelected(isBookmarked: Boolean)
     fun showReadingBookmarkChangedToast(
       change: ReadingBookmarkChange,
       isEducation: Boolean,

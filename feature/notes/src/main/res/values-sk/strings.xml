@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Poznámky</string>
+  <string name="notes_search_placeholder">Prehľadajte svoje poznámky</string>
+  <string name="notes_search_empty_title">Výrazu „%1$s“ nezodpovedá žiadna poznámka</string>
+  <string name="notes_search_empty_hint">Skúste iné slovo z uloženej poznámky alebo názov súry.</string>
+  <string name="notes_selected">Vybrané: %1$d</string>
+  <string name="notes_share">Zdieľať</string>
+  <string name="notes_share_all">Zdieľať všetky poznámky</string>
+  <string name="notes_share_failed">Poznámky sa nepodarilo zdieľať. Skúste to znova.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Odstránená %1$d poznámka</item>
+    <item quantity="few">Odstránené %1$d poznámky</item>
+    <item quantity="many">Odstránené %1$d poznámky</item>
+    <item quantity="other">Odstránených %1$d poznámok</item>
+  </plurals>
+  <string name="notes_undo">Vrátiť späť</string>
+  <string name="notes_go_to_ayah">Prejsť na verš</string>
+  <string name="notes_empty_title">Zatiaľ žiadne poznámky</string>
+  <string name="notes_empty_hint">Pri čítaní podržte prst na verši a potom klepnite na „Pridať poznámku“.</string>
+  <string name="notes_new_note">Nová poznámka</string>
+  <string name="notes_ayah">Verš %1$s</string>
+  <string name="notes_ayahs">Verše %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Zavrieť</string>
+  <string name="notes_edit">Upraviť</string>
+  <string name="notes_save">Uložiť</string>
+  <string name="notes_edited">Upravené: %1$s</string>
+  <string name="notes_placeholder">Napíšte poznámku</string>
+  <string name="notes_min_length">Aspoň %1$d znakov</string>
+  <string name="notes_delete_note">Odstrániť poznámku</string>
+  <string name="notes_confirm_delete">Odstrániť poznámku?</string>
+  <string name="notes_delete">Odstrániť</string>
+  <string name="notes_confirm_discard">Zahodiť zmeny?</string>
+  <string name="notes_keep_editing">Pokračovať v úpravách</string>
+  <string name="notes_discard">Zahodiť</string>
+  <string name="notes_too_long">Poznámka je príliš dlhá. Skráťte ju na najviac %1$,d znakov a skúste to znova.</string>
+  <string name="notes_load_failed">Poznámku sa nepodarilo načítať.</string>
+  <string name="notes_missing">Táto poznámka už neexistuje.</string>
+  <string name="notes_missing_draft">Táto poznámka už neexistuje. Svoj text môžete v editore stále označiť a skopírovať.</string>
+  <string name="notes_save_failed">Poznámku sa nepodarilo uložiť. Skúste to znova.</string>
+  <string name="notes_delete_failed">Poznámku sa nepodarilo odstrániť. Skúste to znova.</string>
+</resources>

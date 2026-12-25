@@ -18,11 +18,9 @@
   <string name="menu_settings">Баптау</string>
   <string name="menu_jump_last_page">Соңғы бет</string>
   <string name="menu_bookmarks">Бетбелгілер</string>
-  <string name="menu_bookmarks_page">Бет белгілері</string>
   <string name="menu_sort">Сұрыптау</string>
   <string name="menu_sort_date">Қосылған күні бойынша</string>
   <string name="menu_sort_location">Құрандағы реті бойынша</string>
-  <string name="menu_sort_group_by_tags">Белгілер бойынша топтау</string>
   <string name="menu_translation">Аудармалар</string>
   <string name="menu_back_to_page">Құран</string>
   <string name="menu_help">Көмек</string>
@@ -168,6 +166,7 @@
   <string name="import_data_error">Жарамсыз резервтік файл (немесе резервтік файл оқылмайды).</string>
   <string name="import_data">Импорт</string>
   <string name="import_data_and_merge">Бұл файлды импорттасаңыз, ағымдағы деректеріңізге %1$d бетбелгі және %2$d белгі қосылады. Импорттау керек пе?</string>
+  <string name="import_data_with_reading_bookmarks">Осы сақтық көшірмедегі әр оқу бетбелгісі түсі бірдей бетбелгінің сақталған орны мен атауын ауыстырады.\n\n%1$d бетбелгі мен %2$d белгі ағымдағы деректеріңізбен біріктіріледі.\n\nЕсептік жазбаңызға кірген болсаңыз, бұл өзгерістер басқа құрылғыларыңызбен синхрондалады.</string>
   <string name="import_successful">Деректер импортталды</string>
   <string name="export_data_error">Экспорт қателігі</string>
   <string name="exported_data">Деректер %1$s жеріне экспортталды</string>
@@ -197,7 +196,6 @@
   <string name="quran_ayah_details">%1$s %2$s-аят, %3$s-пара</string>
   <string name="quran_sura_title">%1$s сүресі</string>
   <string name="sura_ayah_notification_str">%1$s сүресі, %2$d-аят</string>
-  <string name="sura_ayah_sharing_str">%1$s сүресі: %2$d</string>
 
   <string name="juz2_description">%1$s-пара</string>
   <string name="page_description">%1$s-бет, %2$s-пара</string>
@@ -262,9 +260,6 @@
     <item>шексіз</item>
   </string-array>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Аят көшірілді</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Бетбелгіні белгілеу</string>
   <string name="delete_tag">Белгіні жою</string>
@@ -277,29 +272,49 @@
   </plurals>
   <string name="undo">@string/cancel</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Бетбелгілерді көрсету мүмкін болмады</string>
+  <string name="bookmark_migration_storage_title">Құрылғыда орын жеткіліксіз</string>
+  <string name="bookmark_migration_message">Осы жаңартуға дейінгі бетбелгілер, тегтер мен оқу тарихы көрсетілмеді және олар көрсетілгенше синхрондалмайды. Бастапқы деректеріңіз әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_storage">Бетбелгілерді, тегтерді және оқу тарихын көрсету үшін біраз орын босатыңыз. Бастапқы деректеріңіз әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_damaged">Қолданбаның алдыңғы нұсқасындағы бетбелгілер, тегтер мен оқу тарихы оқылмады. Бастапқы файл әлі осы құрылғыда.</string>
+  <string name="bookmark_migration_on_restart">Қолданба қайта іске қосылғанда қайта әрекет етеміз.</string>
+  <string name="bookmark_migration_done">Бетбелгілеріңіз қайта оралды</string>
+  <string name="bookmark_migration_still_failing">Бетбелгілерді әлі де көрсету мүмкін болмады</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Әлі бетбелгілер жоқ</string>
   <string name="bookmarks_empty_subtitle">Бетті сақтау үшін бетбелгі белгішесін түртіңіз немесе аятты бетбелгіге қосу үшін оны басып тұрыңыз.</string>
   <string name="reading_bookmark_movable_education_title">Бұл жылжымалы оқу бетбелгісі</string>
   <string name="reading_bookmark_movable_education_body">Оқу бетбелгісін сақтау ескісін алмастырады. Бірнеше аятты сақтау үшін аятты басып тұрып, оны жинаққа қосыңыз.</string>
   <string name="reading_bookmark_moved_from">%1$s дегеннен жылжытылды</string>
+  <string name="reading_bookmark_moved_to_title">«%1$s» бетбелгісі мына жерге жылжытылды: %2$s</string>
+  <string name="reading_bookmark_placed_title">«%1$s» бетбелгісі мына жерге қойылды: %2$s</string>
+  <string name="reading_bookmark_cleared_title">«%1$s» бетбелгісі жойылды</string>
+  <string name="reading_bookmark_was_at">Бұрынғы орны: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Жабу</string>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Белгі</string>
-  <string name="tag_name">Аты</string>
+  <string name="reading_bookmark">Оқу бетбелгісі</string>
+  <string name="reading_bookmarks">Оқу бетбелгілері</string>
+  <string name="highlights">Бөлектеулер</string>
+  <string name="saved_ayahs">Сақталған аяттар</string>
+  <string name="highlights_empty">Бұл түспен бөлектелген аяттар әлі жоқ.</string>
+  <string name="collection_empty">Бұл жинақта әлі бетбелгілер жоқ.</string>
+  <string name="expand_collection">Жаю</string>
+  <string name="collapse_collection">Жию</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Бір бөлектеу жойылды</item>
+    <item quantity="other">%d бөлектеу жойылды</item>
+  </plurals>
+  <string name="remove_highlight">Бөлектеуді жою</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Бетбелгі жоқ</string>
 
-  <string name="menu_show_date">Күнді көрсету</string>
   <string name="please_wait">Күте тұршы...</string>
   <string name="about_furqan_summary">Утмани мәтіні және араб тафазері</string>
   <string name="about_quran_enc_summary">Көптеген тілдер үшін аудармалар</string>
   <string name="search_full_results">Толық нәтижелер</string>
   <string name="search_entire_mushaf">Бүкіл мушафты іздеу</string>
-  <string name="prefs_send_logs_title">Журналдарды жіберу</string>
-  <string name="prefs_send_logs_summary">Әзірлеушіге есептен шығару журналдарын жіберу</string>
   <string name="prefs_category_advanced_summary">Бетбелгілерді импорттау/экспорттау, Құран деректер каталогын орнату және т.б.</string>
   <string name="prefs_import_title">Импорттау</string>
   <string name="prefs_import_summary">Бетбелгілер мен тегтерді импорттау</string>
@@ -318,8 +333,10 @@
   <string name="starting_page_label">Беттің басы</string>
   <string name="recent_pages">Соңғы беттер</string>
   <string name="old_page_bookmarks">Ескі бет бетбелгілері</string>
-  <string name="tag_blank_tag_error">Тег атаулары бос бола алмайды!</string>
-  <string name="tag_duplicate_tag_error">Тег атауы бұрыннан бар!</string>
+  <string name="old_page_bookmarks_card_title">Бет бетбелгілеріңіз осында</string>
+  <string name="old_page_bookmarks_card_text">Бетбелгі қойған әр бет енді «%1$s» ішінде сол беттің алғашқы аяты ретінде тұр. Оқу кезінде орныңызды сақтау үшін оқу бетбелгілерін пайдаланыңыз.</string>
+  <string name="old_page_bookmarks_card_open">«%1$s» ашу</string>
+  <string name="old_page_bookmarks_explanation">Бет бетбелгілеріңізден сақталды. Әр бет енді оның алғашқы аяты болды.</string>
   <string name="audio_updated_title">Құран дыбыс файлдарын жаңарту</string>
   <string name="audio_updated_text">Бірнеше Құран аудиофайлдары жаңартылды. Android құрылғысына арналған Құран бұл файлдардың көшірмесін жойды, осылайша ең жаңа нұсқаларды келесі рет қайта ойнатқанда жүктеп алуға болады.</string>
   <string name="prefs_category_dual_screen">Қос бет параметрлері</string>
@@ -327,4 +344,6 @@
   <string name="prefs_split_page_and_translation_summary">Аудармалары бар қосарлы бет режимінде Құран беті мен аудармасы көрсетілген</string>
   <string name="notification_channel_download">Құран жүктеулері</string>
   <string name="notification_channel_audio">Құранды қайталау</string>
+  <string name="tag_save_error">Бұл жинақтың атын өзгерту мүмкін болмады. Ол енді қолжетімсіз болуы мүмкін.</string>
+  <string name="search_key">Сүрені табу үшін іздеу батырмасын басыңыз</string>
 </resources>

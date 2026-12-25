@@ -10,10 +10,19 @@
   <plurals name="ayah_collections">
     <item quantity="other">%d koleksi</item>
   </plurals>
+  <string name="ayah_note">Catatan</string>
+  <plurals name="ayah_notes">
+    <item quantity="other">%d catatan</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Tidak ada</string>
   <string name="highlight_color_yellow">Kuning</string>
   <string name="highlight_color_green">Hijau</string>
   <string name="highlight_color_blue">Biru</string>
+  <string name="highlight_color_pink">Merah muda</string>
   <string name="highlight_color_purple">Ungu</string>
+  <string name="reading_bookmark_teal">Hijau kebiruan</string>
+  <string name="reading_bookmark_orange">Oranye</string>
   <string name="reading_bookmark_red">Merah</string>
+  <string name="reading_bookmark_accessibility">Penanda bacaan: %1$s</string>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">ئاۋاز تاللانمىلىرى</string>
+  <string name="audio_play">قويۇش</string>
+  <string name="audio_pause">ۋاقتىنچە توختاش</string>
+  <string name="audio_stop">توختىتىش</string>
+  <string name="audio_previous_ayah">ئالدىنقى ئايەت</string>
+  <string name="audio_next_ayah">كېيىنكى ئايەت</string>
+  <string name="audio_repeat">تەكرارلاش</string>
+  <string name="audio_playback_speed">قويۇش سۈرئىتى</string>
+  <string name="audio_recite">قىرائەت قىلىش</string>
+  <string name="audio_stop_reciting">قىرائەتنى توختىتىش</string>
+  <string name="audio_toggle_verses">ئايەتلەرنى كۆرسىتىش ياكى يوشۇرۇش</string>
+  <string name="audio_end_recitation">قىرائەتنى ئاخىرلاشتۇرۇش</string>
+  <string name="audio_recitation_transcript">قىرائەت تېكىستى</string>
+</resources>

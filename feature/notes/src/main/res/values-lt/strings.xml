@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Pastabos</string>
+  <string name="notes_search_placeholder">Ieškokite savo pastabose</string>
+  <string name="notes_search_empty_title">Nė viena pastaba neatitinka užklausos „%1$s“</string>
+  <string name="notes_search_empty_hint">Pabandykite įvesti kitą žodį iš savo išsaugotos pastabos arba suros pavadinimą.</string>
+  <string name="notes_selected">Pasirinkta: %1$d</string>
+  <string name="notes_share">Bendrinti</string>
+  <string name="notes_share_all">Bendrinti visas pastabas</string>
+  <string name="notes_share_failed">Nepavyko bendrinti pastabų. Bandykite dar kartą.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Ištrinta %1$d pastaba</item>
+    <item quantity="few">Ištrintos %1$d pastabos</item>
+    <item quantity="many">Ištrinta %1$d pastabos</item>
+    <item quantity="other">Ištrinta %1$d pastabų</item>
+  </plurals>
+  <string name="notes_undo">Anuliuoti</string>
+  <string name="notes_go_to_ayah">Pereiti prie ajato</string>
+  <string name="notes_empty_title">Pastabų dar nėra</string>
+  <string name="notes_empty_hint">Skaitydami paspauskite ir palaikykite ajatą, tada palieskite „Pridėti pastabą“.</string>
+  <string name="notes_new_note">Nauja pastaba</string>
+  <string name="notes_ayah">Ajatas %1$s</string>
+  <string name="notes_ayahs">Ajatai %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Uždaryti</string>
+  <string name="notes_edit">Redaguoti</string>
+  <string name="notes_save">Išsaugoti</string>
+  <string name="notes_edited">Redaguota: %1$s</string>
+  <string name="notes_placeholder">Rašykite pastabą</string>
+  <string name="notes_min_length">Bent %1$d simboliai</string>
+  <string name="notes_delete_note">Ištrinti pastabą</string>
+  <string name="notes_confirm_delete">Ištrinti pastabą?</string>
+  <string name="notes_delete">Ištrinti</string>
+  <string name="notes_confirm_discard">Atmesti pakeitimus?</string>
+  <string name="notes_keep_editing">Tęsti redagavimą</string>
+  <string name="notes_discard">Atmesti</string>
+  <string name="notes_too_long">Pastaba per ilga. Sutrumpinkite ją iki %1$,d simbolių ir bandykite dar kartą.</string>
+  <string name="notes_load_failed">Nepavyko įkelti šios pastabos.</string>
+  <string name="notes_missing">Šios pastabos nebėra.</string>
+  <string name="notes_missing_draft">Šios pastabos nebėra. Redaktoriuje vis dar galite pažymėti ir nukopijuoti savo tekstą.</string>
+  <string name="notes_save_failed">Nepavyko išsaugoti šios pastabos. Bandykite dar kartą.</string>
+  <string name="notes_delete_failed">Nepavyko ištrinti šios pastabos. Bandykite dar kartą.</string>
+</resources>

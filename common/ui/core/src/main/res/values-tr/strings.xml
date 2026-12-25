@@ -11,10 +11,20 @@
     <item quantity="one">%d koleksiyon</item>
     <item quantity="other">%d koleksiyon</item>
   </plurals>
+  <string name="ayah_note">Not</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d not</item>
+    <item quantity="other">%d not</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Yok</string>
   <string name="highlight_color_yellow">Sarı</string>
   <string name="highlight_color_green">Yeşil</string>
   <string name="highlight_color_blue">Mavi</string>
+  <string name="highlight_color_pink">Pembe</string>
   <string name="highlight_color_purple">Mor</string>
+  <string name="reading_bookmark_teal">Petrol mavisi</string>
+  <string name="reading_bookmark_orange">Turuncu</string>
   <string name="reading_bookmark_red">Kırmızı</string>
+  <string name="reading_bookmark_accessibility">Okuma yer imi: %1$s</string>
 </resources>

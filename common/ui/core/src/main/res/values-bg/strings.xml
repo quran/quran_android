@@ -1,14 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">Зареждане…</string>
   <string name="default_collection">Любими</string>
   <plurals name="ayah_collections">
     <item quantity="one">%d колекция</item>
     <item quantity="other">%d колекции</item>
   </plurals>
+  <string name="ayah_note">Бележка</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d бележка</item>
+    <item quantity="other">%d бележки</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Няма</string>
   <string name="highlight_color_yellow">Жълт</string>
   <string name="highlight_color_green">Зелен</string>
   <string name="highlight_color_blue">Син</string>
+  <string name="highlight_color_pink">Розов</string>
   <string name="highlight_color_purple">Лилав</string>
+  <string name="reading_bookmark_teal">Синьо-зелен</string>
+  <string name="reading_bookmark_orange">Оранжев</string>
   <string name="reading_bookmark_red">Червен</string>
+  <string name="reading_bookmark_accessibility">Маркер за четене: %1$s</string>
 </resources>

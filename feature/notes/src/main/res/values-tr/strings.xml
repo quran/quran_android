@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Notlar</string>
+  <string name="notes_search_placeholder">Notlarınızda arayın</string>
+  <string name="notes_search_empty_title">“%1$s” ile eşleşen not yok</string>
+  <string name="notes_search_empty_hint">Kaydettiğiniz bir nottaki başka bir kelimeyi veya bir sure adını deneyin.</string>
+  <string name="notes_selected">%1$d not seçildi</string>
+  <string name="notes_share">Paylaş</string>
+  <string name="notes_share_all">Tüm notları paylaş</string>
+  <string name="notes_share_failed">Notlar paylaşılamadı. Lütfen tekrar deneyin.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d not silindi</item>
+    <item quantity="other">%1$d not silindi</item>
+  </plurals>
+  <string name="notes_undo">Geri al</string>
+  <string name="notes_go_to_ayah">Ayete git</string>
+  <string name="notes_empty_title">Henüz not yok</string>
+  <string name="notes_empty_hint">Okurken bir ayete basılı tutun, ardından “Not ekle”ye dokunun.</string>
+  <string name="notes_new_note">Yeni not</string>
+  <string name="notes_ayah">%1$s. ayet</string>
+  <string name="notes_ayahs">%1$s–%2$s. ayetler</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Kapat</string>
+  <string name="notes_edit">Düzenle</string>
+  <string name="notes_save">Kaydet</string>
+  <string name="notes_edited">Son düzenleme: %1$s</string>
+  <string name="notes_placeholder">Notunuzu yazın</string>
+  <string name="notes_min_length">En az %1$d karakter</string>
+  <string name="notes_delete_note">Notu sil</string>
+  <string name="notes_confirm_delete">Not silinsin mi?</string>
+  <string name="notes_delete">Sil</string>
+  <string name="notes_confirm_discard">Değişiklikler kaydedilmeden çıkılsın mı?</string>
+  <string name="notes_keep_editing">Düzenlemeye devam et</string>
+  <string name="notes_discard">Kaydetmeden çık</string>
+  <string name="notes_too_long">Notunuz çok uzun. %1$,d karakteri geçmeyecek şekilde kısaltıp tekrar deneyin.</string>
+  <string name="notes_load_failed">Bu not yüklenemedi.</string>
+  <string name="notes_missing">Bu not artık mevcut değil.</string>
+  <string name="notes_missing_draft">Bu not artık mevcut değil. Düzenleyicideki metninizi hâlâ seçip kopyalayabilirsiniz.</string>
+  <string name="notes_save_failed">Bu not kaydedilemedi. Lütfen tekrar deneyin.</string>
+  <string name="notes_delete_failed">Bu not silinemedi. Lütfen tekrar deneyin.</string>
+</resources>

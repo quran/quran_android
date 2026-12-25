@@ -2,11 +2,12 @@ package com.quran.labs.androidquran.util
 
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.QuranText
-import com.quran.labs.androidquran.common.TranslationMetadata
+import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.AyahTranslation
 
 open class TranslationUtil(private val quranInfo: QuranInfo) {
 
-  open fun parseTranslationText(quranText: QuranText, translationId: Int): TranslationMetadata {
+  open fun parseTranslationText(quranText: QuranText, translation: LocalTranslation): AyahTranslation {
     val text = quranText.text
     val hyperlinkId = getHyperlinkAyahId(quranText)
 
@@ -30,16 +31,7 @@ open class TranslationUtil(private val quranInfo: QuranInfo) {
     val ayat = ayahRegex.findAll(textToParse).map { it.range }.toList()
     val footnotes = footerRegex.findAll(textToParse).map { it.range }.toList()
 
-    return TranslationMetadata(
-      quranText.sura,
-      quranText.ayah,
-      textToParse,
-      translationId,
-      suraAyah,
-      linkPage,
-      ayat,
-      footnotes
-    )
+    return AyahTranslation(translation, textToParse, suraAyah, linkPage, ayat, footnotes)
   }
 
   companion object {

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Заметки</string>
+  <string name="notes_search_placeholder">Поиск по заметкам</string>
+  <string name="notes_search_empty_title">По запросу «%1$s» заметок не найдено</string>
+  <string name="notes_search_empty_hint">Попробуйте другое слово из сохранённой заметки или название суры.</string>
+  <string name="notes_selected">Выбрано: %1$d</string>
+  <string name="notes_share">Поделиться</string>
+  <string name="notes_share_all">Поделиться всеми заметками</string>
+  <string name="notes_share_failed">Не удалось поделиться заметками. Попробуйте ещё раз.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Удалена %1$d заметка</item>
+    <item quantity="few">Удалено %1$d заметки</item>
+    <item quantity="many">Удалено %1$d заметок</item>
+    <item quantity="other">Удалено %1$d заметки</item>
+  </plurals>
+  <string name="notes_undo">Отмена</string>
+  <string name="notes_go_to_ayah">Перейти к аяту</string>
+  <string name="notes_empty_title">Заметок пока нет</string>
+  <string name="notes_empty_hint">Во время чтения нажмите и удерживайте аят, затем нажмите «Добавить заметку».</string>
+  <string name="notes_new_note">Новая заметка</string>
+  <string name="notes_ayah">аят %1$s</string>
+  <string name="notes_ayahs">аяты %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Закрыть</string>
+  <string name="notes_edit">Изменить</string>
+  <string name="notes_save">Сохранить</string>
+  <string name="notes_edited">Изменено: %1$s</string>
+  <string name="notes_placeholder">Напишите заметку</string>
+  <string name="notes_min_length">Не менее %1$d символов</string>
+  <string name="notes_delete_note">Удалить заметку</string>
+  <string name="notes_confirm_delete">Удалить заметку?</string>
+  <string name="notes_delete">Удалить</string>
+  <string name="notes_confirm_discard">Отказаться от изменений?</string>
+  <string name="notes_keep_editing">Продолжить редактирование</string>
+  <string name="notes_discard">Отказаться</string>
+  <string name="notes_too_long">Заметка слишком длинная. Сократите её до %1$,d символов и попробуйте ещё раз.</string>
+  <string name="notes_load_failed">Не удалось загрузить эту заметку.</string>
+  <string name="notes_missing">Этой заметки больше нет.</string>
+  <string name="notes_missing_draft">Этой заметки больше нет. Вы всё ещё можете выделить и скопировать свой текст в редакторе.</string>
+  <string name="notes_save_failed">Не удалось сохранить эту заметку. Попробуйте ещё раз.</string>
+  <string name="notes_delete_failed">Не удалось удалить эту заметку. Попробуйте ещё раз.</string>
+</resources>

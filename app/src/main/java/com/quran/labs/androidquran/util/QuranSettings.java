@@ -8,9 +8,11 @@ import android.graphics.Color;
 import android.preference.PreferenceManager;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.quran.common.upgrade.PreferencesUpgrade;
+import com.quran.data.model.SyncRecording;
 import com.quran.labs.androidquran.BuildConfig;
 import com.quran.labs.androidquran.R;
 import com.quran.labs.androidquran.data.Constants;
@@ -26,6 +28,13 @@ import java.util.Set;
 
 public class QuranSettings implements PageThemeSettings {
   private static final String PREFS_FILE = "com.quran.labs.androidquran.per_installation";
+
+  private static final String LEGACY_BOOKMARK_PAGE_TYPE = "legacyBookmarkPageType";
+  private static final String LEGACY_BOOKMARKS_DAMAGED_SEEN = "legacyBookmarksDamagedSeen";
+  private static final String SYNC_RECORDING_ID = "sync_recording_id";
+  private static final String SYNC_RECORDING_OWNER = "sync_recording_owner";
+  private static final String SYNC_RECORDING_START = "sync_recording_start_ms";
+  private static final String SYNC_RECORDING_STOPPED = "sync_recording_stopped";
 
   private static QuranSettings instance;
 
@@ -203,14 +212,6 @@ public class QuranSettings implements PageThemeSettings {
     prefs.edit().putInt(Constants.PREF_SORT_BOOKMARKS, sortOrder).apply();
   }
 
-  public boolean getBookmarksGroupedByTags() {
-    return prefs.getBoolean(Constants.PREF_GROUP_BOOKMARKS_BY_TAG, false);
-  }
-
-  public void setBookmarksGroupedByTags(boolean groupedByTags) {
-    prefs.edit().putBoolean(Constants.PREF_GROUP_BOOKMARKS_BY_TAG, groupedByTags).apply();
-  }
-
   public String getPageType() {
     return prefs.getString(Constants.PREF_PAGE_TYPE, null);
   }
@@ -234,7 +235,14 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   public void setPageType(String pageType) {
-    prefs.edit().putString(Constants.PREF_PAGE_TYPE, pageType).apply();
+    // the page type that legacy bookmarks were saved under
+    SharedPreferences.Editor editor = prefs.edit();
+    String previous = getPageType();
+    if (previous != null && !previous.equals(pageType) && !haveMigratedLegacyBookmarksToMobileSync()
+        && !prefs.contains(LEGACY_BOOKMARK_PAGE_TYPE)) {
+      editor.putString(LEGACY_BOOKMARK_PAGE_TYPE, previous);
+    }
+    editor.putString(Constants.PREF_PAGE_TYPE, pageType).apply();
     clearDefaultImagesDirectory();
   }
 
@@ -246,30 +254,12 @@ public class QuranSettings implements PageThemeSettings {
     prefs.edit().putBoolean(Constants.PREF_SHOW_RECENTS, minimizeRecents).apply();
   }
 
-  public boolean getShowDate() {
-    return prefs.getBoolean(Constants.PREF_SHOW_DATE, false);
-  }
-
-  public void setShowDate(boolean isDateShown) {
-    prefs.edit().putBoolean(Constants.PREF_SHOW_DATE, isDateShown).apply();
-  }
-
   public boolean isHighlightsCollapsed(boolean defaultValue) {
     return prefs.getBoolean(Constants.PREF_HIGHLIGHTS_COLLAPSED, defaultValue);
   }
 
   public void setHighlightsCollapsed(boolean isCollapsed) {
     prefs.edit().putBoolean(Constants.PREF_HIGHLIGHTS_COLLAPSED, isCollapsed).apply();
-  }
-
-  public Set<String> getCollapsedCollections() {
-    return prefs.getStringSet(Constants.PREF_COLLAPSED_COLLECTIONS, Collections.emptySet());
-  }
-
-  public void setCollapsedCollections(Set<String> collapsedCollections) {
-    prefs.edit()
-        .putStringSet(Constants.PREF_COLLAPSED_COLLECTIONS, new HashSet<>(collapsedCollections))
-        .apply();
   }
 
   public boolean isQuranSplitWithTranslation() {
@@ -312,6 +302,7 @@ public class QuranSettings implements PageThemeSettings {
     prefs.edit().putString(Constants.PREF_PAGE_APPEARANCE, appearance).apply();
   }
 
+  @NonNull
   @Override
   public String getPageTheme() {
     return PageTheme.fromKey(prefs.getString(Constants.PREF_PAGE_THEME,
@@ -319,7 +310,7 @@ public class QuranSettings implements PageThemeSettings {
   }
 
   @Override
-  public void setPageTheme(String pageTheme) {
+  public void setPageTheme(@NonNull String pageTheme) {
     prefs.edit().putString(Constants.PREF_PAGE_THEME, pageTheme).apply();
   }
 
@@ -377,15 +368,47 @@ public class QuranSettings implements PageThemeSettings {
         .putInt(Constants.PREF_CURRENT_AUDIO_REVISION, version).apply();
   }
 
+  @NonNull
+  public String legacyBookmarkPageType(@NonNull String currentPageType) {
+    return prefs.getString(LEGACY_BOOKMARK_PAGE_TYPE, currentPageType);
+  }
+
   public boolean haveMigratedLegacyBookmarksToMobileSync() {
     return perInstallationPrefs.getBoolean(
         Constants.PREF_MOBILE_SYNC_LEGACY_BOOKMARKS_MIGRATED, false);
   }
 
   public void setMigratedLegacyBookmarksToMobileSync() {
+    prefs.edit().remove(LEGACY_BOOKMARK_PAGE_TYPE).apply();
     perInstallationPrefs.edit()
         .putBoolean(Constants.PREF_MOBILE_SYNC_LEGACY_BOOKMARKS_MIGRATED, true)
+        .remove(LEGACY_BOOKMARKS_DAMAGED_SEEN)
         .apply();
+  }
+
+  public boolean shouldShowOldPageBookmarksCard() {
+    return perInstallationPrefs.getBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, false);
+  }
+
+  /** Does nothing once the card has been dismissed, since a migration can be replayed. */
+  public void offerOldPageBookmarksCard() {
+    if (!perInstallationPrefs.contains(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD)) {
+      perInstallationPrefs.edit()
+          .putBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, true).apply();
+    }
+  }
+
+  public void dismissOldPageBookmarksCard() {
+    perInstallationPrefs.edit()
+        .putBoolean(Constants.PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD, false).apply();
+  }
+
+  public boolean sawDamagedLegacyBookmarksNotice() {
+    return perInstallationPrefs.getBoolean(LEGACY_BOOKMARKS_DAMAGED_SEEN, false);
+  }
+
+  public void setSawDamagedLegacyBookmarksNotice() {
+    perInstallationPrefs.edit().putBoolean(LEGACY_BOOKMARKS_DAMAGED_SEEN, true).apply();
   }
 
   public boolean didPresentSdcardPermissionsDialog() {
@@ -440,6 +463,35 @@ public class QuranSettings implements PageThemeSettings {
     }
   }
 
+  SharedPreferences perInstallationPreferences() {
+    return perInstallationPrefs;
+  }
+
+  @Nullable
+  SyncRecording getSyncRecording() {
+    // A deadline from a previous release only authorized in-memory recording.
+    String id = perInstallationPrefs.getString(SYNC_RECORDING_ID, null);
+    String owner = perInstallationPrefs.getString(SYNC_RECORDING_OWNER, null);
+    if (id == null || id.isEmpty() || owner == null || owner.isEmpty()) return null;
+    return new SyncRecording(id, owner,
+        perInstallationPrefs.getLong(SYNC_RECORDING_START, 0L),
+        perInstallationPrefs.getBoolean(SYNC_RECORDING_STOPPED, true));
+  }
+
+  void setSyncRecording(@Nullable SyncRecording recording) {
+    SharedPreferences.Editor editor = perInstallationPrefs.edit().remove("sync_full_logging_until_ms");
+    if (recording == null) {
+      editor.remove(SYNC_RECORDING_ID).remove(SYNC_RECORDING_OWNER)
+          .remove(SYNC_RECORDING_START).remove(SYNC_RECORDING_STOPPED);
+    } else {
+      editor.putString(SYNC_RECORDING_ID, recording.getId())
+          .putString(SYNC_RECORDING_OWNER, recording.getOwner())
+          .putLong(SYNC_RECORDING_START, recording.getStartedAtMillis())
+          .putBoolean(SYNC_RECORDING_STOPPED, recording.getStopped());
+    }
+    editor.apply();
+  }
+
   public void setActiveTranslations(Set<String> activeTranslations) {
     perInstallationPrefs.edit()
         .putStringSet(Constants.PREF_ACTIVE_TRANSLATIONS, activeTranslations).apply();
@@ -454,8 +506,8 @@ public class QuranSettings implements PageThemeSettings {
       }
       return active;
     } else {
-      return perInstallationPrefs.getStringSet(
-          Constants.PREF_ACTIVE_TRANSLATIONS, Collections.emptySet());
+      return new HashSet<>(perInstallationPrefs.getStringSet(
+          Constants.PREF_ACTIVE_TRANSLATIONS, Collections.emptySet()));
     }
   }
 

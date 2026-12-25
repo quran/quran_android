@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Muistiinpanot</string>
+  <string name="notes_search_placeholder">Hae muistiinpanoistasi</string>
+  <string name="notes_search_empty_title">Yksikään muistiinpano ei vastaa hakua ”%1$s”</string>
+  <string name="notes_search_empty_hint">Kokeile toista sanaa tallentamastasi muistiinpanosta tai suuran nimeä.</string>
+  <string name="notes_selected">Valittu: %1$d</string>
+  <string name="notes_share">Jaa</string>
+  <string name="notes_share_all">Jaa kaikki muistiinpanot</string>
+  <string name="notes_share_failed">Muistiinpanojen jakaminen epäonnistui. Yritä uudelleen.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d muistiinpano poistettu</item>
+    <item quantity="other">%1$d muistiinpanoa poistettu</item>
+  </plurals>
+  <string name="notes_undo">Kumoa</string>
+  <string name="notes_go_to_ayah">Siirry jakeeseen</string>
+  <string name="notes_empty_title">Ei vielä muistiinpanoja</string>
+  <string name="notes_empty_hint">Pidä jaetta painettuna lukiessasi ja napauta sitten ”Lisää muistiinpano”.</string>
+  <string name="notes_new_note">Uusi muistiinpano</string>
+  <string name="notes_ayah">Jae %1$s</string>
+  <string name="notes_ayahs">Jakeet %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Sulje</string>
+  <string name="notes_edit">Muokkaa</string>
+  <string name="notes_save">Tallenna</string>
+  <string name="notes_edited">Muokattu: %1$s</string>
+  <string name="notes_placeholder">Kirjoita muistiinpano</string>
+  <string name="notes_min_length">Vähintään %1$d merkkiä</string>
+  <string name="notes_delete_note">Poista muistiinpano</string>
+  <string name="notes_confirm_delete">Poistetaanko muistiinpano?</string>
+  <string name="notes_delete">Poista</string>
+  <string name="notes_confirm_discard">Hylätäänkö muutokset?</string>
+  <string name="notes_keep_editing">Jatka muokkaamista</string>
+  <string name="notes_discard">Hylkää</string>
+  <string name="notes_too_long">Muistiinpanosi on liian pitkä. Lyhennä se enintään %1$,d merkkiin ja yritä uudelleen.</string>
+  <string name="notes_load_failed">Muistiinpanon lataaminen epäonnistui.</string>
+  <string name="notes_missing">Muistiinpanoa ei enää ole.</string>
+  <string name="notes_missing_draft">Muistiinpanoa ei enää ole. Voit silti valita ja kopioida tekstisi muokkausnäkymässä.</string>
+  <string name="notes_save_failed">Muistiinpanon tallentaminen epäonnistui. Yritä uudelleen.</string>
+  <string name="notes_delete_failed">Muistiinpanon poistaminen epäonnistui. Yritä uudelleen.</string>
+</resources>

@@ -15,7 +15,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 private const val InsetRatio = 1f / 358f
 private const val BottomOffsetRatio = 7f / 358f
-private const val ThicknessRatio = 4.5f / 358f
+private const val ThicknessRatio = 2.5f / 358f
 
 @Composable
 fun ReadingBookmarkUnderline(

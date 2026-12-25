@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">خيارات الصوت</string>
+  <string name="audio_play">تشغيل</string>
+  <string name="audio_pause">وقف مؤقت</string>
+  <string name="audio_stop">إيقاف</string>
+  <string name="audio_previous_ayah">الآية السابقة</string>
+  <string name="audio_next_ayah">الآية التالية</string>
+  <string name="audio_repeat">تكرار</string>
+  <string name="audio_playback_speed">سرعة التشغيل</string>
+  <string name="audio_recite">تلاوة</string>
+  <string name="audio_stop_reciting">إيقاف التلاوة</string>
+  <string name="audio_toggle_verses">إظهار الآيات أو إخفاؤها</string>
+  <string name="audio_end_recitation">إنهاء جلسة التلاوة</string>
+  <string name="audio_recitation_transcript">نص التلاوة</string>
+</resources>

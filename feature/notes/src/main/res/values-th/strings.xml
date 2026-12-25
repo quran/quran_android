@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">โน้ต</string>
+  <string name="notes_search_placeholder">ค้นหาในโน้ตของคุณ</string>
+  <string name="notes_search_empty_title">ไม่พบโน้ตที่ตรงกับ “%1$s”</string>
+  <string name="notes_search_empty_hint">ลองใช้คำอื่นจากโน้ตที่คุณบันทึกไว้ หรือชื่อซูเราะห์</string>
+  <string name="notes_selected">เลือกแล้ว %1$d รายการ</string>
+  <string name="notes_share">แชร์</string>
+  <string name="notes_share_all">แชร์โน้ตทั้งหมด</string>
+  <string name="notes_share_failed">แชร์โน้ตไม่สำเร็จ โปรดลองอีกครั้ง</string>
+  <plurals name="notes_deleted">
+    <item quantity="other">ลบโน้ต %1$d รายการแล้ว</item>
+  </plurals>
+  <string name="notes_undo">เลิกทำ</string>
+  <string name="notes_go_to_ayah">ไปที่อายะฮ์</string>
+  <string name="notes_empty_title">ยังไม่มีโน้ต</string>
+  <string name="notes_empty_hint">ขณะอ่าน ให้แตะอายะฮ์ค้างไว้ แล้วแตะ “เพิ่มโน้ต”</string>
+  <string name="notes_new_note">โน้ตใหม่</string>
+  <string name="notes_ayah">อายะฮ์ที่ %1$s</string>
+  <string name="notes_ayahs">อายะฮ์ที่ %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">ปิด</string>
+  <string name="notes_edit">แก้ไข</string>
+  <string name="notes_save">บันทึก</string>
+  <string name="notes_edited">แก้ไขล่าสุด: %1$s</string>
+  <string name="notes_placeholder">เขียนโน้ตของคุณ</string>
+  <string name="notes_min_length">อย่างน้อย %1$d อักขระ</string>
+  <string name="notes_delete_note">ลบโน้ต</string>
+  <string name="notes_confirm_delete">ลบโน้ตนี้ไหม</string>
+  <string name="notes_delete">ลบ</string>
+  <string name="notes_confirm_discard">ทิ้งการเปลี่ยนแปลงไหม</string>
+  <string name="notes_keep_editing">แก้ไขต่อ</string>
+  <string name="notes_discard">ทิ้ง</string>
+  <string name="notes_too_long">โน้ตของคุณยาวเกินไป โปรดย่อให้เหลือไม่เกิน %1$,d อักขระแล้วลองอีกครั้ง</string>
+  <string name="notes_load_failed">โหลดโน้ตนี้ไม่สำเร็จ</string>
+  <string name="notes_missing">ไม่มีโน้ตนี้แล้ว</string>
+  <string name="notes_missing_draft">ไม่มีโน้ตนี้แล้ว คุณยังเลือกและคัดลอกข้อความในช่องแก้ไขได้</string>
+  <string name="notes_save_failed">บันทึกโน้ตนี้ไม่สำเร็จ โปรดลองอีกครั้ง</string>
+  <string name="notes_delete_failed">ลบโน้ตนี้ไม่สำเร็จ โปรดลองอีกครั้ง</string>
+</resources>

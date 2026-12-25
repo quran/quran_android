@@ -12,7 +12,6 @@
   <string name="menu_settings">ڕێکخستنەکان</string>
   <string name="menu_jump_last_page">دواین پەڕە</string>
   <string name="menu_bookmarks">نیشانەکراوەکان</string>
-  <string name="menu_bookmarks_page">پەڕە نیشانەکراوەکان</string>
   <string name="menu_sort">ڕیزکردن</string>
   <string name="menu_sort_date">بەرواری زیادکردن</string>
   <string name="menu_sort_location">شوێن لە قورئاندا</string>
@@ -125,7 +124,6 @@
   <string name="quran_ayah">%1$d ئایەت</string>
   <string name="quran_sura_title">سورەت %1$s</string>
   <string name="sura_ayah_notification_str">سورەتی %1$s, ئایەتی %2$d</string>
-  <string name="sura_ayah_sharing_str">سورەتی %1$s: %2$d</string>
 
   <string name="juz2_description">جوزئی %1$s</string>
   <string name="page_description">پەڕەی %1$s, جوزئی %2$s</string>
@@ -168,9 +166,6 @@
     <item quantity="other">%s ئایەت</item>
   </plurals>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">ئایەت لەبەریگیراوە</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">بڕگە نیشانەکرا</string>
   <string name="delete_tag">سڕینەوەی بڕگە</string>
@@ -178,16 +173,10 @@
   <string name="edit_tag">دەستکاریکردنی بڕگە</string>
   <string name="new_tag">بڕگەی نوێ</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">بڕگە</string>
-  <string name="tag_name">ناو</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">ھیچ نیشانەکراوێک نیە</string>
     <string name="about_quran_enc" translatable="false">فرەفەرهەنگی قورئانی پیرۆز</string>
     <string name="menu_other_apps">کاربەرنامەکانی تر</string>
-  <string name="menu_sort_group_by_tags">گرووپکردن بەپێی تاگەکان</string>
-  <string name="menu_show_date">بەروار نیشان بدە</string>
   <string name="please_wait">تکایه چاوەڕوان بکه…</string>
   <string name="search_full_results">ئەنجامە تەواوەکان</string>
   <string name="search_entire_mushaf">هەموو مصحف بگەرێ</string>
@@ -215,8 +204,6 @@
   <string name="prefs_highlight_bookmarks_title">نیشانەکان هایلایت بکە</string>
   <string name="prefs_highlight_bookmarks_summary">هایلایتکردنی ئایەتە نیشانکراوەکان لەکاتی خوێندنەوەدا</string>
   <string name="prefs_audio_manager_summary">بەڕیوەبردن و داگرتنی دەنگی قورئان</string>
-  <string name="prefs_send_logs_title">ناردنی لۆگەکان</string>
-  <string name="prefs_send_logs_summary">ناردنی لۆگەکانی دیباگ بۆ گەشەپێدەرەکە</string>
   <string name="prefs_calculating_app_size">ژماردنی قەبارەی کاربەرنامە</string>
   <string name="prefs_dual_page_mode_title">مۆدی پەڕەی دووانی</string>
   <string name="prefs_dual_page_mode_enabled">لە دیمەنی سروشتیدا، دوو لاپەرە شان بە شان دەردەکەون.</string>
@@ -237,6 +224,7 @@
   <string name="import_data_error">فایلی پاشەکەوت نادروستە (یان ناتوانێت فایلی پاڵپشت بخوێنێتەوە).</string>
   <string name="import_data">هێنانی داتا</string>
   <string name="import_data_and_merge">ئەگەر ئەم فایلە هاوردە بکەیت، %1$d نیشانە و %2$d تاگ بۆ داتاکانی ئێستات زیاد دەکرێت. هاوردن؟</string>
+  <string name="import_data_with_reading_bookmarks">هەر نیشانەیەکی خوێندنەوە لەم کۆپییە پاشەکەوتکراوەدا جێگەی نیشانەی هاوڕەنگی دەگرێتەوە، لەگەڵ شوێن و ناوە پاشەکەوتکراوەکەی.\n\n%1$d نیشانە و %2$d تاگ لەگەڵ داتاکانی ئێستات تێکەڵ دەکرێن.\n\nئەگەر چووبیتە ژوورەوە، ئەم گۆڕانکارییانە لەگەڵ ئامێرەکانی ترت هاوکات دەکرێن.</string>
   <string name="import_successful">هێنانی سەرکەوتوو</string>
   <string name="export_data_error">هەڵە لە هەناردەکردنی داتا</string>
   <string name="exported_data">داتا نێردراوە بۆ %1$s</string>
@@ -265,17 +253,46 @@
   <string name="starting_page_label">سەرەتای لاپەڕە</string>
   <string name="undo">پاشگەزبەوە</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">نەتوانرا نیشانەکانت بار بکرێن</string>
+  <string name="bookmark_migration_storage_title">شوێنی پاشەکەوتکردن بەس نییە</string>
+  <string name="bookmark_migration_message">نیشانەکان، تاگەکان و مێژووی خوێندنەوەی پێش ئەم نوێکردنەوەیە بار نەکران و تا بار نەکرێن هاوکات ناکرێن. داتا ڕەسەنەکانت هێشتا لەسەر ئەم ئامێرەن.</string>
+  <string name="bookmark_migration_storage">هەندێک شوێن بەتاڵ بکەرەوە بۆ بارکردنی نیشانەکان، تاگەکان و مێژووی خوێندنەوە. داتا ڕەسەنەکانت هێشتا لەسەر ئەم ئامێرەن.</string>
+  <string name="bookmark_migration_damaged">نیشانەکان، تاگەکان و مێژووی خوێندنەوەی وەشانێکی پێشووی ئەپەکە نەخوێنرانەوە. فایلە ڕەسەنەکە هێشتا لەسەر ئەم ئامێرەیە.</string>
+  <string name="bookmark_migration_on_restart">کاتێک ئەپەکە دووبارە دەستپێدەکاتەوە، دووبارە هەوڵ دەدەینەوە.</string>
+  <string name="bookmark_migration_done">نیشانەکانت گەڕانەوە</string>
+  <string name="bookmark_migration_still_failing">هێشتا نەتوانرا نیشانەکانت بار بکرێن</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">هێشتا هیچ نیشانەیەک نییە</string>
   <string name="bookmarks_empty_subtitle">دەستنیشانی وێنۆچکەی نیشانە بکە بۆ هەڵگرتنی پەڕەیەک، یان دەست بگرە سەر ئایەتێک بۆ نیشانەکردنی.</string>
   <string name="reading_bookmark_movable_education_title">ئەمە نیشانەیەکی خوێندنەوەی گواستراوەیە</string>
   <string name="reading_bookmark_movable_education_body">هەڵگرتنی نیشانەی خوێندنەوە جێی کۆنەکە دەگرێتەوە. بۆ هەڵگرتنی چەند ئایەتێک، دەست بگرە سەر ئایەتێک و زیادی بکە بۆ کۆکراوەیەک.</string>
   <string name="reading_bookmark_moved_from">گوازراوەتەوە لە %1$s</string>
+  <string name="reading_bookmark_moved_to_title">نیشانەی «%1$s» گوازرایەوە بۆ %2$s</string>
+  <string name="reading_bookmark_placed_title">نیشانەی «%1$s» لە %2$s دانرا</string>
+  <string name="reading_bookmark_cleared_title">نیشانەی «%1$s» لابرا</string>
+  <string name="reading_bookmark_was_at">پێشتر لە %1$s بوو</string>
   <string name="reading_bookmark_dismiss_education">داخستن</string>
+  <string name="reading_bookmark">نیشانەی خوێندنەوە</string>
+  <string name="reading_bookmarks">نیشانەکانی خوێندنەوە</string>
+  <string name="highlights">هایلایتەکان</string>
+  <string name="saved_ayahs">ئایەتە هەڵگیراوەکان</string>
+  <string name="highlights_empty">هێشتا هیچ ئایەتێک بەم ڕەنگە هایلایت نەکراوە.</string>
+  <string name="collection_empty">هێشتا هیچ نیشانەیەک لەم کۆکراوەیەدا نییە.</string>
+  <string name="expand_collection">فراوانکردن</string>
+  <string name="collapse_collection">بچووککردنەوە</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">یەک هایلایت لابرا</item>
+    <item quantity="other">%d هایلایت لابرا</item>
+  </plurals>
+  <string name="remove_highlight">لابردنی هایلایت</string>
   <string name="recent_pages">پەڕەکانی ئەم دواییە</string>
   <string name="old_page_bookmarks">نیشانەکانی پەڕەی کۆن</string>
-  <string name="tag_blank_tag_error">ناتوانرێت ناوی تاگ بەتاڵ بێت!</string>
-  <string name="tag_duplicate_tag_error">ناوی تاگ پێشتر بوونی هەیە!</string>
+  <string name="old_page_bookmarks_card_title">نیشانەکانی پەڕەکانت لێرەن</string>
+  <string name="old_page_bookmarks_card_text">هەر پەڕەیەک کە نیشانەت کردبوو، ئێستا یەکەم ئایەتی ئەو پەڕەیەیە، لە «%1$s». بۆ پاراستنی شوێنەکەت لە کاتی خوێندنەوەدا، نیشانەکانی خوێندنەوە بەکاربهێنە.</string>
+  <string name="old_page_bookmarks_card_open">کردنەوەی «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">لە نیشانەکانی پەڕەکانتەوە هەڵگیراون. هەر پەڕەیەک ئێستا یەکەم ئایەتییەتی.</string>
   <string name="audio_updated_title">بەڕۆژکردنەوەی فایلەکانی دەنگی قورئان</string>
   <string name="audio_updated_text">چەندین فایلی دەنگی قورئان نوێکرایەوە. قورئان بۆ ئەندرۆید کۆپی ئەم فایلانەی لابردووە بۆ ئەوەی نوێترین ڤێرژنەکان دابەزێنرێت بۆ جاری داهاتوو کە دووبارە یارییان دەکەیتەوە.</string>
   <string name="prefs_category_dual_screen">پەسەندەکانی پەڕەی دووانی</string>
@@ -283,4 +300,6 @@
   <string name="prefs_split_page_and_translation_summary">لە مۆدی لاپەڕەی دووانەیی لەگەڵ وەرگێڕاندا لاپەڕەی قورئان و وەرگێڕان پیشان دەدرێت</string>
   <string name="notification_channel_download">داگرتنەکانی قورئان</string>
   <string name="notification_channel_audio">قورئان خوێندنەوە</string>
+  <string name="tag_save_error">نەتوانرا ناوی ئەم کۆکراوەیە بگۆڕدرێت. لەوانەیە چیتر بەردەست نەبێت.</string>
+  <string name="search_key">پەنجە بنێ بە دوگمەی گەڕاندا بۆ دۆزینەوەی ئایەت</string>
 </resources>

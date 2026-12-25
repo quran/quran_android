@@ -16,12 +16,9 @@
   <string name="menu_settings">Rregullimet</string>
   <string name="menu_jump_last_page">Faqja e fundit</string>
   <string name="menu_bookmarks">Libërshënues</string>
-  <string name="menu_bookmarks_page">Libërshënues faqesh</string>
   <string name="menu_sort">Renditja</string>
   <string name="menu_sort_date">Data e shtuar</string>
   <string name="menu_sort_location">Vendndodhja në Kuran</string>
-  <string name="menu_sort_group_by_tags">Grup nga Tags</string>
-  <string name="menu_show_date">Shfaq datën</string>
   <string name="menu_translation">Shfaq përkthimin</string>
   <string name="menu_back_to_page">Shfaq Kuranin</string>
   <string name="menu_help">Ndihmë</string>
@@ -133,8 +130,6 @@
   <string name="dialog_ok">NË RREGULL</string>
   <string name="prefs_app_location_title">Directory e të dhënave të Kuranit</string>
   <string name="prefs_app_location_summary">Zgjidh ku të ruaj skedarët e Kuranit</string>
-  <string name="prefs_send_logs_title">Dërgo logs</string>
-  <string name="prefs_send_logs_summary">Dërgo logs debug tek zhvilluesi</string>
   <string name="prefs_sdcard_internal">Ruajtje e brendshme</string>
   <string name="prefs_sdcard_external">Ruajtje e jashtme%1$d</string>
   <string name="prefs_app_size">Madhësia aktuale e të dhënave është</string>
@@ -163,6 +158,7 @@
   <string name="import_data_error">File backup i pavlefshëm (ose i pamundur leximi i file backup).</string>
   <string name="import_data">Importo të dhënat</string>
   <string name="import_data_and_merge">Nëse importoni këtë skedar, ai do të shtojë %1$d libërshënues dhe %2$d etiketa te të dhënat tuaja aktuale. Të importohet?</string>
+  <string name="import_data_with_reading_bookmarks">Çdo libërshënues leximi në këtë kopje rezervë do të zëvendësojë pozicionin dhe emrin e ruajtur të libërshënuesit me të njëjtën ngjyrë.\n\nLibërshënuesit (%1$d) dhe etiketat (%2$d) do të bashkohen me të dhënat tuaja aktuale.\n\nNëse keni hyrë në llogari, këto ndryshime do të sinkronizohen me pajisjet tuaja të tjera.</string>
   <string name="import_successful">Importo i suksesshëm</string>
   <string name="export_data_error">Gabim gjatë eksportimit të të dhënave</string>
   <string name="exported_data">Të dhënat e eksportuara në %1$s</string>
@@ -198,7 +194,6 @@
   <string name="quran_ayah_details">%1$s - Ajah %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Sura %1$s</string>
   <string name="sura_ayah_notification_str">Sura %1$s, Ajah %2$d</string>
-  <string name="sura_ayah_sharing_str">Sura %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Faqe %1$s, Juz\' %2$s</string>
@@ -265,9 +260,6 @@
   <string name="playback_prompt_title">Fillo luajtjen nga:</string>
   <string name="starting_page_label">Fillimi i faqes</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ajahu kopjon</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Libërshënues</string>
   <string name="delete_tag">Elemino Tag</string>
@@ -280,22 +272,47 @@
   </plurals>
   <string name="undo">Zhbëje</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Libërshënuesit nuk u ngarkuan dot</string>
+  <string name="bookmark_migration_storage_title">Nuk ka hapësirë të mjaftueshme</string>
+  <string name="bookmark_migration_message">Libërshënuesit, etiketat dhe historiku i leximit nga para këtij përditësimi nuk u ngarkuan dot dhe nuk do të sinkronizohen derisa të ngarkohen. Të dhënat tuaja origjinale janë ende në këtë pajisje.</string>
+  <string name="bookmark_migration_storage">Lironi pak hapësirë për të ngarkuar libërshënuesit, etiketat dhe historikun e leximit. Të dhënat tuaja origjinale janë ende në këtë pajisje.</string>
+  <string name="bookmark_migration_damaged">Libërshënuesit, etiketat dhe historiku i leximit nga një version i mëparshëm i aplikacionit nuk u lexuan dot. Skedari origjinal është ende në këtë pajisje.</string>
+  <string name="bookmark_migration_on_restart">Do të provojmë përsëri kur aplikacioni të riniset.</string>
+  <string name="bookmark_migration_done">Libërshënuesit u rikthyen</string>
+  <string name="bookmark_migration_still_failing">Libërshënuesit ende nuk u ngarkuan dot</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Ende nuk ka libërshënues</string>
   <string name="bookmarks_empty_subtitle">Prek ikonën e libërshënuesit për të ruajtur një faqe, ose shtyp gjatë mbi një ajet për ta shënuar.</string>
   <string name="reading_bookmark_movable_education_title">Ky është një libërshënues leximi i lëvizshëm</string>
   <string name="reading_bookmark_movable_education_body">Ruajtja e një libërshënuesi leximi zëvendëson të vjetrin. Për të ruajtur disa ajete, shtyp gjatë mbi një ajet dhe shtoje në një koleksion.</string>
   <string name="reading_bookmark_moved_from">Zhvendosur nga %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Libërshënuesi “%1$s” u zhvendos te %2$s</string>
+  <string name="reading_bookmark_placed_title">Libërshënuesi “%1$s” u vendos te %2$s</string>
+  <string name="reading_bookmark_cleared_title">Libërshënuesi “%1$s” u hoq</string>
+  <string name="reading_bookmark_was_at">Ishte te %1$s</string>
   <string name="reading_bookmark_dismiss_education">Hiqe</string>
+  <string name="reading_bookmark">Shënues leximi</string>
+  <string name="reading_bookmarks">Shënues leximi</string>
+  <string name="highlights">Theksimet</string>
+  <string name="saved_ayahs">Ajetet e ruajtura</string>
+  <string name="highlights_empty">Ende nuk ka ajete të theksuara me këtë ngjyrë.</string>
+  <string name="collection_empty">Ende nuk ka libërshënues në këtë koleksion.</string>
+  <string name="expand_collection">Zgjero</string>
+  <string name="collapse_collection">Palos</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">U hoq një theksim</item>
+    <item quantity="other">U hoqën %d theksime</item>
+  </plurals>
+  <string name="remove_highlight">Hiq theksimin</string>
 
   <string name="recent_pages">Faqet e fundit</string>
   <string name="old_page_bookmarks">Libërshënues të vjetër faqesh</string>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Etiketë</string>
-  <string name="tag_name">Emri</string>
-  <string name="tag_blank_tag_error">Emri i etiketës nuk mund të jetë bosh!</string>
-  <string name="tag_duplicate_tag_error">Emri i etiketës ekziston tashmë!</string>
+  <string name="old_page_bookmarks_card_title">Libërshënuesit e tu të faqeve janë këtu</string>
+  <string name="old_page_bookmarks_card_text">Çdo faqe që kishe shënuar tani është ajeti i saj i parë, te «%1$s». Për të ruajtur vendin gjatë leximit, përdor libërshënuesit e leximit.</string>
+  <string name="old_page_bookmarks_card_open">Hap «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Të ruajtur nga libërshënuesit e tu të faqeve. Çdo faqe tani është ajeti i saj i parë.</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Asnjë libërshënues</string>
@@ -312,4 +329,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Shkarkimet e Kuranit</string>
   <string name="notification_channel_audio">Recitimi i Kuranit</string>
+  <string name="tag_save_error">Ky koleksion nuk u riemërtua dot. Mund të mos jetë më i disponueshëm.</string>
 </resources>

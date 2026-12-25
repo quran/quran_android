@@ -35,22 +35,28 @@ abstract class AyahActionFragment : Fragment() {
     super.onCreate(savedInstanceState)
 
     scope = MainScope()
-    readingEventPresenter.ayahSelectionFlow
-      .combine(audioStatusRepository.audioPlaybackFlow) { selectedAyah, playbackStatus ->
-        val playbackAyah = playbackStatus.currentPlaybackAyah()
-        val (previousStart, previousEnd) = start to end
-        if (selectedAyah !is AyahSelection.None) {
-          start = selectedAyah.startSuraAyah()
-          end = selectedAyah.endSuraAyah()
-        } else if (playbackAyah != null) {
-          start = playbackAyah
-          end = playbackAyah
-        }
-
-        if (previousStart != start || previousEnd != end) {
-          refreshView()
-        }
+    combine(
+      readingEventPresenter.ayahSelectionFlow,
+      audioStatusRepository.audioPlaybackFlow,
+      readingEventPresenter.detailsPanelAyahFlow
+    ) { selectedAyah, playbackStatus, panelAyah ->
+      val playbackAyah = playbackStatus.currentPlaybackAyah()
+      val (previousStart, previousEnd) = start to end
+      if (selectedAyah !is AyahSelection.None) {
+        start = selectedAyah.startSuraAyah()
+        end = selectedAyah.endSuraAyah()
+      } else if (playbackAyah != null) {
+        start = playbackAyah
+        end = playbackAyah
+      } else if (panelAyah != null) {
+        start = panelAyah
+        end = panelAyah
       }
+
+      if (previousStart != start || previousEnd != end) {
+        refreshView()
+      }
+    }
       .launchIn(scope)
 
     readingEventPresenter.detailsPanelFlow

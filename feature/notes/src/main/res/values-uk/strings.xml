@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Нотатки</string>
+  <string name="notes_search_placeholder">Пошук у нотатках</string>
+  <string name="notes_search_empty_title">За запитом «%1$s» нотаток не знайдено</string>
+  <string name="notes_search_empty_hint">Спробуйте інше слово зі збереженої нотатки або назву сури.</string>
+  <string name="notes_selected">Вибрано: %1$d</string>
+  <string name="notes_share">Поділитися</string>
+  <string name="notes_share_all">Поділитися всіма нотатками</string>
+  <string name="notes_share_failed">Не вдалося поділитися нотатками. Спробуйте ще раз.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Видалено %1$d нотатку</item>
+    <item quantity="few">Видалено %1$d нотатки</item>
+    <item quantity="many">Видалено %1$d нотаток</item>
+    <item quantity="other">Видалено %1$d нотатки</item>
+  </plurals>
+  <string name="notes_undo">Скасувати</string>
+  <string name="notes_go_to_ayah">Перейти до аята</string>
+  <string name="notes_empty_title">Нотаток поки немає</string>
+  <string name="notes_empty_hint">Під час читання натисніть і утримуйте аят, а потім торкніться «Додати нотатку».</string>
+  <string name="notes_new_note">Нова нотатка</string>
+  <string name="notes_ayah">аят %1$s</string>
+  <string name="notes_ayahs">аяти %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Закрити</string>
+  <string name="notes_edit">Редагувати</string>
+  <string name="notes_save">Зберегти</string>
+  <string name="notes_edited">Змінено: %1$s</string>
+  <string name="notes_placeholder">Напишіть нотатку</string>
+  <string name="notes_min_length">Щонайменше %1$d символів</string>
+  <string name="notes_delete_note">Видалити нотатку</string>
+  <string name="notes_confirm_delete">Видалити нотатку?</string>
+  <string name="notes_delete">Видалити</string>
+  <string name="notes_confirm_discard">Відкинути зміни?</string>
+  <string name="notes_keep_editing">Продовжити редагування</string>
+  <string name="notes_discard">Відкинути</string>
+  <string name="notes_too_long">Нотатка задовга. Скоротіть її до %1$,d символів і спробуйте ще раз.</string>
+  <string name="notes_load_failed">Не вдалося завантажити цю нотатку.</string>
+  <string name="notes_missing">Цієї нотатки більше немає.</string>
+  <string name="notes_missing_draft">Цієї нотатки більше немає. Ви ще можете виділити й скопіювати свій текст у редакторі.</string>
+  <string name="notes_save_failed">Не вдалося зберегти цю нотатку. Спробуйте ще раз.</string>
+  <string name="notes_delete_failed">Не вдалося видалити цю нотатку. Спробуйте ще раз.</string>
+</resources>

@@ -7,6 +7,7 @@ import android.widget.ImageView
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
+import com.quran.data.dao.NotesDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.QuranPageScope
 import com.quran.data.model.AyahGlyph.AyahEndGlyph
@@ -21,8 +22,8 @@ import com.quran.data.model.highlight.HighlightInfo
 import com.quran.data.model.highlight.HighlightType
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
+import com.quran.data.model.selection.endSuraAyah
 import com.quran.data.model.selection.startSuraAyah
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.common.audio.model.playback.currentPlaybackAyah
 import com.quran.labs.androidquran.common.audio.repository.AudioStatusRepository
 import com.quran.labs.androidquran.data.QuranDisplayData
@@ -33,13 +34,15 @@ import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.DOUBLE_TAP
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.LONG_PRESS
+import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.LONG_PRESS_DRAG
+import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.LONG_PRESS_END
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType.SINGLE_TAP
 import com.quran.labs.androidquran.ui.helpers.AyahTracker
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes
 import com.quran.labs.androidquran.ui.translation.ayahIndicators
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranSettings
-import com.quran.mobile.translation.model.LocalTranslation
+import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.page.common.data.AyahCoordinates
 import com.quran.page.common.data.PageCoordinates
 import com.quran.reading.common.ReadingEventPresenter
@@ -57,7 +60,9 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -71,6 +76,7 @@ class AyahTrackerPresenter @Inject constructor(
   private val bookmarksDao: BookmarksDao,
   private val highlightsDao: HighlightsDao,
   private val readingBookmarksDao: ReadingBookmarksDao,
+  private val notesDao: NotesDao,
   private val audioStatusRepository: AudioStatusRepository,
   recitationPresenter: RecitationPresenter,
   private val recitationEventPresenter: RecitationEventPresenter,
@@ -84,7 +90,9 @@ class AyahTrackerPresenter @Inject constructor(
 
   private var items: Array<AyahTrackerItem> = emptyArray()
   private var pendingHighlightInfo: HighlightInfo? = null
-  private var lastHighlightedAyah: SuraAyah? = null
+  private var lastHighlightedSelection: Pair<SuraAyah?, SuraAyah?>? = null
+  private var longPressAnchor: SuraAyah? = null
+  private var longPressAyah: SuraAyah? = null
   private var lastHighlightedAudioAyah: SuraAyah? = null
 
   private val isRecitationEnabled = recitationPresenter.isRecitationEnabled()
@@ -112,14 +120,29 @@ class AyahTrackerPresenter @Inject constructor(
       .onEach { readingBookmarks -> onReadingBookmarksChanged(readingBookmarks) }
       .launchIn(scope)
 
+    val translations = items.filter { it is AyahTranslationTrackerItem || it is AyahSplitConsolidationTrackerItem }
+    val pageAyat = translations.flatMapTo(mutableSetOf()) { item ->
+      val (startSura, startAyah, endSura, endAyah) = quranInfo.getPageBounds(item.page)
+      val end = SuraAyah(endSura, endAyah)
+      generateSequence(SuraAyah(startSura, startAyah)) { it.next(quranInfo) }.takeWhile { it <= end }
+    }
+    if (pageAyat.isEmpty()) return
+
+    val first = pageAyat.min()
+    val last = pageAyat.max()
+    val pageNotes = notesDao.notesFlow()
+      .map { notes -> notes.filter { it.overlaps(first, last) } }
+      .onStart { emit(emptyList()) }
+
     combine(
       bookmarksDao.bookmarksFlow(),
       bookmarksDao.tagsFlow(),
       highlightsDao.highlightsFlow(),
       readingBookmarksDao.readingBookmarksFlow(),
-      ::ayahIndicators
-    )
-      .onEach { indicators -> items.forEach { it.onAyahIndicators(indicators) } }
+      pageNotes
+    ) { bookmarks, tags, highlights, readingBookmarks, notes ->
+      ayahIndicators(bookmarks, tags, highlights, readingBookmarks, notes, pageAyat)
+    }.onEach { indicators -> translations.forEach { it.onAyahIndicators(indicators) } }
       .launchIn(scope)
   }
 
@@ -148,13 +171,13 @@ class AyahTrackerPresenter @Inject constructor(
   }
 
   private fun onAyahSelectionChanged(ayahSelection: AyahSelection) {
-    val startSuraAyah = ayahSelection.startSuraAyah()
+    val selectedAyat = ayahSelection.startSuraAyah() to ayahSelection.endSuraAyah()
 
-    // optimization - if the current ayah is still highlighted, don't issue a request
+    // optimization - if the same ayat are still highlighted, don't issue a request
     // to unhighlight.
-    if (startSuraAyah != lastHighlightedAyah) {
+    if (selectedAyat != lastHighlightedSelection) {
       unHighlightAyahs(HighlightTypes.SELECTION)
-      lastHighlightedAyah = startSuraAyah
+      lastHighlightedSelection = selectedAyat
     }
 
     when (ayahSelection) {
@@ -295,22 +318,12 @@ class AyahTrackerPresenter @Inject constructor(
     return null
   }
 
-  override fun getLocalTranslations(): Array<LocalTranslation>? {
-    for (item in items) {
-      val localTranslations = item.getLocalTranslations()
-      if (localTranslations != null) {
-        return localTranslations
-      }
-    }
-    return null
-  }
-
   fun onPressIgnoringSelectionState() {
     readingEventPresenter.onClick()
   }
 
   fun onLongPress(suraAyah: SuraAyah) {
-    handleLongPress(suraAyah)
+    select(selectionAnchor(suraAyah), suraAyah, showMenu = true)
   }
 
   fun endAyahMode() {
@@ -324,11 +337,14 @@ class AyahTrackerPresenter @Inject constructor(
     page: Int,
     ayahCoordinatesError: Boolean
   ): Boolean {
-    if (eventType === DOUBLE_TAP) {
-      readingEventPresenter.onAyahSelection(AyahSelection.None)
-    } else if (eventType == LONG_PRESS ||
-      readingEventPresenter.currentAyahSelection() != AyahSelection.None
+    val hasSelection = readingEventPresenter.currentAyahSelection() != AyahSelection.None
+    if (eventType === DOUBLE_TAP ||
+      (eventType == SINGLE_TAP && hasSelection && !readingEventPresenter.isDetailsPanelOpen)
     ) {
+      endAyahMode()
+    } else if (eventType == LONG_PRESS_DRAG || eventType == LONG_PRESS_END) {
+      handleLongPress(event, eventType, page)
+    } else if (eventType == LONG_PRESS || hasSelection) {
       // press or long press when an ayah is selected
       if (ayahCoordinatesError) {
         checkCoordinateData(activity)
@@ -350,15 +366,13 @@ class AyahTrackerPresenter @Inject constructor(
     eventType: EventType,
     page: Int
   ) {
-    val result = getAyahForPosition(page, ev.x, ev.y)
-    if (result != null) {
-      if (eventType == SINGLE_TAP) {
-        readingEventPresenter.onAyahSelection(
-          AyahSelection.Ayah(result, getToolBarPosition(result.sura, result.ayah))
-        )
-      } else if (eventType == LONG_PRESS) {
-        handleLongPress(result)
+    if (eventType == SINGLE_TAP) {
+      val ayah = getAyahForPosition(page, ev.x, ev.y)
+      if (ayah != null) {
+        select(ayah, ayah, showMenu = true)
       }
+    } else if (eventType == LONG_PRESS) {
+      handleLongPress(ev, eventType, page)
     }
   }
 
@@ -380,37 +394,45 @@ class AyahTrackerPresenter @Inject constructor(
     }
   }
 
-  private fun handleLongPress(selectedSuraAyah: SuraAyah) {
-    val current = readingEventPresenter.currentAyahSelection()
-    val updatedAyahSelection = updateAyahRange(selectedSuraAyah, current)
-    readingEventPresenter.onAyahSelection(updatedAyahSelection)
+  private fun handleLongPress(event: MotionEvent, eventType: EventType, page: Int) {
+    if (eventType != LONG_PRESS_END) {
+      longPressAyah = getAyahForPosition(page, event.x, event.y)
+    }
+    if (eventType == LONG_PRESS) {
+      longPressAnchor = longPressAyah?.let { selectionAnchor(it) }
+    }
+
+    val ayah = longPressAyah
+    val anchor = longPressAnchor
+    if (ayah != null && anchor != null) {
+      // the menu waits for the finger to lift
+      select(anchor, ayah, showMenu = eventType == LONG_PRESS_END)
+    }
   }
 
-  private fun updateAyahRange(selectedAyah: SuraAyah, ayahSelection: AyahSelection): AyahSelection {
-    val (startAyah, endAyah) = when (ayahSelection) {
-      is AyahSelection.None -> selectedAyah to null
-      is AyahSelection.Ayah -> {
-        if (selectedAyah > ayahSelection.suraAyah) {
-          ayahSelection.suraAyah to selectedAyah
-        } else {
-          selectedAyah to ayahSelection.suraAyah
-        }
-      }
-      is AyahSelection.AyahRange -> {
-        if (selectedAyah > ayahSelection.startSuraAyah) {
-          ayahSelection.startSuraAyah to selectedAyah
-        } else {
-          selectedAyah to ayahSelection.startSuraAyah
-        }
-      }
+  private fun selectionAnchor(ayah: SuraAyah): SuraAyah =
+    readingEventPresenter.currentAyahSelection().startSuraAyah() ?: ayah
+
+  private fun select(anchor: SuraAyah, ayah: SuraAyah, showMenu: Boolean) {
+    val start = SuraAyah.min(anchor, ayah)
+    val end = SuraAyah.max(anchor, ayah)
+    val position = if (showMenu) {
+      rangePosition(start, end) ?: getToolBarPosition(ayah.sura, ayah.ayah)
+    } else {
+      SelectionIndicator.None
     }
 
-    val toolBarPosition = getToolBarPosition(selectedAyah.sura, selectedAyah.ayah)
-    return if (endAyah == null) {
-      AyahSelection.Ayah(startAyah, toolBarPosition)
-    } else {
-      AyahSelection.AyahRange(startAyah, endAyah, toolBarPosition)
-    }
+    readingEventPresenter.onAyahSelection(
+      if (start == end) AyahSelection.Ayah(start, position) else AyahSelection.AyahRange(start, end, position)
+    )
+  }
+
+  private fun rangePosition(start: SuraAyah, end: SuraAyah): SelectionIndicator? {
+    val isOnOnePage = quranInfo.getPageFromSuraAyah(start.sura, start.ayah) ==
+      quranInfo.getPageFromSuraAyah(end.sura, end.ayah)
+    val first = getToolBarPosition(start.sura, start.ayah) as? SelectionIndicator.SelectedItemPosition
+    val last = getToolBarPosition(end.sura, end.ayah) as? SelectionIndicator.SelectedItemPosition
+    return if (isOnOnePage && first != null) last?.copy(firstItem = first.firstItem) else null
   }
 
   private fun getAyahForPosition(page: Int, x: Float, y: Float): SuraAyah? {

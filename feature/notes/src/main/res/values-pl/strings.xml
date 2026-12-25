@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Notatki</string>
+  <string name="notes_search_placeholder">Przeszukaj swoje notatki</string>
+  <string name="notes_search_empty_title">Żadna notatka nie pasuje do zapytania „%1$s”</string>
+  <string name="notes_search_empty_hint">Spróbuj wpisać inne słowo z zapisanej notatki lub nazwę sury.</string>
+  <string name="notes_selected">Wybrano: %1$d</string>
+  <string name="notes_share">Udostępnij</string>
+  <string name="notes_share_all">Udostępnij wszystkie notatki</string>
+  <string name="notes_share_failed">Nie udało się udostępnić notatek. Spróbuj ponownie.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Usunięto %1$d notatkę</item>
+    <item quantity="few">Usunięto %1$d notatki</item>
+    <item quantity="many">Usunięto %1$d notatek</item>
+    <item quantity="other">Usunięto %1$d notatki</item>
+  </plurals>
+  <string name="notes_undo">Cofnij</string>
+  <string name="notes_go_to_ayah">Przejdź do ajatu</string>
+  <string name="notes_empty_title">Nie masz jeszcze notatek</string>
+  <string name="notes_empty_hint">Podczas czytania naciśnij i przytrzymaj ajat, a następnie dotknij opcji „Dodaj notatkę”.</string>
+  <string name="notes_new_note">Nowa notatka</string>
+  <string name="notes_ayah">Ajat %1$s</string>
+  <string name="notes_ayahs">Ajaty %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Zamknij</string>
+  <string name="notes_edit">Edytuj</string>
+  <string name="notes_save">Zapisz</string>
+  <string name="notes_edited">Edytowano: %1$s</string>
+  <string name="notes_placeholder">Napisz notatkę</string>
+  <string name="notes_min_length">Co najmniej %1$d znaków</string>
+  <string name="notes_delete_note">Usuń notatkę</string>
+  <string name="notes_confirm_delete">Usunąć notatkę?</string>
+  <string name="notes_delete">Usuń</string>
+  <string name="notes_confirm_discard">Odrzucić zmiany?</string>
+  <string name="notes_keep_editing">Kontynuuj edycję</string>
+  <string name="notes_discard">Odrzuć</string>
+  <string name="notes_too_long">Notatka jest za długa. Skróć ją do maksymalnie %1$,d znaków i spróbuj ponownie.</string>
+  <string name="notes_load_failed">Nie udało się wczytać tej notatki.</string>
+  <string name="notes_missing">Ta notatka już nie istnieje.</string>
+  <string name="notes_missing_draft">Ta notatka już nie istnieje. Nadal możesz zaznaczyć i skopiować swój tekst w edytorze.</string>
+  <string name="notes_save_failed">Nie udało się zapisać tej notatki. Spróbuj ponownie.</string>
+  <string name="notes_delete_failed">Nie udało się usunąć tej notatki. Spróbuj ponownie.</string>
+</resources>

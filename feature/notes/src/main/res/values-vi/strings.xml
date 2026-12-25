@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Ghi chú</string>
+  <string name="notes_search_placeholder">Tìm trong ghi chú của bạn</string>
+  <string name="notes_search_empty_title">Không có ghi chú nào khớp với “%1$s”</string>
+  <string name="notes_search_empty_hint">Hãy thử một từ khác trong ghi chú bạn đã lưu hoặc tên một Surah.</string>
+  <string name="notes_selected">Đã chọn %1$d</string>
+  <string name="notes_share">Chia sẻ</string>
+  <string name="notes_share_all">Chia sẻ tất cả ghi chú</string>
+  <string name="notes_share_failed">Không thể chia sẻ ghi chú. Vui lòng thử lại.</string>
+  <plurals name="notes_deleted">
+    <item quantity="other">Đã xóa %1$d ghi chú</item>
+  </plurals>
+  <string name="notes_undo">Hoàn tác</string>
+  <string name="notes_go_to_ayah">Đến Ayah</string>
+  <string name="notes_empty_title">Chưa có ghi chú</string>
+  <string name="notes_empty_hint">Khi đọc, hãy nhấn giữ một Ayah rồi nhấn vào “Thêm ghi chú”.</string>
+  <string name="notes_new_note">Ghi chú mới</string>
+  <string name="notes_ayah">Ayah %1$s</string>
+  <string name="notes_ayahs">Ayah %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Đóng</string>
+  <string name="notes_edit">Sửa</string>
+  <string name="notes_save">Lưu</string>
+  <string name="notes_edited">Sửa lần cuối: %1$s</string>
+  <string name="notes_placeholder">Viết ghi chú của bạn</string>
+  <string name="notes_min_length">Ít nhất %1$d ký tự</string>
+  <string name="notes_delete_note">Xóa ghi chú</string>
+  <string name="notes_confirm_delete">Xóa ghi chú này?</string>
+  <string name="notes_delete">Xóa</string>
+  <string name="notes_confirm_discard">Bỏ các thay đổi?</string>
+  <string name="notes_keep_editing">Tiếp tục sửa</string>
+  <string name="notes_discard">Bỏ thay đổi</string>
+  <string name="notes_too_long">Ghi chú của bạn quá dài. Hãy rút gọn còn tối đa %1$,d ký tự rồi thử lại.</string>
+  <string name="notes_load_failed">Không thể tải ghi chú này.</string>
+  <string name="notes_missing">Ghi chú này không còn tồn tại.</string>
+  <string name="notes_missing_draft">Ghi chú này không còn tồn tại. Bạn vẫn có thể chọn và sao chép văn bản trong trình soạn thảo.</string>
+  <string name="notes_save_failed">Không thể lưu ghi chú này. Vui lòng thử lại.</string>
+  <string name="notes_delete_failed">Không thể xóa ghi chú này. Vui lòng thử lại.</string>
+</resources>
