@@ -197,19 +197,6 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
     }
   }
 
-  override fun onPause() {
-    if (mode == Mode.TRANSLATION) {
-      val rightTranslation = rightTranslation
-      val splitTranslationView = splitTranslationView
-      if (isSplitScreen && splitTranslationView != null) {
-        translationScrollPosition = splitTranslationView.findFirstCompletelyVisibleItemPosition()
-      } else if (rightTranslation != null) {
-        translationScrollPosition = rightTranslation.findFirstCompletelyVisibleItemPosition()
-      }
-    }
-    super.onPause()
-  }
-
   override fun onStop() {
     ayahTrackerPresenter.unbind(this)
     if (mode == Mode.ARABIC) {
@@ -419,10 +406,11 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
   }
 
   override fun updateScrollPosition() {
-    if (isSplitScreen) {
-      splitTranslationView?.setScrollPosition(translationScrollPosition)
-    } else {
-      rightTranslation?.setScrollPosition(translationScrollPosition)
+    // only restores the saved position, the views keep their own place after that
+    if (translationScrollPosition > 0) {
+      val translationView = if (isSplitScreen) splitTranslationView else rightTranslation
+      translationView?.setScrollPosition(translationScrollPosition)
+      translationScrollPosition = 0
     }
   }
 

@@ -140,7 +140,11 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
   }
 
   override fun updateScrollPosition() {
-    translationView.setScrollPosition(scrollPosition)
+    // only restores the saved position, the view keeps its own place after that
+    if (scrollPosition > 0) {
+      translationView.setScrollPosition(scrollPosition)
+      scrollPosition = 0
+    }
   }
 
   fun refresh() {
@@ -150,8 +154,7 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
-    scrollPosition = translationView.findFirstCompletelyVisibleItemPosition()
-    outState.putInt(SI_SCROLL_POSITION, scrollPosition)
+    outState.putInt(SI_SCROLL_POSITION, translationView.findFirstCompletelyVisibleItemPosition())
     super.onSaveInstanceState(outState)
   }
 
