@@ -18,7 +18,8 @@ import dev.zacsweers.metro.SingleIn
 import java.io.File
 
 /**
- * The on-disk cache of streamed audio.
+ * The on-disk cache of streamed audio. This is shared, since what [AudioPrefetcher] writes is only
+ * useful if playback reads it back using the same cache and the same keys.
  */
 @OptIn(UnstableApi::class)
 @SingleIn(AppScope::class)

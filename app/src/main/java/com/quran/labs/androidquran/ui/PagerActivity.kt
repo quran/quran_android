@@ -77,6 +77,7 @@ import com.quran.labs.androidquran.di.component.activity.PagerActivityComponent
 import com.quran.labs.androidquran.feature.reading.bridge.AudioStatusRepositoryBridge
 import com.quran.labs.androidquran.feature.reading.bridge.DownloadBridge
 import com.quran.labs.androidquran.feature.reading.bridge.ReadingEventPresenterBridge
+import com.quran.labs.androidquran.feature.reading.presenter.AudioPrefetchPresenter
 import com.quran.labs.androidquran.feature.reading.presenter.AudioPresenter
 import com.quran.labs.androidquran.feature.reading.presenter.AudioPresenterScreen
 import com.quran.labs.androidquran.feature.reading.presenter.ReadingBookmarkChange
@@ -238,6 +239,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   @Inject lateinit var bookmarksDao: BookmarksDao
   @Inject lateinit var recentPagePresenter: RecentPagePresenter
+  @Inject lateinit var audioPrefetchPresenter: AudioPrefetchPresenter
   @Inject lateinit var readingBookmarkPresenter: ReadingBookmarkPresenter
   @Inject lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
   @Inject lateinit var signInReminder: SignInReminder
@@ -865,6 +867,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
     audioPresenter.bind(this)
     recentPagePresenter.bind(currentPageFlow)
+    audioPrefetchPresenter.bind(currentPageFlow)
     readingBookmarkPresenter.bind(this)
 
     if (shouldReconnect) {
@@ -1077,6 +1080,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     promptDialog?.dismiss()
     promptDialog = null
     recentPagePresenter.unbind()
+    audioPrefetchPresenter.unbind()
     readingBookmarkPresenter.unbind(this)
     quranSettings.wasShowingTranslation = pagerAdapter.isShowingTranslation
 
