@@ -100,7 +100,7 @@ internal fun ayahMenuOffset(
       top = position.y + position.yScroll
       bottom = top
     }
-    SelectionIndicator.None, SelectionIndicator.ScrollOnly -> return null
+    SelectionIndicator.None -> return null
   }
 
   val below = (bottom + gap).roundToInt()

@@ -137,6 +137,7 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
     verses: List<QuranAyahInfo>
   ) {
     translationView.setVerses(quranDisplayData, translations, verses)
+    ayahTrackerPresenter.showJump()
   }
 
   override fun updateScrollPosition() {

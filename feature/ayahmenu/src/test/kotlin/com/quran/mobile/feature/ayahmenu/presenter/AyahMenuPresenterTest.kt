@@ -73,11 +73,9 @@ class AyahMenuPresenterTest {
   @Test fun `only positioned selections show the menu`() = runTest {
     states(isSharingEnabled = false).test {
       assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
-      for (indicator in listOf(SelectionIndicator.None, SelectionIndicator.ScrollOnly)) {
-        selection.onAyahSelection(AyahSelection.Ayah(first, indicator))
-        runCurrent()
-        expectNoEvents()
-      }
+      selection.onAyahSelection(AyahSelection.Ayah(first, SelectionIndicator.None))
+      runCurrent()
+      expectNoEvents()
 
       selection.onAyahSelection(firstSelection)
       val visible = awaitVisible()
@@ -87,7 +85,7 @@ class AyahMenuPresenterTest {
       assertThat(visible.isSharingEnabled).isFalse()
       assertThat(visible.isRecitationEnabled).isFalse()
 
-      selection.onAyahSelection(AyahSelection.Ayah(first, SelectionIndicator.ScrollOnly))
+      selection.onAyahSelection(AyahSelection.Ayah(first, SelectionIndicator.None))
       assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
     }
   }

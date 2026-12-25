@@ -67,6 +67,7 @@ internal class TranslationAdapter(
   private var highlightedRowCount: Int = 0
   private var highlightedStartPosition: Int = 0
   private var highlightType: HighlightType? = null
+  private var jumpedAyah: Int = 0
 
   private var ayahIndicators: Map<SuraAyah, AyahIndicators> = emptyMap()
 
@@ -108,6 +109,32 @@ internal class TranslationAdapter(
 
   fun setHighlightedAyah(ayahId: Int, highlightType: HighlightType) {
     highlightAyah(ayahId, true, highlightType)
+  }
+
+  fun showJump(ayahId: Int): Boolean {
+    jumpedAyah = ayahId
+    val position = notifyAyahChanged(ayahId)
+    if (position == -1) return false
+
+    recyclerView.post {
+      (recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(position, 64)
+    }
+    return true
+  }
+
+  fun hideJump() {
+    val ayahId = jumpedAyah
+    jumpedAyah = 0
+    notifyAyahChanged(ayahId)
+  }
+
+  private fun notifyAyahChanged(ayahId: Int): Int {
+    val position = data.indexOfFirst { it.ayahInfo.ayahId == ayahId }
+    if (position != -1) {
+      val count = data.count { it.ayahInfo.ayahId == ayahId }
+      recyclerView.post { notifyItemRangeChanged(position, count, HIGHLIGHT_CHANGE) }
+    }
+    return position
   }
 
   fun setAyahIndicators(indicators: Map<SuraAyah, AyahIndicators>) {
@@ -564,7 +591,7 @@ internal class TranslationAdapter(
 
   private fun updateHighlight(row: TranslationViewRow, holder: RowViewHolder) {
     // toggle highlighting of the ayah, but not for sura headers and basmallah
-    val isHighlighted = row.ayahInfo.ayahId == highlightedAyah
+    val isHighlighted = row.ayahInfo.ayahId == highlightedAyah || row.ayahInfo.ayahId == jumpedAyah
     val color = if (isHighlighted) ayahSelectionColor else savedHighlightColor(row.ayahInfo)
     if (row.type != TranslationViewRow.Type.SURA_HEADER &&
       row.type != TranslationViewRow.Type.BASMALLAH &&

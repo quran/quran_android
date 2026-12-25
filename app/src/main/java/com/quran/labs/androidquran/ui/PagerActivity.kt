@@ -14,10 +14,12 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.preference.PreferenceManager
+import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -450,11 +452,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         val highlightedAyah = extras.getInt(EXTRA_HIGHLIGHT_AYAH, -1)
 
         if (highlightedSura > -1 && highlightedAyah > -1) {
-          readingEventPresenterBridge.setSelection(
-            highlightedSura,
-            highlightedAyah,
-            true
-          )
+          readingEventPresenter.onJump(SuraAyah(highlightedSura, highlightedAyah))
         }
       }
     }
@@ -524,7 +522,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         val selectionIndicator =
           currentSelection.selectionIndicator()
         val suraAyah = currentSelection.startSuraAyah()
-        if (selectionIndicator !== SelectionIndicator.None && selectionIndicator !== SelectionIndicator.ScrollOnly && suraAyah != null) {
+        if (selectionIndicator !== SelectionIndicator.None && suraAyah != null) {
           val startPage = quranInfo.getPageFromSuraAyah(suraAyah.sura, suraAyah.ayah)
           val barPos = quranInfo.getPositionFromPage(startPage, isDualPageVisible)
           if (abs(barPos - position) <= 1) {
@@ -709,6 +707,23 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         slidingPanel.expandPane()
       }
     }
+  }
+
+  private val dragDetector by lazy {
+    GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+      override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
+        readingEventPresenter.clearJump()
+        return false
+      }
+    }).apply {
+      // otherwise a drag right after a tap counts as a double tap instead of a scroll
+      setOnDoubleTapListener(null)
+    }
+  }
+
+  override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+    dragDetector.onTouchEvent(event)
+    return super.dispatchTouchEvent(event)
   }
 
   override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -1027,7 +1042,9 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       val highlightedSura = extras.getInt(EXTRA_HIGHLIGHT_SURA, -1)
       val highlightedAyah = extras.getInt(EXTRA_HIGHLIGHT_AYAH, -1)
       if (highlightedSura > 0 && highlightedAyah > 0) {
-        readingEventPresenterBridge.setSelection(highlightedSura, highlightedAyah, true)
+        readingEventPresenter.onJump(SuraAyah(highlightedSura, highlightedAyah))
+        // it would still show the previous ayah
+        slidingPanel.collapsePane()
       }
 
       if (showingTranslation != currentValue) {
@@ -1559,6 +1576,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
 
   override fun handlePlayback(request: AudioRequest?) {
     needsPermissionToDownloadOver3g = true
+    readingEventPresenter.clearJump()
     val intent = Intent(this, AudioService::class.java)
     intent.setAction(AudioService.ACTION_PLAYBACK)
     if (request != null) {

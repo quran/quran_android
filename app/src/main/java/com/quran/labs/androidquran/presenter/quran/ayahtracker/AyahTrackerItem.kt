@@ -55,6 +55,10 @@ open class AyahTrackerItem internal constructor(val page: Int) {
   open fun onUnHighlightAyahType(type: HighlightType) {}
   open fun onAyahIndicators(indicators: Map<SuraAyah, AyahIndicators>) {}
 
+  /** Scrolls to and highlights an ayah on this page, returning whether the page is loaded enough to show it. */
+  open fun showJump(sura: Int, ayah: Int): Boolean = false
+  open fun hideJump() {}
+
   open fun getToolBarPosition(page: Int, sura: Int, ayah: Int): SelectionIndicator = SelectionIndicator.None
 
   open fun getToolBarPosition(page: Int, word: AyahWord): SelectionIndicator =

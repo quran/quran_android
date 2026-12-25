@@ -214,6 +214,8 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
 
   override fun setPageBitmap(page: Int, pageBitmap: Bitmap) {
     imageView?.setImageDrawable(pageBitmap.toDrawable(resources))
+    // scrolling to the ayah needs the image to be laid out
+    imageView?.post { ayahTrackerPresenter.showJump() }
   }
 
   override fun hidePageDownloadError() {

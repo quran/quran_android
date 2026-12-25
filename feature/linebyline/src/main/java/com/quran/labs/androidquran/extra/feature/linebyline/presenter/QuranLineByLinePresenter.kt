@@ -242,8 +242,7 @@ class QuranLineByLinePresenter @Inject constructor(
     selectionHelper.endSelection()
     val currentSelection = readingEventPresenter.ayahSelectionFlow.value
     if (currentSelection !is AyahSelection.None &&
-      (currentSelection.selectionIndicator() is SelectionIndicator.None ||
-          currentSelection.selectionIndicator() is SelectionIndicator.ScrollOnly)
+      currentSelection.selectionIndicator() is SelectionIndicator.None
     ) {
       val bounds = boundsFor(currentSelection)
       if (bounds != null) {
@@ -266,7 +265,7 @@ class QuranLineByLinePresenter @Inject constructor(
   private fun applyUpdatedSelectionScrollY(y: Float) {
     val currentSelection = readingEventPresenter.ayahSelectionFlow.value
     val selectionIndicator = currentSelection.selectionIndicator()
-    if (selectionIndicator !is SelectionIndicator.None && selectionIndicator !is SelectionIndicator.ScrollOnly) {
+    if (selectionIndicator !is SelectionIndicator.None) {
       val updatedSelectionIndicator = selectionIndicator.withYScroll(y)
       val updatedSelection = currentSelection.withSelectionIndicator(updatedSelectionIndicator)
       readingEventPresenter.onAyahSelection(updatedSelection)
@@ -303,12 +302,15 @@ class QuranLineByLinePresenter @Inject constructor(
   }
 
   private fun pageSelection(): Flow<ImmutableList<HighlightAyah>> {
+    // after a jump, stay there until playback moves on instead of scrolling back to where it was
+    var playbackDuringJump: Pair<SuraAyah?, Int?>? = null
     return combine(
       bookmarksDao.bookmarksForPage(page),
       highlightsForPage(),
       readingEventPresenter.ayahSelectionFlow,
+      readingEventPresenter.ayahJumpFlow,
       audioStatusRepository.audioPlaybackFlow,
-    ) { bookmarks, highlights, selectedAyah, audioPlaybackStatus ->
+    ) { bookmarks, highlights, selectedAyah, jump, audioPlaybackStatus ->
       val pageDetails = pageDetailsFetcher.await()
       val ayahHighlights = pageDetails.ayahBounds
       val currentBookmarkHighlights = bookmarks.map {
@@ -344,9 +346,14 @@ class QuranLineByLinePresenter @Inject constructor(
           }
           AyahSelection.None -> emptyList()
         }
-      val shouldScroll = selectedAyah is AyahSelection.Ayah &&
-          selectedAyah.selectionIndicator is SelectionIndicator.ScrollOnly
-      val selectedHighlights = HighlightAyah(HighlightType.Selection, selectedAyahHighlights, shouldScroll)
+      val selectedHighlights = HighlightAyah(HighlightType.Selection, selectedAyahHighlights)
+
+      val jumpedAyahHighlights =
+        ayahHighlights.filter { SuraAyah(it.sura, it.ayah) == jump?.suraAyah }
+      val jumpHighlights = HighlightAyah(HighlightType.Selection, jumpedAyahHighlights, shouldScroll = true)
+      if (jumpedAyahHighlights.isNotEmpty()) {
+        jump?.onShown()
+      }
 
       val audioPlaybackAyah = audioPlaybackStatus.currentPlaybackAyah()
       val audioHighlight = if (audioPlaybackAyah == null) {
@@ -374,10 +381,18 @@ class QuranLineByLinePresenter @Inject constructor(
           .map { it.asAyahHighlight() }
       }
 
-      val audioAyahHighlights = HighlightAyah(HighlightType.Audio, audioHighlight, wordHighlights.isEmpty())
-      val audioWordHighlights = HighlightAyah(HighlightType.AudioWord, wordHighlights, true)
+      val playback = audioPlaybackAyah to audioPlaybackWord
+      if (jump != null) {
+        playbackDuringJump = playback
+      } else if (playback != playbackDuringJump) {
+        playbackDuringJump = null
+      }
+      val shouldFollowPlayback = playbackDuringJump == null
+      val audioAyahHighlights =
+        HighlightAyah(HighlightType.Audio, audioHighlight, shouldFollowPlayback && wordHighlights.isEmpty())
+      val audioWordHighlights = HighlightAyah(HighlightType.AudioWord, wordHighlights, shouldFollowPlayback)
 
-      (colorHighlights + bookmarkHighlights + selectedHighlights + audioAyahHighlights + audioWordHighlights)
+      (colorHighlights + bookmarkHighlights + selectedHighlights + jumpHighlights + audioAyahHighlights + audioWordHighlights)
         .filter { it.ayahHighlights.isNotEmpty() }
         .toImmutableList()
     }

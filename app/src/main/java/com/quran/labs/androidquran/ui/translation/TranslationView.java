@@ -253,6 +253,14 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     }
   }
 
+  public boolean showJump(int ayahId) {
+    return translationAdapter.showJump(ayahId);
+  }
+
+  public void hideJump() {
+    translationAdapter.hideJump();
+  }
+
   @Override
   public void onClick(View v) {
     if (selectedAyah != null) {

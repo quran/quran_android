@@ -2,8 +2,12 @@ package com.quran.labs.androidquran.presenter.quran.ayahtracker
 
 import android.app.Activity
 import android.app.Application
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
@@ -41,8 +45,11 @@ import com.quran.recitation.presenter.RecitationPresenter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
@@ -50,7 +57,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @Config(application = TestApplication::class, sdk = [33])
@@ -206,6 +216,83 @@ class AyahTrackerPresenterTest {
     assertThat(page.selected).isEmpty()
   }
 
+  @Test
+  fun `a jump highlights its ayah until it's cleared`() {
+    readingEventPresenter.onJump(SuraAyah(1, 3))
+    assertThat(page.jumped).isEqualTo("1:3")
+    assertThat(page.selected).isEmpty()
+
+    readingEventPresenter.onJump(SuraAyah(2, 6))
+    assertThat(page.jumped).isNull()
+
+    readingEventPresenter.onJump(SuraAyah(1, 5))
+    readingEventPresenter.clearJump()
+    assertThat(page.jumped).isNull()
+  }
+
+  @Test
+  fun `a long press after a jump selects only the pressed ayah`() {
+    readingEventPresenter.onJump(SuraAyah(1, 3))
+    touch(EventType.LONG_PRESS, ayah = 5)
+    touch(EventType.LONG_PRESS_END, ayah = 5)
+
+    assertThat(selection).isEqualTo(AyahSelection.Ayah(SuraAyah(1, 5), position(5, 5)))
+    assertThat(page.selected).containsExactly("1:5")
+    assertThat(page.jumped).isNull()
+  }
+
+  @Test
+  fun `a jump counts as shown only once its page has loaded`() = runTest(UnconfinedTestDispatcher()) {
+    backgroundScope.launch { readingEventPresenter.expireJumps() }
+    page.isLoaded = false
+    readingEventPresenter.onJump(SuraAyah(1, 3))
+    advanceTimeBy(5.seconds)
+    assertThat(page.jumped).isEqualTo("1:3")
+
+    page.isLoaded = true
+    presenter.showJump()
+    advanceTimeBy(2.seconds)
+    assertThat(page.jumped).isEqualTo("1:3")
+
+    advanceTimeBy(1.seconds + 1.milliseconds)
+    assertThat(page.jumped).isNull()
+  }
+
+  @Test
+  fun `a translation shows a jump once it has the verses, without losing the ayah being played`() {
+    // the view posts its updates, so it has to be attached
+    val controller = Robolectric.buildActivity(Activity::class.java).setup()
+    val view = TranslationView(controller.get())
+    val ayat = (1..3).map { QuranAyahInfo(1, it, null, emptyList(), quranInfo.getAyahId(1, it)) }
+    val jumped = quranInfo.getAyahId(1, 2)
+    assertThat(view.showJump(jumped)).isFalse()
+
+    controller.get().setContentView(view)
+    view.refresh(QuranSettings.getInstance(activity))
+    view.setVerses(QuranDisplayData(quranInfo), emptyList(), ayat)
+    view.highlightAyah(SuraAyah(1, 3), quranInfo.getAyahId(1, 3), HighlightTypes.AUDIO)
+    assertThat(view.showJump(jumped)).isTrue()
+    assertThat(view.highlightedAyat()).containsExactly("1:2", "1:3")
+
+    view.hideJump()
+    assertThat(view.highlightedAyat()).containsExactly("1:3")
+    controller.pause().stop().destroy()
+  }
+
+  private fun TranslationView.highlightedAyat(): List<String> {
+    shadowOf(Looper.getMainLooper()).idle()
+    measure(
+      View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+      View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY)
+    )
+    layout(0, 0, 320, 1000)
+    shadowOf(Looper.getMainLooper()).idle()
+    val rows = (0 until childCount).map(::getChildAt).filterIsInstance<RecyclerView>().single()
+    return (0 until rows.childCount).map(rows::getChildAt)
+      .filter { (it.background as? ColorDrawable)?.color?.let(Color::alpha) ?: 0 > 0 }
+      .mapNotNull { it.findViewById<AyahNumberView>(R.id.ayah_number)?.contentDescription?.toString() }
+  }
+
   private val selection: AyahSelection
     get() = readingEventPresenter.currentAyahSelection()
 
@@ -223,6 +310,8 @@ class AyahTrackerPresenterTest {
 
   private class FakePage : AyahTrackerItem(1), AyahTrackerPresenter.AyahInteractionHandler {
     val selected = mutableSetOf<String>()
+    var jumped: String? = null
+    var isLoaded = true
     var items = arrayOf<AyahTrackerItem>(this)
 
     override fun getAyahTrackerItems(): Array<AyahTrackerItem> = items
@@ -250,6 +339,15 @@ class AyahTrackerPresenterTest {
 
     override fun onUnHighlightAyahType(type: HighlightType) {
       if (type == HighlightTypes.SELECTION) selected.clear()
+    }
+
+    override fun showJump(sura: Int, ayah: Int): Boolean {
+      jumped = "$sura:$ayah"
+      return isLoaded
+    }
+
+    override fun hideJump() {
+      jumped = null
     }
   }
 
