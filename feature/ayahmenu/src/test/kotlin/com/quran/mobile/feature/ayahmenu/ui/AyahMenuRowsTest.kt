@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assert
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
@@ -137,7 +139,8 @@ class AyahMenuRowsTest {
     assertThat(tag.right <= label.left).isTrue()
 
     compose.runOnIdle { count.intValue = 3 }
-    compose.onNodeWithContentDescription("المجموعات, ٣").performClick()
+    val counted = compose.onNodeWithContentDescription("المجموعات, ٣").performClick().getUnclippedBoundsInRoot()
+    assertThat(counted.right - counted.left).isGreaterThan(tag.right - tag.left)
     compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.ShowCollections) }
   }
 
@@ -162,6 +165,20 @@ class AyahMenuRowsTest {
   }
 
   @Test
+  fun `a press does nothing if the ayah is saved before the finger lifts`() {
+    val isSaved = mutableStateOf(false)
+    compose.setContent { BookmarkRow(isBookmarked = isSaved.value, isFavorite = isSaved.value, count = 0) }
+
+    compose.onRoot().performTouchInput { down(centerLeft + Offset(40f, 0f)) }
+    compose.runOnIdle { isSaved.value = true }
+    compose.onRoot().performTouchInput { up() }
+    compose.runOnIdle { assertThat(events).isEmpty() }
+
+    compose.onNodeWithText("Bookmarked").performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.RemoveFromFavorites) }
+  }
+
+  @Test
   @GraphicsMode(GraphicsMode.Mode.NATIVE)
   fun `at 2x the tag stays beside a wrapped label`() {
     compose.setContent {
@@ -174,7 +191,8 @@ class AyahMenuRowsTest {
 
     val label = compose.onNodeWithText("Bookmarked").getUnclippedBoundsInRoot()
     val tag = compose.onNodeWithContentDescription("Collections, 12").getUnclippedBoundsInRoot()
-    assertThat((label.bottom - label.top).value).isGreaterThan(48f)
+    val action = compose.onNodeWithText("Remove from Favorites", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    assertThat((action.bottom - action.top).value).isAtLeast(2 * 32f)
     assertThat(tag.right.value).isAtMost(312f)
     assertThat(label.right <= tag.left).isTrue()
   }
