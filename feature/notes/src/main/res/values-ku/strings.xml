@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">&#x2067;تێبینییەکان&#x2069;</string>
+  <string name="notes_search_placeholder">&#x2067;گەڕان لە تێبینییەکانتدا&#x2069;</string>
+  <string name="notes_search_empty_title">&#x2067;هیچ تێبینییەک بۆ «%1$s» نەدۆزرایەوە&#x2069;</string>
+  <string name="notes_search_empty_hint">&#x2067;وشەیەکی تر لە تێبینییەک کە پاشەکەوتت کردووە یان ناوی سورەتێک تاقی بکەرەوە.&#x2069;</string>
+  <string name="notes_selected">&#x2067;هەڵبژێردراو: %1$d&#x2069;</string>
+  <string name="notes_share">&#x2067;ناردن&#x2069;</string>
+  <string name="notes_share_all">&#x2067;ناردنی هەموو تێبینییەکان&#x2069;</string>
+  <string name="notes_share_failed">&#x2067;نەتوانرا تێبینییەکان بنێردرێن. دووبارە هەوڵ بدەوە.&#x2069;</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">&#x2067;%1$d تێبینی سڕایەوە&#x2069;</item>
+    <item quantity="other">&#x2067;%1$d تێبینی سڕانەوە&#x2069;</item>
+  </plurals>
+  <string name="notes_undo">&#x2067;پاشگەزبەوە&#x2069;</string>
+  <string name="notes_go_to_ayah">&#x2067;چوون بۆ ئایەتەکە&#x2069;</string>
+  <string name="notes_empty_title">&#x2067;هێشتا هیچ تێبینییەک نییە&#x2069;</string>
+  <string name="notes_empty_hint">&#x2067;لە کاتی خوێندنەوەدا پەنجەت لەسەر ئایەتێک ڕابگرە، پاشان لە «زیادکردنی تێبینی» بدە.&#x2069;</string>
+  <string name="notes_new_note">&#x2067;تێبینیی نوێ&#x2069;</string>
+  <string name="notes_ayah">&#x2067;ئایەتی %1$s&#x2069;</string>
+  <string name="notes_ayahs">&#x2067;ئایەتەکانی %1$s–%2$s&#x2069;</string>
+  <string name="notes_sura_ayahs">&#x2067;%1$s، %2$s&#x2069;</string>
+  <string name="notes_cross_sura">&#x2067;%1$s – %2$s&#x2069;</string>
+  <string name="notes_range_separator">"، "</string>
+  <string name="notes_range_and_date">&#x2067;%1$s · &#x2068;%2$s&#x2069;&#x2069;</string>
+  <string name="notes_close">&#x2067;داخستن&#x2069;</string>
+  <string name="notes_edit">&#x2067;دەستکاری&#x2069;</string>
+  <string name="notes_save">&#x2067;پاشەکەوتکردن&#x2069;</string>
+  <string name="notes_edited">&#x2067;دوایین دەستکاری: %1$s&#x2069;</string>
+  <string name="notes_placeholder">&#x2067;تێبینییەکەت بنووسە&#x2069;</string>
+  <string name="notes_min_length">&#x2067;لانیکەم %1$d پیت&#x2069;</string>
+  <string name="notes_delete_note">&#x2067;سڕینەوەی تێبینی&#x2069;</string>
+  <string name="notes_confirm_delete">&#x2067;تێبینییەکە دەسڕیتەوە؟&#x2069;</string>
+  <string name="notes_delete">&#x2067;سڕینەوە&#x2069;</string>
+  <string name="notes_confirm_discard">&#x2067;واز لە گۆڕانکارییەکان دەهێنیت؟&#x2069;</string>
+  <string name="notes_keep_editing">&#x2067;بەردەوامبوون لە دەستکاری&#x2069;</string>
+  <string name="notes_discard">&#x2067;وازهێنان&#x2069;</string>
+  <string name="notes_too_long">&#x2067;تێبینییەکەت زۆر درێژە. کورتی بکەرەوە تا لە %1$,d پیت زیاتر نەبێت، پاشان دووبارە هەوڵ بدەوە.&#x2069;</string>
+  <string name="notes_load_failed">&#x2067;نەتوانرا ئەم تێبینییە بکرێتەوە.&#x2069;</string>
+  <string name="notes_missing">&#x2067;ئەم تێبینییە چیتر بوونی نییە.&#x2069;</string>
+  <string name="notes_missing_draft">&#x2067;ئەم تێبینییە چیتر بوونی نییە. هێشتا دەتوانیت لە دەستکاریکەرەکەدا دەقەکەت هەڵبژێریت و لەبەری بگریتەوە.&#x2069;</string>
+  <string name="notes_save_failed">&#x2067;نەتوانرا ئەم تێبینییە پاشەکەوت بکرێت. دووبارە هەوڵ بدەوە.&#x2069;</string>
+  <string name="notes_delete_failed">&#x2067;نەتوانرا ئەم تێبینییە بسڕدرێتەوە. دووبارە هەوڵ بدەوە.&#x2069;</string>
+</resources>

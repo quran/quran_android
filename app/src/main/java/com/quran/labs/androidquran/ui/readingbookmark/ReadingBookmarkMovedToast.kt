@@ -20,11 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.labs.androidquran.common.ui.core.ToastTextStyles
 import com.quran.mobile.common.ui.core.R as CoreR
 
 @Composable
@@ -46,14 +46,14 @@ internal fun ReadingBookmarkMovedToast(
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(
         text = title,
-        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+        style = ToastTextStyles.title,
         color = MaterialTheme.colorScheme.inverseOnSurface,
         modifier = Modifier.weight(1f)
       )
       if (onUndo != null) {
         Text(
           text = stringResource(R.string.undo),
-          style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+          style = ToastTextStyles.title,
           color = MaterialTheme.colorScheme.inversePrimary,
           modifier = Modifier
             .clickable(onClick = onUndo)
@@ -76,17 +76,17 @@ internal fun ReadingBookmarkMovedToast(
     if (movedFromText != null) {
       Text(
         text = movedFromText,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.7f),
-        modifier = Modifier.padding(top = 4.dp)
+        style = ToastTextStyles.body,
+        color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = ToastTextStyles.BodyAlpha),
+        modifier = Modifier.padding(top = 2.dp)
       )
     }
     if (body != null) {
       Text(
         text = body,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.7f),
-        modifier = Modifier.padding(top = 8.dp)
+        style = ToastTextStyles.body,
+        color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = ToastTextStyles.BodyAlpha),
+        modifier = Modifier.padding(top = 7.dp)
       )
     }
   }

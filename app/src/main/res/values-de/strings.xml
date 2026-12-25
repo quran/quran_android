@@ -24,7 +24,6 @@
   <string name="menu_settings">Einstellungen</string>
   <string name="menu_jump_last_page">Letzte Seite</string>
   <string name="menu_bookmarks">Lesezeichen</string>
-  <string name="menu_bookmarks_page">Seiten-Lesezeichen</string>
   <string name="menu_sort">Sortieren</string>
   <string name="menu_sort_date">Hinzufügedatum</string>
   <string name="menu_sort_location">Position im Quran</string>
@@ -199,7 +198,6 @@
   <string name="quran_ayah">Vers %1$d</string>
   <string name="quran_sura_title">Sure %1$s</string>
   <string name="sura_ayah_notification_str">Sure %1$s, Vers %2$d</string>
-  <string name="sura_ayah_sharing_str">Sure %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Seite %1$s, Juz\' %2$s</string>
@@ -281,9 +279,6 @@
     <item>unendlich</item>
   </string-array>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Vers kopiert</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Ein Schlagwort zum Lesezeichen hinzufügen</string>
   <string name="delete_tag">Schlagwort löschen</string>
@@ -291,18 +286,12 @@
   <string name="edit_tag">Schlagwort bearbeiten</string>
   <string name="new_tag">Neues Schlagwort</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Schlagwort</string>
-  <string name="tag_name">Name</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Keine Lesezeichen</string>
 
     <string name="about_quran_enc" translatable="false">Die Enzyklopädie von dem heiligen Quran</string>
   <string name="about_quran_enc_summary">Übersetzungen für viele Sprachen</string>
     <string name="menu_other_apps">Andere Apps</string>
-  <string name="menu_sort_group_by_tags">Gruppieren nach Tags</string>
-  <string name="menu_show_date">Datum anzeigen</string>
   <string name="please_wait">Bitte warten...</string>
   <string name="about_description">Quran für Android ist eine kostenlose Korananwendung. Bitte vergessen Sie die Spender nicht in Ihren Gebeten.</string>
   <string name="about_data_sources">Datenquellen</string>
@@ -326,8 +315,6 @@
   <string name="storage_permission_please_restart">Bitte starten Sie die App neu, damit dies wirksam wird.</string>
   <string name="prefs_highlight_bookmarks_title">Lesezeichen hervorheben</string>
   <string name="prefs_highlight_bookmarks_summary">Markieren von mit Lesezeichen versehenen Ayahs beim Lesen</string>
-  <string name="prefs_send_logs_title">Protokolle senden</string>
-  <string name="prefs_send_logs_summary">Senden von Debug-Protokollen an den Entwickler</string>
   <string name="prefs_category_advanced">Erweiterte Optionen</string>
   <string name="prefs_category_advanced_summary">Lesezeichen importieren/exportieren, Koran-Datenverzeichnis festlegen usw.</string>
   <string name="prefs_import_title">Importieren</string>
@@ -344,6 +331,7 @@
   <string name="import_data_error">Ungültige Sicherungsdatei (oder Sicherungsdatei kann nicht gelesen werden).</string>
   <string name="import_data">Daten importieren</string>
   <string name="import_data_and_merge">Wenn Sie diese Datei importieren, werden %1$d Lesezeichen und %2$d Tags zu Ihren aktuellen Daten hinzugefügt. Importieren?</string>
+  <string name="import_data_with_reading_bookmarks">Jedes verschiebbare Lesezeichen in dieser Sicherung ersetzt die gespeicherte Position und den Namen des gleichfarbigen Lesezeichens.\n\nLesezeichen (%1$d) und Tags (%2$d) werden mit Ihren vorhandenen Daten zusammengeführt.\n\nWenn Sie angemeldet sind, werden diese Änderungen mit Ihren anderen Geräten synchronisiert.</string>
   <string name="import_successful">Import erfolgreich</string>
   <string name="export_data_error">Fehler beim Exportieren von Daten</string>
   <string name="exported_data">In %1$s exportierte Daten</string>
@@ -362,17 +350,46 @@
   <string name="starting_page_label">Anfang der Seite</string>
   <string name="undo">Rückgängig machen</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Lesezeichen konnten nicht geladen werden</string>
+  <string name="bookmark_migration_storage_title">Nicht genügend Speicherplatz</string>
+  <string name="bookmark_migration_message">Lesezeichen, Tags und Leseverlauf von vor diesem Update konnten nicht geladen werden und werden erst synchronisiert, wenn sie geladen sind. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_storage">Geben Sie etwas Speicherplatz frei, um Ihre Lesezeichen, Tags und Ihren Leseverlauf zu laden. Ihre ursprünglichen Daten befinden sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_damaged">Lesezeichen, Tags und Leseverlauf aus einer früheren Version der App konnten nicht gelesen werden. Die ursprüngliche Datei befindet sich weiterhin auf diesem Gerät.</string>
+  <string name="bookmark_migration_on_restart">Wir versuchen es erneut, wenn die App neu gestartet wird.</string>
+  <string name="bookmark_migration_done">Ihre Lesezeichen sind wieder da</string>
+  <string name="bookmark_migration_still_failing">Lesezeichen konnten weiterhin nicht geladen werden</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Noch keine Lesezeichen</string>
   <string name="bookmarks_empty_subtitle">Tippe auf das Lesezeichen-Symbol, um eine Seite zu speichern, oder halte einen Vers gedrückt, um ihn als Lesezeichen zu markieren.</string>
   <string name="reading_bookmark_movable_education_title">Dies ist ein verschiebbares Lesezeichen</string>
   <string name="reading_bookmark_movable_education_body">Das Speichern eines Lesezeichens ersetzt das alte. Um mehrere Verse zu speichern, halte einen Vers gedrückt und füge ihn einer Sammlung hinzu.</string>
   <string name="reading_bookmark_moved_from">Verschoben von %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Lesezeichen „%1$s“ nach %2$s verschoben</string>
+  <string name="reading_bookmark_placed_title">Lesezeichen „%1$s“ bei %2$s gesetzt</string>
+  <string name="reading_bookmark_cleared_title">Lesezeichen „%1$s“ entfernt</string>
+  <string name="reading_bookmark_was_at">War bei %1$s</string>
   <string name="reading_bookmark_dismiss_education">Schließen</string>
+  <string name="reading_bookmark">Leseposition</string>
+  <string name="reading_bookmarks">Lesepositionen</string>
+  <string name="highlights">Hervorhebungen</string>
+  <string name="saved_ayahs">Gespeicherte Verse</string>
+  <string name="highlights_empty">Noch keine Verse in dieser Farbe hervorgehoben.</string>
+  <string name="collection_empty">Noch keine Lesezeichen in dieser Sammlung.</string>
+  <string name="expand_collection">Ausklappen</string>
+  <string name="collapse_collection">Einklappen</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Eine Hervorhebung entfernt</item>
+    <item quantity="other">%d Hervorhebungen entfernt</item>
+  </plurals>
+  <string name="remove_highlight">Hervorhebung entfernen</string>
   <string name="recent_pages">Neueste Seiten</string>
   <string name="old_page_bookmarks">Alte Seitenlesezeichen</string>
-  <string name="tag_blank_tag_error">Tag-Namen dürfen nicht leer sein!</string>
-  <string name="tag_duplicate_tag_error">Der Tag-Name existiert bereits!</string>
+  <string name="old_page_bookmarks_card_title">Deine Seitenlesezeichen sind hier</string>
+  <string name="old_page_bookmarks_card_text">Jede Seite mit Lesezeichen ist jetzt als ihr erster Vers in „%1$s“ gespeichert. Um beim Lesen deine Stelle zu behalten, nutze die verschiebbaren Lesezeichen.</string>
+  <string name="old_page_bookmarks_card_open">„%1$s“ öffnen</string>
+  <string name="old_page_bookmarks_explanation">Aus deinen Seitenlesezeichen übernommen. Jede Seite ist jetzt ihr erster Vers.</string>
   <string name="audio_updated_title">Quran Audio Dateien Update</string>
   <string name="audio_updated_text">Mehrere Quran-Audiodateien wurden aktualisiert. Quran für Android hat Ihre Kopie dieser Dateien entfernt, damit die neuesten Versionen heruntergeladen werden können, wenn Sie sie das nächste Mal abspielen zurück.</string>
   <string name="prefs_category_dual_screen">Voreinstellungen für zwei Seiten</string>
@@ -381,4 +398,6 @@
   <string name="notification_channel_download">Koran Downloads</string>
   <string name="notification_channel_audio">Koran-Rezitation</string>
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Ğuzʾ %3$s</string>
+  <string name="tag_save_error">Diese Sammlung konnte nicht umbenannt werden. Möglicherweise ist sie nicht mehr verfügbar.</string>
+  <string name="search_key">Drücken Sie die Suchtaste zum Nachschlagen eines Verses</string>
 </resources>

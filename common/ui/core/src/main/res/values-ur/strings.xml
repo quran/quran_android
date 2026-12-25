@@ -1,9 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">لوڈ ہو رہا ہے…</string>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">کوئی نہیں</string>
   <string name="highlight_color_yellow">پیلا</string>
   <string name="highlight_color_green">ہرا</string>
   <string name="highlight_color_blue">نیلا</string>
+  <string name="highlight_color_pink">گلابی</string>
   <string name="highlight_color_purple">جامنی</string>
+  <string name="reading_bookmark_teal">سبز مائل نیلا</string>
+  <string name="reading_bookmark_orange">نارنجی</string>
   <string name="reading_bookmark_red">سرخ</string>
+  <string name="reading_bookmark_accessibility">پڑھنے کا بُک مارک: %1$s</string>
+  <string name="ayah_note">نوٹ</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d نوٹ</item>
+    <item quantity="other">%d نوٹس</item>
+  </plurals>
 </resources>

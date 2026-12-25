@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Жазбалар</string>
+  <string name="notes_search_placeholder">Жазбаларыңыздан іздеу</string>
+  <string name="notes_search_empty_title">«%1$s» сұрауына сәйкес келетін жазба жоқ</string>
+  <string name="notes_search_empty_hint">Сақтаған жазбаңыздағы басқа сөзді немесе сүре атауын қолданып көріңіз.</string>
+  <string name="notes_selected">%1$d жазба таңдалды</string>
+  <string name="notes_share">Бөлісу</string>
+  <string name="notes_share_all">Барлық жазбалармен бөлісу</string>
+  <string name="notes_share_failed">Жазбалармен бөлісу мүмкін болмады. Қайталап көріңіз.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d жазба жойылды</item>
+    <item quantity="other">%1$d жазба жойылды</item>
+  </plurals>
+  <string name="notes_undo">Болдырмау</string>
+  <string name="notes_go_to_ayah">Аятқа өту</string>
+  <string name="notes_empty_title">Әзірге жазба жоқ</string>
+  <string name="notes_empty_hint">Оқу кезінде аятты басып тұрыңыз, содан кейін «Жазба қосу» түймесін түртіңіз.</string>
+  <string name="notes_new_note">Жаңа жазба</string>
+  <string name="notes_ayah">%1$s-аят</string>
+  <string name="notes_ayahs">%1$s–%2$s-аяттар</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Жабу</string>
+  <string name="notes_edit">Өңдеу</string>
+  <string name="notes_save">Сақтау</string>
+  <string name="notes_edited">Соңғы өңдеу: %1$s</string>
+  <string name="notes_placeholder">Жазбаңызды енгізіңіз</string>
+  <string name="notes_min_length">Кемінде %1$d таңба</string>
+  <string name="notes_delete_note">Жазбаны жою</string>
+  <string name="notes_confirm_delete">Жазбаны жоясыз ба?</string>
+  <string name="notes_delete">Жою</string>
+  <string name="notes_confirm_discard">Өзгерістерден бас тартасыз ба?</string>
+  <string name="notes_keep_editing">Өңдеуді жалғастыру</string>
+  <string name="notes_discard">Сақтамай шығу</string>
+  <string name="notes_too_long">Жазбаңыз тым ұзын. Оны %1$,d таңбадан аспайтындай етіп қысқартып, қайталап көріңіз.</string>
+  <string name="notes_load_failed">Бұл жазбаны жүктеу мүмкін болмады.</string>
+  <string name="notes_missing">Бұл жазба енді жоқ.</string>
+  <string name="notes_missing_draft">Бұл жазба енді жоқ. Мәтініңізді әлі де редакторда таңдап, көшіріп ала аласыз.</string>
+  <string name="notes_save_failed">Бұл жазбаны сақтау мүмкін болмады. Қайталап көріңіз.</string>
+  <string name="notes_delete_failed">Бұл жазбаны жою мүмкін болмады. Қайталап көріңіз.</string>
+</resources>

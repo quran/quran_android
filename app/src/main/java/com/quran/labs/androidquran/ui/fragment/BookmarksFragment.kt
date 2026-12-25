@@ -2,7 +2,6 @@ package com.quran.labs.androidquran.ui.fragment
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -10,11 +9,19 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -22,10 +29,13 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.snackbar.Snackbar
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
-import com.quran.data.dao.BookmarkSortOrder
+import com.quran.data.model.bookmark.Tag
+import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
+import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkPresenter
+import com.quran.labs.androidquran.presenter.bookmark.BookmarkView
 import com.quran.labs.androidquran.presenter.bookmark.BookmarksContextualModePresenter
 import com.quran.labs.androidquran.ui.BookmarkListActivity
 import com.quran.labs.androidquran.ui.QuranActivity
@@ -33,17 +43,19 @@ import com.quran.labs.androidquran.ui.helpers.BookmarkUIConverter
 import com.quran.labs.androidquran.ui.helpers.QuranListAdapter
 import com.quran.labs.androidquran.ui.helpers.QuranListAdapter.QuranTouchListener
 import com.quran.labs.androidquran.ui.helpers.QuranRow
-import com.quran.mobile.feature.sync.BookmarksSignInCard
-import com.quran.mobile.feature.sync.QuranSyncActivity
+import com.quran.labs.androidquran.ui.helpers.SingleViewAdapter
 import com.quran.mobile.feature.sync.QuranSyncManager
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-class BookmarksFragment : Fragment(), QuranTouchListener {
+class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private var bookmarksSwipeRefresh: SwipeRefreshLayout? = null
   private var recyclerView: RecyclerView? = null
   private var bookmarksAdapter: QuranListAdapter? = null
-  private var emptyStateView: ComposeView? = null
+  private var emptyStateAdapter: SingleViewAdapter? = null
+  private var oldPageBookmarksAdapter: SingleViewAdapter? = null
+  private var oldPageBookmarks: Tag? = null
 
   @Inject
   lateinit var bookmarkPresenter: BookmarkPresenter
@@ -53,6 +65,9 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
 
   @Inject
   lateinit var bookmarkUIConverter: BookmarkUIConverter
+
+  @Inject
+  lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
 
   @Inject
   lateinit var syncManager: QuranSyncManager
@@ -70,48 +85,93 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
     val view = inflater.inflate(R.layout.quran_bookmarks_list, container, false)
 
     val context = requireContext()
-    view.findViewById<ComposeView>(R.id.sync_sign_in_card).setContent {
-      QuranTheme {
-        BookmarksSignInCard(
-          syncManager = syncManager,
-          onSignIn = { startActivity(Intent(context, QuranSyncActivity::class.java)) }
-        )
-      }
-    }
-
     val bookmarksSwipeRefresh = view.findViewById<SwipeRefreshLayout>(R.id.bookmarks_swipe_refresh)
     this.bookmarksSwipeRefresh = bookmarksSwipeRefresh
     bookmarksSwipeRefresh.setOnRefreshListener { onRefreshBookmarks() }
-    updatePullToRefreshEnabled(syncManager.canTriggerSync)
+    updatePullToRefresh(syncManager.canTriggerSync, syncManager.syncNowInProgress.value)
 
     val recyclerView = view.findViewById<RecyclerView>(R.id.recycler_view)
     recyclerView.setLayoutManager(LinearLayoutManager(context))
     recyclerView.setItemAnimator(DefaultItemAnimator())
     this.recyclerView = recyclerView
 
+    val migrationNotice = SingleViewAdapter { parent ->
+      ComposeView(parent.context).apply {
+        layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+        setContent {
+          QuranTheme {
+            val failure by legacyBookmarksMigrator.failure.collectAsState()
+            val retrying by legacyBookmarksMigrator.isRetrying.collectAsState()
+            failure?.let {
+              BookmarkMigrationNotice(
+                failure = it,
+                retrying = retrying,
+                onRetry = { (activity as? QuranActivity)?.retryBookmarkMigration(it) },
+                onDismiss = { legacyBookmarksMigrator.dismiss(it) }
+              )
+            }
+          }
+        }
+      }
+    }
+    migrationNotice.isShown = legacyBookmarksMigrator.failure.value != null
+
+    val oldPageBookmarksAdapter = SingleViewAdapter { parent ->
+      ComposeView(parent.context).apply {
+        layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+        setContent {
+          QuranTheme {
+            OldPageBookmarksCard(
+              onOpen = ::openOldPageBookmarks,
+              onDismiss = ::dismissOldPageBookmarksCard,
+              modifier = Modifier.padding(12.dp)
+            )
+          }
+        }
+      }
+    }
+    oldPageBookmarksAdapter.isShown = false
+    this.oldPageBookmarksAdapter = oldPageBookmarksAdapter
+
     val bookmarksAdapter =
       QuranListAdapter(context, recyclerView, emptyArray(), true)
     bookmarksAdapter.setQuranTouchListener(this)
     this.bookmarksAdapter = bookmarksAdapter
-    recyclerView.setAdapter(bookmarksAdapter)
 
-    val emptyStateView = view.findViewById<ComposeView>(R.id.bookmarks_empty_state)
-    emptyStateView.setContent {
-      QuranTheme {
-        BookmarksEmptyState()
-      }
-    }
-    this.emptyStateView = emptyStateView
-
-    viewLifecycleOwner.lifecycleScope.launch {
-      viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-        syncManager.canTriggerSyncFlow.collect { canTriggerSync ->
-          updatePullToRefreshEnabled(canTriggerSync)
+    val emptyStateAdapter = SingleViewAdapter { parent ->
+      ComposeView(parent.context).apply {
+        layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, MATCH_PARENT)
+        setContent {
+          QuranTheme {
+            BookmarksEmptyState()
+          }
         }
       }
     }
+    emptyStateAdapter.isShown = false
+    this.emptyStateAdapter = emptyStateAdapter
+    recyclerView.setAdapter(ConcatAdapter(migrationNotice, oldPageBookmarksAdapter, bookmarksAdapter, emptyStateAdapter))
     // top, left, right insets are handled by QuranActivity; the bottom inset is owned by the
     // bottom navigation bar, so the list itself needs no inset padding.
+    viewLifecycleOwner.lifecycleScope.launch {
+      viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        launch {
+          legacyBookmarksMigrator.failure.collect { failure ->
+            if (migrationNotice.isShown != (failure != null)) {
+              migrationNotice.isShown = failure != null
+              emptyStateAdapter.isShown = failure == null && bookmarksAdapter.itemCount == 0
+            }
+          }
+        }
+        combine(
+          syncManager.canTriggerSyncFlow,
+          syncManager.syncNowInProgress,
+          ::Pair
+        ).collect { (canTriggerSync, isSyncing) ->
+          updatePullToRefresh(canTriggerSync, isSyncing)
+        }
+      }
+    }
     return view
   }
 
@@ -132,165 +192,111 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
     bookmarksSwipeRefresh = null
     recyclerView = null
     bookmarksAdapter = null
-    emptyStateView = null
+    emptyStateAdapter = null
+    oldPageBookmarksAdapter = null
     super.onDestroyView()
   }
 
   private fun onRefreshBookmarks() {
     if (syncManager.canTriggerSync) {
-      syncManager.triggerSync()
+      syncManager.syncNow()
+    } else {
+      bookmarksSwipeRefresh?.isRefreshing = false
     }
-    bookmarksSwipeRefresh?.isRefreshing = false
   }
 
-  private fun updatePullToRefreshEnabled(isEnabled: Boolean) {
-    bookmarksSwipeRefresh?.isEnabled = isEnabled
-    if (!isEnabled) {
-      bookmarksSwipeRefresh?.isRefreshing = false
+  // also overrides the restored spinner state
+  private fun updatePullToRefresh(canTriggerSync: Boolean, isSyncing: Boolean) {
+    bookmarksSwipeRefresh?.isEnabled = canTriggerSync
+    bookmarksSwipeRefresh?.isRefreshing = canTriggerSync && isSyncing
+  }
+
+  // The pager calls this when the selected tab changes.
+  override fun setMenuVisibility(menuVisible: Boolean) {
+    super.setMenuVisibility(menuVisible)
+    if (!menuVisible && ::bookmarksContextualModePresenter.isInitialized) {
+      bookmarksContextualModePresenter.finishActionMode()
     }
   }
 
   override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
     super.onCreateOptionsMenu(menu, inflater)
-    val sortItem = menu.findItem(R.id.sort)
-    if (sortItem != null) {
-      sortItem.isVisible = true
-      sortItem.isEnabled = true
-
-      val bookmarkPresenter = bookmarkPresenter
-      if (BookmarkSortOrder.SORT_DATE_ADDED == bookmarkPresenter.getSortOrder()) {
-        val sortByDate = menu.findItem(R.id.sort_date)
-        sortByDate.isChecked = true
-      } else {
-        val sortByLocation = menu.findItem(R.id.sort_location)
-        sortByLocation.isChecked = true
-      }
-
-      val groupByTags = menu.findItem(R.id.group_by_tags)
-      groupByTags.isVisible = true
-      groupByTags.isEnabled = true
-      groupByTags.isChecked = bookmarkPresenter.isGroupedByTags
-
-      val showRecents = menu.findItem(R.id.show_recents)
-      showRecents.isChecked = bookmarkPresenter.isShowingRecents
-
-      val showDates = menu.findItem(R.id.show_date)
-      showDates.isChecked = bookmarkPresenter.isDateShowing
+    menu.findItem(R.id.show_recents)?.apply {
+      isVisible = true
+      isChecked = bookmarkPresenter.isShowingRecents
     }
   }
 
   override fun onOptionsItemSelected(item: MenuItem): Boolean {
-    val itemId = item.itemId
-    val bookmarkPresenter = bookmarkPresenter
-
-    when (itemId) {
-      R.id.sort_date -> {
-        bookmarkPresenter.setSortOrder(BookmarkSortOrder.SORT_DATE_ADDED)
-        item.isChecked = true
-        return true
-      }
-
-      R.id.sort_location -> {
-        bookmarkPresenter.setSortOrder(BookmarkSortOrder.SORT_LOCATION)
-        item.isChecked = true
-        return true
-      }
-
-      R.id.group_by_tags -> {
-        bookmarkPresenter.toggleGroupByTags()
-        item.isChecked = bookmarkPresenter.isGroupedByTags
-        return true
-      }
-
-      R.id.show_recents -> {
-        bookmarkPresenter.toggleShowRecents()
-        item.isChecked = bookmarkPresenter.isShowingRecents
-        return true
-      }
-
-      R.id.show_date -> {
-        bookmarkPresenter.toggleShowDate()
-        bookmarksAdapter?.setShowDate(bookmarkPresenter.isDateShowing)
-        item.isChecked = bookmarkPresenter.isDateShowing
-        return true
-      }
-    }
-
-    return super.onOptionsItemSelected(item)
+    if (item.itemId != R.id.show_recents) return super.onOptionsItemSelected(item)
+    bookmarkPresenter.toggleShowRecents()
+    item.isChecked = bookmarkPresenter.isShowingRecents
+    return true
   }
 
-  fun onNewRawData(rawItems: BookmarkRawResult) {
-    val items = bookmarkUIConverter?.convertToUIResult(requireContext(), rawItems)
+  override fun onNewRawData(rows: List<BookmarkRowData>) {
+    val adapter = bookmarksAdapter ?: return
+    bookmarksContextualModePresenter.finishActionMode()
+    oldPageBookmarks = bookmarkPresenter.oldPageBookmarksToExplain(rows)
+    oldPageBookmarksAdapter?.isShown = oldPageBookmarks != null
+    adapter.setElements(bookmarkUIConverter.convertToUIResult(requireContext(), rows).toTypedArray())
+    emptyStateAdapter?.isShown = rows.isEmpty() && legacyBookmarksMigrator.failure.value == null
+  }
 
-    val bookmarksAdapter = bookmarksAdapter
-    val bookmarkPresenter = bookmarkPresenter
-    if (bookmarksAdapter != null && items != null) {
-      if (bookmarksContextualModePresenter.isInActionMode()) {
-        bookmarksContextualModePresenter.finishActionMode()
-      }
-      bookmarksAdapter.setShowTags(bookmarkPresenter.shouldShowInlineTags())
-      bookmarksAdapter.setShowDate(bookmarkPresenter.isDateShowing)
-      bookmarksAdapter.setElements(
-        items.rows.toTypedArray<QuranRow>(), items.tagMap
-      )
-      bookmarksAdapter.notifyDataSetChanged()
+  private fun openOldPageBookmarks() {
+    val tag = oldPageBookmarks ?: return
+    dismissOldPageBookmarksCard()
+    val context = requireContext()
+    val name = CollectionNames.displayName(context, tag)
+    startActivity(BookmarkListActivity.collectionIntent(context, tag.id, name))
+  }
 
-      emptyStateView?.visibility = if (items.rows.isEmpty()) View.VISIBLE else View.GONE
+  private fun dismissOldPageBookmarksCard() {
+    bookmarkPresenter.dismissOldPageBookmarksCard()
+    oldPageBookmarks = null
+    oldPageBookmarksAdapter?.isShown = false
+  }
+
+  override fun onAddCollectionClick() {
+    if (!bookmarksContextualModePresenter.isInActionMode()) {
+      (activity as? QuranActivity)?.addTag()
     }
   }
 
   override fun onClick(row: QuranRow, position: Int) {
-    val bookmarksAdapter = bookmarksAdapter
-    val bookmarksContextualModePresenter = bookmarksContextualModePresenter
-    if (bookmarksAdapter != null) {
-      if (bookmarksContextualModePresenter.isInActionMode()) {
-        val checked = isValidSelection(row) && !bookmarksAdapter.isItemChecked(position)
-        bookmarksAdapter.setItemChecked(position, checked)
-        bookmarksContextualModePresenter.invalidateActionMode(false)
-      } else {
-        bookmarksAdapter.setItemChecked(position, false)
-        handleRowClicked(activity, row)
-      }
-    }
-  }
-
-  /**
-   * The trailing chevron on a collection header, and a tap anywhere on a highlight color row,
-   * open that collection or color as its own screen.
-   */
-  override fun onOpenClicked(row: QuranRow, position: Int) {
     if (bookmarksContextualModePresenter.isInActionMode()) {
-      // while selecting, the chevron is part of the row rather than a way out of the screen
-      onClick(row, position)
+      toggleSelection(row, position)
       return
     }
 
-    val tagId = row.tagId ?: return
-    startActivity(BookmarkListActivity.collectionIntent(requireContext(), tagId, row.text))
-  }
+    when {
+      row.isHighlightsHeader -> bookmarkPresenter.toggleHighlightsCollapsed()
 
-  override fun onLongClick(row: QuranRow, position: Int): Boolean {
-    if (isValidSelection(row)) {
-      val bookmarksAdapter = bookmarksAdapter
-      val bookmarksContextualModePresenter = bookmarksContextualModePresenter
-      if (bookmarksAdapter != null) {
-        bookmarksAdapter.setItemChecked(position, !bookmarksAdapter.isItemChecked(position))
-        if (bookmarksContextualModePresenter.isInActionMode() && bookmarksAdapter.getCheckedItems()
-            .isEmpty()
-        ) {
-          bookmarksContextualModePresenter.finishActionMode()
-        } else {
-          bookmarksContextualModePresenter.invalidateActionMode(true)
-        }
-        return true
-      }
+      row.isHighlightColor ->
+        startActivity(BookmarkListActivity.highlightsIntent(requireContext(), row.highlightColor))
+
+      row.rowType == QuranRow.SAVED_AYAHS ->
+        startActivity(BookmarkListActivity.savedAyahsIntent(requireContext()))
+
+      row.rowType == QuranRow.COLLECTION ->
+        startActivity(BookmarkListActivity.collectionIntent(requireContext(), row.collection.id, row.text))
+
+      !row.isHeader -> (activity as? QuranActivity)?.jumpTo(row)
     }
-    return false
   }
 
-  private fun isValidSelection(selected: QuranRow): Boolean {
-    return selected.isBookmark || selected.isEditableCollectionHeader ||
-        selected.isPlacedReadingBookmark || selected.isHighlightedAyah
+  override fun onLongClick(row: QuranRow, position: Int): Boolean = toggleSelection(row, position)
+
+  private fun toggleSelection(row: QuranRow, position: Int): Boolean {
+    if (!row.isEditableCollection && !row.isPlacedReadingBookmark) return false
+    val adapter = bookmarksAdapter ?: return false
+    adapter.setItemChecked(position, !adapter.isItemChecked(position))
+    if (adapter.getCheckedItems().isEmpty()) {
+      bookmarksContextualModePresenter.finishActionMode()
+    } else {
+      bookmarksContextualModePresenter.updateActionMode()
+    }
+    return true
   }
 
   private val mOnUndoClickListener: View.OnClickListener = View.OnClickListener {
@@ -299,15 +305,9 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
   }
 
   fun prepareContextualMenu(menu: Menu) {
-    val bookmarksAdapter = bookmarksAdapter
-    val bookmarkPresenter = bookmarkPresenter
-    if (bookmarksAdapter != null) {
-      val menuVisibility =
-        bookmarkPresenter.getContextualOperationsForItems(bookmarksAdapter.getCheckedItems())
-      menu.findItem(R.id.cab_edit_tag).isVisible = menuVisibility[0]
-      menu.findItem(R.id.cab_delete).isVisible = menuVisibility[1]
-      menu.findItem(R.id.cab_tag_bookmark).isVisible = menuVisibility[2]
-    }
+    val selected = bookmarksAdapter?.getCheckedItems().orEmpty()
+    menu.findItem(R.id.cab_edit_tag).isVisible = selected.singleOrNull()?.isEditableCollection == true
+    menu.findItem(R.id.cab_delete).isVisible = selected.isNotEmpty()
   }
 
   fun onContextualActionClicked(itemId: Int): Boolean {
@@ -336,18 +336,9 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
           return true
         }
 
-        R.id.cab_new_tag -> {
-          currentActivity.addTag()
-          return true
-        }
-
         R.id.cab_edit_tag -> {
-          handleTagEdit(currentActivity, bookmarksAdapter.getCheckedItems())
-          return true
-        }
-
-        R.id.cab_tag_bookmark -> {
-          handleTagBookmarks(currentActivity, bookmarksAdapter.getCheckedItems())
+          val tag = bookmarksAdapter.getCheckedItems().singleOrNull()?.collection ?: return false
+          currentActivity.editTag(tag.id, tag.name)
           return true
         }
       }
@@ -357,43 +348,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener {
 
   fun onCloseContextualActionMenu() {
     bookmarksAdapter?.uncheckAll()
-  }
-
-  private fun handleRowClicked(activity: Activity?, row: QuranRow) {
-    when {
-      // tapping a collection header collapses or expands its group in place; the header's
-      // trailing chevron is what opens the collection as a screen
-      row.isBookmarkHeader && row.isCollapsible -> {
-        bookmarkPresenter.toggleCollectionCollapsed(row.tagId ?: return)
-      }
-
-      row.isHighlightsHeader -> {
-        bookmarkPresenter.toggleHighlightsCollapsed()
-      }
-
-      row.isHighlightColor -> {
-        val color = row.highlightColor
-        if (color != null) {
-          startActivity(BookmarkListActivity.highlightsIntent(requireContext(), color))
-        }
-      }
-
-      !row.isHeader && activity is QuranActivity -> {
-        activity.jumpTo(row)
-      }
-    }
-  }
-
-  private fun handleTagEdit(activity: QuranActivity, selected: List<QuranRow>) {
-    val tagId = selected.singleOrNull()?.tagId ?: return
-    // Rename the stored tag; the row's text may be localized.
-    val tag = bookmarksAdapter?.getTag(tagId) ?: return
-    activity.editTag(tag.id, tag.name)
-  }
-
-  private fun handleTagBookmarks(activity: QuranActivity, selected: List<QuranRow>) {
-    val ids = selected.mapNotNull { row -> row.bookmarkId }.toTypedArray()
-    activity.tagBookmarks(ids)
   }
 
   companion object {

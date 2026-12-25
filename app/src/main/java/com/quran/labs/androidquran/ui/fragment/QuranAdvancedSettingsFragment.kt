@@ -24,7 +24,6 @@ import androidx.lifecycle.coroutineScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
-import com.quran.labs.androidquran.BuildConfig
 import com.quran.labs.androidquran.QuranAdvancedPreferenceActivity
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.QuranImportActivity
@@ -35,19 +34,13 @@ import com.quran.labs.androidquran.service.util.PermissionUtil.haveWriteExternal
 import com.quran.labs.androidquran.ui.preference.DataListPreference
 import com.quran.labs.androidquran.ui.util.ToastCompat.makeText
 import com.quran.labs.androidquran.util.QuranFileUtils
-import com.quran.labs.androidquran.util.QuranScreenInfo
 import com.quran.labs.androidquran.util.QuranSettings
-import com.quran.labs.androidquran.util.QuranUtils
-import com.quran.labs.androidquran.util.RecordingLogTree
 import com.quran.labs.androidquran.util.StorageUtils
 import com.quran.labs.androidquran.util.StorageUtils.getAllStorageLocations
 import dev.zacsweers.metro.Inject
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.disposables.Disposable
-import io.reactivex.rxjava3.observers.DisposableMaybeObserver
 import io.reactivex.rxjava3.observers.DisposableSingleObserver
-import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -64,16 +57,12 @@ class QuranAdvancedSettingsFragment : PreferenceFragmentCompat() {
   private var internalSdcardLocation: String? = null
   private var dialog: Dialog? = null
   private var exportSubscription: Disposable? = null
-  private var logsSubscription: Disposable? = null
 
   @Inject
   lateinit var bookmarkImportExportModel: BookmarkImportExportModel
 
   @Inject
   lateinit var quranFileUtils: QuranFileUtils
-
-  @Inject
-  lateinit var quranScreenInfo: QuranScreenInfo
 
   override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
     addPreferencesFromResource(R.xml.quran_advanced_preferences)
@@ -83,48 +72,6 @@ class QuranAdvancedSettingsFragment : PreferenceFragmentCompat() {
     // field injection
     (appContext as QuranApplication).applicationComponent.inject(this)
 
-    val logsPref = findPreference<Preference>(Constants.PREF_LOGS)
-    if (BuildConfig.DEBUG || "beta" == BuildConfig.BUILD_TYPE) {
-      logsPref!!.onPreferenceClickListener =
-        Preference.OnPreferenceClickListener {
-          if (logsSubscription == null) {
-            logsSubscription = Observable.fromIterable(Timber.forest())
-              .filter { tree: Timber.Tree? -> tree is RecordingLogTree }
-              .firstElement()
-              .map { tree: Timber.Tree -> (tree as RecordingLogTree).getLogs() }
-              .map { logs: String ->
-                "${QuranUtils.getDebugInfo(appContext, quranScreenInfo)}\n\n$logs"
-              }
-              .subscribeOn(Schedulers.io())
-              .observeOn(AndroidSchedulers.mainThread())
-              .subscribeWith(object : DisposableMaybeObserver<String>() {
-                override fun onSuccess(logs: String) {
-                  val intent = Intent(Intent.ACTION_SEND)
-                  intent.type = "message/rfc822"
-                  intent.putExtra(
-                    Intent.EXTRA_EMAIL,
-                    arrayOf(appContext.getString(R.string.logs_email))
-                  )
-                  intent.putExtra(Intent.EXTRA_TEXT, logs)
-                  intent.putExtra(Intent.EXTRA_SUBJECT, "Logs")
-                  startActivity(
-                    Intent.createChooser(
-                      intent,
-                      appContext.getString(R.string.prefs_send_logs_title)
-                    )
-                  )
-                  logsSubscription = null
-                }
-
-                override fun onError(e: Throwable) {}
-                override fun onComplete() {}
-              })
-          }
-          true
-        }
-    } else {
-      removeAdvancePreference(logsPref)
-    }
     val importPref = findPreference<Preference>(Constants.PREF_IMPORT)
     importPref?.onPreferenceClickListener =
       Preference.OnPreferenceClickListener {
@@ -268,7 +215,6 @@ class QuranAdvancedSettingsFragment : PreferenceFragmentCompat() {
 
   override fun onDestroy() {
     exportSubscription?.dispose()
-    logsSubscription?.dispose()
     dialog?.dismiss()
     super.onDestroy()
   }

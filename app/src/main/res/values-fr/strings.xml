@@ -15,11 +15,9 @@
   <string name="menu_settings">Paramètres</string>
   <string name="menu_jump_last_page">Dernière page</string>
   <string name="menu_bookmarks">Favoris</string>
-  <string name="menu_bookmarks_page">Pages en favoris</string>
   <string name="menu_sort">Trier</string>
   <string name="menu_sort_date">Par date d\'ajout</string>
   <string name="menu_sort_location">Selon l\'ordre dans le coran</string>
-  <string name="menu_sort_group_by_tags">Par Tag</string>
   <string name="menu_translation">Afficher la traduction</string>
   <string name="menu_back_to_page">Afficher le coran</string>
   <string name="menu_help">Aide</string>
@@ -119,8 +117,6 @@
   <string name="dialog_ok">Ok</string>
   <string name="prefs_app_location_summary">Sélectionnez sur quelle sdcard sauvegarder les fichiers</string>
   <string name="prefs_app_location_title">Location de l\'application</string>
-  <string name="prefs_send_logs_title">Envoyer les logs</string>
-  <string name="prefs_send_logs_summary">Envoyer les logs de debug au développeur.</string>
   <string name="prefs_app_size">La taille de l\'application est</string>
   <string name="prefs_calculating_app_size">Calcul de la taille de l\'application</string>
   <string name="prefs_copying_app_files">Copie des fichier de l\'application</string>
@@ -140,6 +136,7 @@
   <string name="import_data_error">Fichier de sauvegarde invalide (ou impossible de lire le fichier de sauvegarde).</string>
   <string name="import_data">Importer des données</string>
   <string name="import_data_and_merge">Si vous importez ce fichier, %1$d favori(s) et %2$d tag(s) seront ajoutés à vos données actuelles. Importer ?</string>
+  <string name="import_data_with_reading_bookmarks">Chaque signet de lecture de cette sauvegarde remplacera la position et le nom enregistrés pour le signet de même couleur.\n\nLes favoris (%1$d) et les tags (%2$d) seront fusionnés avec vos données actuelles.\n\nSi vous êtes connecté, ces changements seront synchronisés avec vos autres appareils.</string>
   <string name="import_successful">Données importées avec succès</string>
   <string name="export_data_error">Erreur lors de l\'export des données.</string>
   <string name="exported_data">Données exportées dans %1$s.</string>
@@ -172,7 +169,6 @@
   <string name="quran_ayah_details">%1$s - Aya %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Sourate %1$s</string>
   <string name="sura_ayah_notification_str">Sourate %1$s, Aya %2$d</string>
-  <string name="sura_ayah_sharing_str">Sourate %1$s: %2$d</string>
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="page_description">Page %1$s, Juz\' %2$s</string>
   <string name="highlighting_database">Fichiers requis</string>
@@ -236,19 +232,12 @@
     <item>indéfiniment</item>
   </string-array>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Aya copiée</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Étiqueter le favori</string>
   <string name="delete_tag">Supprimez l\'étiquette</string>
   <string name="delete">Supprimer</string>
   <string name="edit_tag">Modifier l\'étiquette</string>
   <string name="new_tag">Nouvelle étiquette</string>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Étiquette</string>
-  <string name="tag_name">Nom</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Aucun favori</string>
@@ -261,20 +250,47 @@
   </plurals>
   <string name="undo">Annuler</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Impossible de charger vos favoris</string>
+  <string name="bookmark_migration_storage_title">Stockage insuffisant</string>
+  <string name="bookmark_migration_message">Les favoris, étiquettes et l’historique de lecture d’avant cette mise à jour n’ont pas pu être chargés et ne seront pas synchronisés tant qu’ils ne le seront pas. Vos données d’origine se trouvent toujours sur cet appareil.</string>
+  <string name="bookmark_migration_storage">Libérez de l’espace pour charger vos favoris, vos étiquettes et votre historique de lecture. Vos données d’origine se trouvent toujours sur cet appareil.</string>
+  <string name="bookmark_migration_damaged">Les favoris, étiquettes et l’historique de lecture d’une version précédente de l’application n’ont pas pu être lus. Le fichier d’origine se trouve toujours sur cet appareil.</string>
+  <string name="bookmark_migration_on_restart">Nous réessaierons au redémarrage de l’application.</string>
+  <string name="bookmark_migration_done">Vos favoris sont de retour</string>
+  <string name="bookmark_migration_still_failing">Toujours impossible de charger vos favoris</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Aucun favori pour le moment</string>
   <string name="bookmarks_empty_subtitle">Appuyez sur l\'icône de signet pour enregistrer une page, ou appuyez longuement sur une aya pour l\'ajouter aux favoris.</string>
   <string name="reading_bookmark_movable_education_title">Ceci est un signet de lecture déplaçable</string>
   <string name="reading_bookmark_movable_education_body">Enregistrer un signet de lecture remplace l\'ancien. Pour enregistrer plusieurs ayas, appuyez longuement sur une aya et ajoutez-la à une collection.</string>
   <string name="reading_bookmark_moved_from">Déplacé depuis %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Signet «&#160;%1$s&#160;» déplacé vers %2$s</string>
+  <string name="reading_bookmark_placed_title">Signet «&#160;%1$s&#160;» placé à %2$s</string>
+  <string name="reading_bookmark_cleared_title">Signet «&#160;%1$s&#160;» retiré</string>
+  <string name="reading_bookmark_was_at">Était à %1$s</string>
   <string name="reading_bookmark_dismiss_education">Ignorer</string>
+  <string name="reading_bookmark">Signet de lecture</string>
+  <string name="reading_bookmarks">Signets de lecture</string>
+  <string name="highlights">Surlignages</string>
+  <string name="saved_ayahs">Ayas enregistrées</string>
+  <string name="highlights_empty">Aucune aya surlignée dans cette couleur pour le moment.</string>
+  <string name="collection_empty">Aucun favori dans cette collection pour le moment.</string>
+  <string name="expand_collection">Développer</string>
+  <string name="collapse_collection">Réduire</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">%d surlignage retiré</item>
+    <item quantity="many">%d surlignages retirés</item>
+    <item quantity="other">%d surlignages retirés</item>
+  </plurals>
+  <string name="remove_highlight">Retirer le surlignage</string>
 
   <!-- m permissions stuff -->
   <string name="storage_permission_rationale">L\'application demande la permission de stocker ses données sur un support externe. Elle continuera de fonctionner sans cette permission, mais si vous effacez les données, ou désintallez l\'application, toutes les pages téléchargées, les audios, et les données seront supprimés. Accorder la permission à l\'application Coran ?</string>
   <string name="storage_permission_please_restart">Redémarrez l\'application pour appliquer les changements.</string>
 
   <!-- audio manager -->
-  <string name="menu_show_date">" Afficher la date"</string>
   <string name="about_furqan_summary">Police de caractères Ottoman et explication en arabe</string>
   <string name="prefs_category_advanced_summary">Importer/exporter des signets, définir le répertoire des données, etc.</string>
   <string name="prefs_import_title">Importer</string>
@@ -286,8 +302,10 @@
   <string name="starting_page_label">Début de la page</string>
   <string name="recent_pages">Pages récente</string>
   <string name="old_page_bookmarks">Anciens favoris de pages</string>
-  <string name="tag_blank_tag_error">Le nom du tag ne peux pas être vide</string>
-  <string name="tag_duplicate_tag_error">Le nom du tag existe déjà!</string>
+  <string name="old_page_bookmarks_card_title">Vos favoris de pages sont ici</string>
+  <string name="old_page_bookmarks_card_text">Chaque page ajoutée aux favoris correspond désormais à sa première aya, dans «&#160;%1$s&#160;». Pour garder votre place pendant la lecture, utilisez les signets de lecture.</string>
+  <string name="old_page_bookmarks_card_open">Ouvrir «&#160;%1$s&#160;»</string>
+  <string name="old_page_bookmarks_explanation">Enregistrées depuis vos favoris de pages. Chaque page correspond désormais à sa première aya.</string>
   <string name="audio_updated_title">Mise à jour des fichiers audio du Coran</string>
   <string name="audio_updated_text">Des fichiers audio du Coran ont été mis à jour. Nous avons supprimé la copie local de ces fichiers afin de télécharger la nouvelle version la prochaine fois que vous les écouterez.</string>
   <string name="notification_channel_download">Coran : Téléchargements</string>
@@ -308,4 +326,6 @@
   <string name="prefs_split_page_and_translation_title">Coran et traduction en mode dual</string>
   <string name="prefs_split_page_and_translation_summary">En mode double page avec traductions, la page du Coran et la traduction sont affichées.</string>
   <string name="about_quran_enc" translatable="false">Encyclopédie du Noble Coran (QuranEnc.com)</string>
+  <string name="tag_save_error">Impossible de renommer cette collection. Elle n\'est peut-être plus disponible.</string>
+  <string name="search_key">Appuyez sur la touche de recherche pour rechercher une Aya</string>
 </resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Qeydlər</string>
+  <string name="notes_search_placeholder">Qeydlərinizdə axtarın</string>
+  <string name="notes_search_empty_title">“%1$s” sorğusuna uyğun qeyd tapılmadı</string>
+  <string name="notes_search_empty_hint">Yadda saxladığınız qeyddəki başqa bir sözü və ya surə adını sınayın.</string>
+  <string name="notes_selected">%1$d qeyd seçildi</string>
+  <string name="notes_share">Paylaşın</string>
+  <string name="notes_share_all">Bütün qeydləri paylaşın</string>
+  <string name="notes_share_failed">Qeydləri paylaşmaq alınmadı. Yenidən cəhd edin.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d qeyd silindi</item>
+    <item quantity="other">%1$d qeyd silindi</item>
+  </plurals>
+  <string name="notes_undo">Geri qaytarın</string>
+  <string name="notes_go_to_ayah">Ayəyə keçin</string>
+  <string name="notes_empty_title">Hələ qeyd yoxdur</string>
+  <string name="notes_empty_hint">Oxuyarkən ayənin üzərinə basıb saxlayın, sonra “Qeyd əlavə edin” düyməsinə toxunun.</string>
+  <string name="notes_new_note">Yeni qeyd</string>
+  <string name="notes_ayah">Ayə %1$s</string>
+  <string name="notes_ayahs">Ayələr %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Bağlayın</string>
+  <string name="notes_edit">Redaktə edin</string>
+  <string name="notes_save">Yadda saxlayın</string>
+  <string name="notes_edited">Son redaktə: %1$s</string>
+  <string name="notes_placeholder">Qeydinizi yazın</string>
+  <string name="notes_min_length">Ən azı %1$d simvol</string>
+  <string name="notes_delete_note">Qeydi silin</string>
+  <string name="notes_confirm_delete">Qeyd silinsin?</string>
+  <string name="notes_delete">Silin</string>
+  <string name="notes_confirm_discard">Dəyişikliklərdən imtina edilsin?</string>
+  <string name="notes_keep_editing">Redaktəyə davam edin</string>
+  <string name="notes_discard">İmtina edin</string>
+  <string name="notes_too_long">Qeydiniz çox uzundur. Mətni elə qısaldın ki, %1$,d simvoldan çox olmasın, sonra yenidən cəhd edin.</string>
+  <string name="notes_load_failed">Bu qeydi yükləmək alınmadı.</string>
+  <string name="notes_missing">Bu qeyd artıq mövcud deyil.</string>
+  <string name="notes_missing_draft">Bu qeyd artıq mövcud deyil. Mətninizi hələ də redaktorda seçib kopyalaya bilərsiniz.</string>
+  <string name="notes_save_failed">Bu qeydi yadda saxlamaq alınmadı. Yenidən cəhd edin.</string>
+  <string name="notes_delete_failed">Bu qeydi silmək alınmadı. Yenidən cəhd edin.</string>
+</resources>

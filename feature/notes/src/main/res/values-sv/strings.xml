@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Anteckningar</string>
+  <string name="notes_search_placeholder">Sök i dina anteckningar</string>
+  <string name="notes_search_empty_title">Inga anteckningar matchar ”%1$s”</string>
+  <string name="notes_search_empty_hint">Prova ett annat ord från en av dina sparade anteckningar eller namnet på en surah.</string>
+  <string name="notes_selected">Antal markerade: %1$d</string>
+  <string name="notes_share">Dela</string>
+  <string name="notes_share_all">Dela alla anteckningar</string>
+  <string name="notes_share_failed">Det gick inte att dela anteckningarna. Försök igen.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d anteckning har tagits bort</item>
+    <item quantity="other">%1$d anteckningar har tagits bort</item>
+  </plurals>
+  <string name="notes_undo">Ångra</string>
+  <string name="notes_go_to_ayah">Gå till ayahen</string>
+  <string name="notes_empty_title">Inga anteckningar än</string>
+  <string name="notes_empty_hint">Tryck länge på en ayah medan du läser och tryck sedan på ”Lägg till anteckning”.</string>
+  <string name="notes_new_note">Ny anteckning</string>
+  <string name="notes_ayah">Ayah %1$s</string>
+  <string name="notes_ayahs">Ayahs %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Stäng</string>
+  <string name="notes_edit">Redigera</string>
+  <string name="notes_save">Spara</string>
+  <string name="notes_edited">Redigerad: %1$s</string>
+  <string name="notes_placeholder">Skriv din anteckning</string>
+  <string name="notes_min_length">Minst %1$d tecken</string>
+  <string name="notes_delete_note">Ta bort anteckning</string>
+  <string name="notes_confirm_delete">Vill du ta bort anteckningen?</string>
+  <string name="notes_delete">Ta bort</string>
+  <string name="notes_confirm_discard">Vill du slänga ändringarna?</string>
+  <string name="notes_keep_editing">Fortsätt redigera</string>
+  <string name="notes_discard">Släng</string>
+  <string name="notes_too_long">Din anteckning är för lång. Korta ned den till högst %1$,d tecken och försök igen.</string>
+  <string name="notes_load_failed">Det gick inte att läsa in anteckningen.</string>
+  <string name="notes_missing">Anteckningen finns inte längre.</string>
+  <string name="notes_missing_draft">Anteckningen finns inte längre. Du kan fortfarande markera och kopiera din text i redigeraren.</string>
+  <string name="notes_save_failed">Det gick inte att spara anteckningen. Försök igen.</string>
+  <string name="notes_delete_failed">Det gick inte att ta bort anteckningen. Försök igen.</string>
+</resources>

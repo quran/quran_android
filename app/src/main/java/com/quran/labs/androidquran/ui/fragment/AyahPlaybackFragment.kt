@@ -59,7 +59,7 @@ class AyahPlaybackFragment : AyahActionFragment() {
 
   object Provider : AyahActionFragmentProvider {
     override val order = SlidingPagerAdapter.AUDIO_PAGE
-    override val iconResId = com.quran.labs.androidquran.common.toolbar.R.drawable.ic_play
+    override val iconResId = R.drawable.ic_play
     override fun newAyahActionFragment() = AyahPlaybackFragment()
   }
 
@@ -286,10 +286,10 @@ class AyahPlaybackFragment : AyahActionFragment() {
   }
 
   override fun onToggleDetailsPanel(isVisible: Boolean) {
+    // playback may have changed since the last refresh
+    isOpen = false
+    refreshView()
     isOpen = isVisible
-    if (!isOpen) {
-      refreshView()
-    }
   }
 
   override fun refreshView() {

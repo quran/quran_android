@@ -28,7 +28,7 @@ private fun CollectionAyahBookmark.asAyahBookmark(): AyahBookmark {
   return AyahBookmark(
     sura = sura,
     ayah = ayah,
-    addedDate = bookmarkAddedDate,
-    lastUpdated = bookmarkLastUpdated
+    addedDate = addedDate,
+    lastUpdated = addedDate
   )
 }

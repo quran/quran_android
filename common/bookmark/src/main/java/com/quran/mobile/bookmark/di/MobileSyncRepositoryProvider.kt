@@ -1,6 +1,7 @@
 package com.quran.mobile.bookmark.di
 
 import com.quran.mobile.bookmark.model.BookmarkCollectionsState
+import com.quran.mobile.bookmark.model.MobileSyncNotesRepository
 import com.quran.shared.persistence.repository.bookmark.repository.BookmarksRepository
 import com.quran.shared.persistence.repository.collection.repository.CollectionsRepository
 import com.quran.shared.persistence.repository.collectionbookmark.repository.CollectionBookmarksRepository
@@ -12,6 +13,7 @@ interface MobileSyncRepositoryProvider {
   val collectionsRepository: CollectionsRepository
   val collectionBookmarksRepository: CollectionBookmarksRepository
   val bookmarkCollectionsState: BookmarkCollectionsState
+  val notesRepository: MobileSyncNotesRepository
   val readingBookmarksRepository: ReadingBookmarksRepository
   val readingSessionsRepository: ReadingSessionsRepository
 }

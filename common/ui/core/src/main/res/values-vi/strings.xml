@@ -10,10 +10,19 @@
   <plurals name="ayah_collections">
     <item quantity="other">%d bộ sưu tập</item>
   </plurals>
+  <string name="ayah_note">Ghi chú</string>
+  <plurals name="ayah_notes">
+    <item quantity="other">%d ghi chú</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Không</string>
   <string name="highlight_color_yellow">Vàng</string>
   <string name="highlight_color_green">Xanh lá</string>
   <string name="highlight_color_blue">Xanh dương</string>
+  <string name="highlight_color_pink">Hồng</string>
   <string name="highlight_color_purple">Tím</string>
+  <string name="reading_bookmark_teal">Xanh mòng két</string>
+  <string name="reading_bookmark_orange">Cam</string>
   <string name="reading_bookmark_red">Đỏ</string>
+  <string name="reading_bookmark_accessibility">Dấu trang đọc: %1$s</string>
 </resources>

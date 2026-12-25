@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sura_ayah_sharing_str">Capítulo %1$s: %2$d</string>
+  <string name="ayah_copied_popup">Versículo copiado</string>
+  <string name="share_ayah">Compartir enlace del versículo</string>
+  <string name="share_ayah_text">Compartir texto del versículo</string>
+</resources>

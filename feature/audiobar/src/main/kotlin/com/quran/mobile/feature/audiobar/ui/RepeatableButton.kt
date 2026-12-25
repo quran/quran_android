@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
@@ -27,20 +30,25 @@ fun <T> RepeatableButton(
   onValueChanged: (T) -> Unit
 ) {
   Box(contentAlignment = Alignment.Center, modifier = modifier) {
-    IconButton(onClick = {
-      val index = (values.indexOf(value) + 1) % values.size
-      onValueChanged(values[index])
-    }) {
+    val formattedValue = format(value)
+    IconButton(
+      onClick = {
+        val index = (values.indexOf(value) + 1) % values.size
+        onValueChanged(values[index])
+      },
+      modifier = Modifier.semantics { stateDescription = formattedValue }
+    ) {
       Icon(icon, contentDescription = contentDescription)
     }
 
     if (value != defaultValue) {
       Text(
-        text = format(value),
+        text = formattedValue,
         style = MaterialTheme.typography.labelSmall,
         modifier = Modifier
           .align(Alignment.TopEnd)
           .padding(end = 8.dp)
+          .clearAndSetSemantics { }
       )
     }
   }

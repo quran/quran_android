@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Notes</string>
+  <string name="notes_search_placeholder">Rechercher dans vos notes</string>
+  <string name="notes_search_empty_title">Aucune note ne correspond à « %1$s »</string>
+  <string name="notes_search_empty_hint">Essayez un autre mot tiré d’une note que vous avez enregistrée ou le nom d’une sourate.</string>
+  <string name="notes_selected">Sélection : %1$d</string>
+  <string name="notes_share">Partager</string>
+  <string name="notes_share_all">Partager toutes les notes</string>
+  <string name="notes_share_failed">Impossible de partager les notes. Réessayez.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d note supprimée</item>
+    <item quantity="many">%1$d notes supprimées</item>
+    <item quantity="other">%1$d notes supprimées</item>
+  </plurals>
+  <string name="notes_undo">Annuler</string>
+  <string name="notes_go_to_ayah">Aller à l’ayah</string>
+  <string name="notes_empty_title">Pas encore de notes</string>
+  <string name="notes_empty_hint">Pendant la lecture, appuyez longuement sur une ayah, puis touchez « Ajouter une note ».</string>
+  <string name="notes_new_note">Nouvelle note</string>
+  <string name="notes_ayah">Ayah %1$s</string>
+  <string name="notes_ayahs">Ayahs %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Fermer</string>
+  <string name="notes_edit">Modifier</string>
+  <string name="notes_save">Enregistrer</string>
+  <string name="notes_edited">Dernière modification : %1$s</string>
+  <string name="notes_placeholder">Rédigez votre note</string>
+  <string name="notes_min_length">Au moins %1$d caractères</string>
+  <string name="notes_delete_note">Supprimer la note</string>
+  <string name="notes_confirm_delete">Supprimer cette note ?</string>
+  <string name="notes_delete">Supprimer</string>
+  <string name="notes_confirm_discard">Abandonner les modifications ?</string>
+  <string name="notes_keep_editing">Continuer à modifier</string>
+  <string name="notes_discard">Abandonner</string>
+  <string name="notes_too_long">La note est trop longue. Limitez-la à %1$,d caractères et réessayez.</string>
+  <string name="notes_load_failed">Impossible de charger cette note.</string>
+  <string name="notes_missing">Cette note n’existe plus.</string>
+  <string name="notes_missing_draft">Cette note n’existe plus. Vous pouvez encore sélectionner et copier votre texte dans l’éditeur.</string>
+  <string name="notes_save_failed">Impossible d’enregistrer cette note. Réessayez.</string>
+  <string name="notes_delete_failed">Impossible de supprimer cette note. Réessayez.</string>
+</resources>

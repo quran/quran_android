@@ -1,7 +1,6 @@
 package com.quran.labs.androidquran.feature.reading.presenter
 
 import com.quran.data.constant.DependencyInjectionConstants
-import com.quran.data.dao.RecentPagesDao
 import com.quran.data.di.ActivityScope
 import com.quran.labs.androidquran.feature.reading.model.LatestPageTracker
 import dev.zacsweers.metro.Inject
@@ -12,47 +11,36 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlin.math.max
-import kotlin.math.min
 
 @ActivityScope
-class RecentPagePresenter @Inject constructor(
-  private val recentPagesDao: RecentPagesDao,
+@Inject
+class RecentPagePresenter(
   private val latestPageTracker: LatestPageTracker,
   @param:Named(DependencyInjectionConstants.CURRENT_PAGE_TYPE) private val pageType: String
 ) {
   private val scope = MainScope()
-  private val saveMutex = Mutex()
   private var currentJob: Job? = null
 
-  private sealed class RecentPage {
-    data object NoPage : RecentPage()
-    data class Page(val minPage: Int, val maxPage: Int, val page: Int) : RecentPage() {
-      fun withUpdatedPage(page: Int): Page {
-        return copy(minPage = min(page, minPage), maxPage = max(page, maxPage), page = page)
-      }
-    }
-  }
+  private var recentPage: LatestPageTracker.Visit? = null
+  private var lastSaved: LatestPageTracker.Visit? = null
+  var sessionId: String? = null
+    private set
 
-  private var recentPage: RecentPage = RecentPage.NoPage
+  fun restoreSessionId(id: String?) {
+    if (sessionId == null) sessionId = id
+  }
 
   private fun onPageChanged(page: Int) {
-    latestPageTracker.updateLatestPage(page, pageType)
-    recentPage = when (val current = recentPage) {
-      RecentPage.NoPage -> RecentPage.Page(page, page, page)
-      is RecentPage.Page -> current.withUpdatedPage(page)
-    }
+    recentPage = latestPageTracker.visit(page, pageType, recentPage)
   }
 
-  fun onJump() {
-    saveAndReset()
+  fun onJump(page: Int) {
+    saveAndReset(endSession = true)
+    onPageChanged(page)
   }
 
   fun bind(pageFlow: Flow<Int>) {
     currentJob?.cancel()
-    recentPage = RecentPage.NoPage
     currentJob = pageFlow
       .onEach { onPageChanged(it) }
       .launchIn(scope)
@@ -64,25 +52,24 @@ class RecentPagePresenter @Inject constructor(
     saveAndReset()
   }
 
-  private fun saveAndReset() {
+  private fun saveAndReset(endSession: Boolean = false) {
     val lastRecent = recentPage
-    if (lastRecent is RecentPage.Page) {
-      recentPage = RecentPage.NoPage
-      persist(lastRecent)
-    }
-  }
+    recentPage = null
+    if (lastRecent == null && !endSession) return
 
-  private fun persist(lastRecent: RecentPage.Page) {
     scope.launch {
-      saveMutex.withLock {
-        if (lastRecent.minPage == lastRecent.maxPage) {
-          recentPagesDao.addRecentPage(lastRecent.page)
-        } else {
-          recentPagesDao.replaceRecentRangeWithPage(
-            lastRecent.minPage,
-            lastRecent.maxPage,
-            lastRecent.page
-          )
+      latestPageTracker.finishVisit(lastRecent) { dao, visit ->
+        if (visit != null) {
+          val previous = lastSaved
+          if (previous != null && previous.account != visit.account) sessionId = null
+          if (sessionId == null || visit.page != previous?.page) {
+            sessionId = dao.saveRecentPage(sessionId, visit.startPage, visit.page)
+            lastSaved = visit
+          }
+        }
+        if (endSession || visit == null) {
+          sessionId = null
+          lastSaved = null
         }
       }
     }

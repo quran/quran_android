@@ -4,7 +4,9 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 internal sealed interface AccountSettingsState {
+  data object Loading : AccountSettingsState
   data object SignedOut : AccountSettingsState
+  data object SigningIn : AccountSettingsState
 
   data class SignedIn(
     val profile: AccountProfile,

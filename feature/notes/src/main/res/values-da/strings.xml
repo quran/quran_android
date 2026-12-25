@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Noter</string>
+  <string name="notes_search_placeholder">Søg i dine noter</string>
+  <string name="notes_search_empty_title">Ingen noter matcher ”%1$s”</string>
+  <string name="notes_search_empty_hint">Prøv et andet ord fra en af dine gemte noter eller navnet på en sura.</string>
+  <string name="notes_selected">%1$d valgt</string>
+  <string name="notes_share">Del</string>
+  <string name="notes_share_all">Del alle noter</string>
+  <string name="notes_share_failed">Noterne kunne ikke deles. Prøv igen.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d note slettet</item>
+    <item quantity="other">%1$d noter slettet</item>
+  </plurals>
+  <string name="notes_undo">Fortryd</string>
+  <string name="notes_go_to_ayah">Gå til verset</string>
+  <string name="notes_empty_title">Ingen noter endnu</string>
+  <string name="notes_empty_hint">Tryk længe på et vers, mens du læser, og tryk derefter på ”Tilføj note”.</string>
+  <string name="notes_new_note">Ny note</string>
+  <string name="notes_ayah">Vers %1$s</string>
+  <string name="notes_ayahs">Vers %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Luk</string>
+  <string name="notes_edit">Rediger</string>
+  <string name="notes_save">Gem</string>
+  <string name="notes_edited">Redigeret: %1$s</string>
+  <string name="notes_placeholder">Skriv din note</string>
+  <string name="notes_min_length">Mindst %1$d tegn</string>
+  <string name="notes_delete_note">Slet note</string>
+  <string name="notes_confirm_delete">Vil du slette noten?</string>
+  <string name="notes_delete">Slet</string>
+  <string name="notes_confirm_discard">Vil du kassere ændringerne?</string>
+  <string name="notes_keep_editing">Fortsæt med at redigere</string>
+  <string name="notes_discard">Kassér</string>
+  <string name="notes_too_long">Din note er for lang. Forkort den til højst %1$,d tegn, og prøv igen.</string>
+  <string name="notes_load_failed">Noten kunne ikke indlæses.</string>
+  <string name="notes_missing">Noten findes ikke længere.</string>
+  <string name="notes_missing_draft">Noten findes ikke længere. Du kan stadig markere og kopiere din tekst i editoren.</string>
+  <string name="notes_save_failed">Noten kunne ikke gemmes. Prøv igen.</string>
+  <string name="notes_delete_failed">Noten kunne ikke slettes. Prøv igen.</string>
+</resources>

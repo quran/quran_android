@@ -2,6 +2,11 @@ package com.quran.labs.androidquran.ui.helpers
 
 import android.app.Application
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -17,58 +22,98 @@ import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.R
 import com.quran.mobile.common.ui.core.R as CoreR
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRawResult
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.androidquran.ui.util.TypefaceManager
+import com.quran.labs.androidquran.view.JuzView
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 @Config(application = Application::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
 class BookmarkUIConverterTest {
   @Test
-  fun `instant and legacy seconds timestamps produce the same row date`() {
+  fun `reused bookmark and highlight rows use the Uthmani typeface only for verse titles`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
-    val converter = BookmarkUIConverter(
-      QuranRowFactory(quranInfo, QuranDisplayData(quranInfo)),
-      quranInfo
-    )
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
     val timestamp = Instant.parse("2023-11-14T22:13:20Z")
-    val data = BookmarkRawResult(
-      rows = listOf(
-        BookmarkRowData.RecentPage(RecentPage(42, timestamp)),
-        BookmarkRowData.ReadingBookmarkItem(
-          PageReadingBookmark(ReadingBookmarkType.ORANGE, 42, timestamp)
-        ),
-        BookmarkRowData.ReadingBookmarkItem(
-          AyahReadingBookmark(ReadingBookmarkType.TEAL, 2, 255, timestamp)
-        ),
-        BookmarkRowData.BookmarkItem(Bookmark("1", 2, 255, 42, timestamp.epochSeconds)),
-        BookmarkRowData.HighlightedAyahItem(
-          Highlight(SuraAyah(2, 255), HighlightColor.BLUE, timestamp)
-        )
-      ),
-      tagMap = emptyMap()
+    val bookmark = Bookmark("1", 2, 255, 42, timestamp.epochSeconds)
+    val highlight = Highlight(SuraAyah(2, 255), HighlightColor.BLUE, timestamp)
+    val readingBookmark = AyahReadingBookmark(ReadingBookmarkType.TEAL, 2, 255, timestamp)
+    val verse = "ٱللَّهُ لَآ إِلَٰهَ إِلَّا"
+    val verseBookmark = factory.fromBookmark(context, bookmark.withAyahText(verse))
+    val verseHighlight = factory.fromHighlight(context, highlight, verse)
+    val rows = arrayOf(
+      verseBookmark,
+      factory.fromBookmark(context, bookmark),
+      verseHighlight,
+      factory.fromHighlight(context, highlight, null),
+      factory.fromBookmark(context, Bookmark("page", null, null, 42)),
+      factory.fromReadingBookmark(context, readingBookmark),
+      QuranRow.Builder().withText("Al-Baqarah").withSura(2).build(),
+      QuranRow.Builder().withText("$verse...").withJuzType(JuzView.TYPE_QUARTER).build()
     )
+    val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+    val adapter = QuranListAdapter(context, recyclerView, rows, true)
+    val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+    val original = holder.title.typeface
+    val uthmani = TypefaceManager.getUthmaniTypeface(context)
 
-    val result = converter.convertToUIResult(context, data)
+    assertThat(original).isNotSameInstanceAs(uthmani)
+    rows.forEachIndexed { position, row ->
+      adapter.onBindViewHolder(holder, position)
+      if (row == verseBookmark || row == verseHighlight) {
+        assertThat(holder.title.text.toString()).isEqualTo("$verse...")
+        assertThat(holder.title.typeface).isSameInstanceAs(uthmani)
+      } else {
+        assertThat(holder.title.typeface).isSameInstanceAs(original)
+      }
+    }
+  }
 
-    assertThat(result.rows.filter { it.isReadingBookmark }.map { it.readingBookmarkType })
-      .containsExactly(ReadingBookmarkType.ORANGE, ReadingBookmarkType.TEAL)
+  @Test
+  fun `list pages show relative dates and widget bookmarks omit them`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
+    val addedAt = Instant.fromEpochMilliseconds(System.currentTimeMillis()) - 5.minutes
+    val bookmark = Bookmark("1", 2, 255, 42, addedAt.epochSeconds)
+    val highlight = Highlight(SuraAyah(2, 255), HighlightColor.BLUE, addedAt)
 
-    assertThat(result.rows.map { it.dateAddedInMillis })
-      .containsExactly(
-        1_700_000_000_000L,
-        1_700_000_000_000L,
-        1_700_000_000_000L,
-        1_700_000_000_000L,
-        1_700_000_000_000L
-      )
+    assertThat(factory.fromBookmark(context, bookmark, showRelativeDate = true).metadata)
+      .endsWith(" · 5 minutes ago")
+    assertThat(factory.fromHighlight(context, highlight, null).metadata)
+      .endsWith(" · 5 minutes ago")
+    assertThat(factory.fromBookmark(context, bookmark).metadata).doesNotContain("ago")
+  }
+
+  @Test
+  fun `bookmark rows show labels only when the list supplies them`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val info = QuranInfo(MadaniDataSource())
+    val factory = QuranRowFactory(info, QuranDisplayData(info))
+    val bookmark = Bookmark("1", 2, 255, 42, tags = listOf("favorites", "review"))
+    val rows = arrayOf(factory.fromBookmark(context, bookmark))
+    val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+    val adapter = QuranListAdapter(context, recyclerView, rows, true)
+    val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+    val labels = holder.itemView.findViewById<ViewGroup>(R.id.tags)
+
+    adapter.setElements(rows, mapOf("review" to Tag("review", "Review")))
+    adapter.onBindViewHolder(holder, 0)
+    assertThat(labels.visibility).isEqualTo(View.VISIBLE)
+    assertThat(labels.childCount).isEqualTo(1)
+    assertThat((labels.getChildAt(0) as TextView).text.toString()).isEqualTo("Review")
+
+    adapter.setElements(rows)
+    adapter.onBindViewHolder(holder, 0)
+    assertThat(labels.visibility).isEqualTo(View.GONE)
   }
 
   @Test
@@ -83,16 +128,42 @@ class BookmarkUIConverterTest {
     // a color collection an older Quran.com app created: not a system collection, but protected
     val green = Tag("2", "Green", isReadOnly = true)
     val review = Tag("3", "Review")
-    val data = BookmarkRawResult(
-      rows = listOf(favorites, green, review).map { tag -> BookmarkRowData.TagHeader(tag) },
-      tagMap = emptyMap()
-    )
-
+    val data = listOf(BookmarkRowData.SavedAyahs(0)) +
+        listOf(favorites, green, review).map { BookmarkRowData.CollectionItem(it, 0) }
     val result = converter.convertToUIResult(context, data)
 
-    assertThat(result.rows.map { row -> row.tagId to row.isEditableCollectionHeader })
-      .containsExactly("1" to false, "2" to false, "3" to true)
-      .inOrder()
+    assertThat(result.map { it.isEditableCollection })
+      .containsExactly(false, false, false, true).inOrder()
+  }
+
+  @Test
+  fun `empty collection rows stay bright when reusing an empty color row`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val info = QuranInfo(MadaniDataSource())
+    val converter = BookmarkUIConverter(QuranRowFactory(info, QuranDisplayData(info)), info)
+    val rows = converter.convertToUIResult(context, listOf(
+      BookmarkRowData.HighlightColorItem(HighlightColor.BLUE, 0),
+      BookmarkRowData.SavedAyahs(0),
+      BookmarkRowData.CollectionItem(Tag("1", "Review"), 0),
+      BookmarkRowData.CollectionItem(Tag("2", "Old Page Bookmarks"), 0)
+    ))
+    assertThat(rows.drop(1).map { it.imageResource }).containsExactly(
+      R.drawable.ic_bookmark_filled_24, R.drawable.ic_star_24, R.drawable.ic_menu_book_24
+    ).inOrder()
+    val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+    val adapter = QuranListAdapter(context, recyclerView, rows.toTypedArray(), true)
+    val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+    adapter.onBindViewHolder(holder, 0)
+    assertThat(holder.title.alpha).isLessThan(1f)
+    for (position in 1..3) {
+      adapter.onBindViewHolder(holder, position)
+      assertThat(rows[position].imageFilterColorResource).isEqualTo(R.color.unhighlighted_bookmark_color)
+      assertThat(holder.title.alpha).isEqualTo(1f)
+      val count = holder.itemView.findViewById<TextView>(R.id.pageNumber)
+      assertThat(count.alpha).isEqualTo(1f)
+      assertThat(count.text.toString()).isEqualTo("0")
+      assertThat(holder.itemView.findViewById<ImageView>(R.id.rowIcon).alpha).isEqualTo(1f)
+    }
   }
 
   @Test
@@ -107,18 +178,12 @@ class BookmarkUIConverterTest {
     val arabicName = "مرجعيات الصفحات القديمة"
     val names = listOf("Old Page Bookmarks", " old page BOOKMARKS ", arabicName, "Review")
     val tags = names.mapIndexed { index, name -> Tag(index.toString(), name) }
-    val data = BookmarkRawResult(
-      rows = tags.map { BookmarkRowData.TagHeader(it) },
-      tagMap = tags.associateBy { it.id }
-    )
+    val data = tags.map { BookmarkRowData.CollectionItem(it, 0) }
     val result = converter.convertToUIResult(context, data)
-    val adapter = QuranListAdapter(context, RecyclerView(context), emptyArray(), true).apply {
-      setElements(result.rows.toTypedArray(), result.tagMap)
-    }
 
-    assertThat(result.rows.map { it.text })
+    assertThat(result.map { it.text })
       .containsExactly(arabicName, arabicName, arabicName, "Review").inOrder()
-    assertThat(result.rows.map { adapter.getTag(it.tagId)?.name })
+    assertThat(result.map { it.collection.name })
       .containsExactlyElementsIn(names).inOrder()
   }
 
@@ -152,27 +217,23 @@ class BookmarkUIConverterTest {
       quranInfo
     )
     val fourMinutesAgo = Instant.fromEpochMilliseconds(System.currentTimeMillis() - 4 * 60_000)
-    val data = BookmarkRawResult(
-      rows = listOf(
-        BookmarkRowData.ReadingBookmarkHeader(2),
-        BookmarkRowData.ReadingBookmarkItem(
-          AyahReadingBookmark(ReadingBookmarkType.TEAL, 4, 6, fourMinutesAgo)
-        ),
-        BookmarkRowData.ReadingBookmarkItem(
-          PageReadingBookmark(ReadingBookmarkType.RED, 293, fourMinutesAgo)
-        ),
-        BookmarkRowData.ReadingBookmarkHeader(1),
-        BookmarkRowData.ReadingBookmarkItem(
-          PageReadingBookmark(
-            ReadingBookmarkType.ORANGE, 50, Instant.fromEpochMilliseconds(System.currentTimeMillis())
-          )
-        )
+    val data = listOf(
+      BookmarkRowData.ReadingBookmarkHeader(2),
+      BookmarkRowData.ReadingBookmarkItem(
+        AyahReadingBookmark(ReadingBookmarkType.TEAL, 4, 6, fourMinutesAgo)
       ),
-      tagMap = emptyMap()
+      BookmarkRowData.ReadingBookmarkItem(
+        PageReadingBookmark(ReadingBookmarkType.RED, 293, fourMinutesAgo)
+      ),
+      BookmarkRowData.ReadingBookmarkHeader(1),
+      BookmarkRowData.ReadingBookmarkItem(
+        PageReadingBookmark(
+          ReadingBookmarkType.ORANGE, 50, Instant.fromEpochMilliseconds(System.currentTimeMillis())
+        )
+      )
     )
 
-    val (header, teal, red, singleHeader, justPlaced) =
-      converter.convertToUIResult(context, data).rows
+    val (header, teal, red, singleHeader, justPlaced) = converter.convertToUIResult(context, data)
 
     assertThat(header.text).isEqualTo("Reading Bookmarks")
     assertThat(singleHeader.text).isEqualTo("Reading Bookmark")
@@ -199,21 +260,12 @@ class BookmarkUIConverterTest {
   fun `page bookmarks and recent pages name all suras while ayah bookmarks stay specific`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
-    val converter = BookmarkUIConverter(
-      QuranRowFactory(quranInfo, QuranDisplayData(quranInfo)),
-      quranInfo
-    )
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
     val timestamp = Instant.parse("2023-11-14T22:13:20Z")
-    val data = BookmarkRawResult(
-      rows = listOf(
-        BookmarkRowData.BookmarkItem(Bookmark("page", null, null, 293, timestamp.epochSeconds)),
-        BookmarkRowData.RecentPage(RecentPage(293, timestamp)),
-        BookmarkRowData.BookmarkItem(Bookmark("ayah", 18, 1, 293, timestamp.epochSeconds))
-      ),
-      tagMap = emptyMap()
-    )
-
-    val (pageBookmark, recentPage, ayahBookmark) = converter.convertToUIResult(context, data).rows
+    val pageBookmark = factory.fromBookmark(context, Bookmark("page", null, null, 293))
+    val recentPage = BookmarkUIConverter(factory, quranInfo)
+      .convertToUIResult(context, listOf(BookmarkRowData.RecentPage(RecentPage(293, timestamp)))).single()
+    val ayahBookmark = factory.fromBookmark(context, Bookmark("ayah", 18, 1, 293))
 
     assertThat(pageBookmark.text).isEqualTo("Surah Al-Isrāʾ, Al-Kahf")
     assertThat(recentPage.text).isEqualTo(pageBookmark.text)
@@ -228,30 +280,20 @@ class BookmarkUIConverterTest {
   fun `highlighted ayah rows read by their text when there is one`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
-    val converter = BookmarkUIConverter(
-      QuranRowFactory(quranInfo, QuranDisplayData(quranInfo)),
-      quranInfo
-    )
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
     val highlight =
       Highlight(SuraAyah(2, 255), HighlightColor.PINK, Instant.parse("2023-11-14T22:13:20Z"))
-    val data = BookmarkRawResult(
-      rows = listOf(
-        BookmarkRowData.HighlightColorItem(HighlightColor.PINK, 2),
-        BookmarkRowData.HighlightedAyahItem(highlight, "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ"),
-        BookmarkRowData.HighlightedAyahItem(highlight)
-      ),
-      tagMap = emptyMap()
-    )
-
-    val (colorRow, withText, withoutText) = converter.convertToUIResult(context, data).rows
+    val colorRow = factory.fromHighlightColor(context, HighlightColor.PINK, 2)
+    val withText = factory.fromHighlight(context, highlight, "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ")
+    val withoutText = factory.fromHighlight(context, highlight, null)
 
     assertThat(colorRow.text).isEqualTo("Pink")
     assertThat(colorRow.imageFilterColorResource).isEqualTo(R.color.highlight_list_pink)
     assertThat(withText.imageFilterColorResource).isEqualTo(R.color.highlight_list_pink)
     assertThat(withText.text).isEqualTo("ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ...")
-    assertThat(withText.metadata).isEqualTo("Surah Al-Baqarah - Ayah 255, Juz' 3")
+    assertThat(withText.metadata).startsWith("Surah Al-Baqarah - Ayah 255, Juz' 3 · ")
     assertThat(withoutText.text).isEqualTo("Surah Al-Baqarah - Ayah 255")
-    assertThat(withoutText.metadata).isEqualTo("Page 42, Juz' 3")
+    assertThat(withoutText.metadata).startsWith("Page 42, Juz' 3 · ")
   }
 
   @Test

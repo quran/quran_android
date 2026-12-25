@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Lydindstillinger</string>
+  <string name="audio_play">Afspil</string>
+  <string name="audio_pause">Pause</string>
+  <string name="audio_stop">Stop</string>
+  <string name="audio_previous_ayah">Forrige ayah</string>
+  <string name="audio_next_ayah">Næste ayah</string>
+  <string name="audio_repeat">Gentag</string>
+  <string name="audio_playback_speed">Afspilningshastighed</string>
+  <string name="audio_recite">Reciter</string>
+  <string name="audio_stop_reciting">Stop recitation</string>
+  <string name="audio_toggle_verses">Vis eller skjul vers</string>
+  <string name="audio_end_recitation">Afslut recitationssession</string>
+  <string name="audio_recitation_transcript">Transskription</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Opsi audio</string>
+  <string name="audio_play">Putar</string>
+  <string name="audio_pause">Jeda</string>
+  <string name="audio_stop">Hentikan</string>
+  <string name="audio_previous_ayah">Ayat sebelumnya</string>
+  <string name="audio_next_ayah">Ayat berikutnya</string>
+  <string name="audio_repeat">Ulangi</string>
+  <string name="audio_playback_speed">Kecepatan pemutaran</string>
+  <string name="audio_recite">Baca</string>
+  <string name="audio_stop_reciting">Berhenti membaca</string>
+  <string name="audio_toggle_verses">Tampilkan atau sembunyikan ayat</string>
+  <string name="audio_end_recitation">Akhiri sesi bacaan</string>
+  <string name="audio_recitation_transcript">Transkrip</string>
+</resources>

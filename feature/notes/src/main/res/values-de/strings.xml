@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Notizen</string>
+  <string name="notes_search_placeholder">Deine Notizen durchsuchen</string>
+  <string name="notes_search_empty_title">Keine Treffer für „%1$s“ in deinen Notizen</string>
+  <string name="notes_search_empty_hint">Probiere ein anderes Wort aus einer deiner gespeicherten Notizen oder den Namen einer Sure.</string>
+  <string name="notes_selected">%1$d ausgewählt</string>
+  <string name="notes_share">Teilen</string>
+  <string name="notes_share_all">Alle Notizen teilen</string>
+  <string name="notes_share_failed">Notizen konnten nicht geteilt werden. Versuche es noch einmal.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d Notiz gelöscht</item>
+    <item quantity="other">%1$d Notizen gelöscht</item>
+  </plurals>
+  <string name="notes_undo">Rückgängig machen</string>
+  <string name="notes_go_to_ayah">Zum Vers springen</string>
+  <string name="notes_empty_title">Noch keine Notizen</string>
+  <string name="notes_empty_hint">Halte beim Lesen einen Vers gedrückt und tippe dann auf „Notiz hinzufügen“.</string>
+  <string name="notes_new_note">Neue Notiz</string>
+  <string name="notes_ayah">Vers %1$s</string>
+  <string name="notes_ayahs">Verse %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Schließen</string>
+  <string name="notes_edit">Bearbeiten</string>
+  <string name="notes_save">Speichern</string>
+  <string name="notes_edited">Bearbeitet: %1$s</string>
+  <string name="notes_placeholder">Schreibe deine Notiz</string>
+  <string name="notes_min_length">Mindestens %1$d Zeichen</string>
+  <string name="notes_delete_note">Notiz löschen</string>
+  <string name="notes_confirm_delete">Notiz löschen?</string>
+  <string name="notes_delete">Löschen</string>
+  <string name="notes_confirm_discard">Änderungen verwerfen?</string>
+  <string name="notes_keep_editing">Weiter bearbeiten</string>
+  <string name="notes_discard">Verwerfen</string>
+  <string name="notes_too_long">Deine Notiz ist zu lang. Kürze sie auf höchstens %1$,d Zeichen und versuche es noch einmal.</string>
+  <string name="notes_load_failed">Diese Notiz konnte nicht geladen werden.</string>
+  <string name="notes_missing">Diese Notiz ist nicht mehr vorhanden.</string>
+  <string name="notes_missing_draft">Diese Notiz ist nicht mehr vorhanden. Du kannst deinen Text im Editor noch markieren und kopieren.</string>
+  <string name="notes_save_failed">Diese Notiz konnte nicht gespeichert werden. Versuche es noch einmal.</string>
+  <string name="notes_delete_failed">Diese Notiz konnte nicht gelöscht werden. Versuche es noch einmal.</string>
+</resources>

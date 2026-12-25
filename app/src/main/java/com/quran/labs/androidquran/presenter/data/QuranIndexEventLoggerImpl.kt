@@ -21,9 +21,7 @@ class QuranIndexEventLoggerImpl @Inject constructor(
     val params: Map<String, Any> = mapOf(
         "pathType" to pathType,
         "sortOrder" to quranSettings.bookmarksSortOrder,
-        "groupByTags" to quranSettings.bookmarksGroupedByTags,
-        "showRecents" to quranSettings.showRecents,
-        "showDate" to quranSettings.showDate
+        "showRecents" to quranSettings.showRecents
     )
 
     analyticsProvider.logEvent("quran_index_view", params)

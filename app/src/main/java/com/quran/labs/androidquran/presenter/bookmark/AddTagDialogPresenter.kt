@@ -34,7 +34,7 @@ internal constructor(private val bookmarksDao: BookmarksDao) : Presenter<AddTagD
       // system collections like Favorites reserve their names; mobile-sync refuses those as
       // reserved, which says more than calling the name taken
       if (tags.any { !it.isSystem && it.name == tagName && it.id != tagId }) {
-        dialog?.onDuplicateTagName()
+        dialog?.onDuplicateTagName(tagName)
         return false
       }
     }
@@ -57,7 +57,7 @@ internal constructor(private val bookmarksDao: BookmarksDao) : Presenter<AddTagD
         }
       } catch (_: IllegalArgumentException) {
         if (dialog === requestDialog) {
-          requestDialog.onDuplicateTagName()
+          requestDialog.onDuplicateTagName(tagName)
         }
       }
     }

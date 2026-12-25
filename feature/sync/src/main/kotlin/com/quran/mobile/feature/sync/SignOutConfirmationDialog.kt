@@ -1,15 +1,21 @@
 package com.quran.mobile.feature.sync
 
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.feature.sync.state.SignOutWarning
 import com.quran.mobile.common.ui.core.R as UiCoreR
@@ -25,7 +31,7 @@ internal fun SignOutConfirmationDialog(
   AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(R.string.quran_sync_sign_out_confirmation_title)) },
-    text = { Text(signOutWarningMessage(warning)) },
+    text = { SignOutMessage(signOutMessage(warning)) },
     confirmButton = {
       TextButton(
         onClick = onConfirm,
@@ -42,13 +48,27 @@ internal fun SignOutConfirmationDialog(
   )
 }
 
+/** [summary] leads so it shows first however short the dialog is; [details] scroll under it. */
+private class SignOutText(val summary: String, val details: String? = null)
+
 @Composable
-private fun signOutWarningMessage(warning: SignOutWarning): String = when (warning) {
-  SignOutWarning.Unknown -> stringResource(R.string.quran_sync_sign_out_unknown)
-  SignOutWarning.Synced -> stringResource(R.string.quran_sync_sign_out_synced)
+private fun SignOutMessage(message: SignOutText) {
+  Column(
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    modifier = Modifier.verticalScroll(rememberScrollState())
+  ) {
+    Text(message.summary)
+    if (message.details != null) Text(message.details)
+  }
+}
+
+@Composable
+private fun signOutMessage(warning: SignOutWarning): SignOutText = when (warning) {
+  SignOutWarning.Unknown -> SignOutText(stringResource(R.string.quran_sync_sign_out_unknown))
+  SignOutWarning.Synced -> SignOutText(stringResource(R.string.quran_sync_sign_out_synced))
   is SignOutWarning.Unsynced -> {
     val numbers = rememberNumberFormat()
-    buildList {
+    val details = buildList {
       if (warning.pending > 0) {
         add(pluralStringResource(R.plurals.quran_sync_sign_out_pending, warning.pending, numbers.format(warning.pending)))
       }
@@ -63,8 +83,8 @@ private fun signOutWarningMessage(warning: SignOutWarning): String = when (warni
           add(pluralStringResource(R.plurals.quran_sync_sign_out_held, warning.toFix, numbers.format(warning.toFix)))
         }
       }
-      add(stringResource(R.string.quran_sync_sign_out_lost))
     }.joinToString("\n")
+    SignOutText(stringResource(R.string.quran_sync_sign_out_lost), details.ifEmpty { null })
   }
 }
 

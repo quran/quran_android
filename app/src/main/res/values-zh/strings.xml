@@ -12,7 +12,6 @@
   <string name="menu_settings">设置</string>
   <string name="menu_jump_last_page">上次的页面</string>
   <string name="menu_bookmarks">收藏</string>
-  <string name="menu_bookmarks_page">页面收藏</string>
   <string name="menu_sort">排序</string>
   <string name="menu_sort_date">按添加日期</string>
   <string name="menu_sort_location">按章节位置</string>
@@ -114,7 +113,6 @@
   <string name="quran_sura">章</string>
   <string name="quran_ayah">节 %1$d</string>
   <string name="sura_ayah_notification_str">第%1$s章，第%2$d节</string>
-  <string name="sura_ayah_sharing_str">第%1$s章: %2$d</string>
 
   <string name="juz2_description">第%1$s卷</string>
   <string name="page_description">第%2$s卷，第%1$s页</string>
@@ -156,9 +154,6 @@
     <item quantity="other">%s 节</item>
   </plurals>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">复制成功</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">为收藏加标签</string>
   <string name="delete_tag">删除标签</string>
@@ -166,18 +161,12 @@
   <string name="edit_tag">编辑标签</string>
   <string name="new_tag">新建标签</string>
 
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">标签</string>
-  <string name="tag_name">标签名</string>
-
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">没有收藏</string>
     <string name="about_quran_enc" translatable="false">《古兰经》合辑</string>
     <string name="downloadTabletPrompt">我们最近增加了改进的图像，用于 平板电脑。你想现在下载这些图片吗？</string>
   <string name="downloadImportantPrompt">有一个小而重要的更新 对你设备上的古兰经图像进行了一个小而重要的更新。你想下载这个 补丁吗？</string>
   <string name="menu_other_apps">其他应用程序</string>
-  <string name="menu_sort_group_by_tags">按标签分组</string>
-  <string name="menu_show_date">显示日期</string>
   <string name="please_wait">请等待...</string>
   <string name="about_description">安卓版古兰经是一款免费的古兰经应用程序。请不要在你的祈祷中忘记贡献者。</string>
   <string name="about_data_sources">数据来源</string>
@@ -205,8 +194,6 @@
   <string name="prefs_audio_manager_summary">管理和下载古兰经音频</string>
   <string name="prefs_app_location_title">古兰经数据目录</string>
   <string name="prefs_app_location_summary">选择存储古兰经文件的地方</string>
-  <string name="prefs_send_logs_title">发送日志</string>
-  <string name="prefs_send_logs_summary">发送调试日志给开发人员</string>
   <string name="prefs_sdcard_internal">内部存储</string>
   <string name="prefs_sdcard_external">外部存储 %1$d</string>
   <string name="prefs_app_size">目前的数据大小是</string>
@@ -233,6 +220,7 @@
   <string name="import_data_error">无效的备份文件（或无法读取备份文件）。</string>
   <string name="import_data">进口数据</string>
   <string name="import_data_and_merge">如果导入此文件，它会将 %1$d 个书签和 %2$d 个标签添加到你当前的数据中。导入？</string>
+  <string name="import_data_with_reading_bookmarks">此备份中的每个阅读书签都会替换同色书签已保存的位置和名称。\n\n%1$d 个书签和 %2$d 个标签将与现有数据合并。\n\n如果你已登录，这些更改将同步到你的其他设备。</string>
   <string name="import_successful">进口成功</string>
   <string name="export_data_error">输出数据时出错</string>
   <string name="exported_data">数据导出到%1$s</string>
@@ -261,17 +249,45 @@
   <string name="starting_page_label">页首</string>
   <string name="undo">撤销</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">无法加载你的收藏</string>
+  <string name="bookmark_migration_storage_title">存储空间不足</string>
+  <string name="bookmark_migration_message">无法加载此次更新前的收藏、标签和阅读记录，加载完成前不会同步。你的原始数据仍保存在此设备上。</string>
+  <string name="bookmark_migration_storage">请释放一些空间以加载你的收藏、标签和阅读记录。你的原始数据仍保存在此设备上。</string>
+  <string name="bookmark_migration_damaged">无法读取旧版应用中的收藏、标签和阅读记录。原始文件仍保存在此设备上。</string>
+  <string name="bookmark_migration_on_restart">应用重新启动后我们会再试一次。</string>
+  <string name="bookmark_migration_done">你的收藏已恢复</string>
+  <string name="bookmark_migration_still_failing">仍无法加载你的收藏</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">暂无收藏</string>
   <string name="bookmarks_empty_subtitle">点击书签图标可保存页面，或长按经文将其加入收藏。</string>
   <string name="reading_bookmark_movable_education_title">这是一个可移动的阅读书签</string>
   <string name="reading_bookmark_movable_education_body">保存阅读书签会替换旧的书签。要保存多节经文，请长按经文并将其添加到收藏集。</string>
   <string name="reading_bookmark_moved_from">已从%1$s移动</string>
+  <string name="reading_bookmark_moved_to_title">已将书签“%1$s”移至%2$s</string>
+  <string name="reading_bookmark_placed_title">已将书签“%1$s”设在%2$s</string>
+  <string name="reading_bookmark_cleared_title">已清除书签“%1$s”</string>
+  <string name="reading_bookmark_was_at">之前位于%1$s</string>
   <string name="reading_bookmark_dismiss_education">关闭</string>
+  <string name="reading_bookmark">阅读书签</string>
+  <string name="reading_bookmarks">阅读书签</string>
+  <string name="highlights">高亮</string>
+  <string name="saved_ayahs">已保存的经文</string>
+  <string name="highlights_empty">还没有用此颜色高亮的经文。</string>
+  <string name="collection_empty">此收藏集中暂无收藏。</string>
+  <string name="expand_collection">展开</string>
+  <string name="collapse_collection">收起</string>
+  <plurals name="removed_highlights">
+    <item quantity="other">已移除 %d 个高亮</item>
+  </plurals>
+  <string name="remove_highlight">移除高亮</string>
   <string name="recent_pages">最近的页面</string>
   <string name="old_page_bookmarks">旧页面书签</string>
-  <string name="tag_blank_tag_error">标签名称不能是空白的!</string>
-  <string name="tag_duplicate_tag_error">标签名称已经存在!</string>
+  <string name="old_page_bookmarks_card_title">你的页面书签在这里</string>
+  <string name="old_page_bookmarks_card_text">你加入书签的每一页，现在都以该页第一节经文的形式保存在“%1$s”中。要在阅读时记住位置，请使用阅读书签。</string>
+  <string name="old_page_bookmarks_card_open">打开“%1$s”</string>
+  <string name="old_page_bookmarks_explanation">保存自你的页面书签。每一页现在都对应该页的第一节经文。</string>
   <string name="audio_updated_title">古兰经音频文件更新</string>
   <string name="audio_updated_text">几个古兰经音频文件已经更新。Quran for Android已经删除了你对这些文件的拷贝，以便在你下次回放时可以下载最新的版本。</string>
   <string name="prefs_category_dual_screen">双页偏好</string>
@@ -279,4 +295,6 @@
   <string name="prefs_split_page_and_translation_summary">在带翻译的双页模式下，显示古兰经页面和翻译。</string>
   <string name="notification_channel_download">古兰经下载</string>
   <string name="notification_channel_audio">古兰经诵读</string>
+  <string name="tag_save_error">无法重命名此收藏集，它可能已不可用。</string>
+  <string name="search_key">按住搜索键来查找某节</string>
 </resources>

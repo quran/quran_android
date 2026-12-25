@@ -25,8 +25,6 @@ import com.quran.labs.androidquran.ui.helpers.QuranRow.Builder
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.view.JuzView
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
 /**
@@ -38,7 +36,6 @@ import kotlinx.coroutines.launch
 class JuzListFragment : Fragment() {
   private var recyclerView: RecyclerView? = null
   private var adapter: QuranListAdapter? = null
-  private val mainScope: CoroutineScope = MainScope()
 
   @Inject
   lateinit var quranInfo: QuranInfo
@@ -64,6 +61,8 @@ class JuzListFragment : Fragment() {
     }
 
     val adapter = QuranListAdapter(context, recyclerView, emptyArray(), false)
+    // some flavors load the list after the scroll position is restored
+    adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
     recyclerView.adapter = adapter
     this.recyclerView = recyclerView
     this.adapter = adapter
@@ -86,24 +85,10 @@ class JuzListFragment : Fragment() {
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    mainScope.launch {
-      fetchJuz2List()
-    }
+    viewLifecycleOwner.lifecycleScope.launch { fetchJuz2List() }
   }
 
   override fun onResume() {
-    val activity = requireActivity()
-    if (activity is QuranActivity) {
-      viewLifecycleOwner.lifecycleScope.launch {
-        val recentPage = activity.latestPage()
-        if (recentPage != Constants.NO_PAGE) {
-          val juz = quranInfo.getJuzFromPage(recentPage)
-          val position = (juz - 1) * 9
-          recyclerView?.scrollToPosition(position)
-        }
-      }
-    }
-
     if (QuranUtils.isRtl()) {
       updateScrollBarPositionHoneycomb()
     }
@@ -158,10 +143,14 @@ class JuzListFragment : Fragment() {
       )
       val juzTextWithEllipsis = quarters[i] + "..."
       val builder = Builder()
-        .withText(juzTextWithEllipsis)
         .withMetadata(metadata)
         .withPage(page)
         .withJuzType(ENTRY_TYPES[i % 4])
+      if (QuranFileConstants.QUARTER_NAMES_ARE_UTHMANI) {
+        builder.withUthmaniText(juzTextWithEllipsis)
+      } else {
+        builder.withText(juzTextWithEllipsis)
+      }
       if (i % 4 == 0) {
         val overlayText = QuranUtils.getLocalizedNumber(1 + i / 4)
         builder.withJuzOverlayText(overlayText)

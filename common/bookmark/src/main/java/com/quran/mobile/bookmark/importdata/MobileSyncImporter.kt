@@ -20,15 +20,18 @@ import dev.zacsweers.metro.SingleIn
 import kotlin.time.Instant
 
 interface MobileSyncImporter {
+  /** [trackHistory] skips previously handled items on replay and requires [deleteExisting] to be false. */
   suspend fun importData(
     data: MobileSyncImportData,
-    deleteExisting: Boolean = false
+    deleteExisting: Boolean = false,
+    trackHistory: Boolean = false
   ): MobileSyncImportResult
 }
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class MobileSyncImporterImpl @Inject constructor(
+@Inject
+class MobileSyncImporterImpl(
   mobileSyncDatabase: MobileSyncDatabase,
   @param:ApplicationContext private val appContext: Context
 ) : MobileSyncImporter {
@@ -40,11 +43,14 @@ class MobileSyncImporterImpl @Inject constructor(
 
   override suspend fun importData(
     data: MobileSyncImportData,
-    deleteExisting: Boolean
+    deleteExisting: Boolean,
+    trackHistory: Boolean
   ): MobileSyncImportResult {
-    return importRepository
-      .importData(data.toPersistenceImportData(appContext), deleteExisting = deleteExisting)
-      .toMobileSyncImportResult()
+    return importRepository.importData(
+      data.toPersistenceImportData(appContext),
+      deleteExisting = deleteExisting,
+      trackHistory = trackHistory
+    ).toMobileSyncImportResult()
   }
 }
 

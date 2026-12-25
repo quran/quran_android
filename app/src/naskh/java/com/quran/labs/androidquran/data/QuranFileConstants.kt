@@ -13,6 +13,7 @@ object QuranFileConstants {
   const val ARABIC_SHARE_TABLE = DatabaseHandler.ARABIC_TEXT_TABLE
   const val ARABIC_SHARE_TEXT_HAS_BASMALLAH = false
   const val FETCH_QUARTER_NAMES_FROM_DATABASE = false
+  const val QUARTER_NAMES_ARE_UTHMANI = false
 
   var ICON_RESOURCE_ID = com.quran.labs.androidquran.pages.naskh.R.drawable.icon
 }

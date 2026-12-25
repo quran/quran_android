@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Catatan</string>
+  <string name="notes_search_placeholder">Cari dalam catatan Anda</string>
+  <string name="notes_search_empty_title">Tidak ada catatan yang cocok dengan “%1$s”</string>
+  <string name="notes_search_empty_hint">Coba kata lain dari catatan yang Anda simpan atau nama surat.</string>
+  <string name="notes_selected">%1$d dipilih</string>
+  <string name="notes_share">Bagikan</string>
+  <string name="notes_share_all">Bagikan semua catatan</string>
+  <string name="notes_share_failed">Gagal membagikan catatan. Coba lagi.</string>
+  <plurals name="notes_deleted">
+    <item quantity="other">%1$d catatan dihapus</item>
+  </plurals>
+  <string name="notes_undo">Batal</string>
+  <string name="notes_go_to_ayah">Lompat ke ayat</string>
+  <string name="notes_empty_title">Belum ada catatan</string>
+  <string name="notes_empty_hint">Saat membaca, tekan dan tahan ayat, lalu ketuk “Tambah catatan”.</string>
+  <string name="notes_new_note">Catatan baru</string>
+  <string name="notes_ayah">Ayat %1$s</string>
+  <string name="notes_ayahs">Ayat %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Tutup</string>
+  <string name="notes_edit">Edit</string>
+  <string name="notes_save">Simpan</string>
+  <string name="notes_edited">Terakhir diedit: %1$s</string>
+  <string name="notes_placeholder">Tulis catatan Anda</string>
+  <string name="notes_min_length">Minimal %1$d karakter</string>
+  <string name="notes_delete_note">Hapus catatan</string>
+  <string name="notes_confirm_delete">Hapus catatan ini?</string>
+  <string name="notes_delete">Hapus</string>
+  <string name="notes_confirm_discard">Buang perubahan?</string>
+  <string name="notes_keep_editing">Lanjutkan mengedit</string>
+  <string name="notes_discard">Buang</string>
+  <string name="notes_too_long">Catatan Anda terlalu panjang. Persingkat hingga maksimal %1$,d karakter, lalu coba lagi.</string>
+  <string name="notes_load_failed">Gagal memuat catatan ini.</string>
+  <string name="notes_missing">Catatan ini sudah tidak ada.</string>
+  <string name="notes_missing_draft">Catatan ini sudah tidak ada. Anda masih dapat memilih dan menyalin teks di editor.</string>
+  <string name="notes_save_failed">Gagal menyimpan catatan ini. Coba lagi.</string>
+  <string name="notes_delete_failed">Gagal menghapus catatan ini. Coba lagi.</string>
+</resources>

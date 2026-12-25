@@ -13,7 +13,6 @@
   <string name="menu_settings">Ajustes</string>
   <string name="menu_jump_last_page">Última página</string>
   <string name="menu_bookmarks">Favoritos</string>
-  <string name="menu_bookmarks_page">Página de favoritos</string>
   <string name="menu_sort">Ordenar</string>
   <string name="menu_sort_date">Fecha agregada</string>
   <string name="menu_sort_location">Ubicación en el Corán</string>
@@ -106,7 +105,6 @@
   <string name="quran_ayah">Versículo %1$d</string>
   <string name="quran_sura_title">Capítulo %1$s</string>
   <string name="sura_ayah_notification_str">Capítulo %1$s, Versículo %2$d</string>
-  <string name="sura_ayah_sharing_str">Capítulo %1$s: %2$d</string>
   <string name="juz2_description">Yuz %1$s</string>
   <string name="page_description">Página %1$s, Yuz %2$s</string>
   <string name="highlighting_database">Archivos requeridos</string>
@@ -153,22 +151,16 @@
   <string name="playback_speed">Velocidad de reproducción:</string>
 
   <!-- long press -->
-  <string name="ayah_copied_popup">Versículo copiado</string>
   <!--bookmarks & tags contextual action bar-->
   <string name="tag_bookmark">Etiquetar Favorito</string>
   <string name="delete_tag">Borrar Etiqueta</string>
   <string name="delete">Eliminar</string>
   <string name="edit_tag">Editar Etiqueta</string>
   <string name="new_tag">Nueva Etiqueta</string>
-  <!--tag dialog-->
-  <string name="tag_dlg_title">Etiqueta</string>
-  <string name="tag_name">Nombre</string>
   <!--bookmark & tag list-->
   <string name="bookmarks_list_empty">Sin Favoritos</string>
     <string name="about_quran_enc" translatable="false">Enciclopedia del Sagrado Corán</string>
   <string name="menu_other_apps">Otras aplicaciones</string>
-  <string name="menu_sort_group_by_tags">Agrupar por etiquetas</string>
-  <string name="menu_show_date">Fecha del espectáculo</string>
   <string name="please_wait">Por favor, espere...</string>
   <string name="about_description">Corán para Android es una aplicación gratuita de Corán. Por favor, no se olvide de los contribuyentes en sus oraciones.</string>
   <string name="about_data_sources">Fuentes de datos</string>
@@ -192,8 +184,6 @@
   <string name="storage_permission_rationale">Quran para Android quiere su permiso para almacenar sus datos en el almacenamiento externo. Quran para Android funcionará sin este permiso, pero si borras los datos o desinstalas la aplicación, se eliminarán todas las páginas, el audio y los datos descargados. ¿Dar permiso a Quran para Android?</string>
   <string name="storage_permission_please_restart">Por favor, reinicie la aplicación para que esto tenga efecto.</string>
   <string name="prefs_audio_manager_summary">Gestionar y descargar el audio coránico</string>
-  <string name="prefs_send_logs_title">Enviar registros</string>
-  <string name="prefs_send_logs_summary">Enviar los registros de depuración al desarrollador</string>
   <string name="prefs_megabytes_int">%1$d MB</string>
   <string name="prefs_category_advanced">Opciones avanzadas</string>
   <string name="prefs_category_advanced_summary">Importar/exportar marcadores, establecer el directorio de datos del Corán, etc.</string>
@@ -211,6 +201,7 @@
   <string name="import_data_error">Archivo de copia de seguridad no válido (o no se puede leer el archivo de copia de seguridad).</string>
   <string name="import_data">Importar datos</string>
   <string name="import_data_and_merge">Si importas este archivo, agregará %1$d marcador(es) y %2$d etiqueta(s) a tus datos actuales. ¿Importar?</string>
+  <string name="import_data_with_reading_bookmarks">Cada marcador de lectura de esta copia de seguridad reemplazará la posición y el nombre guardados para el marcador del mismo color.\n\nLos marcadores (%1$d) y las etiquetas (%2$d) se combinarán con tus datos actuales.\n\nSi has iniciado sesión, estos cambios se sincronizarán con tus otros dispositivos.</string>
   <string name="import_successful">Importar con éxito</string>
   <string name="export_data_error">Error en la exportación de datos</string>
   <string name="exported_data">Datos exportados a %1$s</string>
@@ -229,17 +220,47 @@
   <string name="starting_page_label">Inicio de página</string>
   <string name="undo">Deshacer</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">No se pudieron cargar tus favoritos</string>
+  <string name="bookmark_migration_storage_title">Almacenamiento insuficiente</string>
+  <string name="bookmark_migration_message">No se pudieron cargar los favoritos, etiquetas e historial de lectura de antes de esta actualización, y no se sincronizarán hasta que se carguen. Tus datos originales siguen en este dispositivo.</string>
+  <string name="bookmark_migration_storage">Libera algo de espacio para cargar tus favoritos, etiquetas e historial de lectura. Tus datos originales siguen en este dispositivo.</string>
+  <string name="bookmark_migration_damaged">No se pudieron leer los favoritos, etiquetas e historial de lectura de una versión anterior de la app. El archivo original sigue en este dispositivo.</string>
+  <string name="bookmark_migration_on_restart">Lo volveremos a intentar cuando se reinicie la app.</string>
+  <string name="bookmark_migration_done">Tus favoritos están de vuelta</string>
+  <string name="bookmark_migration_still_failing">Aún no se pudieron cargar tus favoritos</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Aún no hay favoritos</string>
   <string name="bookmarks_empty_subtitle">Toca el icono de marcador para guardar una página, o mantén pulsado un versículo para añadirlo a favoritos.</string>
   <string name="reading_bookmark_movable_education_title">Este es un marcador de lectura movible</string>
   <string name="reading_bookmark_movable_education_body">Guardar un marcador de lectura reemplaza el anterior. Para guardar varios versículos, mantén pulsado un versículo y añádelo a una colección.</string>
   <string name="reading_bookmark_moved_from">Movido desde %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Marcador «%1$s» movido a %2$s</string>
+  <string name="reading_bookmark_placed_title">Marcador «%1$s» colocado en %2$s</string>
+  <string name="reading_bookmark_cleared_title">Marcador «%1$s» quitado</string>
+  <string name="reading_bookmark_was_at">Estaba en %1$s</string>
   <string name="reading_bookmark_dismiss_education">Descartar</string>
+  <string name="reading_bookmark">Marcador de lectura</string>
+  <string name="reading_bookmarks">Marcadores de lectura</string>
+  <string name="highlights">Resaltados</string>
+  <string name="saved_ayahs">Versículos guardados</string>
+  <string name="highlights_empty">Aún no hay versículos resaltados con este color.</string>
+  <string name="collection_empty">Aún no hay favoritos en esta colección.</string>
+  <string name="expand_collection">Expandir</string>
+  <string name="collapse_collection">Contraer</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Se ha quitado un resaltado</item>
+    <item quantity="many">Se han quitado %d resaltados</item>
+    <item quantity="other">Se han quitado %d resaltados</item>
+  </plurals>
+  <string name="remove_highlight">Quitar resaltado</string>
   <string name="recent_pages">Páginas recientes</string>
   <string name="old_page_bookmarks">Marcadores de páginas antiguos</string>
-  <string name="tag_blank_tag_error">Los nombres de las etiquetas no pueden estar en blanco.</string>
-  <string name="tag_duplicate_tag_error">El nombre de la etiqueta ya existe.</string>
+  <string name="old_page_bookmarks_card_title">Tus marcadores de páginas están aquí</string>
+  <string name="old_page_bookmarks_card_text">Cada página que marcaste es ahora su primer versículo, en «%1$s». Para no perder tu lugar mientras lees, usa los marcadores de lectura.</string>
+  <string name="old_page_bookmarks_card_open">Abrir «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Guardado a partir de tus marcadores de páginas. Cada página es ahora su primer versículo.</string>
   <string name="audio_updated_title">Actualización de los archivos de audio del Corán</string>
   <string name="audio_updated_text">Se han actualizado varios archivos de audio del Corán. Quran para Android ha eliminado su copia de estos archivos para que las versiones más nuevas se puedan descargar la próxima vez que los reproduzca.</string>
   <string name="prefs_category_dual_screen">Preferencias de doble página</string>
@@ -248,4 +269,6 @@
   <string name="notification_channel_download">Descargas del Corán</string>
   <string name="notification_channel_audio">Recitación del Corán</string>
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Yuz\' %3$s</string>
+  <string name="tag_save_error">No se pudo cambiar el nombre de esta colección. Puede que ya no esté disponible.</string>
+  <string name="search_key">Pulse la tecla de búsqueda para buscar un versículo</string>
 </resources>

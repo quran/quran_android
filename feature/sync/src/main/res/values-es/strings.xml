@@ -2,16 +2,18 @@
 <resources>
   <string name="quran_sync_title">Sincronización de Quran.com</string>
   <string name="quran_sync_settings_category">Cuenta</string>
-  <string name="quran_sync_settings_summary">Marcadores, colecciones e historial de lectura</string>
   <string name="quran_sync_not_signed_in">No has iniciado sesión</string>
   <string name="quran_sync_signed_in">Sesión iniciada</string>
   <string name="quran_sync_loading">Iniciando sesión</string>
-  <string name="quran_sync_login">Iniciar sesión</string>
+  <string name="quran_sync_sign_in">Iniciar sesión con Quran ID</string>
+  <string name="quran_sync_entry_title">Lleva tu Corán a donde vayas</string>
+  <string name="quran_sync_entry_subtitle">Sincroniza tu recorrido en la aplicación del Corán, Quran.com y otras aplicaciones conectadas.</string>
+  <string name="quran_sync_footnote">Una cuenta gratuita de la Quran Foundation, la organización sin ánimo de lucro detrás de Quran.com</string>
+  <string name="quran_sync_reminder_collection_created">Colección creada</string>
+  <string name="quran_sync_reminder_note_saved">Nota guardada</string>
+  <string name="quran_sync_reminder_subtitle">Inicia sesión para verla en Quran.com y en todos tus dispositivos.</string>
+  <string name="quran_sync_reminder_sign_in">Iniciar sesión</string>
   <string name="quran_sync_action_error">No se puede actualizar la sincronización en este momento.</string>
-  <string name="quran_sync_bookmarks_cta_title">Sincroniza tus marcadores en todas partes</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Accede a ellos desde cualquier dispositivo, en cualquier momento</string>
-  <string name="quran_sync_bookmarks_cta_button">Iniciar sesión con Quran.com</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Descartar</string>
   <string name="quran_sync_account_title">Cuenta y sincronización</string>
   <string name="quran_sync_activity_title">Actividad de sincronización</string>
   <string name="quran_sync_activity_footer">Las últimas %s sincronizaciones en este dispositivo.</string>
@@ -109,22 +111,49 @@
   <string name="quran_sync_sign_out_held_waiting">%1$s, y %2$s</string>
   <plurals name="quran_sync_sign_out_pending">
     <item quantity="one">%1$s cambio aún está pendiente de sincronizarse con Quran.com.</item>
+    <item quantity="many">%1$s cambios aún están pendientes de sincronizarse con Quran.com.</item>
     <item quantity="other">%1$s cambios aún están pendientes de sincronizarse con Quran.com.</item>
   </plurals>
   <plurals name="quran_sync_sign_out_held">
     <item quantity="one">%1$s elemento no se puede sincronizar hasta que lo corrijas.</item>
+    <item quantity="many">%1$s elementos no se pueden sincronizar hasta que los corrijas.</item>
     <item quantity="other">%1$s elementos no se pueden sincronizar hasta que los corrijas.</item>
   </plurals>
   <plurals name="quran_sync_sign_out_held_parent">
     <item quantity="one">%1$s elemento no se puede sincronizar hasta que lo corrijas</item>
+    <item quantity="many">%1$s elementos no se pueden sincronizar hasta que los corrijas</item>
     <item quantity="other">%1$s elementos no se pueden sincronizar hasta que los corrijas</item>
   </plurals>
   <plurals name="quran_sync_sign_out_waiting">
     <item quantity="one">%1$s más tendrá que esperar hasta entonces.</item>
+    <item quantity="many">%1$s más tendrán que esperar hasta entonces.</item>
     <item quantity="other">%1$s más tendrán que esperar hasta entonces.</item>
   </plurals>
   <string name="quran_sync_held_edit">Editar</string>
   <string name="quran_sync_held_edit_accessibility">Editar, %1$s</string>
   <string name="quran_sync_rename">Cambiar nombre</string>
   <string name="quran_sync_bookmark_name">Nombre del marcador %1$s</string>
+  <string name="quran_welcome_title">Tu Corán, conectado</string>
+  <string name="quran_welcome_every_device_title">Tu lugar en cada dispositivo</string>
+  <string name="quran_welcome_every_device_subtitle">Consulta tus marcadores y tu progreso de lectura en tu teléfono, tablet y Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">De la lectura a la comprensión</string>
+  <string name="quran_welcome_go_deeper_subtitle">Abre la misma aleya en Quran.com para leer su tafsir, reflexiones, lecciones y más</string>
+  <string name="quran_welcome_not_now">Ahora no</string>
+  <string name="quran_welcome_orbit_phone">Teléfono</string>
+  <string name="quran_welcome_orbit_tablet">Tablet</string>
+  <string name="quran_send_logs_title">Enviar registros</string>
+  <string name="quran_send_logs_problem">¿Qué salió mal?</string>
+  <string name="quran_send_logs_hint">¿Qué hiciste y qué pasó?</string>
+  <string name="quran_send_logs_help">Los registros solo nos ayudan si sabemos qué buscar.</string>
+  <string name="quran_send_logs_detailed">Registros detallados de sincronización</string>
+  <string name="quran_send_logs_warning">Activa esta opción solo si te lo pedimos. También se registran tus notas, marcadores, nombre y correo electrónico. La opción se desactiva sola y el registro se elimina al cabo de un día aproximadamente.</string>
+  <string name="quran_send_logs_reproduce">Ahora repite los pasos que causaron el problema</string>
+  <string name="quran_send_logs_return">Luego vuelve aquí para enviar los registros.</string>
+  <string name="quran_send_logs_ready">Listo para enviar. El registro se elimina al cabo de un día aproximadamente.</string>
+  <string name="quran_send_logs_review">Revisar registros</string>
+  <string name="quran_send_logs_include">Incluir registros detallados de sincronización</string>
+  <string name="quran_send_logs_privacy">Pueden mostrar tus notas, marcadores, nombre y correo electrónico.</string>
+  <string name="quran_send_logs_share">Compartir registros</string>
+  <string name="quran_send_logs_subject">Registros de El Corán para Android</string>
+  <string name="quran_sync_record_delete">Eliminar el registro</string>
 </resources>

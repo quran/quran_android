@@ -21,12 +21,10 @@
   <string name="menu_other_apps">Druge aplikacije</string>
   <string name="menu_settings">Postavke</string>
   <string name="menu_jump_last_page">Poslednja stranica</string>
-  <string name="menu_bookmarks">Beleške</string>
-  <string name="menu_bookmarks_page">Zabeležene stranice</string>
+  <string name="menu_bookmarks">Oznake</string>
   <string name="menu_sort">Sortiraj</string>
   <string name="menu_sort_date">Datum dodavanja</string>
   <string name="menu_sort_location">Lokacija u Kur\'anu</string>
-  <string name="menu_sort_group_by_tags">Grupiraj po oznakama</string>
   <string name="menu_translation">Prikaži prevod stranice</string>
   <string name="menu_back_to_page">Prikaži stranicu Kur\'ana</string>
   <string name="menu_help">Pomoć</string>
@@ -145,8 +143,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Direktoriji za podatke Kur\'ana</string>
   <string name="prefs_app_location_summary">Izaberite gde želite spremiti datoteke za Kur\'an</string>
-  <string name="prefs_send_logs_title">Šaljite logove</string>
-  <string name="prefs_send_logs_summary">Šaljite logove za otklanjanje neispravnosti programerima</string>
   <string name="prefs_sdcard_internal">Interna memorija</string>
   <string name="prefs_sdcard_external">Eksterna SD kartica %1$d</string>
   <string name="prefs_app_size">Trenutna količina podataka je</string>
@@ -172,6 +168,7 @@
   <string name="import_data_error">Nevalidna backup datoteka (ili nije moguće da se pročita backup datoteka).</string>
   <string name="import_data">Uvezi podatke</string>
   <string name="import_data_and_merge">Ako uvezete ovu datoteku, dodaće %1$d beleški i %2$d oznaka vašim postojećim podacima. Uvesti?</string>
+  <string name="import_data_with_reading_bookmarks">Svaka čitalačka oznaka iz ove rezervne kopije zameniće sačuvano mesto i naziv oznake iste boje.\n\nBeleške (%1$d) i oznake (%2$d) biće spojene sa vašim postojećim podacima.\n\nAko ste prijavljeni, ove promene će se sinhronizovati sa vašim drugim uređajima.</string>
   <string name="import_successful">Uvoz uspešno završen</string>
   <string name="export_data_error">Problem izvoza podataka.</string>
   <string name="exported_data">Podaci izvezeni na %1$s.</string>
@@ -205,7 +202,6 @@
   <string name="quran_ayah_details">%1$s - ajet %2$s, džuz %3$s</string>
   <string name="quran_sura_title">Sura %1$s</string>
   <string name="sura_ayah_notification_str">Sura %1$s, %2$d. ajet</string>
-  <string name="sura_ayah_sharing_str">Sura %1$s: %2$d</string>
 
   <string name="juz2_description">Džuz %1$s</string>
   <string name="page_description">Stranica %1$s, Džuz %2$s</string>
@@ -275,9 +271,6 @@
   <string name="playback_prompt_title">Pokrenite reprodukciju od:</string>
   <string name="starting_page_label">Početak stranice</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ajet kopiran</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Označi zabelešku</string>
   <string name="delete_tag">Izbriši oznaku</string>
@@ -291,22 +284,48 @@
   </plurals>
   <string name="undo">Poništi</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Nije moguće učitati vaše beleške</string>
+  <string name="bookmark_migration_storage_title">Nema dovoljno prostora za skladištenje</string>
+  <string name="bookmark_migration_message">Beleške, oznake i istorija čitanja od pre ovog ažuriranja nisu mogli da se učitaju i neće se sinhronizovati dok se ne učitaju. Vaši originalni podaci su i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_storage">Oslobodite malo prostora da biste učitali svoje beleške, oznake i istoriju čitanja. Vaši originalni podaci su i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_damaged">Beleške, oznake i istorija čitanja iz ranije verzije aplikacije nisu mogli da se pročitaju. Originalna datoteka je i dalje na ovom uređaju.</string>
+  <string name="bookmark_migration_on_restart">Pokušaćemo ponovo kada se aplikacija ponovo pokrene.</string>
+  <string name="bookmark_migration_done">Vaše beleške su vraćene</string>
+  <string name="bookmark_migration_still_failing">I dalje nije moguće učitati vaše beleške</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Još nema oznaka</string>
   <string name="bookmarks_empty_subtitle">Dodirnite ikonicu oznake da sačuvate stranicu, ili dugo pritisnite ajet da ga označite.</string>
   <string name="reading_bookmark_movable_education_title">Ovo je pomerljiva čitalačka oznaka</string>
   <string name="reading_bookmark_movable_education_body">Čuvanje čitalačke oznake zamenjuje staru. Da sačuvate više ajeta, dugo pritisnite ajet i dodajte ga u kolekciju.</string>
   <string name="reading_bookmark_moved_from">Pomereno sa %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Oznaka „%1$s“ pomerena na: %2$s</string>
+  <string name="reading_bookmark_placed_title">Oznaka „%1$s“ postavljena na: %2$s</string>
+  <string name="reading_bookmark_cleared_title">Oznaka „%1$s“ uklonjena</string>
+  <string name="reading_bookmark_was_at">Bila na: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Odbaci</string>
+  <string name="reading_bookmark">Marker čitanja</string>
+  <string name="reading_bookmarks">Markeri čitanja</string>
+  <string name="highlights">Isticanja</string>
+  <string name="saved_ayahs">Sačuvani ajeti</string>
+  <string name="highlights_empty">Još nema ajeta istaknutih ovom bojom.</string>
+  <string name="collection_empty">Još nema beleški u ovoj kolekciji.</string>
+  <string name="expand_collection">Proširi</string>
+  <string name="collapse_collection">Skupi</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Uklonjeno %d isticanje</item>
+    <item quantity="few">Uklonjena %d isticanja</item>
+    <item quantity="other">Uklonjeno %d isticanja</item>
+  </plurals>
+  <string name="remove_highlight">Ukloni isticanje</string>
 
   <string name="recent_pages">Nedavno otvarane stranice</string>
   <string name="old_page_bookmarks">Stare beleške stranica</string>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Oznaka</string>
-  <string name="tag_name">Ime</string>
-  <string name="tag_blank_tag_error">Imena za oznake ne mogu biti prazna!</string>
-  <string name="tag_duplicate_tag_error">Ime za oznaku već postoji!</string>
+  <string name="old_page_bookmarks_card_title">Vaše beleške stranica su ovde</string>
+  <string name="old_page_bookmarks_card_text">Svaka stranica koju ste zabeležili sada je njen prvi ajet, u kolekciji „%1$s“. Da sačuvate mesto dok čitate, koristite čitalačke oznake.</string>
+  <string name="old_page_bookmarks_card_open">Otvori „%1$s“</string>
+  <string name="old_page_bookmarks_explanation">Sačuvano iz vaših beleški stranica. Svaka stranica je sada njen prvi ajet.</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Bez zabeleških</string>
@@ -314,7 +333,6 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Skidanje Kur\'ana</string>
   <string name="notification_channel_audio">Skidanje učenja Kur\'ana</string>
-  <string name="menu_show_date">Prikaži datum</string>
   <string name="please_wait">Molim te sačekaj...</string>
   <string name="about_quran_enc_summary">Prevodi za mnoge jezike</string>
   <string name="search_full_results">Potpuni rezultati</string>
@@ -331,4 +349,6 @@
   <string name="prefs_category_dual_screen">Željene postavke dvojne stranice</string>
   <string name="prefs_split_page_and_translation_title">Kuran i prevod u dual modu</string>
   <string name="prefs_split_page_and_translation_summary">U režimu dvojne stranice sa prevodima, prikazana je Stranica Kurana i prevod</string>
+  <string name="tag_save_error">Nije moguće preimenovati ovu kolekciju. Možda više nije dostupna.</string>
+  <string name="search_key">Pritisnite tipku za pretragu da potražite ajet</string>
 </resources>

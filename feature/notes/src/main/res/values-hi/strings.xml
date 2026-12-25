@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">नोट</string>
+  <string name="notes_search_placeholder">अपने नोट खोजें</string>
+  <string name="notes_search_empty_title">“%1$s” से मेल खाने वाला कोई नोट नहीं मिला</string>
+  <string name="notes_search_empty_hint">अपने किसी सहेजे हुए नोट का कोई और शब्द या किसी सूरह का नाम आज़माएँ।</string>
+  <string name="notes_selected">चुने गए नोट: %1$d</string>
+  <string name="notes_share">शेयर करें</string>
+  <string name="notes_share_all">सभी नोट शेयर करें</string>
+  <string name="notes_share_failed">नोट शेयर करने में समस्या हुई। फिर से कोशिश करें।</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d नोट हटा दिया गया</item>
+    <item quantity="other">%1$d नोट हटा दिए गए</item>
+  </plurals>
+  <string name="notes_undo">वापस लाएँ</string>
+  <string name="notes_go_to_ayah">आयत पर जाएँ</string>
+  <string name="notes_empty_title">अभी कोई नोट नहीं है</string>
+  <string name="notes_empty_hint">पढ़ते समय किसी आयत को दबाकर रखें, फिर “नोट जोड़ें” पर टैप करें।</string>
+  <string name="notes_new_note">नया नोट</string>
+  <string name="notes_ayah">आयत %1$s</string>
+  <string name="notes_ayahs">आयतें %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">बंद करें</string>
+  <string name="notes_edit">संपादित करें</string>
+  <string name="notes_save">सहेजें</string>
+  <string name="notes_edited">आख़िरी बदलाव: %1$s</string>
+  <string name="notes_placeholder">अपना नोट लिखें</string>
+  <string name="notes_min_length">कम से कम %1$d अक्षर</string>
+  <string name="notes_delete_note">नोट हटाएँ</string>
+  <string name="notes_confirm_delete">नोट हटाएँ?</string>
+  <string name="notes_delete">हटाएँ</string>
+  <string name="notes_confirm_discard">बदलाव ख़ारिज करें?</string>
+  <string name="notes_keep_editing">संपादन जारी रखें</string>
+  <string name="notes_discard">ख़ारिज करें</string>
+  <string name="notes_too_long">आपका नोट बहुत लंबा है। इसे %1$,d अक्षरों तक सीमित करके फिर से कोशिश करें।</string>
+  <string name="notes_load_failed">यह नोट लोड नहीं हो सका।</string>
+  <string name="notes_missing">यह नोट अब मौजूद नहीं है।</string>
+  <string name="notes_missing_draft">यह नोट अब मौजूद नहीं है। आप अब भी एडिटर में अपना टेक्स्ट चुनकर कॉपी कर सकते हैं।</string>
+  <string name="notes_save_failed">यह नोट सहेजा नहीं जा सका। फिर से कोशिश करें।</string>
+  <string name="notes_delete_failed">यह नोट हटाया नहीं जा सका। फिर से कोशिश करें।</string>
+</resources>

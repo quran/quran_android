@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Audio opcijas</string>
+  <string name="audio_play">Atskaņot</string>
+  <string name="audio_pause">Pauze</string>
+  <string name="audio_stop">Apturēt</string>
+  <string name="audio_previous_ayah">Iepriekšējais ajats</string>
+  <string name="audio_next_ayah">Nākamais ajats</string>
+  <string name="audio_repeat">Atkārtot</string>
+  <string name="audio_playback_speed">Atskaņošanas ātrums</string>
+  <string name="audio_recite">Deklamēt</string>
+  <string name="audio_stop_reciting">Beigt deklamēt</string>
+  <string name="audio_toggle_verses">Rādīt vai slēpt pantus</string>
+  <string name="audio_end_recitation">Beigt deklamēšanas sesiju</string>
+  <string name="audio_recitation_transcript">Transkripcija</string>
+</resources>

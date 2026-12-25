@@ -6,10 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -40,7 +43,6 @@ import coil3.compose.AsyncImage
 import com.quran.labs.androidquran.common.ui.core.LocalQuranColors
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
-import com.quran.labs.androidquran.common.ui.core.modifier.autoMirror
 import com.quran.mobile.feature.sync.state.AccountProfile
 import com.quran.mobile.feature.sync.state.SyncActivityState
 import com.quran.mobile.feature.sync.state.SyncActivityState.Status
@@ -119,8 +121,7 @@ private fun ProfileRow(profile: AccountProfile, onClick: () -> Unit) {
     Icon(
       imageVector = QuranIcons.ChevronRight,
       contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.autoMirror()
+      tint = MaterialTheme.colorScheme.onSurfaceVariant
     )
   }
 }
@@ -164,36 +165,52 @@ internal fun AccountAvatar(profile: AccountProfile, size: Dp) {
   }
 }
 
+// the status keeps this much room before the action moves under it
+private val StatusMinWidth = 160.dp
+
+/** The action moves under the status when a long label leaves the status too little room. */
 @Composable
 private fun StatusRow(summary: SyncStatusSummary, onSyncNow: () -> Unit) {
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(12.dp)
+  FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+    itemVerticalAlignment = Alignment.CenterVertically
   ) {
-    if (summary.icon != null) {
-      SyncStatusIcon(icon = summary.icon, modifier = Modifier.size(22.dp))
-    }
-    Column(
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
       modifier = Modifier
         .weight(1f)
-        .semantics(mergeDescendants = true) {}
+        .widthIn(min = StatusMinWidth)
     ) {
-      Text(
-        text = summary.title,
-        style = MaterialTheme.typography.bodyLarge,
-        color = when (summary.tone) {
-          SyncStatusSummary.Tone.NORMAL -> MaterialTheme.colorScheme.onSecondaryContainer
-          SyncStatusSummary.Tone.FAILURE -> MaterialTheme.colorScheme.error
-          SyncStatusSummary.Tone.CAUTION -> LocalQuranColors.current.caution
-        }
-      )
-      Text(
-        text = summary.detail,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-      )
+      if (summary.icon != null) {
+        SyncStatusIcon(icon = summary.icon, modifier = Modifier.size(22.dp))
+      }
+      StatusText(summary)
     }
     SyncPillButton(button = summary.button, onClick = onSyncNow)
+  }
+}
+
+@Composable
+private fun StatusText(summary: SyncStatusSummary) {
+  Column(
+    modifier = Modifier.semantics(mergeDescendants = true) {}
+  ) {
+    Text(
+      text = summary.title,
+      style = MaterialTheme.typography.bodyLarge,
+      color = when (summary.tone) {
+        SyncStatusSummary.Tone.NORMAL -> MaterialTheme.colorScheme.onSecondaryContainer
+        SyncStatusSummary.Tone.FAILURE -> MaterialTheme.colorScheme.error
+        SyncStatusSummary.Tone.CAUTION -> LocalQuranColors.current.caution
+      }
+    )
+    Text(
+      text = summary.detail,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
   }
 }
 
@@ -232,7 +249,8 @@ private fun SyncPillButton(button: SyncStatusSummary.Button, onClick: () -> Unit
       style = MaterialTheme.typography.labelLarge,
       fontWeight = FontWeight.SemiBold,
       color = accent,
-      maxLines = 1,
+      textAlign = TextAlign.Center,
+      maxLines = 2,
       modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
     )
   }
@@ -262,9 +280,7 @@ private fun ReviewHeldItemsRow(onClick: () -> Unit) {
         imageVector = QuranIcons.ChevronRight,
         contentDescription = null,
         tint = caution,
-        modifier = Modifier
-          .autoMirror()
-          .size(20.dp)
+        modifier = Modifier.size(20.dp)
       )
     }
   }

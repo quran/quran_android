@@ -19,16 +19,16 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.quran.data.core.AR_BASMALLAH
+import com.quran.data.core.getAyahWithoutBasmallah
 import com.quran.common.search.SearchTextUtil
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.highlight.HighlightType
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.common.QuranAyahInfo
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.HighlightColors
 import com.quran.labs.androidquran.common.ui.core.QuranAccent
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
-import com.quran.labs.androidquran.model.translation.ArabicDatabaseUtils
 import com.quran.labs.androidquran.ui.helpers.ExpandFootnoteSpan
 import com.quran.labs.androidquran.ui.helpers.ExpandTafseerSpan
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes
@@ -40,6 +40,7 @@ import com.quran.labs.androidquran.view.AyahNumberView
 import com.quran.labs.androidquran.view.DividerView
 import com.quran.mobile.common.ui.core.R as UiCoreR
 import com.quran.mobile.feature.pagetheme.PageThemeConstants
+import com.quran.mobile.translation.verse.QuranAyahInfo
 
 internal class TranslationAdapter(
   private val context: Context,
@@ -77,25 +78,6 @@ internal class TranslationAdapter(
   private val defaultLongClickListener = View.OnLongClickListener { this.selectVerseRows(it) }
   private val expandClickListener = View.OnClickListener { v -> toggleExpandTafseer(v) }
   private val expandHyperlinkClickListener = View.OnClickListener { v -> toggleTafseerJump(v) }
-
-  fun getSelectedVersePopupPosition(): IntArray? {
-    return if (highlightedStartPosition > -1) {
-      val highlightedEndPosition = highlightedStartPosition + highlightedRowCount
-
-      // find the row with the verse number
-      val versePosition = data.withIndex().firstOrNull {
-        it.index in highlightedStartPosition until highlightedEndPosition &&
-            it.value.type == TranslationViewRow.Type.VERSE_NUMBER
-      }
-
-      // find out where to position the popup based on the center of the box
-      versePosition?.let {
-        positionForViewHolderIndex(versePosition.index)
-      }
-    } else {
-      null
-    }
-  }
 
   fun getSelectedVersePopupPosition(sura: Int, ayah: Int): IntArray? {
     val (startPosition, _) = adapterInfoForAyah(sura, ayah)
@@ -336,9 +318,9 @@ internal class TranslationAdapter(
         } else if (row.type == TranslationViewRow.Type.BASMALLAH || row.type == TranslationViewRow.Type.QURAN_TEXT) {
           val str = SpannableString(
             if (row.type == TranslationViewRow.Type.BASMALLAH) {
-              ArabicDatabaseUtils.AR_BASMALLAH
+              AR_BASMALLAH
             } else {
-              ArabicDatabaseUtils.getAyahWithoutBasmallah(
+              getAyahWithoutBasmallah(
                 row.ayahInfo.sura, row.ayahInfo.ayah, row.ayahInfo.arabicText!!
               )
             }
@@ -457,10 +439,12 @@ internal class TranslationAdapter(
         R.drawable.ic_bookmark_filled_24,
         ContextCompat.getColor(context, if (isNightMode) type.nightColorResId else type.colorResId),
         ReadingBookmarkSlots.displayName(context, bookmark),
-        isReadingBookmark = true
+        isReadingBookmark = true,
+        accessibilityLabel = ReadingBookmarkSlots.accessibilityName(context, bookmark)
       )
     }
 
+    val neutralColor = ColorUtils.setAlphaComponent(textColor, 0xB3)
     val collections = indicators.collections
     val collectionLabel = when (collections.size) {
       0 -> null
@@ -470,14 +454,18 @@ internal class TranslationAdapter(
       )
     }
     val collection = collectionLabel?.let {
-      AyahNumberView.Indicator(
-        R.drawable.ic_star_24,
-        ColorUtils.setAlphaComponent(textColor, 0xB3),
-        it,
-        isReadingBookmark = false
-      )
+      AyahNumberView.Indicator(R.drawable.ic_star_24, neutralColor, it, isReadingBookmark = false)
     }
-    return readingBookmarks + listOfNotNull(collection)
+
+    val noteLabel = when (val count = indicators.noteCount) {
+      0 -> null
+      1 -> context.getString(UiCoreR.string.ayah_note)
+      else -> context.resources.getQuantityString(UiCoreR.plurals.ayah_notes, count, count)
+    }
+    val note = noteLabel?.let {
+      AyahNumberView.Indicator(R.drawable.ic_chat_24, neutralColor, it, isReadingBookmark = false)
+    }
+    return readingBookmarks + listOfNotNull(collection, note)
   }
 
   private fun collapsedFootnoteSpan(number: Int): SpannableString {

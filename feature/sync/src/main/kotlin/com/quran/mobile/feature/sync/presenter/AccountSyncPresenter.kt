@@ -13,7 +13,6 @@ import app.cash.molecule.launchMolecule
 import com.quran.mobile.bookmark.model.ReadingBookmarkPageMapper
 import com.quran.mobile.feature.sync.QuranSyncManager
 import com.quran.mobile.feature.sync.state.AccountSettingsEvent
-import com.quran.mobile.feature.sync.state.AccountSettingsState
 import com.quran.mobile.feature.sync.state.AccountSyncEvent
 import com.quran.mobile.feature.sync.state.AccountSyncState
 import com.quran.mobile.feature.sync.state.HeldItemLookup
@@ -35,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
@@ -42,6 +42,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 internal class AccountSyncPresenter(
   private val authState: StateFlow<AuthState>,
+  private val signedInSession: StateFlow<Int?>,
   private val accountPresenter: AccountSettingsPresenter,
   private val notes: Flow<List<Note>>,
   private val collections: Flow<List<CollectionWithAyahBookmarks>>,
@@ -53,6 +54,7 @@ internal class AccountSyncPresenter(
   @OptIn(ExperimentalCoroutinesApi::class)
   constructor(syncManager: QuranSyncManager, pageMapper: ReadingBookmarkPageMapper) : this(
     syncManager.authState,
+    syncManager.signedInSession,
     AccountSettingsPresenter(syncManager),
     syncManager.quranDataService.notes,
     syncManager.quranDataService.collectionsWithBookmarks,
@@ -63,26 +65,37 @@ internal class AccountSyncPresenter(
     syncManager::logout
   )
 
-  fun launchIn(scope: CoroutineScope, observing: Flow<Boolean>): StateFlow<AccountSyncState> =
-    scope.launchMolecule(RecompositionMode.Immediate) { present(observing) }
+  fun launchIn(
+    scope: CoroutineScope,
+    observing: Flow<Boolean>,
+    savedReviewSession: Int? = null
+  ): StateFlow<AccountSyncState> =
+    scope.launchMolecule(RecompositionMode.Immediate) { present(observing, savedReviewSession) }
 
   @Composable
   @OptIn(ExperimentalCoroutinesApi::class)
-  private fun present(observing: Flow<Boolean>): AccountSyncState {
-    var sessionEnded by remember { mutableStateOf(authState.value !is AuthState.Success) }
+  private fun present(observing: Flow<Boolean>, savedReviewSession: Int?): AccountSyncState {
+    // Bind this screen to its first login. The app tracker also knows about account changes
+    // that started before this presenter was created, while a profile was unavailable.
+    var firstSession by remember { mutableStateOf(signedInSession.value) }
+    var sessionEnded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+      if (firstSession == null) firstSession = signedInSession.filterNotNull().first()
+      signedInSession.first { it != firstSession }
+      sessionEnded = true
+    }
+    val session = firstSession ?: return AccountSyncState.WaitingForSession(savedReviewSession)
+    fun isCurrentSession() = !sessionEnded && signedInSession.value == session && authState.value is AuthState.Success
+    if (!isCurrentSession()) return AccountSyncState.SessionEnded
+
+    val account = accountPresenter.presentSignedIn(observing)
     var isSigningOut by remember { mutableStateOf(false) }
     var signOutError by remember { mutableStateOf<String?>(null) }
     var isReadingSignOutCounts by remember { mutableStateOf(false) }
     var isConfirmingSignOut by remember { mutableStateOf(false) }
+    var reviewingSignOut by remember { mutableStateOf(savedReviewSession == session) }
     var signOutCounts by remember { mutableStateOf<UnsyncedItemCounts?>(null) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) {
-      authState.collect { if (it !is AuthState.Success) sessionEnded = true }
-    }
-    if (sessionEnded) return AccountSyncState.SessionEnded
-
-    val account = accountPresenter.present(observing)
-    if (account !is AccountSettingsState.SignedIn) return AccountSyncState.SessionEnded
 
     LaunchedEffect(isReadingSignOutCounts) {
       if (isReadingSignOutCounts) {
@@ -112,37 +125,43 @@ internal class AccountSyncPresenter(
       }
     }.collectAsState(initial = HeldItemLookup())
 
+    val activity = account.activity
     return AccountSyncState.SignedIn(
+      session = session,
       profile = account.profile,
-      activity = account.activity,
-      heldRows = heldItemRows(account.activity.heldItems, lookup),
-      blockingItemCount = account.activity.blockingItems.size,
-      recentRuns = account.activity.runs.take(PREVIEW_COUNT).toImmutableList(),
+      activity = activity,
+      heldRows = heldItemRows(if (reviewingSignOut) activity.heldItems else activity.shownHeldItems, lookup),
+      reviewingSignOut = reviewingSignOut,
+      recentRuns = activity.runs.take(PREVIEW_COUNT).toImmutableList(),
       signOutWarning = if (isConfirmingSignOut) {
-        signOutWarning(signOutCounts, account.activity.blockingItems.size)
+        signOutWarning(signOutCounts, activity.blockingItems.size)
       } else {
         null
       },
       isSigningOut = isSigningOut,
       signOutError = signOutError,
-      eventSink = { event ->
+      eventSink = handle@{ event ->
+        if (!isCurrentSession()) return@handle
         when (event) {
           AccountSyncEvent.SyncNow -> {
-            if (!sessionEnded && !isSigningOut && authState.value is AuthState.Success) {
+            if (!isSigningOut) {
               account.eventSink(AccountSettingsEvent.SyncNow)
             }
           }
           AccountSyncEvent.RequestSignOut -> {
-            if (
-              !sessionEnded && !isSigningOut && !isReadingSignOutCounts && !isConfirmingSignOut &&
-              authState.value is AuthState.Success
-            ) {
+            if (!isSigningOut && !isReadingSignOutCounts && !isConfirmingSignOut) {
               isReadingSignOutCounts = true
             }
           }
           AccountSyncEvent.DismissSignOutConfirmation -> isConfirmingSignOut = false
+          AccountSyncEvent.ReviewUnsyncedItems -> {
+            if (isConfirmingSignOut) {
+              isConfirmingSignOut = false
+              reviewingSignOut = true
+            }
+          }
           AccountSyncEvent.ConfirmSignOut -> {
-            if (!sessionEnded && !isSigningOut && isConfirmingSignOut && authState.value is AuthState.Success) {
+            if (!isSigningOut && isConfirmingSignOut) {
               isConfirmingSignOut = false
               isSigningOut = true
               signOutError = null

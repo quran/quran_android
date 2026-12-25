@@ -4,18 +4,15 @@ plugins {
 }
 
 android.namespace = "com.quran.mobile.feature.ayahbookmark"
+android.testOptions.unitTests.isIncludeAndroidResources = true
 
 dependencies {
-  implementation(libs.androidx.activity.compose)
-
   implementation(project(":common:data"))
   implementation(project(":common:pages"))
   implementation(project(":common:ui:core"))
 
   // compose
-  implementation(libs.compose.animation)
   implementation(libs.compose.foundation)
-  implementation(libs.compose.material)
   implementation(libs.compose.material3)
   implementation(libs.compose.ui)
 
@@ -28,4 +25,10 @@ dependencies {
 
   // molecule
   implementation(libs.molecule)
+
+  testImplementation(project(":common:test-utils"))
+  testImplementation(project(":pages:data:madani"))
+  testImplementation(libs.androidx.appcompat)
+  testImplementation(libs.compose.ui.test.junit4)
+  testImplementation(libs.compose.ui.test.manifest)
 }

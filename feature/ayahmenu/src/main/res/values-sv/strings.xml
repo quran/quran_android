@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">Spela upp</string>
+  <string name="ayahmenu_translation">Översättning</string>
+  <string name="ayahmenu_copy">Kopiera</string>
+  <string name="ayahmenu_share">Dela</string>
+  <string name="ayahmenu_share_link">Dela länk</string>
+  <string name="ayahmenu_share_text">Dela text</string>
+  <string name="ayahmenu_recite">Recitera härifrån</string>
+  <string name="ayahmenu_back">Tillbaka</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">På den här versen</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">På den här sidan</string>
+  <string name="ayahmenu_reading_bookmark_move">Flytta hit</string>
+  <string name="ayahmenu_reading_bookmark_set">Placera här</string>
+  <string name="ayahmenu_reading_bookmark_clear">Rensa</string>
+  <string name="ayahmenu_other_reading_bookmarks">Andra läsbokmärken</string>
+  <string name="ayahmenu_collections">Samlingar</string>
+  <string name="ayahmenu_add_note">Lägg till anteckning</string>
+  <string name="ayahmenu_notes">Anteckningar</string>
+</resources>

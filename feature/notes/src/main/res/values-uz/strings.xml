@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Eslatmalar</string>
+  <string name="notes_search_placeholder">Eslatmalaringizdan izlang</string>
+  <string name="notes_search_empty_title">“%1$s” so‘roviga mos eslatma topilmadi</string>
+  <string name="notes_search_empty_hint">Saqlagan eslatmangizdagi boshqa so‘zni yoki sura nomini sinab ko‘ring.</string>
+  <string name="notes_selected">%1$d ta eslatma tanlandi</string>
+  <string name="notes_share">Ulashish</string>
+  <string name="notes_share_all">Barcha eslatmalarni ulashish</string>
+  <string name="notes_share_failed">Eslatmalarni ulashib bo‘lmadi. Qayta urinib ko‘ring.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d ta eslatma o‘chirildi</item>
+    <item quantity="other">%1$d ta eslatma o‘chirildi</item>
+  </plurals>
+  <string name="notes_undo">Bekor qilish</string>
+  <string name="notes_go_to_ayah">Oyatga o‘tish</string>
+  <string name="notes_empty_title">Hali eslatmalar yo‘q</string>
+  <string name="notes_empty_hint">O‘qish paytida oyatni bosib turing, so‘ng “Eslatma qo‘shish” tugmasini bosing.</string>
+  <string name="notes_new_note">Yangi eslatma</string>
+  <string name="notes_ayah">%1$s-oyat</string>
+  <string name="notes_ayahs">%1$s–%2$s-oyatlar</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Yopish</string>
+  <string name="notes_edit">Tahrirlash</string>
+  <string name="notes_save">Saqlash</string>
+  <string name="notes_edited">Oxirgi tahrir: %1$s</string>
+  <string name="notes_placeholder">Eslatmangizni yozing</string>
+  <string name="notes_min_length">Kamida %1$d ta belgi</string>
+  <string name="notes_delete_note">Eslatmani o‘chirish</string>
+  <string name="notes_confirm_delete">Eslatma o‘chirilsinmi?</string>
+  <string name="notes_delete">O‘chirish</string>
+  <string name="notes_confirm_discard">O‘zgarishlardan voz kechilsinmi?</string>
+  <string name="notes_keep_editing">Tahrirlashni davom ettirish</string>
+  <string name="notes_discard">Voz kechish</string>
+  <string name="notes_too_long">Eslatmangiz juda uzun. Uni %1$,d ta belgidan oshmaydigan qilib qisqartiring va qayta urinib ko‘ring.</string>
+  <string name="notes_load_failed">Bu eslatmani yuklab bo‘lmadi.</string>
+  <string name="notes_missing">Bu eslatma endi mavjud emas.</string>
+  <string name="notes_missing_draft">Bu eslatma endi mavjud emas. Hali ham muharrirda matningizni belgilab, undan nusxa olishingiz mumkin.</string>
+  <string name="notes_save_failed">Bu eslatmani saqlab bo‘lmadi. Qayta urinib ko‘ring.</string>
+  <string name="notes_delete_failed">Bu eslatmani o‘chirib bo‘lmadi. Qayta urinib ko‘ring.</string>
+</resources>

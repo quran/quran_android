@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Аудио параметрлері</string>
+  <string name="audio_play">Тыңдау</string>
+  <string name="audio_pause">Кідірту</string>
+  <string name="audio_stop">Тоқтату</string>
+  <string name="audio_previous_ayah">Алдыңғы аят</string>
+  <string name="audio_next_ayah">Келесі аят</string>
+  <string name="audio_repeat">Қайталау</string>
+  <string name="audio_playback_speed">Ойнату жылдамдығы</string>
+  <string name="audio_recite">Оқу</string>
+  <string name="audio_stop_reciting">Оқуды тоқтату</string>
+  <string name="audio_toggle_verses">Аяттарды көрсету не жасыру</string>
+  <string name="audio_end_recitation">Оқу сеансын аяқтау</string>
+  <string name="audio_recitation_transcript">Транскрипция</string>
+</resources>

@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">불러오는 중…</string>
   <string name="default_collection">즐겨찾기</string>
   <plurals name="ayah_collections">
     <item quantity="other">컬렉션 %d개</item>
   </plurals>
+  <string name="ayah_note">메모</string>
+  <plurals name="ayah_notes">
+    <item quantity="other">메모 %d개</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">없음</string>
   <string name="highlight_color_yellow">노랑</string>
   <string name="highlight_color_green">초록</string>
   <string name="highlight_color_blue">파랑</string>
+  <string name="highlight_color_pink">분홍</string>
   <string name="highlight_color_purple">보라</string>
+  <string name="reading_bookmark_teal">청록</string>
+  <string name="reading_bookmark_orange">주황</string>
   <string name="reading_bookmark_red">빨강</string>
+  <string name="reading_bookmark_accessibility">읽기 책갈피: %1$s</string>
 </resources>

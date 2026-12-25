@@ -2,16 +2,18 @@
 <resources>
   <string name="quran_sync_title">Synchronisation Quran.com</string>
   <string name="quran_sync_settings_category">Compte</string>
-  <string name="quran_sync_settings_summary">Signets, collections et historique de lecture</string>
   <string name="quran_sync_not_signed_in">Non connecté</string>
   <string name="quran_sync_signed_in">Connecté</string>
   <string name="quran_sync_loading">Connexion en cours</string>
-  <string name="quran_sync_login">Se connecter</string>
+  <string name="quran_sync_sign_in">Se connecter avec Quran ID</string>
+  <string name="quran_sync_entry_title">Emportez votre Coran partout avec vous</string>
+  <string name="quran_sync_entry_subtitle">Synchronisez votre parcours dans l’application Coran, sur Quran.com et dans d’autres applications connectées.</string>
+  <string name="quran_sync_footnote">Un compte gratuit de la Quran Foundation, l’organisation à but non lucratif derrière Quran.com</string>
+  <string name="quran_sync_reminder_collection_created">Collection créée</string>
+  <string name="quran_sync_reminder_note_saved">Note enregistrée</string>
+  <string name="quran_sync_reminder_subtitle">Connectez-vous pour la retrouver sur Quran.com et tous vos appareils.</string>
+  <string name="quran_sync_reminder_sign_in">Se connecter</string>
   <string name="quran_sync_action_error">Impossible de mettre à jour la synchronisation pour le moment.</string>
-  <string name="quran_sync_bookmarks_cta_title">Synchronisez vos signets partout</string>
-  <string name="quran_sync_bookmarks_cta_subtitle">Accédez-y depuis n\'importe quel appareil, à tout moment</string>
-  <string name="quran_sync_bookmarks_cta_button">Se connecter avec Quran.com</string>
-  <string name="quran_sync_bookmarks_cta_dismiss">Ignorer</string>
   <string name="quran_sync_account_title">Compte et synchronisation</string>
   <string name="quran_sync_activity_title">Activité de synchronisation</string>
   <string name="quran_sync_activity_footer">Les %s dernières synchronisations sur cet appareil.</string>
@@ -109,22 +111,49 @@
   <string name="quran_sync_sign_out_held_waiting">%1$s, et %2$s</string>
   <plurals name="quran_sync_sign_out_pending">
     <item quantity="one">%1$s modification attend encore d’être synchronisée avec Quran.com.</item>
+    <item quantity="many">%1$s modifications attendent encore d’être synchronisées avec Quran.com.</item>
     <item quantity="other">%1$s modifications attendent encore d’être synchronisées avec Quran.com.</item>
   </plurals>
   <plurals name="quran_sync_sign_out_held">
     <item quantity="one">%1$s élément ne peut pas être synchronisé tant que vous ne l’avez pas corrigé.</item>
+    <item quantity="many">%1$s éléments ne peuvent pas être synchronisés tant que vous ne les avez pas corrigés.</item>
     <item quantity="other">%1$s éléments ne peuvent pas être synchronisés tant que vous ne les avez pas corrigés.</item>
   </plurals>
   <plurals name="quran_sync_sign_out_held_parent">
     <item quantity="one">%1$s élément ne peut pas être synchronisé tant que vous ne l’avez pas corrigé</item>
+    <item quantity="many">%1$s éléments ne peuvent pas être synchronisés tant que vous ne les avez pas corrigés</item>
     <item quantity="other">%1$s éléments ne peuvent pas être synchronisés tant que vous ne les avez pas corrigés</item>
   </plurals>
   <plurals name="quran_sync_sign_out_waiting">
     <item quantity="one">%1$s autre attendra jusque-là.</item>
+    <item quantity="many">%1$s autres attendront jusque-là.</item>
     <item quantity="other">%1$s autres attendront jusque-là.</item>
   </plurals>
   <string name="quran_sync_held_edit">Modifier</string>
   <string name="quran_sync_held_edit_accessibility">Modifier, %1$s</string>
   <string name="quran_sync_rename">Renommer</string>
   <string name="quran_sync_bookmark_name">Nom du signet %1$s</string>
+  <string name="quran_welcome_title">Votre Coran, connecté</string>
+  <string name="quran_welcome_every_device_title">Là où vous en êtes, sur chaque appareil</string>
+  <string name="quran_welcome_every_device_subtitle">Retrouvez vos signets et votre progression de lecture sur votre téléphone, votre tablette et Quran.com</string>
+  <string name="quran_welcome_go_deeper_title">De la lecture à la compréhension</string>
+  <string name="quran_welcome_go_deeper_subtitle">Ouvrez la même ayah sur Quran.com pour lire son tafsir, des réflexions, des leçons et plus encore</string>
+  <string name="quran_welcome_not_now">Plus tard</string>
+  <string name="quran_welcome_orbit_phone">Téléphone</string>
+  <string name="quran_welcome_orbit_tablet">Tablette</string>
+  <string name="quran_send_logs_title">Envoyer les logs</string>
+  <string name="quran_send_logs_problem">Quel problème avez-vous rencontré ?</string>
+  <string name="quran_send_logs_hint">Qu’avez-vous fait et que s’est-il passé ?</string>
+  <string name="quran_send_logs_help">Les logs ne nous aident que si nous savons quoi chercher.</string>
+  <string name="quran_send_logs_detailed">Logs de synchronisation détaillés</string>
+  <string name="quran_send_logs_warning">N’activez cette option que si nous vous le demandons. Vos notes, vos signets, votre nom et votre adresse e-mail sont également enregistrés. L’enregistrement s’arrête automatiquement et est supprimé au bout d’environ un jour.</string>
+  <string name="quran_send_logs_reproduce">Reproduisez maintenant le problème</string>
+  <string name="quran_send_logs_return">Revenez ensuite ici pour envoyer les logs.</string>
+  <string name="quran_send_logs_ready">Prêt à envoyer. L’enregistrement est supprimé au bout d’environ un jour.</string>
+  <string name="quran_send_logs_review">Vérifier les logs</string>
+  <string name="quran_send_logs_include">Inclure les logs de synchronisation détaillés</string>
+  <string name="quran_send_logs_privacy">Vos notes, vos signets, votre nom et votre adresse e-mail peuvent être visibles.</string>
+  <string name="quran_send_logs_share">Partager les logs</string>
+  <string name="quran_send_logs_subject">Logs de Coran pour Android</string>
+  <string name="quran_sync_record_delete">Supprimer l’enregistrement</string>
 </resources>

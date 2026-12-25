@@ -7,7 +7,6 @@
   <string name="menu_settings">Impostazioni</string>
   <string name="menu_bookmarks">Segnalibri</string>
   <string name="menu_sort">Ordina</string>
-  <string name="menu_show_date">Mostra la data</string>
   <string name="menu_translation">Mostra la traduzione</string>
   <string name="menu_back_to_page">Mostra il Corano</string>
   <string name="menu_help">Aiuto</string>
@@ -34,15 +33,41 @@
   <string name="next">Prossimo</string>
   <string name="undo">Undo</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Impossibile caricare i tuoi segnalibri</string>
+  <string name="bookmark_migration_storage_title">Spazio di archiviazione insufficiente</string>
+  <string name="bookmark_migration_message">I segnalibri, i tag e la cronologia di lettura precedenti a questo aggiornamento non sono stati caricati e non verranno sincronizzati finché non lo saranno. I tuoi dati originali sono ancora su questo dispositivo.</string>
+  <string name="bookmark_migration_storage">Libera un po’ di spazio per caricare segnalibri, tag e cronologia di lettura. I tuoi dati originali sono ancora su questo dispositivo.</string>
+  <string name="bookmark_migration_damaged">Non è stato possibile leggere i segnalibri, i tag e la cronologia di lettura di una versione precedente dell’app. Il file originale è ancora su questo dispositivo.</string>
+  <string name="bookmark_migration_on_restart">Riproveremo al riavvio dell’app.</string>
+  <string name="bookmark_migration_done">I tuoi segnalibri sono tornati</string>
+  <string name="bookmark_migration_still_failing">Ancora impossibile caricare i tuoi segnalibri</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Nessun segnalibro ancora</string>
   <string name="bookmarks_empty_subtitle">Tocca l\'icona del segnalibro per salvare una pagina, oppure tieni premuto un ayah per aggiungerlo ai segnalibri.</string>
   <string name="reading_bookmark_movable_education_title">Questo è un segnalibro di lettura spostabile</string>
   <string name="reading_bookmark_movable_education_body">Salvare un segnalibro di lettura sostituisce quello precedente. Per salvare più ayah, tieni premuto un ayah e aggiungilo a una raccolta.</string>
   <string name="reading_bookmark_moved_from">Spostato da %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Segnalibro “%1$s” spostato su %2$s</string>
+  <string name="reading_bookmark_placed_title">Segnalibro “%1$s” posizionato su %2$s</string>
+  <string name="reading_bookmark_cleared_title">Segnalibro “%1$s” rimosso</string>
+  <string name="reading_bookmark_was_at">Era su %1$s</string>
   <string name="reading_bookmark_dismiss_education">Ignora</string>
-  <string name="tag_dlg_title">Tag</string>
-  <string name="tag_name">Nome</string>
+  <string name="reading_bookmark">Segnalibro di lettura</string>
+  <string name="reading_bookmarks">Segnalibri di lettura</string>
+  <string name="highlights">Evidenziazioni</string>
+  <string name="saved_ayahs">Ayah salvati</string>
+  <string name="highlights_empty">Ancora nessun ayah evidenziato con questo colore.</string>
+  <string name="collection_empty">Ancora nessun segnalibro in questa raccolta.</string>
+  <string name="expand_collection">Espandi</string>
+  <string name="collapse_collection">Comprimi</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Rimossa un\'evidenziazione</item>
+    <item quantity="many">Rimosse %d evidenziazioni</item>
+    <item quantity="other">Rimosse %d evidenziazioni</item>
+  </plurals>
+  <string name="remove_highlight">Rimuovi evidenziazione</string>
   <string name="play">Ascoltare</string>
   <string name="play_apply_and_play">Applicare e Ascoltare</string>
   <string name="makki">Meccano</string>
@@ -55,7 +80,6 @@
   <string name="quran_ayah">Ayah %1$d</string>
   <string name="quran_sura_title">Sura %1$s</string>
   <string name="sura_ayah_notification_str">Sura %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Sura %1$s: %2$d</string>
   <string name="juz2_description">Ğuz\' %1$s</string>
   <string name="page_description">Pagina %1$s, Ğuz\' %2$s</string>
   <string name="highlighting_database">File richiesti</string>
@@ -63,9 +87,7 @@
   <string name="menu_about">Chi siamo</string>
   <string name="menu_other_apps">Altre applicazioni</string>
   <string name="menu_jump_last_page">Ultima pagina</string>
-  <string name="menu_bookmarks_page">Segnalibri della pagina</string>
   <string name="menu_sort_date">Data di aggiunta</string>
-  <string name="menu_sort_group_by_tags">Raggruppa per tag</string>
   <string name="downloadPrompt_title">Scaricare i file necessari?</string>
   <string name="menu_sort_location">Posizione nel Corano</string>
   <string name="menu_get_translations">Ottenere traduzioni</string>
@@ -93,8 +115,6 @@
   <string name="prefs_audio_manager_summary">Gestire e scaricare l\'audio coranico</string>
   <string name="downloaded_translations">Scaricato</string>
   <string name="available_translations">Disponibile per il download</string>
-  <string name="prefs_send_logs_title">Invia i registri</string>
-  <string name="prefs_send_logs_summary">Inviare i log di debug allo sviluppatore</string>
   <string name="prefs_dual_page_mode_title">Modalità doppia pagina</string>
   <string name="prefs_dual_page_mode_enabled">In orizzontale, due pagine appariranno una accanto all\'altra.</string>
   <string name="prefs_dual_page_mode_disabled">In orizzontale, apparirà solo una pagina.</string>
@@ -108,6 +128,7 @@
   <string name="import_data_error">File di backup non valido (o impossibile leggere il file di backup).</string>
   <string name="import_data">Importazione di dati</string>
   <string name="import_data_and_merge">Se importi questo file, aggiungerà %1$d segnalibri e %2$d tag ai tuoi dati attuali. Importare?</string>
+  <string name="import_data_with_reading_bookmarks">Ogni segnalibro di lettura di questo backup sostituirà la posizione e il nome salvati per il segnalibro dello stesso colore.\n\nI segnalibri (%1$d) e i tag (%2$d) verranno uniti ai tuoi dati attuali.\n\nSe hai effettuato l’accesso, queste modifiche verranno sincronizzate con gli altri tuoi dispositivi.</string>
   <string name="import_successful">Importazione riuscita</string>
   <string name="export_data_error">Errore nell\'esportazione dei dati</string>
   <string name="exported_data">Dati esportati in %1$s</string>
@@ -118,7 +139,6 @@
   <string name="quran_juz2">Ğuz\'</string>
   <string name="playback_prompt_title">Avviare la riproduzione da:</string>
   <string name="starting_page_label">Inizio della pagina</string>
-  <string name="ayah_copied_popup">Ayah Copiato</string>
   <string name="tag_bookmark">Segnalibro</string>
   <string name="delete_tag">Cancellare il tag</string>
   <string name="delete">Elimina</string>
@@ -130,8 +150,10 @@
   </plurals>
   <string name="recent_pages">Pagine recenti</string>
   <string name="old_page_bookmarks">Vecchi segnalibri di pagina</string>
-  <string name="tag_blank_tag_error">I nomi dei tag non possono essere vuoti!</string>
-  <string name="tag_duplicate_tag_error">Il nome del tag esiste già!</string>
+  <string name="old_page_bookmarks_card_title">I tuoi segnalibri di pagina sono qui</string>
+  <string name="old_page_bookmarks_card_text">Ogni pagina che avevi aggiunto ai segnalibri ora corrisponde al suo primo ayah, in «%1$s». Per tenere il segno durante la lettura, usa i segnalibri di lettura.</string>
+  <string name="old_page_bookmarks_card_open">Apri «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">Salvati dai tuoi segnalibri di pagina. Ogni pagina ora corrisponde al suo primo ayah.</string>
   <string name="bookmarks_list_empty">Nessun segnalibro</string>
   <string name="audio_updated_title">Aggiornamento dei file audio del Corano</string>
 
@@ -230,4 +252,5 @@
   <string name="kitkat_external_message">A causa delle limitazioni di Android, se scegli di mettere i dati del Corano sulla tua scheda SD esterna e successivamente disinstalli o cancelli i dati di Corano Android, tutte le pagine e l\'audio di Corano Android saranno cancellati e dovrai scaricarli di nuovo. Sei sicuro di voler utilizzare la scheda SD esterna?</string>
   <string name="scoped_storage_message">A causa dei cambiamenti di Android per aumentare la privacy dell\'utente, copiare i file al di fuori delle directory dell\'app potrebbe impedire a Quran for Android di accedere ai suoi dati nelle future versioni di Android. Sei sicuro di voler utilizzare questo percorso?</string>
   <string name="sdcard_error">Impossibile trovare la scheda SD. Si prega di montarla e riprovare.</string>
+  <string name="tag_save_error">Impossibile rinominare questa raccolta. Potrebbe non essere più disponibile.</string>
 </resources>

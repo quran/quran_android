@@ -2,13 +2,13 @@ package com.quran.labs.androidquran.fakes
 
 import com.quran.data.model.QuranText
 import com.quran.data.model.VerseRange
-import com.quran.labs.androidquran.model.translation.TranslationModel
+import com.quran.mobile.translation.verse.TranslationModel
 
 /**
  * Fake implementation of TranslationModel for testing.
  *
  * Provides configurable responses for Arabic and translation text retrieval.
- * Used by BaseTranslationPresenterTest.
+ * Used by TranslationVerseLoaderTest.
  */
 class FakeTranslationModel : TranslationModel {
 

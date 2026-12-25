@@ -5,12 +5,6 @@ plugins {
 
 android {
   namespace 'com.quran.labs.androidquran.feature.audio'
-
-  buildTypes {
-     release {
-       consumerProguardFiles 'proguard.cfg'
-     }
-  }
 }
 
 dependencies {

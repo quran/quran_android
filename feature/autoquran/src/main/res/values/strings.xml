@@ -2,4 +2,5 @@
   <string name="quran_sura_title">Surah %1$s</string>
   <string name="autoquran_qaris_title">Qaris</string>
   <string name="autoquran_recently_played_title">Recently Played</string>
+  <string name="autoquran_no_matching_recording">No matching recording found</string>
 </resources>

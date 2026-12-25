@@ -12,8 +12,11 @@
   <string name="menu_jump_last_page">آخرین صفحه</string>
   <string name="recent_pages">آخرین صفحات</string>
   <string name="old_page_bookmarks">نشانک‌های قدیمی صفحات</string>
+  <string name="old_page_bookmarks_card_title">نشانک‌های صفحات شما اینجا هستند</string>
+  <string name="old_page_bookmarks_card_text">هر صفحه‌ای که نشانک‌گذاری کرده بودید، اکنون به‌صورت نخستین آیه آن در «%1$s» است. برای حفظ جای خود هنگام مطالعه، از نشانک‌های مطالعه استفاده کنید.</string>
+  <string name="old_page_bookmarks_card_open">باز کردن «%1$s»</string>
+  <string name="old_page_bookmarks_explanation">از نشانک‌های صفحات شما ذخیره شده است. هر صفحه اکنون نخستین آیه آن است.</string>
   <string name="menu_bookmarks">نشانک‌ها</string>
-  <string name="menu_bookmarks_page">نشانک‌های صفحه</string>
   <string name="menu_sort">مرتب‌سازی</string>
   <string name="menu_sort_date">تاریخ اضافه شدن</string>
   <string name="menu_sort_location">محل در قرآن</string>
@@ -111,7 +114,6 @@
   <string name="quran_ayah">آیه %1$d</string>
   <string name="quran_sura_title">سوره %1$s</string>
   <string name="sura_ayah_notification_str">سوره %1$s، آیه %2$d</string>
-  <string name="sura_ayah_sharing_str">سوره %1$s: %2$d</string>
 
   <string name="page_description">صفحه %1$s، جزء %2$s</string>
   <string name="highlighting_database">فایل‌های موردنیاز</string>
@@ -150,19 +152,12 @@
     <item quantity="other">%s آیه</item>
   </plurals>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">آیه کپی شد</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">تعیین برچسب برای نشانک</string>
   <string name="delete_tag">حذف برچسب</string>
   <string name="delete">حذف</string>
   <string name="edit_tag">تغییر برچسب</string>
   <string name="new_tag">برچسب جدید</string>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">برچسب</string>
-  <string name="tag_name">نام</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">نشانکی وجود ندارد</string>
@@ -188,13 +183,13 @@
   <string name="get_translations">دریافت ترجمه‌ها</string>
   <string name="import_data">درون‌بُرد داده‌ها</string>
   <string name="import_data_and_merge">اگر این پرونده را درون‌ریزی کنید، %1$d نشانک و %2$d برچسب به داده‌های فعلی شما افزوده می‌شود. درون‌ریزی شود؟</string>
+  <string name="import_data_with_reading_bookmarks">هر نشانک مطالعه در این نسخهٔ پشتیبان جایگزین نشانک هم‌رنگ آن می‌شود، از جمله موقعیت و نام ذخیره‌شدهٔ آن.\n\n%1$d نشانک و %2$d برچسب با داده‌های فعلی شما ادغام می‌شوند.\n\nاگر وارد حسابتان شده باشید، این تغییرات با دستگاه‌های دیگرتان همگام‌سازی می‌شوند.</string>
   <string name="import_successful">درون‌بُرد موفقیت‌آمیز</string>
   <string name="import_data_permissions_error">هنگام عملیات درون‌برد خطای دسترسی رخ داد.</string>
   <string name="import_data_error">درون‌برد با خطا مواجه شد.  داده‌ها معتبر نیست.</string>
   <string name="more_translations">ترجمه‌های دیگر</string>
   <string name="juz2_description">جزء %1$s</string>
   <string name="menu_other_apps">برنامه‌های دیگر</string>
-  <string name="menu_sort_group_by_tags">گروه‌بندی برچسب‌ها</string>
   <string name="need_translation">تفسیر یا ترجمه‌ای بارگذاری نشده‌ است.</string>
 
   <string name="play">پخش</string>
@@ -239,13 +234,40 @@
   <string name="sdcard_error">کارت حافظه یافت نشد. آن را دوباره در دستگاه قرار داده و بار دیگر امتحان نمایید.</string>
   <string name="undo">واگرد</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">نمایش نشانک‌ها ممکن نشد</string>
+  <string name="bookmark_migration_storage_title">فضای ذخیره‌سازی کافی نیست</string>
+  <string name="bookmark_migration_message">نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندنِ پیش از این به‌روزرسانی نمایش داده نشدند و تا زمانی که نمایش داده نشوند همگام‌سازی نخواهند شد. داده‌های اصلی شما همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_storage">برای نمایش نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندن، مقداری فضا آزاد کنید. داده‌های اصلی شما همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_damaged">نشانک‌ها، برچسب‌ها و تاریخچهٔ خواندنِ نسخهٔ قبلی برنامه خوانده نشدند. فایل اصلی همچنان روی این دستگاه است.</string>
+  <string name="bookmark_migration_on_restart">پس از راه‌اندازی دوبارهٔ برنامه دوباره تلاش می‌کنیم.</string>
+  <string name="bookmark_migration_done">نشانک‌های شما برگشتند</string>
+  <string name="bookmark_migration_still_failing">نمایش نشانک‌ها همچنان ممکن نشد</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">هنوز نشانکی وجود ندارد</string>
   <string name="bookmarks_empty_subtitle">برای ذخیره صفحه روی نماد نشانک ضربه بزنید، یا برای نشانک‌گذاری یک آیه، روی آن فشار طولانی دهید.</string>
   <string name="reading_bookmark_movable_education_title">این یک نشانک مطالعه قابل‌جابجایی است</string>
   <string name="reading_bookmark_movable_education_body">ذخیره نشانک مطالعه، نشانک قبلی را جایگزین می‌کند. برای ذخیره چند آیه، روی یک آیه فشار طولانی دهید و آن را به یک مجموعه اضافه کنید.</string>
   <string name="reading_bookmark_moved_from">جابجا شده از %1$s</string>
+  <string name="reading_bookmark_moved_to_title">نشانک «%1$s» به %2$s منتقل شد</string>
+  <string name="reading_bookmark_placed_title">نشانک «%1$s» در %2$s قرار گرفت</string>
+  <string name="reading_bookmark_cleared_title">نشانک «%1$s» پاک شد</string>
+  <string name="reading_bookmark_was_at">قبلاً در %1$s بود</string>
   <string name="reading_bookmark_dismiss_education">رد کردن</string>
+  <string name="reading_bookmark">نشانک مطالعه</string>
+  <string name="reading_bookmarks">نشانک‌های مطالعه</string>
+  <string name="highlights">برجسته‌سازی‌ها</string>
+  <string name="saved_ayahs">آیات ذخیره‌شده</string>
+  <string name="highlights_empty">هنوز آیه‌ای با این رنگ برجسته نشده است.</string>
+  <string name="collection_empty">هنوز نشانکی در این مجموعه وجود ندارد.</string>
+  <string name="expand_collection">گسترش دادن</string>
+  <string name="collapse_collection">جمع کردن</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">%d برجسته‌سازی حذف شد</item>
+    <item quantity="other">%d برجسته‌سازی حذف شد</item>
+  </plurals>
+  <string name="remove_highlight">حذف برجسته‌سازی</string>
   <string name="warning">هشدار</string>
 
   <!-- m permissions stuff -->
@@ -268,7 +290,6 @@
   </string-array>
     <string name="about_quran_enc" translatable="false">دایرة المعارف قرآن کریم</string>
     <string name="downloadTabletPrompt">ما به تازگی اضافه شده تصاویر بهبود یافته برای قرص. آیا می خواهید این تصاویر را اکنون دانلود کنید؟</string>
-  <string name="menu_show_date">تاریخ نمایش</string>
   <string name="please_wait">لطفاً منتظر بمانید...</string>
   <string name="about_naskh_images">تصاویر قرآنی برای برنامه ناسخ (با اجازه) از SHL Info Systems گرفته می شود</string>
   <string name="about_qaloon_images">تصاویر قلون با اجازه Nous-Mêmes Éditions Et Diffusion (تونس) استفاده می شود</string>
@@ -276,8 +297,6 @@
   <string name="about_quran_enc_summary">ترجمه برای بسیاری از زبان ها</string>
   <string name="search_full_results">نتایج کامل</string>
   <string name="search_entire_mushaf">به کل قرآن نگاه کن.</string>
-  <string name="prefs_send_logs_title">ارسال سیاهههای مربوط</string>
-  <string name="prefs_send_logs_summary">ارسال سیاهههای مربوط به اشکال زدایی به توسعه دهنده</string>
   <string name="prefs_page_type_title">نوع صفحه (تجربی)</string>
   <string name="prefs_page_type_summary">نوع صفحات خواندن را انتخاب کنید</string>
   <string name="prefs_sura_translated_name_summary">نمایش ترجمه نام سور</string>
@@ -292,8 +311,6 @@
   <string name="see_tafseer_of_verse">تفسیر آیه متعلق به آیه %d است (برای مشاهده کلیک کنید).</string>
   <string name="playback_prompt_title">شروع از:</string>
   <string name="starting_page_label">آغاز صفحه</string>
-  <string name="tag_blank_tag_error">نام برچسب نمی تواند خالی باشد!</string>
-  <string name="tag_duplicate_tag_error">نام برچسب در حال حاضر وجود دارد!</string>
   <string name="audio_updated_title">به روز رسانی فایل های صوتی قرآن</string>
   <string name="audio_updated_text">چندین فایل صوتی قرآن به روز شده است. قرآن برای اندروید کپی شما از این فایل ها را حذف کرده است به طوری که جدیدترین نسخه ها را می توانید دانلود کنید دفعه بعد که آنها را پخش می کنید.</string>
   <string name="prefs_category_dual_screen">ترجیحات برای دو صفحه مجاور</string>
@@ -301,4 +318,6 @@
   <string name="prefs_split_page_and_translation_summary">هنگامی که دو صفحه مجاور فعال می شوند، صفحه قرآن و ترجمه با هم نمایش داده می شوند</string>
   <string name="notification_channel_download">دانلود فایل های قرآن</string>
   <string name="notification_channel_audio">قرائت قرآن</string>
+  <string name="tag_save_error">تغییر نام این مجموعه ممکن نشد. شاید دیگر در دسترس نباشد.</string>
+  <string name="search_key">دکمه جستجو را بفشارید</string>
 </resources>
