@@ -11,10 +11,20 @@
     <item quantity="one">%d toʻplam</item>
     <item quantity="other">%d toʻplam</item>
   </plurals>
+  <string name="ayah_note">Eslatma</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d ta eslatma</item>
+    <item quantity="other">%d ta eslatma</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Yoʻq</string>
   <string name="highlight_color_yellow">Sariq</string>
   <string name="highlight_color_green">Yashil</string>
   <string name="highlight_color_blue">Ko‘k</string>
+  <string name="highlight_color_pink">Pushti</string>
   <string name="highlight_color_purple">Binafsha</string>
+  <string name="reading_bookmark_teal">Moviy-yashil</string>
+  <string name="reading_bookmark_orange">Toʻq sariq</string>
   <string name="reading_bookmark_red">Qizil</string>
+  <string name="reading_bookmark_accessibility">Oʻqish xatchoʻpi: %1$s</string>
 </resources>

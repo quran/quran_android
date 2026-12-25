@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Notities</string>
+  <string name="notes_search_placeholder">Doorzoek je notities</string>
+  <string name="notes_search_empty_title">Geen notities gevonden voor ‘%1$s’</string>
+  <string name="notes_search_empty_hint">Probeer een ander woord uit een van je opgeslagen notities of de naam van een soera.</string>
+  <string name="notes_selected">%1$d geselecteerd</string>
+  <string name="notes_share">Deel</string>
+  <string name="notes_share_all">Deel alle notities</string>
+  <string name="notes_share_failed">Het delen van de notities is mislukt. Probeer het opnieuw.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d notitie verwijderd</item>
+    <item quantity="other">%1$d notities verwijderd</item>
+  </plurals>
+  <string name="notes_undo">Ongedaan maken</string>
+  <string name="notes_go_to_ayah">Ga naar de ayah</string>
+  <string name="notes_empty_title">Nog geen notities</string>
+  <string name="notes_empty_hint">Houd tijdens het lezen een ayah ingedrukt en tik daarna op ‘Voeg notitie toe’.</string>
+  <string name="notes_new_note">Nieuwe notitie</string>
+  <string name="notes_ayah">Ayah %1$s</string>
+  <string name="notes_ayahs">Ayahs %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Sluiten</string>
+  <string name="notes_edit">Bewerken</string>
+  <string name="notes_save">Opslaan</string>
+  <string name="notes_edited">Bewerkt: %1$s</string>
+  <string name="notes_placeholder">Schrijf je notitie</string>
+  <string name="notes_min_length">Minstens %1$d tekens</string>
+  <string name="notes_delete_note">Notitie verwijderen</string>
+  <string name="notes_confirm_delete">Notitie verwijderen?</string>
+  <string name="notes_delete">Verwijderen</string>
+  <string name="notes_confirm_discard">Wijzigingen weggooien?</string>
+  <string name="notes_keep_editing">Verder bewerken</string>
+  <string name="notes_discard">Weggooien</string>
+  <string name="notes_too_long">Je notitie is te lang. Kort de tekst in tot maximaal %1$,d tekens en probeer het opnieuw.</string>
+  <string name="notes_load_failed">Deze notitie kan niet worden geladen.</string>
+  <string name="notes_missing">Deze notitie bestaat niet meer.</string>
+  <string name="notes_missing_draft">Deze notitie bestaat niet meer. Je kunt je tekst nog wel selecteren en kopiëren in de editor.</string>
+  <string name="notes_save_failed">Deze notitie kan niet worden opgeslagen. Probeer het opnieuw.</string>
+  <string name="notes_delete_failed">Deze notitie kan niet worden verwijderd. Probeer het opnieuw.</string>
+</resources>

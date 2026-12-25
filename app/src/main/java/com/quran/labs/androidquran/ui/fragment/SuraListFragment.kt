@@ -22,7 +22,6 @@ import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.data.Constants.JUZ2_COUNT
 import com.quran.labs.androidquran.data.Constants.SURAS_COUNT
 import com.quran.labs.androidquran.data.QuranDisplayData
@@ -34,7 +33,6 @@ import com.quran.labs.androidquran.ui.helpers.QuranRowFactory
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class SuraListFragment : Fragment(), QuranTouchListener {
@@ -84,7 +82,6 @@ class SuraListFragment : Fragment(), QuranTouchListener {
     viewLifecycleOwner.lifecycleScope.launch {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         readingBookmarksDao.readingBookmarksFlow()
-          .distinctUntilChanged()
           .collect { updateReadingBookmarks(it) }
       }
     }
@@ -110,23 +107,12 @@ class SuraListFragment : Fragment(), QuranTouchListener {
     super.onResume()
     val activity = requireActivity()
     if (activity is QuranActivity) {
-      val newValueOfShowSuraTranslatedName = quranSettings.isShowSuraTranslatedName
-      if (showSuraTranslatedName != newValueOfShowSuraTranslatedName) {
-        showHideSuraTranslatedName()
-        showSuraTranslatedName = newValueOfShowSuraTranslatedName
-      }
-      viewLifecycleOwner.lifecycleScope.launch {
-        readingBookmarks = placedReadingBookmarks(readingBookmarksDao.readingBookmarks())
+      val showTranslatedName = quranSettings.isShowSuraTranslatedName
+      // the relative time changes even if the bookmark didn't change
+      if (showSuraTranslatedName != showTranslatedName || readingBookmarks.isNotEmpty()) {
+        showSuraTranslatedName = showTranslatedName
         updateSuraList()
-        val recentPage = activity.latestPage()
-        if (recentPage != Constants.NO_PAGE) {
-          val sura = quranDisplayData.safelyGetSuraOnPage(recentPage)
-          val juz = quranInfo.getJuzFromPage(recentPage)
-          val position = sura + juz - 1 + readingBookmarkOffset()
-          recyclerView.scrollToPosition(position)
-        }
       }
-
       if (QuranUtils.isRtl()) {
         updateScrollBarPositionHoneycomb()
       }
@@ -179,10 +165,6 @@ class SuraListFragment : Fragment(), QuranTouchListener {
       }
     }
     return elements.filterNotNull().toTypedArray()
-  }
-
-  private fun showHideSuraTranslatedName() {
-    updateSuraList()
   }
 
   private fun updateReadingBookmarks(readingBookmarks: List<ReadingBookmark>) {

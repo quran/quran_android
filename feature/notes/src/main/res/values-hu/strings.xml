@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Jegyzetek</string>
+  <string name="notes_search_placeholder">Keresés a jegyzeteidben</string>
+  <string name="notes_search_empty_title">„%1$s” – nincs találat a jegyzetekben</string>
+  <string name="notes_search_empty_hint">Próbálkozz egy másik szóval valamelyik mentett jegyzetedből vagy egy szúra nevével.</string>
+  <string name="notes_selected">%1$d kijelölve</string>
+  <string name="notes_share">Megosztás</string>
+  <string name="notes_share_all">Összes jegyzet megosztása</string>
+  <string name="notes_share_failed">Nem sikerült megosztani a jegyzeteket. Próbáld újra.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d jegyzet törölve</item>
+    <item quantity="other">%1$d jegyzet törölve</item>
+  </plurals>
+  <string name="notes_undo">Visszavonás</string>
+  <string name="notes_go_to_ayah">Ugrás az ájához</string>
+  <string name="notes_empty_title">Még nincsenek jegyzetek</string>
+  <string name="notes_empty_hint">Olvasás közben tartsd az ujjad egy áján, majd koppints a „Jegyzet hozzáadása” lehetőségre.</string>
+  <string name="notes_new_note">Új jegyzet</string>
+  <string name="notes_ayah">%1$s. ája</string>
+  <string name="notes_ayahs">%1$s–%2$s. ája</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Bezárás</string>
+  <string name="notes_edit">Szerkesztés</string>
+  <string name="notes_save">Mentés</string>
+  <string name="notes_edited">Szerkesztve: %1$s</string>
+  <string name="notes_placeholder">Írd ide a jegyzeted</string>
+  <string name="notes_min_length">Legalább %1$d karakter</string>
+  <string name="notes_delete_note">Jegyzet törlése</string>
+  <string name="notes_confirm_delete">Törlöd a jegyzetet?</string>
+  <string name="notes_delete">Törlés</string>
+  <string name="notes_confirm_discard">Elveted a módosításokat?</string>
+  <string name="notes_keep_editing">Szerkesztés folytatása</string>
+  <string name="notes_discard">Elvetés</string>
+  <string name="notes_too_long">Túl hosszú a jegyzeted. Rövidítsd le legfeljebb %1$,d karakterre, és próbáld újra.</string>
+  <string name="notes_load_failed">Nem sikerült betölteni a jegyzetet.</string>
+  <string name="notes_missing">Ez a jegyzet már nem létezik.</string>
+  <string name="notes_missing_draft">Ez a jegyzet már nem létezik. A szerkesztőben továbbra is kijelölheted és kimásolhatod a szövegedet.</string>
+  <string name="notes_save_failed">Nem sikerült menteni a jegyzetet. Próbáld újra.</string>
+  <string name="notes_delete_failed">Nem sikerült törölni a jegyzetet. Próbáld újra.</string>
+</resources>

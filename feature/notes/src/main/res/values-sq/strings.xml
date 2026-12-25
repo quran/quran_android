@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Shënimet</string>
+  <string name="notes_search_placeholder">Kërko në shënimet e tua</string>
+  <string name="notes_search_empty_title">Asnjë shënim nuk përputhet me “%1$s”</string>
+  <string name="notes_search_empty_hint">Provo një fjalë tjetër nga një shënim që ke ruajtur ose emrin e një sureje.</string>
+  <string name="notes_selected">Të zgjedhura: %1$d</string>
+  <string name="notes_share">Ndaj</string>
+  <string name="notes_share_all">Ndaj të gjitha shënimet</string>
+  <string name="notes_share_failed">Shënimet nuk u ndanë dot. Provo përsëri.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">U fshi %1$d shënim</item>
+    <item quantity="other">U fshinë %1$d shënime</item>
+  </plurals>
+  <string name="notes_undo">Zhbëje</string>
+  <string name="notes_go_to_ayah">Shko tek ajeti</string>
+  <string name="notes_empty_title">Ende nuk ka shënime</string>
+  <string name="notes_empty_hint">Gjatë leximit, shtyp gjatë mbi një ajet dhe më pas prek “Shto shënim”.</string>
+  <string name="notes_new_note">Shënim i ri</string>
+  <string name="notes_ayah">Ajeti %1$s</string>
+  <string name="notes_ayahs">Ajetet %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Mbyll</string>
+  <string name="notes_edit">Redakto</string>
+  <string name="notes_save">Ruaj</string>
+  <string name="notes_edited">Redaktuar: %1$s</string>
+  <string name="notes_placeholder">Shkruaj shënimin tënd</string>
+  <string name="notes_min_length">Të paktën %1$d karaktere</string>
+  <string name="notes_delete_note">Fshi shënimin</string>
+  <string name="notes_confirm_delete">Të fshihet shënimi?</string>
+  <string name="notes_delete">Fshi</string>
+  <string name="notes_confirm_discard">Të hidhen poshtë ndryshimet?</string>
+  <string name="notes_keep_editing">Vazhdo redaktimin</string>
+  <string name="notes_discard">Hidh poshtë</string>
+  <string name="notes_too_long">Shënimi është shumë i gjatë. Shkurtoje në jo më shumë se %1$,d karaktere dhe provo përsëri.</string>
+  <string name="notes_load_failed">Ky shënim nuk u ngarkua dot.</string>
+  <string name="notes_missing">Ky shënim nuk ekziston më.</string>
+  <string name="notes_missing_draft">Ky shënim nuk ekziston më. Ende mund ta përzgjedhësh dhe ta kopjosh tekstin tënd në redaktues.</string>
+  <string name="notes_save_failed">Shënimi nuk u ruajt dot. Provo përsëri.</string>
+  <string name="notes_delete_failed">Shënimi nuk u fshi dot. Provo përsëri.</string>
+</resources>

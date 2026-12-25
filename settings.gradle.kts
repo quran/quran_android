@@ -2,6 +2,7 @@ pluginManagement {
   includeBuild("build-logic")
   repositories {
     google()
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     gradlePluginPortal()
     mavenCentral()
   }
@@ -9,13 +10,13 @@ pluginManagement {
 
 dependencyResolutionManagement {
   repositories {
-    google()
-    mavenCentral()
-    maven("https://androidx.dev/storage/compose-compiler/repository/")
-    // mobile-sync releases; older versions also live on Maven Central.
-    maven("https://quran.github.io/mobile-sync/maven") {
+    maven("https://quran.github.io/mobile-core-artifacts/maven") {
       content { includeGroup("com.quran") }
     }
+    google()
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
+    mavenCentral()
+    maven("https://androidx.dev/storage/compose-compiler/repository/")
   }
 }
 
@@ -37,7 +38,6 @@ include(":common:linebyline:ui")
 include(":common:recitation")
 include(":common:preference")
 include(":common:search")
-include(":common:toolbar")
 include(":common:translation")
 include(":common:upgrade")
 include(":common:test-utils")
@@ -48,12 +48,16 @@ include(":feature:audio")
 include(":feature:autoquran")
 include(":feature:audiobar")
 include(":feature:ayahbookmark")
+include(":feature:ayahmenu")
 include(":feature:downloadmanager")
 include(":feature:linebyline")
+include(":feature:notes")
 include(":feature:pagetheme")
 include(":feature:qarilist")
 include(":feature:recitation")
+include(":feature:share")
 include(":feature:sync")
+include(":feature:translation")
 include(":pages:madani")
 include(":pages:data:madani")
 include(":pages:data:warsh")

@@ -1,14 +1,14 @@
-@file:OptIn(kotlin.time.ExperimentalTime::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-
 package com.quran.mobile.bookmark.model
 
 import com.quran.data.core.QuranInfo
 import com.quran.data.dao.BookmarkSortOrder
 import com.quran.data.dao.BookmarksDao
+import com.quran.data.dao.Settings
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.AppScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.BookmarkData
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.collection.CollectionNameException
 import com.quran.data.model.collection.ReadingCollection
@@ -30,17 +30,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import com.quran.shared.persistence.model.Collection as SyncCollection
 
 @SingleIn(AppScope::class)
-class BookmarksDaoImpl @Inject constructor(
+@Inject
+class BookmarksDaoImpl(
   private val quranInfoProvider: () -> QuranInfo,
+  settings: Settings,
   private val bookmarksRepository: BookmarksRepository,
   private val collectionsRepository: CollectionsRepository,
   private val collectionBookmarksRepository: CollectionBookmarksRepository,
@@ -48,10 +52,11 @@ class BookmarksDaoImpl @Inject constructor(
   private val timestampProvider: MobileSyncTimestampProvider,
   appCoroutineScope: AppCoroutineScope
 ) : BookmarksDao {
+  private val quranInfoFlow = settings.pageTypeFlow().map { quranInfoProvider() }
   private val bookmarkCollectionDataState: StateFlow<BookmarkCollectionData?> =
     bookmarkCollectionsState.collectionsWithBookmarks
       .filterNotNull()
-      .map(::toBookmarkCollectionData)
+      .combine(quranInfoFlow, ::toBookmarkCollectionData)
       .distinctUntilChanged()
       .stateIn(appCoroutineScope, SharingStarted.Eagerly, null)
 
@@ -60,9 +65,10 @@ class BookmarksDaoImpl @Inject constructor(
     .map { }
     .drop(1)
 
-  override suspend fun bookmarks(sortOrder: Int): List<Bookmark> {
+  override suspend fun bookmarksWithTags(sortOrder: Int): BookmarkData {
     return withContext(Dispatchers.IO) {
-      sortBookmarks(bookmarkCollectionData().bookmarks, sortOrder)
+      val data = bookmarkCollectionData()
+      BookmarkData(tags = data.tags, bookmarks = sortBookmarks(data.bookmarks, sortOrder))
     }
   }
 
@@ -77,6 +83,7 @@ class BookmarksDaoImpl @Inject constructor(
     return bookmarkCollectionsState.collectionsWithBookmarks
       .filterNotNull()
       .map { collections -> collections.map { it.asReadingCollectionBookmarks() } }
+      .flowOn(Dispatchers.IO)
   }
 
   override suspend fun addCollection(name: String): ReadingCollection {
@@ -236,6 +243,31 @@ class BookmarksDaoImpl @Inject constructor(
     }
   }
 
+  override suspend fun setAyahBookmarkInCollection(
+    suraAyah: SuraAyah,
+    collectionId: String,
+    isMember: Boolean
+  ): Boolean {
+    return withContext(Dispatchers.IO) {
+      try {
+        if (isMember) {
+          collectionBookmarksRepository.addAyahBookmarkToCollection(
+            collectionId, suraAyah.sura, suraAyah.ayah, timestampProvider.now()
+          )
+        } else {
+          collectionBookmarksRepository.removeAyahBookmarkFromCollection(
+            collectionId, "${suraAyah.sura}:${suraAyah.ayah}"
+          )
+        }
+        true
+      } catch (exception: CancellationException) {
+        throw exception
+      } catch (_: IllegalArgumentException) {
+        false
+      }
+    }
+  }
+
   override suspend fun replaceAyahBookmarkCollections(
     suraAyah: SuraAyah,
     collectionIds: Set<String>
@@ -282,20 +314,36 @@ class BookmarksDaoImpl @Inject constructor(
     targetCollectionIds: Set<String>,
     timestamp: PlatformDateTime
   ): Boolean {
-    return bookmarksRepository.replaceAyahBookmarkCollections(
+    // replacing dates new collections by the ayah's oldest one, so add those first
+    val addedCollectionIds = collectionIdsFor(sura, ayah)
+      .let { current -> if (current.isEmpty()) emptySet() else targetCollectionIds - current }
+    addedCollectionIds.forEach { collectionId ->
+      collectionBookmarksRepository.addAyahBookmarkToCollection(collectionId, sura, ayah, timestamp)
+    }
+
+    val replaced = bookmarksRepository.replaceAyahBookmarkCollections(
       sura = sura,
       ayah = ayah,
       collectionIds = targetCollectionIds.toList(),
       timestamp = timestamp
     ).changed
+    return addedCollectionIds.isNotEmpty() || replaced
+  }
+
+  private suspend fun collectionIdsFor(sura: Int, ayah: Int): Set<String> {
+    return bookmarkCollectionsState.currentCollectionsWithBookmarks()
+      .filter { collection -> collection.bookmarks.any { it.sura == sura && it.ayah == ayah } }
+      .mapTo(mutableSetOf()) { collection -> collection.collection.id }
   }
 
   private suspend fun bookmarkCollectionData(): BookmarkCollectionData {
-    return toBookmarkCollectionData(bookmarkCollectionsState.currentCollectionsWithBookmarks())
+    val collections = bookmarkCollectionsState.currentCollectionsWithBookmarks()
+    return toBookmarkCollectionData(collections, quranInfoProvider())
   }
 
   private fun toBookmarkCollectionData(
-    collectionsWithBookmarks: List<CollectionWithAyahBookmarks>
+    collectionsWithBookmarks: List<CollectionWithAyahBookmarks>,
+    quranInfo: QuranInfo
   ): BookmarkCollectionData {
     val defaultCollectionId = collectionsWithBookmarks
       .firstOrNull { collectionWithBookmarks -> collectionWithBookmarks.collection.isDefault }
@@ -310,16 +358,15 @@ class BookmarksDaoImpl @Inject constructor(
     val tagMembershipsByBookmarkId = membershipsByBookmarkId.mapValues { (_, memberships) ->
       memberships.associateBy { membership -> membership.collectionId }
     }
+    // An ayah is dated by its earliest membership: highlight colors aren't in this list.
     val representativeMembershipsByBookmarkId = membershipsByBookmarkId.mapValues { (_, memberships) ->
-      memberships.maxBy { membership ->
-        membership.bookmarkLastUpdated.fromPlatform().toEpochMilliseconds()
-      }
+      memberships.minBy { membership -> membership.addedDate.fromPlatform().toEpochMilliseconds() }
     }
     val ayahBookmarksById = representativeMembershipsByBookmarkId
       .mapValues { (_, membership) -> membership.asAyahBookmark() }
     val bookmarks = representativeMembershipsByBookmarkId
       .map { (bookmarkId, bookmark) ->
-        toBookmark(bookmark, collectionIdsByBookmarkId[bookmarkId].orEmpty().toList())
+        toBookmark(bookmark, tagMembershipsByBookmarkId[bookmarkId].orEmpty(), quranInfo)
       }
     return BookmarkCollectionData(
       bookmarks = bookmarks,
@@ -364,23 +411,29 @@ class BookmarksDaoImpl @Inject constructor(
       sura = sura,
       ayah = ayah,
       id = bookmarkId,
-      lastUpdated = bookmarkLastUpdated,
-      addedDate = bookmarkAddedDate
+      lastUpdated = addedDate
     )
   }
 
-  private fun toBookmark(bookmark: CollectionAyahBookmark, tagIds: List<String>): Bookmark {
-    val timestampSeconds = bookmark.bookmarkLastUpdated.fromPlatform().toEpochMilliseconds() / 1000
-    val page = quranInfoProvider().getPageFromSuraAyah(bookmark.sura, bookmark.ayah)
+  private fun toBookmark(
+    bookmark: CollectionAyahBookmark,
+    memberships: Map<String, CollectionAyahBookmark>,
+    quranInfo: QuranInfo
+  ): Bookmark {
+    val page = quranInfo.getPageFromSuraAyah(bookmark.sura, bookmark.ayah)
     return Bookmark(
       id = bookmark.bookmarkId,
       sura = bookmark.sura,
       ayah = bookmark.ayah,
       page = page,
-      timestamp = timestampSeconds,
-      tags = tagIds
+      timestamp = bookmark.addedSeconds(),
+      tags = memberships.keys.toList(),
+      tagTimestamps = memberships.mapValues { (_, membership) -> membership.addedSeconds() }
     )
   }
+
+  private fun CollectionAyahBookmark.addedSeconds(): Long =
+    addedDate.fromPlatform().toEpochMilliseconds() / 1000
 
   private fun sortBookmarks(bookmarks: List<Bookmark>, sortOrder: Int): List<Bookmark> {
     return when (sortOrder) {

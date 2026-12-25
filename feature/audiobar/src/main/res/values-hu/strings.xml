@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Hangbeállítások</string>
+  <string name="audio_play">Lejátszás</string>
+  <string name="audio_pause">Szünet</string>
+  <string name="audio_stop">Leállítás</string>
+  <string name="audio_previous_ayah">Előző ája</string>
+  <string name="audio_next_ayah">Következő ája</string>
+  <string name="audio_repeat">Ismétlés</string>
+  <string name="audio_playback_speed">Lejátszási sebesség</string>
+  <string name="audio_recite">Recitálás</string>
+  <string name="audio_stop_reciting">Recitálás leállítása</string>
+  <string name="audio_toggle_verses">Versek megjelenítése vagy elrejtése</string>
+  <string name="audio_end_recitation">Recitálási munkamenet befejezése</string>
+  <string name="audio_recitation_transcript">Átirat</string>
+</resources>

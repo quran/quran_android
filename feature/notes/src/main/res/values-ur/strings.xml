@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">نوٹس</string>
+  <string name="notes_search_placeholder">اپنے نوٹس میں تلاش کریں</string>
+  <string name="notes_search_empty_title">کوئی نوٹ “%1$s” سے مطابقت نہیں رکھتا</string>
+  <string name="notes_search_empty_hint">اپنے کسی محفوظ کردہ نوٹ کا کوئی اور لفظ یا کسی سورت کا نام آزمائیں۔</string>
+  <string name="notes_selected">منتخب نوٹس: %1$d</string>
+  <string name="notes_share">اشتراک کریں</string>
+  <string name="notes_share_all">تمام نوٹس کا اشتراک کریں</string>
+  <string name="notes_share_failed">نوٹس کا اشتراک نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d نوٹ حذف ہو گیا</item>
+    <item quantity="other">%1$d نوٹس حذف ہو گئے</item>
+  </plurals>
+  <string name="notes_undo">واپس لائیں</string>
+  <string name="notes_go_to_ayah">آیت پر جائیں</string>
+  <string name="notes_empty_title">ابھی تک کوئی نوٹ نہیں ہے</string>
+  <string name="notes_empty_hint">تلاوت کے دوران کسی آیت کو دبا کر رکھیں، پھر “نوٹ شامل کریں” پر ٹیپ کریں۔</string>
+  <string name="notes_new_note">نیا نوٹ</string>
+  <string name="notes_ayah">آیت %1$s</string>
+  <string name="notes_ayahs">آیات %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s، %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">"، "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">بند کریں</string>
+  <string name="notes_edit">ترمیم کریں</string>
+  <string name="notes_save">محفوظ کریں</string>
+  <string name="notes_edited">آخری ترمیم: %1$s</string>
+  <string name="notes_placeholder">اپنا نوٹ لکھیں</string>
+  <string name="notes_min_length">کم از کم %1$d حروف</string>
+  <string name="notes_delete_note">نوٹ حذف کریں</string>
+  <string name="notes_confirm_delete">نوٹ حذف کریں؟</string>
+  <string name="notes_delete">حذف کریں</string>
+  <string name="notes_confirm_discard">تبدیلیاں ضائع کریں؟</string>
+  <string name="notes_keep_editing">ترمیم جاری رکھیں</string>
+  <string name="notes_discard">ضائع کریں</string>
+  <string name="notes_too_long">آپ کا نوٹ بہت لمبا ہے۔ حروف کی تعداد %1$,d یا اس سے کم کر کے دوبارہ کوشش کریں۔</string>
+  <string name="notes_load_failed">یہ نوٹ لوڈ نہیں ہو سکا۔</string>
+  <string name="notes_missing">یہ نوٹ اب موجود نہیں ہے۔</string>
+  <string name="notes_missing_draft">یہ نوٹ اب موجود نہیں ہے۔ آپ اب بھی ایڈیٹر میں اپنا متن منتخب کر کے کاپی کر سکتے ہیں۔</string>
+  <string name="notes_save_failed">یہ نوٹ محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+  <string name="notes_delete_failed">یہ نوٹ حذف نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+</resources>

@@ -2,12 +2,10 @@ package com.quran.labs.androidquran.model.bookmark
 
 import android.content.Context
 import android.net.Uri
-import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
-import com.quran.data.dao.Settings
-import com.quran.data.model.PageAppearance
+import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.BackupReadingBookmark
 import com.quran.data.model.bookmark.Bookmark
@@ -24,16 +22,18 @@ import com.quran.labs.androidquran.fakes.FakePageProvider
 import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeRecentPagesDao
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.androidquran.test.helpers.clearFileProviderCache
+import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.importdata.BookmarkBackupImportNormalizer
 import com.quran.mobile.bookmark.importdata.MobileSyncImportData
 import com.quran.mobile.bookmark.importdata.MobileSyncImportReadingBookmark
 import com.quran.mobile.bookmark.importdata.MobileSyncImportResult
 import com.quran.mobile.bookmark.importdata.MobileSyncImporter
+import com.quran.mobile.bookmark.importdata.toPersistenceImportData
 import com.quran.mobile.bookmark.model.ReadingBookmarkPageMapper
 import com.quran.mobile.bookmark.time.DefaultMobileSyncTimestampProvider
 import io.reactivex.rxjava3.observers.TestObserver
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.test.runTest
 import okio.Buffer
 import okio.buffer
 import okio.source
@@ -88,25 +88,6 @@ class BookmarkImportExportModelTest {
     )
   }
 
-  /**
-   * FileProvider caches path strategies in a static map keyed by authority. When Robolectric
-   * runs multiple export tests in sequence, each test gets a different external-files temp
-   * directory, but the cached strategy still points to the first test's directory. Clearing
-   * the cache before each test forces FileProvider to re-initialize with the current directory.
-   */
-  private fun clearFileProviderCache() {
-    try {
-      val cacheField = FileProvider::class.java.getDeclaredField("sCache")
-      cacheField.isAccessible = true
-      @Suppress("UNCHECKED_CAST")
-      val cache = cacheField.get(null) as? MutableMap<*, *>
-      cache?.clear()
-    } catch (_: Exception) {
-      // If the field is renamed in a future AndroidX version the tests will still run;
-      // they may fail for a different reason, at which point this helper needs updating.
-    }
-  }
-
   @Test
   fun testReadBookmarks() {
     val buffer = Buffer().writeUtf8(TAGS_JSON)
@@ -137,7 +118,7 @@ class BookmarkImportExportModelTest {
 
   @Test
   fun testExportBookmarksWithDataProducesUri() {
-    val ayahBookmark = Bookmark("1", 2, 255, 50, System.currentTimeMillis())
+    val ayahBookmark = Bookmark("1", 2, 255, 50, System.currentTimeMillis() / 1000)
     bookmarksDao.setTags(
       listOf(
         Tag("1", "Export Tag"),
@@ -170,7 +151,7 @@ class BookmarkImportExportModelTest {
     assertThat(testObserver.values()[0]).isNotNull()
 
     val exportedData = BookmarkJsonModel().fromJson(backupFile().source().buffer())
-    assertThat(exportedData.bookmarks).containsExactly(ayahBookmark)
+    assertThat(exportedData.bookmarks).containsExactly(ayahBookmark.copy(isFavorite = true))
     assertThat(exportedData.recentPages)
       .containsExactly(
         RecentPage(50, Instant.fromEpochSeconds(1000)),
@@ -186,6 +167,91 @@ class BookmarkImportExportModelTest {
         timestamp = Instant.fromEpochSeconds(1234)
       )
     )
+  }
+
+  @Test
+  fun jsonRoundTripPreservesFavoritesAndCustomCollections() = runTest {
+    val favorites = bookmarksDao.tags().single { it.isDefault }.id
+    val study = bookmarksDao.addTag("Study")
+    bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 1), setOf(study))
+    bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 2), setOf(favorites))
+    bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 3), setOf(favorites, study))
+
+    bookmarkImportExportModel.exportBookmarksObservable().blockingGet()
+    val backup = backupFile().source().buffer().use { source ->
+      bookmarkImportExportModel.readBookmarks(source).blockingGet()
+    }
+    assertThat(backup.tags.map { it.id }).containsExactly(study)
+    assertThat(backup.bookmarks.flatMap { it.tags }).containsExactly(study, study)
+    assertThat(backup.bookmarks.associate { it.ayah to it.isFavorite })
+      .containsExactly(1, false, 2, true, 3, true)
+
+    importData(backup)
+
+    val memberships = importedData().toPersistenceImportData(context).collectionBookmarks
+    assertThat(memberships.map { it.ayah to it.collectionName })
+      .containsExactly(1 to "Study", 2 to "Favorites", 3 to "Favorites", 3 to "Study")
+  }
+
+  @Test
+  fun jsonRoundTripKeepsWhenAnAyahJoinedEachCollection() = runTest {
+    val favorites = bookmarksDao.tags().single { it.isDefault }.id
+    bookmarksDao.setTags(listOf(Tag("7", "Duas"), Tag("8", "Study")))
+    bookmarksDao.setBookmarks(
+      listOf(
+        Bookmark("2:201", 2, 201, 31, 1_000L, listOf("7", "8")),
+        Bookmark("2:255", 2, 255, 42, 5_000L, listOf("7"))
+      )
+    )
+    bookmarksDao.setAddedDate("2:201", "7", 2_000L)
+    bookmarksDao.setAddedDate("2:201", favorites, 3_000L)
+
+    bookmarkImportExportModel.exportBookmarksObservable().blockingGet()
+    val backup = backupFile().source().buffer().use { source ->
+      bookmarkImportExportModel.readBookmarks(source).blockingGet()
+    }
+    val exported = backup.bookmarks.associateBy { it.ayah }
+    assertThat(exported.getValue(201).tagTimestamps).containsExactly("7", 2_000L)
+    assertThat(exported.getValue(201).favoriteTimestamp).isEqualTo(3_000L)
+    assertThat(exported.getValue(255).tagTimestamps).isNull()
+    assertThat(exported.getValue(255).favoriteTimestamp).isNull()
+
+    importData(backup)
+
+    val memberships = importedData().toPersistenceImportData(context).collectionBookmarks
+    assertThat(memberships.map { Triple(it.ayah, it.collectionName, it.lastUpdated.epochSeconds) })
+      .containsExactly(
+        Triple(201, "Favorites", 3_000L),
+        Triple(201, "Duas", 2_000L),
+        Triple(201, "Study", 1_000L),
+        Triple(255, "Favorites", 5_000L),
+        Triple(255, "Duas", 5_000L)
+      )
+  }
+
+  @Test
+  fun legacyJsonRestoresOnlyUntaggedAyahsToFavorites() {
+    // v3.6.5 exports used numeric IDs and had no collection metadata or Favorites flag.
+    val json = """
+      {
+        "tags": [{"id":7,"name":"Study"}],
+        "bookmarks": [
+          {"id":1,"sura":2,"ayah":1,"page":2,"timestamp":1700000000,"tags":[7]},
+          {"id":2,"sura":2,"ayah":2,"page":2,"timestamp":1700000001,"tags":[]}
+        ],
+        "recentPages": []
+      }
+    """.trimIndent()
+    val backup = bookmarkImportExportModel.readBookmarks(Buffer().writeUtf8(json)).blockingGet()
+
+    importData(backup)
+
+    val memberships = importedData().toPersistenceImportData(context).collectionBookmarks
+    assertThat(memberships.map { Triple(it.ayah, it.collectionName, it.lastUpdated.epochSeconds) })
+      .containsExactly(
+        Triple(1, "Study", 1_700_000_000L),
+        Triple(2, "Favorites", 1_700_000_001L)
+      )
   }
 
   @Test
@@ -354,9 +420,8 @@ class BookmarkImportExportModelTest {
     val importedData = importedData()
     assertThat(importedData.collections.map { collection -> collection.name }).containsExactly("Missing")
     assertThat(importedData.collections.single().timestampMillis).isGreaterThan(0)
-    assertThat(importedData.bookmarks.single().sura).isEqualTo(2)
-    assertThat(importedData.bookmarks.single().ayah).isEqualTo(255)
-    assertThat(importedData.bookmarks.single().timestampMillis).isEqualTo(1_000_000)
+    assertThat(importedData.collectionBookmarks.single().sura).isEqualTo(2)
+    assertThat(importedData.collectionBookmarks.single().ayah).isEqualTo(255)
     assertThat(importedData.collectionBookmarks.single().timestampMillis).isEqualTo(1_000_000)
   }
 
@@ -399,8 +464,6 @@ class BookmarkImportExportModelTest {
     }
     val readingBookmark = importedData.readingBookmarks.single() as MobileSyncImportReadingBookmark.Page
 
-    assertThat(importedData.bookmarks.single().timestampMillis)
-      .isEqualTo(bookmarkTimestampMillis)
     assertThat(importedData.collectionBookmarks.map { link -> link.timestampMillis })
       .containsExactly(bookmarkTimestampMillis, bookmarkTimestampMillis)
     assertThat(oldPageCollection.timestampMillis).isEqualTo(bookmarkTimestampMillis)
@@ -435,16 +498,17 @@ class BookmarkImportExportModelTest {
 
     val pageBounds = quranInfo.getPageBounds(page)
     val importedData = importedData()
-    val importedBookmark = importedData.bookmarks.single()
 
-    assertThat(importedBookmark.sura).isEqualTo(pageBounds[0])
-    assertThat(importedBookmark.ayah).isEqualTo(pageBounds[1])
+    assertThat(importedData.bookmarks).isEmpty()
+    assertThat(importedData.collectionBookmarks.map { link -> link.sura to link.ayah }.distinct())
+      .containsExactly(pageBounds[0] to pageBounds[1])
     assertThat(importedData.collections.map { collection -> collection.name })
       .containsExactly(originalTagName, oldPageBookmarksTagName)
       .inOrder()
     assertThat(importedData.collectionBookmarks.map { link -> link.collectionName })
       .containsExactly(originalTagName, oldPageBookmarksTagName)
     assertThat(mobileSyncImporter.deleteExisting).isFalse()
+    assertThat(mobileSyncImporter.trackHistory).isFalse()
   }
 
   @Test
@@ -545,13 +609,17 @@ class BookmarkImportExportModelTest {
       private set
     var deleteExisting: Boolean? = null
       private set
+    var trackHistory: Boolean? = null
+      private set
 
     override suspend fun importData(
       data: MobileSyncImportData,
-      deleteExisting: Boolean
+      deleteExisting: Boolean,
+      trackHistory: Boolean
     ): MobileSyncImportResult {
       importedData = data
       this.deleteExisting = deleteExisting
+      this.trackHistory = trackHistory
       return MobileSyncImportResult(
         bookmarksImported = data.bookmarks.size,
         collectionsImported = data.collections.size,
@@ -560,50 +628,6 @@ class BookmarkImportExportModelTest {
         readingBookmarkImported = 0
       )
     }
-  }
-
-  private class FakeSettings : Settings {
-    private val preferences = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    private var pageType = "madani"
-
-    override suspend fun setVersion(version: Int) = Unit
-
-    override suspend fun setShouldOverlayPageInfo(shouldOverlay: Boolean) = Unit
-
-    override suspend fun lastPage(): Int = 1
-
-    override suspend fun pageAppearance(): PageAppearance = PageAppearance.Light
-
-    override suspend fun pageTextBrightness(): Int = 0
-
-    override suspend fun nightModeBackgroundBrightness(): Int = 0
-
-    override suspend fun dayPageBackgroundColor(): Int? = null
-
-    override suspend fun shouldShowHeaderFooter(): Boolean = false
-
-    override suspend fun shouldShowBookmarks(): Boolean = false
-
-    override suspend fun pageType(): String = pageType
-
-    override suspend fun setPageType(pageType: String) {
-      this.pageType = pageType
-      preferences.emit("pageType")
-    }
-
-    override suspend fun showSidelines(): Boolean = false
-
-    override suspend fun setShowSidelines(show: Boolean) = Unit
-
-    override suspend fun showLineDividers(): Boolean = false
-
-    override suspend fun setShouldShowLineDividers(show: Boolean) = Unit
-
-    override suspend fun setAyahTextSize(value: Int) = Unit
-
-    override suspend fun translationTextSize(): Int = 0
-
-    override fun preferencesFlow(): Flow<String> = preferences
   }
 
   companion object {

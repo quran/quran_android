@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">خاتىرىلەر</string>
+  <string name="notes_search_placeholder">خاتىرىلىرىڭىزدىن ئىزدەش</string>
+  <string name="notes_search_empty_title">سىز ئىزدىگەن «%1$s» سۆزىگە ماس كېلىدىغان خاتىرە يوق</string>
+  <string name="notes_search_empty_hint">ساقلىغان خاتىرىڭىزدىكى باشقا سۆزنى ياكى سۈرە نامىنى سىناپ كۆرۈڭ.</string>
+  <string name="notes_selected">%1$d خاتىرە تاللاندى</string>
+  <string name="notes_share">ھەمبەھىرلەش</string>
+  <string name="notes_share_all">بارلىق خاتىرىلەرنى ھەمبەھىرلەش</string>
+  <string name="notes_share_failed">خاتىرىلەرنى ھەمبەھىرلىگىلى بولمىدى. قايتا سىناڭ.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d خاتىرە ئۆچۈرۈلدى</item>
+    <item quantity="other">%1$d خاتىرە ئۆچۈرۈلدى</item>
+  </plurals>
+  <string name="notes_undo">يېنىۋال</string>
+  <string name="notes_go_to_ayah">ئايەتكە ئۆتۈش</string>
+  <string name="notes_empty_title">تېخى خاتىرە يوق</string>
+  <string name="notes_empty_hint">ئوقۇۋاتقاندا بىر ئايەتنى بېسىپ تۇرۇڭ، ئاندىن «خاتىرە قوشۇش» نى چېكىڭ.</string>
+  <string name="notes_new_note">يېڭى خاتىرە</string>
+  <string name="notes_ayah">%1$s-ئايەت</string>
+  <string name="notes_ayahs">%1$s–%2$s-ئايەتلەر</string>
+  <string name="notes_sura_ayahs">%1$s، %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">"، "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">تاقاش</string>
+  <string name="notes_edit">تەھرىرلەش</string>
+  <string name="notes_save">ساقلاش</string>
+  <string name="notes_edited">ئاخىرقى تەھرىرلەش ۋاقتى: %1$s</string>
+  <string name="notes_placeholder">خاتىرىڭىزنى يېزىڭ</string>
+  <string name="notes_min_length">كەم دېگەندە %1$d ھەرپ</string>
+  <string name="notes_delete_note">خاتىرىنى ئۆچۈرۈش</string>
+  <string name="notes_confirm_delete">خاتىرىنى ئۆچۈرەمسىز؟</string>
+  <string name="notes_delete">ئۆچۈرۈش</string>
+  <string name="notes_confirm_discard">ئۆزگەرتىشلەرنى تاشلامسىز؟</string>
+  <string name="notes_keep_editing">تەھرىرلەشنى داۋاملاشتۇرۇش</string>
+  <string name="notes_discard">تاشلاش</string>
+  <string name="notes_too_long">خاتىرىڭىز بەك ئۇزۇن. ئۇنى %1$,d ھەرپتىن ئېشىپ كەتمەيدىغان قىلىپ قىسقارتىپ، قايتا سىناڭ.</string>
+  <string name="notes_load_failed">بۇ خاتىرىنى يۈكلىگىلى بولمىدى.</string>
+  <string name="notes_missing">بۇ خاتىرە ئەمدى يوق.</string>
+  <string name="notes_missing_draft">بۇ خاتىرە ئەمدى يوق. يەنىلا تەھرىرلىگۈچتىكى تېكىستىڭىزنى تاللاپ كۆچۈرەلەيسىز.</string>
+  <string name="notes_save_failed">بۇ خاتىرىنى ساقلىغىلى بولمىدى. قايتا سىناڭ.</string>
+  <string name="notes_delete_failed">بۇ خاتىرىنى ئۆچۈرگىلى بولمىدى. قايتا سىناڭ.</string>
+</resources>

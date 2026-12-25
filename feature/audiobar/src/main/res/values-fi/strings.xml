@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Ääniasetukset</string>
+  <string name="audio_play">Toista</string>
+  <string name="audio_pause">Tauko</string>
+  <string name="audio_stop">Pysäytä</string>
+  <string name="audio_previous_ayah">Edellinen jae</string>
+  <string name="audio_next_ayah">Seuraava jae</string>
+  <string name="audio_repeat">Toisto</string>
+  <string name="audio_playback_speed">Toistonopeus</string>
+  <string name="audio_recite">Lausu</string>
+  <string name="audio_stop_reciting">Lopeta lausuminen</string>
+  <string name="audio_toggle_verses">Näytä tai piilota jakeet</string>
+  <string name="audio_end_recitation">Lopeta lausuntaistunto</string>
+  <string name="audio_recitation_transcript">Litterointi</string>
+</resources>

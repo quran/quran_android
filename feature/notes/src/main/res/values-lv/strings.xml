@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Piezīmes</string>
+  <string name="notes_search_placeholder">Meklēt savās piezīmēs</string>
+  <string name="notes_search_empty_title">Neviena piezīme neatbilst vaicājumam “%1$s”</string>
+  <string name="notes_search_empty_hint">Izmēģiniet citu vārdu no savas saglabātās piezīmes vai sūras nosaukumu.</string>
+  <string name="notes_selected">Atlasīts: %1$d</string>
+  <string name="notes_share">Kopīgot</string>
+  <string name="notes_share_all">Kopīgot visas piezīmes</string>
+  <string name="notes_share_failed">Neizdevās kopīgot piezīmes. Mēģiniet vēlreiz.</string>
+  <plurals name="notes_deleted">
+    <item quantity="zero">Dzēsts %1$d piezīmju</item>
+    <item quantity="one">Dzēsta %1$d piezīme</item>
+    <item quantity="other">Dzēstas %1$d piezīmes</item>
+  </plurals>
+  <string name="notes_undo">Atsaukt</string>
+  <string name="notes_go_to_ayah">Pāriet uz ajatu</string>
+  <string name="notes_empty_title">Vēl nav piezīmju</string>
+  <string name="notes_empty_hint">Lasot nospiediet un turiet ajatu, pēc tam pieskarieties vienumam “Pievienot piezīmi”.</string>
+  <string name="notes_new_note">Jauna piezīme</string>
+  <string name="notes_ayah">%1$s. ajats</string>
+  <string name="notes_ayahs">%1$s.–%2$s. ajats</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Aizvērt</string>
+  <string name="notes_edit">Rediģēt</string>
+  <string name="notes_save">Saglabāt</string>
+  <string name="notes_edited">Rediģēts: %1$s</string>
+  <string name="notes_placeholder">Rakstiet piezīmi</string>
+  <string name="notes_min_length">Vismaz %1$d rakstzīmes</string>
+  <string name="notes_delete_note">Dzēst piezīmi</string>
+  <string name="notes_confirm_delete">Vai dzēst piezīmi?</string>
+  <string name="notes_delete">Dzēst</string>
+  <string name="notes_confirm_discard">Vai atmest izmaiņas?</string>
+  <string name="notes_keep_editing">Turpināt rediģēt</string>
+  <string name="notes_discard">Atmest</string>
+  <string name="notes_too_long">Piezīme ir pārāk gara. Saīsiniet to līdz %1$,d rakstzīmēm un mēģiniet vēlreiz.</string>
+  <string name="notes_load_failed">Neizdevās ielādēt šo piezīmi.</string>
+  <string name="notes_missing">Šī piezīme vairs nepastāv.</string>
+  <string name="notes_missing_draft">Šī piezīme vairs nepastāv. Redaktorā joprojām varat atlasīt un kopēt savu tekstu.</string>
+  <string name="notes_save_failed">Neizdevās saglabāt šo piezīmi. Mēģiniet vēlreiz.</string>
+  <string name="notes_delete_failed">Neizdevās dzēst šo piezīmi. Mēģiniet vēlreiz.</string>
+</resources>

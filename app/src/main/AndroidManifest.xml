@@ -67,6 +67,7 @@
     <activity
         android:name=".ui.QuranActivity"
         android:theme="@style/QuranToolBarDayNight"
+        android:windowSoftInputMode="adjustResize"
         android:exported="false"/>
     <activity
         android:name=".AboutUsActivity"
@@ -89,6 +90,12 @@
         android:name=".QuranPreferenceActivity"
         android:theme="@style/QuranToolBarDayNight"
         android:configChanges="keyboardHidden|orientation|screenSize"
+        android:exported="false"/>
+    <activity
+        android:name=".ui.SendLogsActivity"
+        android:configChanges="keyboardHidden|orientation|screenSize"
+        android:windowSoftInputMode="adjustResize"
+        android:theme="@style/QuranToolBarDayNight"
         android:exported="false"/>
     <activity
         android:name=".QuranAdvancedPreferenceActivity"
@@ -115,11 +122,20 @@
     </activity>
 
     <activity android:name=".QuranForwarderActivity"
+        android:taskAffinity=""
+        android:theme="@android:style/Theme.NoDisplay"
         android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
         <data android:scheme="quran"/>
+      </intent-filter>
+      <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https"/>
+        <data android:host="mobile.quran.app"/>
       </intent-filter>
     </activity>
 

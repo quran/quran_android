@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="audio_options">Možnosti zvuku</string>
+  <string name="audio_play">Přehrát</string>
+  <string name="audio_pause">Pozastavit</string>
+  <string name="audio_stop">Zastavit</string>
+  <string name="audio_previous_ayah">Předchozí ájet</string>
+  <string name="audio_next_ayah">Další ájet</string>
+  <string name="audio_repeat">Opakovat</string>
+  <string name="audio_playback_speed">Rychlost přehrávání</string>
+  <string name="audio_recite">Recitovat</string>
+  <string name="audio_stop_reciting">Přestat recitovat</string>
+  <string name="audio_toggle_verses">Zobrazit nebo skrýt verše</string>
+  <string name="audio_end_recitation">Ukončit recitaci</string>
+  <string name="audio_recitation_transcript">Přepis</string>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">الملاحظات</string>
+  <string name="notes_search_placeholder">ابحث في ملاحظاتك</string>
+  <string name="notes_search_empty_title">لا توجد ملاحظات تطابق «%1$s»</string>
+  <string name="notes_search_empty_hint">جرّب كلمة أخرى من ملاحظة حفظتها، أو اسم سورة.</string>
+  <string name="notes_selected">تم تحديد %1$d</string>
+  <string name="notes_share">مشاركة</string>
+  <string name="notes_share_all">مشاركة كل الملاحظات</string>
+  <string name="notes_share_failed">تعذرت مشاركة الملاحظات. أعد المحاولة.</string>
+  <plurals name="notes_deleted">
+    <item quantity="zero">لم يتم حذف أي ملاحظة</item>
+    <item quantity="one">تم حذف ملاحظة واحدة</item>
+    <item quantity="two">تم حذف ملاحظتين</item>
+    <item quantity="few">تم حذف %1$d ملاحظات</item>
+    <item quantity="many">تم حذف %1$d ملاحظة</item>
+    <item quantity="other">تم حذف %1$d ملاحظة</item>
+  </plurals>
+  <string name="notes_undo">تراجع</string>
+  <string name="notes_go_to_ayah">الانتقال إلى الآية</string>
+  <string name="notes_empty_title">لا توجد ملاحظات بعد</string>
+  <string name="notes_empty_hint">اضغط مطولًا على آية أثناء القراءة، ثم اضغط على «إضافة ملاحظة».</string>
+  <string name="notes_new_note">ملاحظة جديدة</string>
+  <string name="notes_ayah">آية %1$s</string>
+  <string name="notes_ayahs">الآيات %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s، %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">"، "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">إغلاق</string>
+  <string name="notes_edit">تعديل</string>
+  <string name="notes_save">حفظ</string>
+  <string name="notes_edited">آخر تعديل: %1$s</string>
+  <string name="notes_placeholder">اكتب ملاحظتك</string>
+  <string name="notes_min_length">%1$d أحرف على الأقل</string>
+  <string name="notes_delete_note">حذف الملاحظة</string>
+  <string name="notes_confirm_delete">حذف الملاحظة؟</string>
+  <string name="notes_delete">حذف</string>
+  <string name="notes_confirm_discard">تجاهل التغييرات؟</string>
+  <string name="notes_keep_editing">متابعة التعديل</string>
+  <string name="notes_discard">تجاهل</string>
+  <string name="notes_too_long">ملاحظتك طويلة جدًا. اختصرها إلى %1$,d حرف أو أقل، ثم أعد المحاولة.</string>
+  <string name="notes_load_failed">تعذر تحميل هذه الملاحظة.</string>
+  <string name="notes_missing">لم تعد هذه الملاحظة موجودة.</string>
+  <string name="notes_missing_draft">لم تعد هذه الملاحظة موجودة. لا يزال بإمكانك تحديد النص ونسخه في المحرر.</string>
+  <string name="notes_save_failed">تعذر حفظ هذه الملاحظة. أعد المحاولة.</string>
+  <string name="notes_delete_failed">تعذر حذف هذه الملاحظة. أعد المحاولة.</string>
+</resources>

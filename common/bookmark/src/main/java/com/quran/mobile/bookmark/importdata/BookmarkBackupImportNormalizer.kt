@@ -14,7 +14,8 @@ import com.quran.mobile.bookmark.time.legacyTimestampMillis
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import dev.zacsweers.metro.Inject
 
-class BookmarkBackupImportNormalizer @Inject constructor(
+@Inject
+class BookmarkBackupImportNormalizer(
   private val pageMapper: ReadingBookmarkPageMapper,
   private val timestampProvider: MobileSyncTimestampProvider
 ) {
@@ -26,33 +27,34 @@ class BookmarkBackupImportNormalizer @Inject constructor(
 
     data.bookmarks.forEach { bookmark ->
       val normalizedBookmark = normalizeBookmark(bookmark, sourcePageType) ?: return@forEach
-      val tagNames = bookmark.tags.mapNotNull { tagId ->
-        collectionState.nameForBackupTagId[tagId]
+      val state = bookmarkState.getOrPut(normalizedBookmark.suraAyah) { BookmarkState() }
+      val isTagged = bookmark.tags.any { tagId -> tagId in collectionState.nameForBackupTagId }
+      bookmark.tags.forEach { tagId ->
+        val name = collectionState.nameForBackupTagId[tagId] ?: return@forEach
+        val addedAt = bookmark.tagTimestamps?.get(tagId)?.legacyTimestampMillis()
+        state.addCollection(name, addedAt ?: normalizedBookmark.timestamp)
       }
-      val collectionNames = if (normalizedBookmark.fromPageBookmark) {
+      if (normalizedBookmark.fromPageBookmark) {
+        // a bookmarked page isn't a Favorite
         collectionState.addIfAbsent(OldPageBookmarksCollection.NAME, normalizedBookmark.timestamp)
-        tagNames + OldPageBookmarksCollection.NAME
-      } else {
-        tagNames
+        state.addCollection(OldPageBookmarksCollection.NAME, normalizedBookmark.timestamp)
+      } else if (bookmark.isFavorite ?: !isTagged) {
+        val addedAt = bookmark.favoriteTimestamp?.legacyTimestampMillis()
+        state.addFavorite(addedAt ?: normalizedBookmark.timestamp)
       }
-      bookmarkState.addOrMerge(normalizedBookmark, collectionNames)
     }
 
     return MobileSyncImportData(
-      bookmarks = bookmarkState.values.map { bookmark ->
-        MobileSyncImportBookmark(
-          sura = bookmark.suraAyah.sura,
-          ayah = bookmark.suraAyah.ayah,
-          timestampMillis = bookmark.timestamp
-        )
+      bookmarks = bookmarkState.mapNotNull { (suraAyah, state) ->
+        state.favoriteTimestamp?.let { MobileSyncImportBookmark(suraAyah.sura, suraAyah.ayah, it) }
       },
       collections = collectionState.collections.values.toList(),
-      collectionBookmarks = bookmarkState.values.flatMap { bookmark ->
-        bookmark.collectionTimestamps.map { (collectionName, timestamp) ->
+      collectionBookmarks = bookmarkState.flatMap { (suraAyah, state) ->
+        state.collectionTimestamps.map { (collectionName, timestamp) ->
           MobileSyncImportCollectionBookmark(
             collectionName = collectionName,
-            sura = bookmark.suraAyah.sura,
-            ayah = bookmark.suraAyah.ayah,
+            sura = suraAyah.sura,
+            ayah = suraAyah.ayah,
             timestampMillis = timestamp
           )
         }
@@ -153,26 +155,6 @@ class BookmarkBackupImportNormalizer @Inject constructor(
     }
   }
 
-  private fun MutableMap<SuraAyah, BookmarkState>.addOrMerge(
-    normalizedBookmark: NormalizedBookmark,
-    collectionNames: List<String>
-  ) {
-    val bookmark = getOrPut(normalizedBookmark.suraAyah) {
-      BookmarkState(
-        suraAyah = normalizedBookmark.suraAyah,
-        timestamp = normalizedBookmark.timestamp,
-        fromPageBookmark = normalizedBookmark.fromPageBookmark
-      )
-    }
-    collectionNames.forEach { collectionName ->
-      val timestamp = bookmark.collectionTimestamps[collectionName]
-      if (timestamp == null || normalizedBookmark.timestamp > timestamp) {
-        bookmark.collectionTimestamps[collectionName] = normalizedBookmark.timestamp
-      }
-    }
-    bookmark.mergeTimestamp(normalizedBookmark)
-  }
-
   private fun isValidSuraAyah(sura: Int, ayah: Int): Boolean = pageMapper.isValidSuraAyah(sura, ayah)
 
   private data class NormalizedBookmark(
@@ -181,19 +163,17 @@ class BookmarkBackupImportNormalizer @Inject constructor(
     val fromPageBookmark: Boolean
   )
 
-  private data class BookmarkState(
-    val suraAyah: SuraAyah,
-    var timestamp: Long,
-    var fromPageBookmark: Boolean,
-    val collectionTimestamps: LinkedHashMap<String, Long> = linkedMapOf()
-  ) {
-    fun mergeTimestamp(bookmark: NormalizedBookmark) {
-      if (fromPageBookmark && !bookmark.fromPageBookmark) {
-        timestamp = bookmark.timestamp
-        fromPageBookmark = false
-      } else if (fromPageBookmark == bookmark.fromPageBookmark && bookmark.timestamp > timestamp) {
-        timestamp = bookmark.timestamp
-      }
+  private class BookmarkState {
+    var favoriteTimestamp: Long? = null
+      private set
+    val collectionTimestamps = linkedMapOf<String, Long>()
+
+    fun addFavorite(timestamp: Long) {
+      favoriteTimestamp = maxOf(timestamp, favoriteTimestamp ?: timestamp)
+    }
+
+    fun addCollection(name: String, timestamp: Long) {
+      collectionTimestamps[name] = maxOf(timestamp, collectionTimestamps[name] ?: timestamp)
     }
   }
 

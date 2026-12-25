@@ -4,6 +4,7 @@ import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.AppScope
 import com.quran.mobile.bookmark.di.MobileSyncRepositoryProvider
 import com.quran.mobile.bookmark.model.BookmarkCollectionsState
+import com.quran.mobile.bookmark.model.MobileSyncNotesRepository
 import com.quran.shared.persistence.model.AyahHighlight
 import com.quran.shared.persistence.model.AyahHighlightColor
 import com.quran.shared.persistence.model.BookmarkCollectionsReplacementResult
@@ -11,6 +12,7 @@ import com.quran.shared.persistence.model.Collection
 import com.quran.shared.persistence.model.CollectionAyahBookmark
 import com.quran.shared.persistence.model.CollectionWithAyahBookmarks
 import com.quran.shared.persistence.model.Mushaf
+import com.quran.shared.persistence.model.Note
 import com.quran.shared.persistence.model.ReadingBookmark
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.model.ReadingSession
@@ -53,6 +55,9 @@ class QuranSyncRepositoryProvider(
 
   override val collectionBookmarksRepository: CollectionBookmarksRepository =
     SyncCollectionBookmarksRepository(quranDataService, bookmarkCollectionsState)
+
+  override val notesRepository: MobileSyncNotesRepository =
+    SyncNotesRepository(quranDataService)
 
   override val readingBookmarksRepository: ReadingBookmarksRepository =
     SyncReadingBookmarksRepository(quranDataService)
@@ -166,6 +171,10 @@ private class SyncCollectionBookmarksRepository(
     return quranDataService.removeAyahBookmarkFromCollection(collectionId, bookmarkId)
   }
 
+  override suspend fun removeAllAyahBookmarksFromCollection(collectionId: String): Int {
+    return quranDataService.removeAllAyahBookmarksFromCollection(collectionId)
+  }
+
   override fun getBookmarksForCollectionFlow(collectionId: String): Flow<List<CollectionAyahBookmark>> {
     return bookmarkCollectionsState.collectionsWithBookmarks
       .filterNotNull()
@@ -204,6 +213,35 @@ private class SyncCollectionBookmarksRepository(
     timestamp: PlatformDateTime
   ): Boolean {
     return quranDataService.deleteHighlight(sura, ayah)
+  }
+
+  override suspend fun deleteHighlights(color: AyahHighlightColor): Int {
+    return quranDataService.deleteHighlights(color)
+  }
+}
+
+private class SyncNotesRepository(
+  private val quranDataService: QuranDataService
+) : MobileSyncNotesRepository {
+  override val notes: Flow<List<Note>> = quranDataService.notes
+
+  override suspend fun addNote(
+    body: String,
+    startSura: Int,
+    startAyah: Int,
+    endSura: Int,
+    endAyah: Int,
+    timestamp: PlatformDateTime
+  ) {
+    quranDataService.addNote(body, startSura, startAyah, endSura, endAyah, timestamp)
+  }
+
+  override suspend fun updateNote(id: String, body: String, timestamp: PlatformDateTime) {
+    quranDataService.updateNote(id, body, timestamp)
+  }
+
+  override suspend fun deleteNote(id: String): Boolean {
+    return quranDataService.deleteNote(id)
   }
 }
 

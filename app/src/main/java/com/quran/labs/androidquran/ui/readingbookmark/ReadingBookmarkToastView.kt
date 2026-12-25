@@ -8,16 +8,13 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.quran.data.model.bookmark.AyahReadingBookmark
-import com.quran.data.model.bookmark.EmptyReadingBookmark
-import com.quran.data.model.bookmark.PageReadingBookmark
-import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.feature.reading.presenter.ReadingBookmarkChange
 import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.readingBookmarkLocation
 
 internal fun createReadingBookmarkToastView(
   context: Context,
@@ -52,7 +49,7 @@ private fun ReadingBookmarkToastContent(
 ) {
   val context = LocalContext.current
   val slotName = ReadingBookmarkSlots.displayName(change.slot, change.name)
-  val previousLocation = change.previous?.let { quranNaming.readingBookmarkLabel(context, it) }
+  val previousLocation = change.previous?.let { quranNaming.readingBookmarkLocation(context, it) }
 
   val title = when {
     isEducation -> stringResource(R.string.reading_bookmark_movable_education_title)
@@ -83,15 +80,6 @@ private fun ReadingBookmarkToastContent(
     onDismiss = onDismiss.takeIf { isEducation },
     modifier = Modifier.padding(14.dp)
   )
-}
-
-private fun QuranNaming.readingBookmarkLabel(context: Context, bookmark: ReadingBookmark): String {
-  return when (bookmark) {
-    is AyahReadingBookmark -> getSuraAyahString(context, bookmark.sura, bookmark.ayah)
-    is PageReadingBookmark -> getSuraPageString(context, bookmark.page)
-    // shouldn't happen since in this case, previous bookmark should be null
-    is EmptyReadingBookmark -> ""
-  }
 }
 
 private fun QuranNaming.targetLabel(context: Context, target: ReadingBookmarkTarget): String {

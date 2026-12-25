@@ -18,8 +18,6 @@
   <string name="menu_settings">Ayarlar</string>
   <string name="menu_jump_last_page">Son sayfa</string>
   <string name="menu_bookmarks">Sayfa işaretleri</string>
-  <string name="menu_sort_group_by_tags">Etikete göre grupla</string>
-  <string name="menu_show_date">Tarihleri göster</string>
   <string name="menu_translation">Mealini göster</string>
   <string name="menu_help">Yardım</string>
   <string name="menu_search">Ara</string>
@@ -139,8 +137,6 @@
   <string name="prefs_app_size">Uygulama büyüklüğü:</string>
   <string name="prefs_app_location_title">Uygulama konumu</string>
   <string name="prefs_app_location_summary">Lütfen hangi SD karta kopyalanacağını seçin</string>
-  <string name="prefs_send_logs_title">Günlükleri gönder</string>
-  <string name="prefs_send_logs_summary">Hata ayıklama günlüklerini geliştiriciye gönder</string>
   <string name="prefs_copying_app_files">Uygulama dosyaları kopyalanıyor</string>
   <string name="prefs_err_moving_app_files">Uygulama dosyalarını taşınamadı</string>
   <string name="prefs_no_enough_space_to_move_files">Uygulamayı taşımak için yeterli boş alan bulunamadı</string>
@@ -153,6 +149,7 @@
   <string name="import_data_error">Geçersiz yedekleme dosyası (veya yedekleme dosyası okunamıyor)</string>
   <string name="import_data">Verileri içe aktar</string>
   <string name="import_data_and_merge">Bu dosyayı içe aktarırsanız, mevcut verilerinize %1$d işaret ve %2$d etiket eklenecek. İçe aktarılsın mı?</string>
+  <string name="import_data_with_reading_bookmarks">Bu yedekteki her okuma yer imi, aynı renkteki yer iminin kayıtlı konumunu ve adını değiştirecek.\n\n%1$d işaret ve %2$d etiket mevcut verilerinizle birleştirilecek.\n\nOturum açtıysanız bu değişiklikler diğer cihazlarınızla da senkronize edilecek.</string>
   <string name="import_successful">İçe aktarma başarıyla tamamlandı</string>
   <string name="export_data_error">Veriler dışa aktarılırken hata oluştu</string>
   <string name="exported_data">"Veriler %1$s'e aktarıldı"</string>
@@ -178,16 +175,14 @@
   <string name="quran_ayah_details">%1$s %2$s.âyet, %3$s.cüz</string>
   <string name="quran_sura_title">%1$s suresi</string>
   <string name="sura_ayah_notification_str">Sure %1$s, âyet %2$d</string>
-  <string name="sura_ayah_sharing_str">Sure %1$s: %2$d</string>
 
   <string name="update_available">Güncelleme var</string>
   <string name="translation_updates_available">Meâller için güncelleme mevcut. Meâl indirme sayfasını şimdi gözetmek istermisiniz?</string>
   <string name="translation_dialog_later">Sonra</string>
   <string name="translation_dialog_yes">Evet</string>
   <string name="timing_database">Gerekli dosyalar</string>
-  <string name="page_description">sayfa  %1$s, cüz %2$s</string>
+  <string name="page_description">sayfa %1$s, cüz %2$s</string>
 
-  <string name="menu_bookmarks_page">Sayfa işaretleri</string>
   <string name="menu_sort_date">Eklendiği tarih</string>
   <string name="menu_sort_location">"Kur'an'daki yeri"</string>
   <string name="menu_sort">Sırala</string>
@@ -257,9 +252,6 @@
   <string name="playback_prompt_title">Şuradan başlat:</string>
   <string name="starting_page_label">Sayfa başlangıcı</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Âyet kopyalandı</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Sayfa işareti etiketi</string>
   <string name="delete_tag">Etiketi kaldır</string>
@@ -272,22 +264,47 @@
   </plurals>
   <string name="undo">Geri alma</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Sayfa işaretleriniz yüklenemedi</string>
+  <string name="bookmark_migration_storage_title">Yeterli depolama alanı yok</string>
+  <string name="bookmark_migration_message">Bu güncellemeden önceki sayfa işaretleri, etiketler ve okuma geçmişi yüklenemedi ve yüklenene kadar senkronize edilmez. Orijinal verileriniz hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_storage">Sayfa işaretlerinizi, etiketlerinizi ve okuma geçmişinizi yüklemek için biraz yer açın. Orijinal verileriniz hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_damaged">Uygulamanın önceki bir sürümünden kalan sayfa işaretleri, etiketler ve okuma geçmişi okunamadı. Orijinal dosya hâlâ bu cihazda.</string>
+  <string name="bookmark_migration_on_restart">Uygulama yeniden başlatıldığında tekrar deneyeceğiz.</string>
+  <string name="bookmark_migration_done">Sayfa işaretleriniz geri geldi</string>
+  <string name="bookmark_migration_still_failing">Sayfa işaretleriniz hâlâ yüklenemedi</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Henüz işaret yok</string>
   <string name="bookmarks_empty_subtitle">Bir sayfayı kaydetmek için işaret simgesine dokunun, ya da bir âyete uzun basarak işaretleyin.</string>
   <string name="reading_bookmark_movable_education_title">Bu, taşınabilir bir okuma işaretidir</string>
   <string name="reading_bookmark_movable_education_body">Okuma işaretini kaydetmek eskisinin yerini alır. Birden çok âyeti kaydetmek için bir âyete uzun basıp koleksiyona ekleyin.</string>
   <string name="reading_bookmark_moved_from">%1$s\'den taşındı</string>
+  <string name="reading_bookmark_moved_to_title">“%1$s” yer imi şuraya taşındı: %2$s</string>
+  <string name="reading_bookmark_placed_title">“%1$s” yer imi şuraya konuldu: %2$s</string>
+  <string name="reading_bookmark_cleared_title">“%1$s” yer imi kaldırıldı</string>
+  <string name="reading_bookmark_was_at">Önceki yeri: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Kapat</string>
+  <string name="reading_bookmark">Okuma yer imi</string>
+  <string name="reading_bookmarks">Okuma yer imleri</string>
+  <string name="highlights">Vurgular</string>
+  <string name="saved_ayahs">Kaydedilen âyetler</string>
+  <string name="highlights_empty">Henüz bu renkle vurgulanmış âyet yok.</string>
+  <string name="collection_empty">Bu koleksiyonda henüz işaret yok.</string>
+  <string name="expand_collection">Genişlet</string>
+  <string name="collapse_collection">Daralt</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Bir vurgu kaldırıldı</item>
+    <item quantity="other">%d vurgu kaldırıldı</item>
+  </plurals>
+  <string name="remove_highlight">Vurguyu kaldır</string>
 
   <string name="recent_pages">Son sayfalar</string>
   <string name="old_page_bookmarks">Eski sayfa işaretleri</string>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Etiket</string>
-  <string name="tag_name">İsim</string>
-  <string name="tag_blank_tag_error">Etiket adı boş bırakılamaz!</string>
-  <string name="tag_duplicate_tag_error">Etiket adı zaten var!</string>
+  <string name="old_page_bookmarks_card_title">Sayfa işaretleriniz burada</string>
+  <string name="old_page_bookmarks_card_text">İşaretlediğiniz her sayfa artık “%1$s” içinde o sayfanın ilk âyeti olarak duruyor. Okurken yerinizi korumak için okuma işaretlerini kullanın.</string>
+  <string name="old_page_bookmarks_card_open">“%1$s” koleksiyonunu aç</string>
+  <string name="old_page_bookmarks_explanation">Sayfa işaretlerinizden kaydedildi. Her sayfa artık o sayfanın ilk âyeti.</string>
 
   <!-- bookmark & tag list -->
   <string name="bookmarks_list_empty">Sayfa işareti yok</string>
@@ -316,4 +333,6 @@
   <string name="prefs_category_dual_screen">Çift Sayfa Tercihleri</string>
   <string name="prefs_split_page_and_translation_summary">Çevirilerle çift sayfa modunda, Kuran sayfası ve çevirisi gösterilir</string>
   <string name="prefs_split_page_and_translation_title">Kur\'an\'dan bir sayfayı ve çeviriden başka bir sayfa görüntüleme</string>
+  <string name="tag_save_error">Bu koleksiyon yeniden adlandırılamadı. Artık mevcut olmayabilir.</string>
+  <string name="search_key">"Kur'an'da arama yapmak için arama tuşuna bas"</string>
 </resources>

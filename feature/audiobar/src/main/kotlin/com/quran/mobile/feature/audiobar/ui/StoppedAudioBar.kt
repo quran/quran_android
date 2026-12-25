@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.quran.labs.androidquran.common.ui.core.LocalQuranColors
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.mobile.feature.audiobar.R
 import com.quran.mobile.feature.audiobar.state.AudioBarState
 import com.quran.mobile.feature.audiobar.state.AudioBarUiEvent
 
@@ -30,7 +31,7 @@ internal fun StoppedAudioBar(
     modifier = modifier.height(IntrinsicSize.Min)
   ) {
     IconButton(onClick = { eventSink(AudioBarUiEvent.StoppedPlaybackEvent.Play) }) {
-      Icon(QuranIcons.PlayArrow, contentDescription = "")
+      Icon(QuranIcons.PlayArrow, contentDescription = stringResource(R.string.audio_play))
     }
 
     TextButton(
@@ -42,14 +43,18 @@ internal fun StoppedAudioBar(
         color = LocalQuranColors.current.defaultTextColor
       )
       Spacer(modifier = Modifier.weight(1f))
-      Icon(QuranIcons.ExpandMore, contentDescription = "", tint =
+      Icon(QuranIcons.ExpandMore, contentDescription = null, tint =
         LocalQuranColors.current.defaultTextColor)
     }
 
     if (state.enableRecording) {
       IconButton(onClick = { eventSink(AudioBarUiEvent.StoppedPlaybackEvent.Record) }) {
-        Icon(QuranIcons.Mic, contentDescription = "")
+        Icon(QuranIcons.Mic, contentDescription = stringResource(R.string.audio_recite))
       }
+    }
+
+    IconButton(onClick = { eventSink(AudioBarUiEvent.StoppedPlaybackEvent.ShowSettings) }) {
+      Icon(QuranIcons.Settings, contentDescription = stringResource(R.string.audio_options))
     }
   }
 }

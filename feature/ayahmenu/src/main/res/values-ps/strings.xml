@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">غږول</string>
+  <string name="ayahmenu_translation">ژباړه</string>
+  <string name="ayahmenu_copy">کاپي</string>
+  <string name="ayahmenu_share">شریکول</string>
+  <string name="ayahmenu_share_link">د آیت لینک شریکول</string>
+  <string name="ayahmenu_share_text">د آیت متن شریکول</string>
+  <string name="ayahmenu_recite">له دې ځایه ولولئ</string>
+  <string name="ayahmenu_back">شاته</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">په دې آیت</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">په دې مخ کې</string>
+  <string name="ayahmenu_reading_bookmark_move">دلته ولېږدوئ</string>
+  <string name="ayahmenu_reading_bookmark_set">دلته یې کېږدئ</string>
+  <string name="ayahmenu_reading_bookmark_clear">پاکول</string>
+  <string name="ayahmenu_other_reading_bookmarks">د لوستلو نورې نښې</string>
+  <string name="ayahmenu_collections">ټولګې</string>
+  <string name="ayahmenu_add_note">یادښت زیاتول</string>
+  <string name="ayahmenu_notes">یادښتونه</string>
+</resources>

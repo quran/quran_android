@@ -26,6 +26,7 @@ import com.quran.mobile.feature.ayahbookmark.readingbookmark.presenter.ReadingBo
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.state.ReadingBookmarkSheetEvent
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.ui.ReadingBookmarkSheet
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.launch
 
 class ReadingBookmarkSheetWrapper(
   context: Context,
@@ -74,7 +75,8 @@ class ReadingBookmarkSheetWrapper(
 
     LaunchedEffect(state.isDismissed) {
       if (state.isDismissed) {
-        sheetState.hide()
+        // a tap can cancel the hide animation, but must not skip finish()
+        launch { sheetState.hide() }.join()
         finish()
       }
     }

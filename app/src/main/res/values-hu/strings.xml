@@ -19,7 +19,6 @@
     <string name="menu_settings">Beállítások</string>
     <string name="menu_jump_last_page">Legutóbbi lap</string>
     <string name="menu_bookmarks">Könyvjelzők</string>
-    <string name="menu_bookmarks_page">Oldal könyvjelzők</string>
     <string name="menu_sort">Rendezés</string>
     <string name="menu_sort_date">Hozzáadása ideje szerint</string>
     <string name="menu_sort_location">Koránban való hely szerint</string>
@@ -145,7 +144,6 @@
     <string name="quran_ayah">Ája %1$d</string>
     <string name="quran_sura_title">%1$s szúra</string>
     <string name="sura_ayah_notification_str">%1$s szúra, %2$d. ája</string>
-  <string name="sura_ayah_sharing_str">%1$s szúra: %2$d</string>
 
     <string name="juz2_description">%1$s. dzsuz</string>
     <string name="page_description">%1$s. oldal, %2$s. dzsuz</string>
@@ -206,26 +204,17 @@
         <item>végtelenszer</item>
     </string-array>
 
-    <!-- long press -->
-    <string name="ayah_copied_popup">Ája kimásolva</string>
-
-    <!-- bookmarks & tags contextual action bar -->
+      <!-- bookmarks & tags contextual action bar -->
     <string name="tag_bookmark">Könyvelző címkézése</string>
     <string name="delete_tag">Címke törlése</string>
     <string name="delete">Törlés</string>
     <string name="edit_tag">Címke szerkesztése</string>
     <string name="new_tag">Új címke</string>
 
-    <!-- tag dialog -->
-    <string name="tag_dlg_title">Címke</string>
-    <string name="tag_name">Név</string>
-
     <!-- bookmark & tag list -->
     <string name="bookmarks_list_empty">Nincs könyvjelző</string>
 
   <string name="menu_other_apps">Egyéb alkalmazások</string>
-  <string name="menu_sort_group_by_tags">Csoportosítás címkék szerint</string>
-  <string name="menu_show_date">Megjelenítés dátuma</string>
   <string name="please_wait">Kérem várjon...</string>
   <string name="about_description">A Quran for Android egy ingyenes Korán alkalmazás. Kérjük, ne feledkezzen meg a közreműködőkről az imáiban.</string>
   <string name="about_data_sources">Adatforrások</string>
@@ -248,8 +237,6 @@
   <string name="search_entire_mushaf">Keresés a teljes mushafban</string>
   <string name="storage_permission_rationale">A Quran for Android engedélyt kér az adatok külső tárhelyen való tárolására. A Quran for Android ezen engedély nélkül is működik, de ha törli az adatokat vagy eltávolítja az alkalmazást, az összes letöltött oldal, hang és adat eltávolításra kerül. Engedélyt ad a Quran for Androidnak?</string>
   <string name="storage_permission_please_restart">Kérjük, indítsa újra az alkalmazást, hogy ez érvénybe lépjen.</string>
-  <string name="prefs_send_logs_title">Naplók küldése</string>
-  <string name="prefs_send_logs_summary">Hibakeresési naplók küldése a fejlesztőnek</string>
   <string name="prefs_dual_page_mode_title">Kettős oldal üzemmód</string>
   <string name="prefs_dual_page_mode_enabled">Tükörképben két oldal jelenik meg egymás mellett.</string>
   <string name="prefs_dual_page_mode_disabled">Tájképben csak egy oldal jelenik meg.</string>
@@ -269,6 +256,7 @@
   <string name="import_data_error">Érvénytelen mentési fájl (vagy a mentési fájl nem olvasható).</string>
   <string name="import_data">Adatok importálása</string>
   <string name="import_data_and_merge">Ha importálja ezt a fájlt, %1$d könyvjelző és %2$d címke hozzáadódik a jelenlegi adataihoz. Importálja?</string>
+  <string name="import_data_with_reading_bookmarks">A biztonsági mentésben lévő minden olvasási könyvjelző felülírja az azonos színű könyvjelző mentett helyét és nevét.\n\n%1$d könyvjelzőt és %2$d címkét egyesítünk a meglévő adataival.\n\nHa be van jelentkezve, a módosítások a többi eszközére is szinkronizálódnak.</string>
   <string name="import_successful">Sikeres importálás</string>
   <string name="export_data_error">Hiba az adatok exportálásában</string>
   <string name="exported_data">A %1$s címre exportált adatok</string>
@@ -288,17 +276,46 @@
   <string name="starting_page_label">Az oldal eleje</string>
   <string name="undo">Undo</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Nem sikerült betölteni a könyvjelzőidet</string>
+  <string name="bookmark_migration_storage_title">Nincs elég tárhely</string>
+  <string name="bookmark_migration_message">A frissítés előtti könyvjelzőket, címkéket és olvasási előzményeket nem sikerült betölteni, és a betöltésükig nem szinkronizálódnak. Az eredeti adataid továbbra is ezen az eszközön vannak.</string>
+  <string name="bookmark_migration_storage">Szabadíts fel egy kis helyet a könyvjelzők, címkék és olvasási előzmények betöltéséhez. Az eredeti adataid továbbra is ezen az eszközön vannak.</string>
+  <string name="bookmark_migration_damaged">Az alkalmazás egy korábbi verziójából származó könyvjelzőket, címkéket és olvasási előzményeket nem sikerült beolvasni. Az eredeti fájl továbbra is ezen az eszközön van.</string>
+  <string name="bookmark_migration_on_restart">Az alkalmazás újraindulásakor újra megpróbáljuk.</string>
+  <string name="bookmark_migration_done">A könyvjelzőid visszakerültek</string>
+  <string name="bookmark_migration_still_failing">Továbbra sem sikerült betölteni a könyvjelzőidet</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Még nincs könyvjelző</string>
   <string name="bookmarks_empty_subtitle">Koppints a könyvjelző ikonra egy oldal mentéséhez, vagy tartsd lenyomva az áját a könyvjelzőzéshez.</string>
   <string name="reading_bookmark_movable_education_title">Ez egy mozgatható olvasási könyvjelző</string>
   <string name="reading_bookmark_movable_education_body">Az olvasási könyvjelző mentése felülírja a régit. Több ája mentéséhez tartsd lenyomva az áját, és add hozzá egy gyűjteményhez.</string>
   <string name="reading_bookmark_moved_from">Áthelyezve innen: %1$s</string>
+  <string name="reading_bookmark_moved_to_title">„%1$s” könyvjelző áthelyezve ide: %2$s</string>
+  <string name="reading_bookmark_placed_title">„%1$s” könyvjelző elhelyezve itt: %2$s</string>
+  <string name="reading_bookmark_cleared_title">„%1$s” könyvjelző törölve</string>
+  <string name="reading_bookmark_was_at">Korábban itt volt: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Elvetés</string>
+  <string name="reading_bookmark">Olvasójelző</string>
+  <string name="reading_bookmarks">Olvasójelzők</string>
+  <string name="highlights">Kiemelések</string>
+  <string name="saved_ayahs">Mentett áják</string>
+  <string name="highlights_empty">Még nincs ezzel a színnel kiemelt ája.</string>
+  <string name="collection_empty">Még nincs könyvjelző ebben a gyűjteményben.</string>
+  <string name="expand_collection">Kibontás</string>
+  <string name="collapse_collection">Összecsukás</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Egy kiemelés eltávolítva</item>
+    <item quantity="other">%d kiemelés eltávolítva</item>
+  </plurals>
+  <string name="remove_highlight">Kiemelés eltávolítása</string>
   <string name="recent_pages">Legutóbbi oldalak</string>
   <string name="old_page_bookmarks">Régi oldal-könyvjelzők</string>
-  <string name="tag_blank_tag_error">A címkék neve nem lehet üres!</string>
-  <string name="tag_duplicate_tag_error">A címke neve már létezik!</string>
+  <string name="old_page_bookmarks_card_title">Itt vannak az oldal-könyvjelzőid</string>
+  <string name="old_page_bookmarks_card_text">Minden könyvjelzőzött oldal mostantól az első ájájaként szerepel itt: „%1$s”. Hogy olvasás közben megmaradjon a helyed, használj olvasási könyvjelzőket.</string>
+  <string name="old_page_bookmarks_card_open">„%1$s” megnyitása</string>
+  <string name="old_page_bookmarks_explanation">Az oldal-könyvjelzőidből mentve. Minden oldal mostantól az első ájája.</string>
   <string name="audio_updated_title">Korán hangfájlok frissítése</string>
   <string name="audio_updated_text">Számos Korán hangfájl frissítésre került. A Quran for Android eltávolította a fájlok másolatát, hogy a legközelebbi lejátszáskor a legújabb verziókat tölthesse le.</string>
   <string name="prefs_category_dual_screen">Kettős oldal beállításai</string>
@@ -306,4 +323,6 @@
   <string name="prefs_split_page_and_translation_summary">Kettős oldalas módban a fordításokkal, a Korán oldal és a fordítás jelenik meg.</string>
   <string name="notification_channel_download">Korán letöltések</string>
   <string name="notification_channel_audio">Korán szavalás</string>
+  <string name="tag_save_error">Nem sikerült átnevezni ezt a gyűjteményt. Lehet, hogy már nem érhető el.</string>
+  <string name="search_key">Nyomja meg a keresés gombot egy vers kereséséhez</string>
 </resources>

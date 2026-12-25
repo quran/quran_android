@@ -16,12 +16,9 @@
   <string name="menu_settings">Inställningar</string>
   <string name="menu_jump_last_page">Sista sidan</string>
   <string name="menu_bookmarks">Bokmärken</string>
-  <string name="menu_bookmarks_page">Bokmärken på sidan</string>
   <string name="menu_sort">Sortera</string>
   <string name="menu_sort_date">Datum som lagts till</string>
   <string name="menu_sort_location">Plats i Koranen</string>
-  <string name="menu_sort_group_by_tags">Gruppera efter taggar</string>
-  <string name="menu_show_date">Datum för visning</string>
   <string name="menu_translation">Visa översättning</string>
   <string name="menu_back_to_page">Visa Koranen</string>
   <string name="menu_help">Hjälp</string>
@@ -132,8 +129,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Databok över Koranen</string>
   <string name="prefs_app_location_summary">Välj var du vill lagra Quran-filer</string>
-  <string name="prefs_send_logs_title">Skicka loggar</string>
-  <string name="prefs_send_logs_summary">Skicka felsökningsloggar till utvecklaren</string>
   <string name="prefs_sdcard_internal">Intern lagring</string>
   <string name="prefs_sdcard_external">Extern lagring %1$d</string>
   <string name="prefs_app_size">Nuvarande datastorlek är</string>
@@ -162,6 +157,7 @@
   <string name="import_data_error">Ogiltig säkerhetskopieringsfil (eller kan inte läsa säkerhetskopieringsfilen).</string>
   <string name="import_data">Importera data</string>
   <string name="import_data_and_merge">Om du importerar den här filen läggs %1$d bokmärken och %2$d taggar till i dina nuvarande data. Importera?</string>
+  <string name="import_data_with_reading_bookmarks">Varje läsbokmärke i säkerhetskopian ersätter den sparade positionen och namnet för bokmärket med samma färg.\n\nBokmärken (%1$d) och taggar (%2$d) slås ihop med dina befintliga data.\n\nOm du är inloggad synkroniseras ändringarna med dina andra enheter.</string>
   <string name="import_successful">Import lyckad</string>
   <string name="export_data_error">Fel vid export av data</string>
   <string name="exported_data">Uppgifter som exporteras till %1$s</string>
@@ -197,7 +193,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Del %3$s</string>
   <string name="quran_sura_title">Surah %1$s</string>
   <string name="sura_ayah_notification_str">Surah %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Surah %1$s: %2$d</string>
 
   <string name="juz2_description">Del %1$s</string>
   <string name="page_description">Sidan %1$s, Del %2$s</string>
@@ -265,9 +260,6 @@
   <string name="playback_prompt_title">Starta uppspelning från:</string>
   <string name="starting_page_label">Början av sidan</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Kopierad</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Bookmark</string>
   <string name="delete_tag">Ta bort tagg</string>
@@ -280,22 +272,47 @@
   </plurals>
   <string name="undo">Ångra</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Det gick inte att läsa in dina bokmärken</string>
+  <string name="bookmark_migration_storage_title">Inte tillräckligt med lagringsutrymme</string>
+  <string name="bookmark_migration_message">Bokmärken, taggar och läshistorik från före den här uppdateringen kunde inte läsas in och synkas inte förrän de har lästs in. Dina ursprungliga data finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_storage">Frigör lite utrymme för att läsa in dina bokmärken, taggar och din läshistorik. Dina ursprungliga data finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_damaged">Bokmärken, taggar och läshistorik från en tidigare version av appen kunde inte läsas. Originalfilen finns kvar på den här enheten.</string>
+  <string name="bookmark_migration_on_restart">Vi försöker igen när appen startas om.</string>
+  <string name="bookmark_migration_done">Dina bokmärken är tillbaka</string>
+  <string name="bookmark_migration_still_failing">Det gick fortfarande inte att läsa in dina bokmärken</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Inga bokmärken än</string>
   <string name="bookmarks_empty_subtitle">Tryck på bokmärkesikonen för att spara en sida, eller tryck länge på en ayah för att bokmärka den.</string>
   <string name="reading_bookmark_movable_education_title">Detta är ett flyttbart läsbokmärke</string>
   <string name="reading_bookmark_movable_education_body">Att spara ett läsbokmärke ersätter det gamla. För att spara flera ayahs, tryck länge på en ayah och lägg till den i en samling.</string>
   <string name="reading_bookmark_moved_from">Flyttat från %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Bokmärket ”%1$s” flyttat till %2$s</string>
+  <string name="reading_bookmark_placed_title">Bokmärket ”%1$s” placerat på %2$s</string>
+  <string name="reading_bookmark_cleared_title">Bokmärket ”%1$s” rensat</string>
+  <string name="reading_bookmark_was_at">Var på %1$s</string>
   <string name="reading_bookmark_dismiss_education">Avvisa</string>
+  <string name="reading_bookmark">Läsbokmärke</string>
+  <string name="reading_bookmarks">Läsbokmärken</string>
+  <string name="highlights">Markeringar</string>
+  <string name="saved_ayahs">Sparade ayahs</string>
+  <string name="highlights_empty">Inga ayahs markerade med den här färgen än.</string>
+  <string name="collection_empty">Inga bokmärken i den här samlingen än.</string>
+  <string name="expand_collection">Fäll ut</string>
+  <string name="collapse_collection">Fäll ihop</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">En markering borttagen</item>
+    <item quantity="other">%d markeringar borttagna</item>
+  </plurals>
+  <string name="remove_highlight">Ta bort markering</string>
 
   <string name="recent_pages">Senaste sidorna</string>
   <string name="old_page_bookmarks">Gamla sidbokmärken</string>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Tag</string>
-  <string name="tag_name">Namn</string>
-  <string name="tag_blank_tag_error">Tagnamn kan inte vara tomma!</string>
-  <string name="tag_duplicate_tag_error">Tagnamnet finns redan!</string>
+  <string name="old_page_bookmarks_card_title">Dina sidbokmärken finns här</string>
+  <string name="old_page_bookmarks_card_text">Varje sida du har bokmärkt är nu sidans första ayah, i ”%1$s”. Använd läsbokmärken för att hålla reda på var du är när du läser.</string>
+  <string name="old_page_bookmarks_card_open">Öppna ”%1$s”</string>
+  <string name="old_page_bookmarks_explanation">Sparade från dina sidbokmärken. Varje sida är nu sidans första ayah.</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Inga bokmärken</string>
@@ -312,4 +329,5 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Nedladdningar av Koranen</string>
   <string name="notification_channel_audio">Uppläsning av Koranen</string>
+  <string name="tag_save_error">Det gick inte att byta namn på samlingen. Den kanske inte längre är tillgänglig.</string>
 </resources>

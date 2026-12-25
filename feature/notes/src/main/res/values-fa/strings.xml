@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">یادداشت‌ها</string>
+  <string name="notes_search_placeholder">جستجو در یادداشت‌هایتان</string>
+  <string name="notes_search_empty_title">هیچ یادداشتی با «%1$s» مطابقت ندارد</string>
+  <string name="notes_search_empty_hint">کلمهٔ دیگری از یادداشتی که ذخیره کرده‌اید یا نام یک سوره را امتحان کنید.</string>
+  <string name="notes_selected">%1$d مورد انتخاب شد</string>
+  <string name="notes_share">اشتراک‌گذاری</string>
+  <string name="notes_share_all">اشتراک‌گذاری همهٔ یادداشت‌ها</string>
+  <string name="notes_share_failed">اشتراک‌گذاری یادداشت‌ها ممکن نشد. دوباره تلاش کنید.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$d یادداشت حذف شد</item>
+    <item quantity="other">%1$d یادداشت حذف شد</item>
+  </plurals>
+  <string name="notes_undo">واگرد</string>
+  <string name="notes_go_to_ayah">رفتن به آیه</string>
+  <string name="notes_empty_title">هنوز یادداشتی ندارید</string>
+  <string name="notes_empty_hint">هنگام خواندن، انگشتتان را روی یک آیه نگه دارید و سپس روی «افزودن یادداشت» بزنید.</string>
+  <string name="notes_new_note">یادداشت جدید</string>
+  <string name="notes_ayah">آیه %1$s</string>
+  <string name="notes_ayahs">آیات %1$s تا %2$s</string>
+  <string name="notes_sura_ayahs">%1$s، %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">"، "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">بستن</string>
+  <string name="notes_edit">ویرایش</string>
+  <string name="notes_save">ذخیره</string>
+  <string name="notes_edited">آخرین ویرایش: %1$s</string>
+  <string name="notes_placeholder">یادداشت خود را بنویسید</string>
+  <string name="notes_min_length">حداقل %1$d نویسه</string>
+  <string name="notes_delete_note">حذف یادداشت</string>
+  <string name="notes_confirm_delete">یادداشت حذف شود؟</string>
+  <string name="notes_delete">حذف</string>
+  <string name="notes_confirm_discard">از تغییرات صرف‌نظر می‌کنید؟</string>
+  <string name="notes_keep_editing">ادامهٔ ویرایش</string>
+  <string name="notes_discard">صرف‌نظر</string>
+  <string name="notes_too_long">یادداشتتان خیلی طولانی است. تعداد نویسه‌ها را به %1$,d یا کمتر برسانید و دوباره تلاش کنید.</string>
+  <string name="notes_load_failed">بارگیری این یادداشت ممکن نشد.</string>
+  <string name="notes_missing">این یادداشت دیگر وجود ندارد.</string>
+  <string name="notes_missing_draft">این یادداشت دیگر وجود ندارد. همچنان می‌توانید متن خود را در ویرایشگر انتخاب و کپی کنید.</string>
+  <string name="notes_save_failed">ذخیرهٔ این یادداشت ممکن نشد. دوباره تلاش کنید.</string>
+  <string name="notes_delete_failed">حذف این یادداشت ممکن نشد. دوباره تلاش کنید.</string>
+</resources>

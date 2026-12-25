@@ -64,10 +64,7 @@ object Constants {
   const val PREF_USE_NEW_BACKGROUND = "useNewBackground"
   const val PREF_USE_VOLUME_KEY_NAV = "volumeKeyNavigation"
   const val PREF_SORT_BOOKMARKS = "sortBookmarks"
-  const val PREF_GROUP_BOOKMARKS_BY_TAG = "groupBookmarksByTag"
   const val PREF_SHOW_RECENTS = "showRecents"
-  const val PREF_SHOW_DATE = "showDate"
-  const val PREF_COLLAPSED_COLLECTIONS = "collapsedCollections"
   const val PREF_HIGHLIGHTS_COLLAPSED = "highlightsCollapsed"
   const val PREF_DUAL_PAGE_ENABLED = "useDualPageMode"
   const val PREF_VERSION = "version"
@@ -78,7 +75,6 @@ object Constants {
   const val PREF_IMPORT = "importKey"
   const val PREF_EXPORT = "exportKey"
   const val PREF_EXPORT_CSV = "exportKeyCSV"
-  const val PREF_LOGS = "sendLogsKey"
   const val PREF_DID_PRESENT_PERMISSIONS_DIALOG = "didPresentStoragePermissionDialog"
   const val PREF_WAS_SHOWING_TRANSLATION = "wasShowingTranslation"
   const val PREF_ADVANCED_QURAN_SETTINGS = "quranAdvancedSettings"
@@ -97,6 +93,7 @@ object Constants {
   const val PREF_MOBILE_SYNC_LEGACY_BOOKMARKS_MIGRATED = "mobileSyncLegacyBookmarksMigrated"
   const val PREF_HAS_SEEN_MOVABLE_BOOKMARK_EDUCATION = "hasSeenMovableBookmarkEducation"
   const val PREF_LAST_SEEN_ANNOUNCEMENT = "lastSeenAnnouncement"
+  const val PREF_SHOW_OLD_PAGE_BOOKMARKS_CARD = "showOldPageBookmarksCard"
 
   // Themes
   const val THEME_LIGHT = "light"

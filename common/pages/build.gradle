@@ -7,5 +7,9 @@ android.namespace 'com.quran.labs.androidquran.common.pages'
 
 dependencies {
   implementation project(path: ':common:data')
+  implementation libs.androidx.appcompat
   implementation libs.androidx.fragment.ktx
+
+  testImplementation libs.junit
+  testImplementation libs.truth
 }

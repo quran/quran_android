@@ -1,11 +1,15 @@
 package com.quran.labs.androidquran.util
 
 import android.content.SharedPreferences
+import com.quran.data.constant.DependencyInjectionConstants
 import com.quran.data.dao.Settings
 import com.quran.data.di.AppScope
 import com.quran.data.model.PageAppearance
+import com.quran.data.model.SyncRecording
+import com.quran.labs.androidquran.data.Constants
 import com.quran.mobile.feature.pagetheme.PageThemeConstants
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.channels.awaitClose
@@ -14,10 +18,16 @@ import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 
 @SingleIn(AppScope::class)
-class SettingsImpl @Inject constructor(private val quranSettings: QuranSettings) : Settings {
+class SettingsImpl @Inject constructor(
+  private val quranSettings: QuranSettings,
+  @param:Named(DependencyInjectionConstants.FALLBACK_PAGE_TYPE) private val fallbackPageType: String
+) : Settings {
   private val scope = MainScope()
 
   private val preferencesFlow =
@@ -42,6 +52,12 @@ class SettingsImpl @Inject constructor(private val quranSettings: QuranSettings)
     // strong reference to the SharedPreferenceChangeListener. See also this issue
     // https://github.com/Kotlin/kotlinx.coroutines/issues/1061.
     .shareIn(scope, SharingStarted.WhileSubscribed())
+
+  override var syncRecording: SyncRecording?
+    get() = quranSettings.syncRecording
+    set(value) {
+      quranSettings.syncRecording = value
+    }
 
   override suspend fun setVersion(version: Int) {
     quranSettings.version = version
@@ -87,8 +103,23 @@ class SettingsImpl @Inject constructor(private val quranSettings: QuranSettings)
     return quranSettings.shouldHighlightBookmarks()
   }
 
-  override suspend fun pageType(): String {
-    return quranSettings.pageType
+  override suspend fun pageType(): String = currentPageType()
+
+  internal fun currentPageType(): String {
+    return quranSettings.pageType ?: fallbackPageType.also { quranSettings.pageType = it }
+  }
+
+  override fun pageTypeFlow(): Flow<String> {
+    return callbackFlow {
+      val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == Constants.PREF_PAGE_TYPE || key == null) {
+          trySend(Unit)
+        }
+      }
+      quranSettings.registerPreferencesListener(listener)
+      trySend(Unit)
+      awaitClose { quranSettings.unregisterPreferencesListener(listener) }
+    }.conflate().map { currentPageType() }.distinctUntilChanged()
   }
 
   override suspend fun setPageType(pageType: String) {
@@ -115,7 +146,44 @@ class SettingsImpl @Inject constructor(private val quranSettings: QuranSettings)
     quranSettings.ayahTextSize = value
   }
 
+  override fun ayahTextSizeFlow(): Flow<Int> =
+    preferenceFlow(Constants.PREF_AYAH_TEXT_SIZE) { quranSettings.ayahTextSize }
+
   override suspend fun translationTextSize(): Int = quranSettings.translationTextSize
+
+  override fun translationTextSizeFlow(): Flow<Int> =
+    preferenceFlow(Constants.PREF_TRANSLATION_TEXT_SIZE) { quranSettings.translationTextSize }
+
+  private fun <T> preferenceFlow(key: String, read: () -> T): Flow<T> {
+    return callbackFlow {
+      val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
+        if (changed == key || changed == null) {
+          trySend(Unit)
+        }
+      }
+      quranSettings.registerPreferencesListener(listener)
+      trySend(Unit)
+      awaitClose { quranSettings.unregisterPreferencesListener(listener) }
+    }.conflate().map { read() }.distinctUntilChanged()
+  }
+
+  override fun activeTranslationsFlow(): Flow<Set<String>> {
+    return callbackFlow {
+      val prefs = quranSettings.perInstallationPreferences()
+      val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key == Constants.PREF_ACTIVE_TRANSLATIONS || key == Constants.PREF_ACTIVE_TRANSLATION) {
+          trySend(Unit)
+        }
+      }
+      prefs.registerOnSharedPreferenceChangeListener(listener)
+      trySend(Unit)
+      awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate().map { quranSettings.activeTranslations }.distinctUntilChanged()
+  }
+
+  override fun setActiveTranslations(filenames: Set<String>) {
+    quranSettings.activeTranslations = filenames
+  }
 
   override fun preferencesFlow(): Flow<String> = preferencesFlow
 }

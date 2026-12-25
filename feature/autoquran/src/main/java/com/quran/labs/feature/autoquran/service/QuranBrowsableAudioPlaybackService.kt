@@ -18,12 +18,12 @@ import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import com.google.common.util.concurrent.SettableFuture
 import com.quran.labs.feature.autoquran.common.BrowsableSurahBuilder
 import com.quran.labs.feature.autoquran.common.RecentQariManager
 import com.quran.labs.feature.autoquran.di.QuranAutoInjector
 import com.quran.mobile.di.QuranApplicationComponentProvider
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -160,7 +160,9 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     }
   }
 
-  private inner class QuranServiceCallback : MediaLibrarySession.Callback {
+  internal inner class QuranServiceCallback(
+    private val scope: CoroutineScope = this@QuranBrowsableAudioPlaybackService.scope,
+  ) : QuranPlaybackCallback(this@QuranBrowsableAudioPlaybackService, surahBuilder, scope) {
     override fun onGetLibraryRoot(
       session: MediaLibrarySession,
       browser: MediaSession.ControllerInfo,
@@ -187,9 +189,8 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
       browser: MediaSession.ControllerInfo,
       mediaId: String
     ): ListenableFuture<LibraryResult<MediaItem>> {
-      val settable = SettableFuture.create<LibraryResult<MediaItem>>()
-      scope.launch {
-        val result = runCatching {
+      return scope.callbackFuture {
+        runCatching {
           val item = if (mediaId == BrowsableSurahBuilder.ROOT_ID) {
             rootMediaItem
           } else {
@@ -201,12 +202,11 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
             LibraryResult.ofItem(item, LibraryParams.Builder().build())
           }
         }.getOrElse { t ->
+          if (t is CancellationException) throw t
           Timber.e(t, "onGetItem failed for mediaId=$mediaId")
           LibraryResult.ofError(SessionError.ERROR_UNKNOWN)
         }
-        settable.set(result)
       }
-      return settable
     }
 
     override fun onGetChildren(
@@ -218,70 +218,16 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
       params: LibraryParams?
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
       Timber.d("onGetChildren(parentId=$parentId page=$page pageSize=$pageSize)")
-      val settable = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
-      scope.launch {
-        val result = runCatching {
-          val children = surahBuilder.children(parentId)
+      return scope.callbackFuture {
+        runCatching {
+          val children = surahBuilder.children(parentId).page(page, pageSize)
           LibraryResult.ofItemList(children, LibraryParams.Builder().build())
         }.getOrElse { t ->
+          if (t is CancellationException) throw t
           Timber.e(t, "onGetChildren failed for parentId=$parentId")
           // Important: always respond, otherwise Android Auto can show an infinite spinner.
           LibraryResult.ofError(SessionError.ERROR_UNKNOWN)
         }
-        settable.set(result)
-      }
-      return settable
-    }
-
-    override fun onAddMediaItems(
-      mediaSession: MediaSession,
-      controller: MediaSession.ControllerInfo,
-      mediaItems: List<MediaItem>
-    ): ListenableFuture<List<MediaItem>> {
-      val settable = SettableFuture.create<List<MediaItem>>()
-      scope.launch {
-        val items = runCatching {
-          mediaItems.mapNotNull { surahBuilder.child(it.mediaId) }
-        }.getOrElse { t ->
-          Timber.e(t, "onAddMediaItems failed")
-          emptyList()
-        }
-        settable.set(items)
-      }
-      return settable
-    }
-
-    override fun onSetMediaItems(
-      mediaSession: MediaSession,
-      controller: MediaSession.ControllerInfo,
-      mediaItems: List<MediaItem>,
-      startIndex: Int,
-      startPositionMs: Long
-    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-      return if (mediaItems.size == 1) {
-        val settable = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
-        scope.launch {
-          val result = runCatching {
-            val firstItem = mediaItems.first()
-            val items = surahBuilder.expandMediaItem(firstItem.mediaId)
-            val index = items.indexOfFirst { it.mediaId == firstItem.mediaId }
-            val startPosition = if (index != -1) index else 0
-            MediaSession.MediaItemsWithStartPosition(items, startPosition, 0)
-          }.getOrElse { t ->
-            Timber.e(t, "onSetMediaItems failed")
-            MediaSession.MediaItemsWithStartPosition(ImmutableList.of(), 0, 0)
-          }
-          settable.set(result)
-        }
-        settable
-      } else {
-        super.onSetMediaItems(
-          mediaSession,
-          controller,
-          mediaItems,
-          startIndex,
-          startPositionMs
-        )
       }
     }
 
@@ -291,18 +237,16 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
       query: String,
       params: LibraryParams?
     ): ListenableFuture<LibraryResult<Void>> {
-      val settable = SettableFuture.create<LibraryResult<Void>>()
-      scope.launch {
-        val result = runCatching {
-          session.notifySearchResultChanged(browser, query, surahBuilder.search(query).size, params)
+      return scope.callbackFuture {
+        runCatching {
+          session.notifySearchResultChanged(browser, query, surahBuilder.searchCount(query), params)
           LibraryResult.ofVoid(params)
         }.getOrElse { t ->
+          if (t is CancellationException) throw t
           Timber.e(t, "onSearch failed for query=$query")
           LibraryResult.ofError(SessionError.ERROR_UNKNOWN)
         }
-        settable.set(result)
       }
-      return settable
     }
 
     override fun onGetSearchResult(
@@ -313,18 +257,16 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
       pageSize: Int,
       params: LibraryParams?
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-      val settable = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
-      scope.launch {
-        val result = runCatching {
-          val items = surahBuilder.search(query)
+      return scope.callbackFuture {
+        runCatching {
+          val items = surahBuilder.search(query, page, pageSize)
           LibraryResult.ofItemList(items, LibraryParams.Builder().build())
         }.getOrElse { t ->
+          if (t is CancellationException) throw t
           Timber.e(t, "onGetSearchResult failed for query=$query")
           LibraryResult.ofError(SessionError.ERROR_UNKNOWN)
         }
-        settable.set(result)
       }
-      return settable
     }
   }
 

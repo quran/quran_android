@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes;
 
 import com.quran.data.model.bookmark.Bookmark;
 import com.quran.data.model.bookmark.ReadingBookmarkType;
+import com.quran.data.model.bookmark.Tag;
 import com.quran.data.model.highlight.HighlightColor;
 
 public class QuranRow {
@@ -14,17 +15,20 @@ public class QuranRow {
   public static final int HEADER = 1;
   public static final int PAGE_BOOKMARK = 2;
   public static final int AYAH_BOOKMARK = 3;
-  public static final int BOOKMARK_HEADER = 4;
+  public static final int COLLECTION = 4;
   public static final int PAGE_READING_BOOKMARK = 5;
   public static final int AYAH_READING_BOOKMARK = 6;
   public static final int HIGHLIGHT_COLOR = 7;
   public static final int HIGHLIGHTED_AYAH = 8;
   public static final int HIGHLIGHTS_HEADER = 9;
+  public static final int SAVED_AYAHS = 10;
+  public static final int COLLECTIONS_HEADER = 11;
 
   public int sura;
   public int ayah;
   public int page;
   public String text;
+  public boolean isUthmaniText;
   public String metadata;
   public int rowType;
   public Integer imageResource;
@@ -32,25 +36,20 @@ public class QuranRow {
   public String imageContentDescription;
   public Integer juzType;
   public String juzOverlayText;
-  public long dateAddedInMillis;
 
   // For Bookmarks
-  public String tagId;
+  public Tag collection;
   public String bookmarkId;
   public Bookmark bookmark;
 
   public Integer itemCount;
-  public boolean isCollapsible;
   public boolean isCollapsed;
-  // a collection users can't rename or delete: the system collections (Favorites) and the color
-  // collections older Quran.com apps created
-  public boolean isReadOnlyCollection;
-
   public HighlightColor highlightColor;
   public ReadingBookmarkType readingBookmarkType;
 
   public static class Builder {
     private String text;
+    private boolean isUthmaniText;
     private String metadata;
     private int sura;
     private int ayah;
@@ -58,17 +57,14 @@ public class QuranRow {
     private int rowType = NONE;
     private Integer imageResource;
     private Integer juzType;
-    private String tagId;
+    private Tag collection;
     private String bookmarkId;
     private String juzOverlayText;
-    private long dateAddedInMillis;
     private Integer imageFilterColorResource;
     private String imageContentDescription;
     private Bookmark bookmark;
     private Integer itemCount;
-    private boolean isCollapsible;
     private boolean isCollapsed;
-    private boolean isReadOnlyCollection;
     private HighlightColor highlightColor;
     private ReadingBookmarkType readingBookmarkType;
 
@@ -79,6 +75,13 @@ public class QuranRow {
 
     public Builder withText(String text) {
       this.text = text;
+      this.isUthmaniText = false;
+      return this;
+    }
+
+    public Builder withUthmaniText(String text) {
+      this.text = text;
+      this.isUthmaniText = true;
       return this;
     }
 
@@ -141,13 +144,8 @@ public class QuranRow {
       return this;
     }
 
-    public Builder withTagId(String id) {
-      tagId = id;
-      return this;
-    }
-
-    public Builder withDate(long timeStamp) {
-      dateAddedInMillis = timeStamp * 1000;
+    public Builder withCollection(Tag collection) {
+      this.collection = collection;
       return this;
     }
 
@@ -157,13 +155,7 @@ public class QuranRow {
     }
 
     public Builder withCollapsedState(boolean isCollapsed) {
-      this.isCollapsible = true;
       this.isCollapsed = isCollapsed;
-      return this;
-    }
-
-    public Builder withReadOnlyCollection(boolean isReadOnlyCollection) {
-      this.isReadOnlyCollection = isReadOnlyCollection;
       return this;
     }
 
@@ -178,21 +170,20 @@ public class QuranRow {
     }
 
     public QuranRow build() {
-      return new QuranRow(text, metadata, rowType, sura,
+      return new QuranRow(text, isUthmaniText, metadata, rowType, sura,
           ayah, page, imageResource, imageFilterColorResource, imageContentDescription, juzType,
-          juzOverlayText, bookmarkId, tagId, bookmark, dateAddedInMillis, itemCount,
-          isCollapsible, isCollapsed, isReadOnlyCollection, highlightColor, readingBookmarkType);
+          juzOverlayText, bookmarkId, collection, bookmark, itemCount,
+          isCollapsed, highlightColor, readingBookmarkType);
     }
   }
 
-  private QuranRow(String text, String metadata, int rowType,
+  private QuranRow(String text, boolean isUthmaniText, String metadata, int rowType,
       int sura, int ayah, int page, Integer imageResource, Integer filterColorResource,
       String imageContentDescription, Integer juzType, String juzOverlayText, String bookmarkId,
-      String tagId, Bookmark bookmark,
-                   long dateAddedInMillis, Integer itemCount, boolean isCollapsible,
-                   boolean isCollapsed, boolean isReadOnlyCollection,
-                   HighlightColor highlightColor, ReadingBookmarkType readingBookmarkType) {
+      Tag collection, Bookmark bookmark, Integer itemCount, boolean isCollapsed,
+      HighlightColor highlightColor, ReadingBookmarkType readingBookmarkType) {
     this.text = text;
+    this.isUthmaniText = isUthmaniText;
     this.rowType = rowType;
     this.sura = sura;
     this.ayah = ayah;
@@ -203,32 +194,25 @@ public class QuranRow {
     this.imageContentDescription = imageContentDescription;
     this.juzType = juzType;
     this.juzOverlayText = juzOverlayText;
-    this.tagId = tagId;
+    this.collection = collection;
     this.bookmarkId = bookmarkId;
     this.bookmark = bookmark;
-    this.dateAddedInMillis = dateAddedInMillis;
     this.itemCount = itemCount;
-    this.isCollapsible = isCollapsible;
     this.isCollapsed = isCollapsed;
-    this.isReadOnlyCollection = isReadOnlyCollection;
     this.highlightColor = highlightColor;
     this.readingBookmarkType = readingBookmarkType;
   }
 
   public boolean isHeader() {
-    return rowType == HEADER || rowType == BOOKMARK_HEADER || rowType == HIGHLIGHTS_HEADER;
+    return rowType == HEADER || rowType == HIGHLIGHTS_HEADER || rowType == COLLECTIONS_HEADER;
   }
 
   public boolean isHighlightsHeader() {
     return rowType == HIGHLIGHTS_HEADER;
   }
 
-  public boolean isBookmarkHeader() {
-    return rowType == BOOKMARK_HEADER;
-  }
-
-  public boolean isEditableCollectionHeader() {
-    return isBookmarkHeader() && tagId != null && !isReadOnlyCollection;
+  public boolean isEditableCollection() {
+    return collection != null && !collection.isDefault() && !collection.isReadOnly();
   }
 
   public boolean isBookmark() {
@@ -241,10 +225,6 @@ public class QuranRow {
 
   public boolean isPlacedReadingBookmark() {
     return isReadingBookmark() && readingBookmarkType != null;
-  }
-
-  public boolean isAyahBookmark() {
-    return rowType == AYAH_BOOKMARK || rowType == AYAH_READING_BOOKMARK;
   }
 
   public boolean isHighlightColor() {

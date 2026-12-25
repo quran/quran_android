@@ -5,6 +5,7 @@ import timber.log.Timber.DebugTree
 
 class DebugApplication : QuranApplication() {
   override fun setupTimber() {
+    super.setupTimber()
     Timber.plant(DebugTree())
   }
 }

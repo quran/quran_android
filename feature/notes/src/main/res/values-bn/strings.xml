@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">নোট</string>
+  <string name="notes_search_placeholder">আপনার নোটে খুঁজুন</string>
+  <string name="notes_search_empty_title">“%1$s” দিয়ে খুঁজে কোনো নোট পাওয়া যায়নি</string>
+  <string name="notes_search_empty_hint">আপনার সংরক্ষিত কোনো নোট থেকে অন্য একটি শব্দ বা কোনো সূরার নাম দিয়ে চেষ্টা করুন।</string>
+  <string name="notes_selected">%1$dটি নির্বাচিত</string>
+  <string name="notes_share">শেয়ার করুন</string>
+  <string name="notes_share_all">সব নোট শেয়ার করুন</string>
+  <string name="notes_share_failed">নোট শেয়ার করা যায়নি। আবার চেষ্টা করুন।</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">%1$dটি নোট মুছে ফেলা হয়েছে</item>
+    <item quantity="other">%1$dটি নোট মুছে ফেলা হয়েছে</item>
+  </plurals>
+  <string name="notes_undo">ফিরিয়ে আনুন</string>
+  <string name="notes_go_to_ayah">আয়াতে যান</string>
+  <string name="notes_empty_title">এখনও কোনো নোট নেই</string>
+  <string name="notes_empty_hint">পড়ার সময় কোনো আয়াত চেপে ধরে রাখুন, তারপর “নোট যোগ করুন”-এ ট্যাপ করুন।</string>
+  <string name="notes_new_note">নতুন নোট</string>
+  <string name="notes_ayah">আয়াত %1$s</string>
+  <string name="notes_ayahs">আয়াত %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">বন্ধ করুন</string>
+  <string name="notes_edit">সম্পাদনা করুন</string>
+  <string name="notes_save">সংরক্ষণ করুন</string>
+  <string name="notes_edited">শেষ সম্পাদনা: %1$s</string>
+  <string name="notes_placeholder">আপনার নোট লিখুন</string>
+  <string name="notes_min_length">অন্তত %1$dটি অক্ষর</string>
+  <string name="notes_delete_note">নোট মুছুন</string>
+  <string name="notes_confirm_delete">নোটটি মুছবেন?</string>
+  <string name="notes_delete">মুছুন</string>
+  <string name="notes_confirm_discard">পরিবর্তনগুলো বাদ দেবেন?</string>
+  <string name="notes_keep_editing">সম্পাদনা চালিয়ে যান</string>
+  <string name="notes_discard">বাদ দিন</string>
+  <string name="notes_too_long">আপনার নোটটি খুব বড়। লেখাটি ছোট করে %1$,d অক্ষরের মধ্যে রাখুন, তারপর আবার চেষ্টা করুন।</string>
+  <string name="notes_load_failed">এই নোটটি লোড করা যায়নি।</string>
+  <string name="notes_missing">এই নোটটি আর নেই।</string>
+  <string name="notes_missing_draft">এই নোটটি আর নেই। আপনি এখনও এডিটরে আপনার লেখা নির্বাচন করে কপি করতে পারেন।</string>
+  <string name="notes_save_failed">এই নোটটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
+  <string name="notes_delete_failed">এই নোটটি মোছা যায়নি। আবার চেষ্টা করুন।</string>
+</resources>

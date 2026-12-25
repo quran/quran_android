@@ -7,17 +7,21 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -33,20 +37,26 @@ import com.quran.labs.androidquran.dao.bookmark.BookmarkListMode
 import com.quran.labs.androidquran.dao.bookmark.BookmarkListRowData
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkListPresenter
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkPresenter
+import com.quran.labs.androidquran.presenter.bookmark.isOldPageBookmarks
 import com.quran.labs.androidquran.ui.fragment.AddTagDialog
+import com.quran.labs.androidquran.ui.fragment.OldPageBookmarksExplanation
 import com.quran.labs.androidquran.ui.fragment.TagBookmarkDialog
 import com.quran.labs.androidquran.ui.fragment.TagBookmarkDialog.OnBookmarkTagsUpdateListener
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.HighlightColors
+import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.ui.helpers.QuranListAdapter
 import com.quran.labs.androidquran.ui.helpers.QuranNavigator
 import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.ui.helpers.QuranRowFactory
+import com.quran.labs.androidquran.ui.helpers.SingleViewAdapter
 import com.quran.labs.androidquran.util.QuranSettings
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 class BookmarkListActivity : AppCompatActivity(),
@@ -56,8 +66,10 @@ class BookmarkListActivity : AppCompatActivity(),
   private lateinit var mode: BookmarkListMode
   private var adapter: QuranListAdapter? = null
   private var emptyStateView: TextView? = null
+  private var explanationAdapter: SingleViewAdapter? = null
   private var recyclerView: RecyclerView? = null
   private var actionMode: ActionMode? = null
+  private var undoSnackbar: Snackbar? = null
   private var rowData: List<BookmarkListRowData> = emptyList()
   private var collection: Tag? = null
   private var isPaused = false
@@ -120,12 +132,28 @@ class BookmarkListActivity : AppCompatActivity(),
 
     val adapter = QuranListAdapter(this, recyclerView, emptyArray(), true)
     adapter.setQuranTouchListener(this)
-    recyclerView.adapter = adapter
+    // rows load after the first layout, which would drop the saved scroll position
+    adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
     this.adapter = adapter
+
+    val explanationAdapter = SingleViewAdapter { parent ->
+      ComposeView(parent.context).apply {
+        layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+        setContent {
+          QuranTheme {
+            OldPageBookmarksExplanation()
+          }
+        }
+      }
+    }
+    explanationAdapter.isShown = false
+    this.explanationAdapter = explanationAdapter
+    recyclerView.adapter = ConcatAdapter(explanationAdapter, adapter)
 
     val emptyStateView = findViewById<TextView>(R.id.empty_state)
     emptyStateView.setText(
       when (mode) {
+        BookmarkListMode.SavedAyahs -> R.string.bookmarks_list_empty
         is BookmarkListMode.Collection -> R.string.collection_empty
         is BookmarkListMode.Highlights -> R.string.highlights_empty
       }
@@ -141,9 +169,15 @@ class BookmarkListActivity : AppCompatActivity(),
   private fun subscribeToData() {
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
+        val labels = if (mode == BookmarkListMode.SavedAyahs) {
+          bookmarkListPresenter.collectionLabels()
+        } else {
+          flowOf(emptyMap())
+        }
         sortOrder
           .flatMapLatest { order -> bookmarkListPresenter.rows(mode, order) }
-          .collect { rows -> onNewRowData(rows) }
+          .combine(labels, ::Pair)
+          .collect { (rows, tagMap) -> onNewRowData(rows, tagMap) }
       }
     }
 
@@ -159,6 +193,7 @@ class BookmarkListActivity : AppCompatActivity(),
               val wasReadOnly = collection?.isReadOnly
               collection = tag
               updateTitle()
+              updateExplanation()
               if (wasReadOnly != tag.isReadOnly) {
                 invalidateOptionsMenu()
               }
@@ -171,6 +206,8 @@ class BookmarkListActivity : AppCompatActivity(),
 
   private fun updateTitle() {
     supportActionBar?.title = when (val mode = mode) {
+      BookmarkListMode.SavedAyahs -> getString(R.string.saved_ayahs)
+
       is BookmarkListMode.Collection ->
         collection?.let { tag -> CollectionNames.displayName(this, tag) }
           ?: intent.getStringExtra(EXTRA_COLLECTION_NAME).orEmpty()
@@ -179,14 +216,14 @@ class BookmarkListActivity : AppCompatActivity(),
     }
   }
 
-  private fun onNewRowData(rows: List<BookmarkListRowData>) {
+  private fun onNewRowData(rows: List<BookmarkListRowData>, tagMap: Map<String, Tag>) {
     rowData = rows
 
     val quranRows = rows.map { row ->
       when (row) {
         is BookmarkListRowData.SuraHeader -> quranRowFactory.fromSuraHeader(this, row.sura)
         is BookmarkListRowData.BookmarkItem ->
-          quranRowFactory.fromBookmark(this, row.bookmark, row.collectionId)
+          quranRowFactory.fromBookmark(this, row.bookmark, row.mark, showRelativeDate = true)
 
         is BookmarkListRowData.HighlightItem ->
           quranRowFactory.fromHighlight(this, row.highlight, row.ayahText)
@@ -196,14 +233,32 @@ class BookmarkListActivity : AppCompatActivity(),
     if (actionMode != null) {
       finishActionMode()
     }
-    adapter?.setElements(quranRows.toTypedArray())
+    adapter?.setElements(quranRows.toTypedArray(), tagMap)
     emptyStateView?.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
+    updateExplanation()
+  }
+
+  private fun updateExplanation() {
+    val explanationAdapter = explanationAdapter ?: return
+    val recyclerView = recyclerView ?: return
+    val isShown = rowData.isNotEmpty() &&
+        collection?.isOldPageBookmarks() == true
+    if (explanationAdapter.isShown != isShown) {
+      val isAtTop = recyclerView.childCount > 0 && !recyclerView.canScrollVertically(-1)
+      explanationAdapter.isShown = isShown
+      // a row inserted above the first one starts off screen
+      if (isShown && isAtTop) {
+        recyclerView.scrollToPosition(0)
+      }
+    }
   }
 
   override fun onStop() {
     isPaused = true
     // the undo window does not follow the user off the screen
     bookmarkListPresenter.flushPendingRemovals()
+    undoSnackbar?.dismiss()
+    undoSnackbar = null
     super.onStop()
   }
 
@@ -265,7 +320,6 @@ class BookmarkListActivity : AppCompatActivity(),
     if (sortOrder.value == order) {
       return
     }
-    // shared with the bookmarks tab, so the two screens agree on how the list is sorted
     quranSettings.bookmarksSortOrder = order
     sortOrder.value = order
   }
@@ -334,7 +388,7 @@ class BookmarkListActivity : AppCompatActivity(),
 
       val size = toRemove.size
       val message = when (mode) {
-        is BookmarkListMode.Collection ->
+        BookmarkListMode.SavedAyahs, is BookmarkListMode.Collection ->
           resources.getQuantityString(R.plurals.bookmark_tag_deleted, size, size)
 
         is BookmarkListMode.Highlights ->
@@ -347,6 +401,7 @@ class BookmarkListActivity : AppCompatActivity(),
       snackbar.setAction(R.string.undo) { bookmarkListPresenter.cancelRemoval() }
       snackbar.setTextColor(resources.getColor(R.color.default_text))
       snackbar.view.setBackgroundColor(resources.getColor(R.color.snackbar_background_color))
+      undoSnackbar = snackbar
       snackbar.show()
     }
   }
@@ -387,9 +442,10 @@ class BookmarkListActivity : AppCompatActivity(),
     override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
       // tagging only makes sense for bookmarks; a highlight is not in a collection
       menu.findItem(R.id.cab_tag_bookmark).isVisible =
-        this@BookmarkListActivity.mode is BookmarkListMode.Collection
+        this@BookmarkListActivity.mode !is BookmarkListMode.Highlights
       menu.findItem(R.id.cab_delete).setTitle(
         when (this@BookmarkListActivity.mode) {
+          BookmarkListMode.SavedAyahs -> R.string.delete
           is BookmarkListMode.Collection -> R.string.delete_tag
           is BookmarkListMode.Highlights -> R.string.remove_highlight
         }
@@ -416,9 +472,15 @@ class BookmarkListActivity : AppCompatActivity(),
   }
 
   companion object {
+    private const val EXTRA_SAVED_AYAHS = "savedAyahs"
     private const val EXTRA_COLLECTION_ID = "collectionId"
     private const val EXTRA_COLLECTION_NAME = "collectionName"
     private const val EXTRA_HIGHLIGHT_COLOR = "highlightColor"
+
+    fun savedAyahsIntent(context: Context): Intent {
+      return Intent(context, BookmarkListActivity::class.java)
+        .putExtra(EXTRA_SAVED_AYAHS, true)
+    }
 
     fun collectionIntent(context: Context, collectionId: String, name: String?): Intent {
       return Intent(context, BookmarkListActivity::class.java)
@@ -432,6 +494,10 @@ class BookmarkListActivity : AppCompatActivity(),
     }
 
     private fun modeFromIntent(intent: Intent): BookmarkListMode? {
+      if (intent.getBooleanExtra(EXTRA_SAVED_AYAHS, false)) {
+        return BookmarkListMode.SavedAyahs
+      }
+
       val collectionId = intent.getStringExtra(EXTRA_COLLECTION_ID)
       if (collectionId != null) {
         return BookmarkListMode.Collection(collectionId)

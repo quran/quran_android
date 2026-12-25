@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Бележки</string>
+  <string name="notes_search_placeholder">Търсете в бележките си</string>
+  <string name="notes_search_empty_title">Няма съвпадения за „%1$s“ в бележките</string>
+  <string name="notes_search_empty_hint">Опитайте с друга дума от бележка, която сте запазили, или с име на сура.</string>
+  <string name="notes_selected">Избрани бележки: %1$d</string>
+  <string name="notes_share">Споделяне</string>
+  <string name="notes_share_all">Споделяне на всички бележки</string>
+  <string name="notes_share_failed">Бележките не бяха споделени. Опитайте отново.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Изтрита е %1$d бележка</item>
+    <item quantity="other">Изтрити са %1$d бележки</item>
+  </plurals>
+  <string name="notes_undo">Отмяна</string>
+  <string name="notes_go_to_ayah">Към аята</string>
+  <string name="notes_empty_title">Все още няма бележки</string>
+  <string name="notes_empty_hint">Докато четете, натиснете и задръжте върху аят, след което докоснете „Добавяне на бележка“.</string>
+  <string name="notes_new_note">Нова бележка</string>
+  <string name="notes_ayah">аят %1$s</string>
+  <string name="notes_ayahs">аяти %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Затваряне</string>
+  <string name="notes_edit">Редактиране</string>
+  <string name="notes_save">Запазване</string>
+  <string name="notes_edited">Последна редакция: %1$s</string>
+  <string name="notes_placeholder">Напишете бележка</string>
+  <string name="notes_min_length">Поне %1$d знака</string>
+  <string name="notes_delete_note">Изтриване на бележката</string>
+  <string name="notes_confirm_delete">Да се изтрие ли бележката?</string>
+  <string name="notes_delete">Изтриване</string>
+  <string name="notes_confirm_discard">Да се отхвърлят ли промените?</string>
+  <string name="notes_keep_editing">Продължаване на редактирането</string>
+  <string name="notes_discard">Отхвърляне</string>
+  <string name="notes_too_long">Бележката е твърде дълга. Съкратете я до %1$,d знака и опитайте отново.</string>
+  <string name="notes_load_failed">Бележката не можа да се зареди.</string>
+  <string name="notes_missing">Тази бележка вече не съществува.</string>
+  <string name="notes_missing_draft">Тази бележка вече не съществува. Все още можете да изберете и копирате текста си в редактора.</string>
+  <string name="notes_save_failed">Бележката не беше запазена. Опитайте отново.</string>
+  <string name="notes_delete_failed">Бележката не беше изтрита. Опитайте отново.</string>
+</resources>

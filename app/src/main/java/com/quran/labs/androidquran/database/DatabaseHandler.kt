@@ -16,7 +16,6 @@ import com.quran.common.search.Searcher
 import com.quran.data.model.QuranText
 import com.quran.data.model.VerseRange
 import com.quran.labs.androidquran.R
-import com.quran.labs.androidquran.data.QuranFileConstants
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.TranslationUtil
 import timber.log.Timber
@@ -280,7 +279,7 @@ class DatabaseHandler private constructor(
     )
   }
 
-  fun getVersesByIds(ids: List<Int>): Cursor? {
+  fun getVersesByIds(ids: List<Int>, table: String): Cursor? {
     val builder = StringBuilder()
     for (i in ids.indices) {
       if (i > 0) {
@@ -291,7 +290,7 @@ class DatabaseHandler private constructor(
 
     Timber.d("querying verses by ids for tags...")
     val sql = "SELECT rowid as _id, " + COL_SURA + ", " + COL_AYAH + ", " + COL_TEXT +
-        " FROM " + QuranFileConstants.ARABIC_SHARE_TABLE +
+        " FROM " + table +
         " WHERE rowid in(" + builder.toString() + ")"
     return database?.rawQuery(sql, null)
   }

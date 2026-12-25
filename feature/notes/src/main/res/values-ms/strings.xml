@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Nota</string>
+  <string name="notes_search_placeholder">Cari dalam nota anda</string>
+  <string name="notes_search_empty_title">Tiada nota yang sepadan dengan “%1$s”</string>
+  <string name="notes_search_empty_hint">Cuba perkataan lain daripada nota yang anda simpan atau nama surah.</string>
+  <string name="notes_selected">%1$d dipilih</string>
+  <string name="notes_share">Kongsi</string>
+  <string name="notes_share_all">Kongsi semua nota</string>
+  <string name="notes_share_failed">Tidak dapat berkongsi nota. Cuba lagi.</string>
+  <plurals name="notes_deleted">
+    <item quantity="other">%1$d nota telah dipadam</item>
+  </plurals>
+  <string name="notes_undo">Batalkan</string>
+  <string name="notes_go_to_ayah">Pergi ke ayat</string>
+  <string name="notes_empty_title">Belum ada nota</string>
+  <string name="notes_empty_hint">Semasa membaca, tekan dan tahan ayat, kemudian ketik “Tambah nota”.</string>
+  <string name="notes_new_note">Nota baharu</string>
+  <string name="notes_ayah">Ayat %1$s</string>
+  <string name="notes_ayahs">Ayat %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Tutup</string>
+  <string name="notes_edit">Edit</string>
+  <string name="notes_save">Simpan</string>
+  <string name="notes_edited">Disunting: %1$s</string>
+  <string name="notes_placeholder">Tulis nota anda</string>
+  <string name="notes_min_length">Sekurang-kurangnya %1$d aksara</string>
+  <string name="notes_delete_note">Padam nota</string>
+  <string name="notes_confirm_delete">Padam nota ini?</string>
+  <string name="notes_delete">Padam</string>
+  <string name="notes_confirm_discard">Buang perubahan?</string>
+  <string name="notes_keep_editing">Teruskan mengedit</string>
+  <string name="notes_discard">Buang</string>
+  <string name="notes_too_long">Nota anda terlalu panjang. Pendekkan nota kepada %1$,d aksara atau kurang dan cuba lagi.</string>
+  <string name="notes_load_failed">Tidak dapat memuatkan nota ini.</string>
+  <string name="notes_missing">Nota ini tidak lagi wujud.</string>
+  <string name="notes_missing_draft">Nota ini tidak lagi wujud. Anda masih boleh memilih dan menyalin teks anda dalam editor.</string>
+  <string name="notes_save_failed">Tidak dapat menyimpan nota ini. Cuba lagi.</string>
+  <string name="notes_delete_failed">Tidak dapat memadamkan nota ini. Cuba lagi.</string>
+</resources>

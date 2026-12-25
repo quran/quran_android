@@ -23,13 +23,10 @@
   <string name="menu_jump_last_page">Last page</string>
   <string name="menu_bookmarks">Bookmarks</string>
   <string name="reading_bookmark">Reading Bookmark</string>
-  <string name="menu_bookmarks_page">Page Bookmarks</string>
   <string name="menu_sort">Sort</string>
   <string name="menu_sort_date">Date Added</string>
   <string name="menu_sort_location">Location in Quran</string>
-  <string name="menu_sort_group_by_tags">Group by Tags</string>
   <string name="menu_show_recents" translatable="false">@string/recent_pages</string>
-  <string name="menu_show_date">Show Date</string>
   <string name="menu_translation">Show Translation</string>
   <string name="menu_back_to_page">Show Quran</string>
   <string name="menu_help">Help</string>
@@ -196,8 +193,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Quran data directory</string>
   <string name="prefs_app_location_summary">Choose where to store Quran files</string>
-  <string name="prefs_send_logs_title">Send logs</string>
-  <string name="prefs_send_logs_summary">Send debug logs to the developer</string>
   <string name="prefs_sdcard_internal">Internal storage</string>
   <string name="prefs_sdcard_external">External storage %1$d</string>
   <string name="prefs_app_size">Current data size is</string>
@@ -230,6 +225,7 @@
   <string name="import_data_error">Invalid backup file (or unable to read backup file).</string>
   <string name="import_data">Import Data</string>
   <string name="import_data_and_merge">If you import this file, it will add %1$d bookmark(s) and %2$d tag(s) to your current data. Import?</string>
+  <string name="import_data_with_reading_bookmarks">Each reading bookmark in this backup will replace the position and name saved for that color.\n\nBookmarks (%1$d) and tags (%2$d) will be merged with your existing data.\n\nIf you\'re signed in, these changes will sync to your other devices.</string>
   <string name="import_successful">Import Successful</string>
   <string name="export_data_error">Error exporting data</string>
   <string name="exported_data">Data exported to %1$s</string>
@@ -238,7 +234,6 @@
   <string name="move_down">Move Down</string>
   <string name="delete_translation">Remove Translation</string>
 
-  <string name="logs_email" translatable="false">quranandroid+logs@gmail.com</string>
   <string name="warning">Warning</string>
   <string name="kitkat_external_message">Due to Android limitations, if you choose to place Quran
         data on your external SD card and later uninstall or clear data for Quran Android, all Quran
@@ -272,7 +267,6 @@
   <string name="quran_ayah_details">%1$s - Ayah %2$s, Juz\' %3$s</string>
   <string name="quran_sura_title">Surah %1$s</string>
   <string name="sura_ayah_notification_str">Surah %1$s, Ayah %2$d</string>
-  <string name="sura_ayah_sharing_str">Surah %1$s: %2$d</string>
 
   <string name="juz2_description">Juz\' %1$s</string>
   <string name="manzil_description">Manzil %1$s</string>
@@ -346,9 +340,6 @@
   <string name="playback_prompt_title">Start playback from:</string>
   <string name="starting_page_label">Beginning of Page</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ayah Copied</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Tag Bookmark</string>
   <string name="delete_tag">Delete Tag</string>
@@ -361,6 +352,16 @@
   </plurals>
   <string name="undo">Undo</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Couldn’t load your bookmarks</string>
+  <string name="bookmark_migration_storage_title">Not enough storage</string>
+  <string name="bookmark_migration_message">Bookmarks, tags and reading history from before this update couldn’t be loaded, and won’t sync until they are. Your original data is still on this device.</string>
+  <string name="bookmark_migration_storage">Free up some space to load your bookmarks, tags and reading history. Your original data is still on this device.</string>
+  <string name="bookmark_migration_damaged">Bookmarks, tags and reading history from an earlier version of the app couldn’t be read. The original file is still on this device.</string>
+  <string name="bookmark_migration_on_restart">We’ll try again when the app restarts.</string>
+  <string name="bookmark_migration_done">Your bookmarks are back</string>
+  <string name="bookmark_migration_still_failing">Still couldn’t load your bookmarks</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">No bookmarks yet</string>
   <string name="bookmarks_empty_subtitle">Tap the bookmark icon to save a page, or long press an ayah to bookmark it.</string>
@@ -370,9 +371,9 @@
   <string name="reading_bookmark_movable_education_body">Saving a reading bookmark replaces your old one. To save multiple ayahs, long press an ayah and add it to a collection.</string>
   <string name="reading_bookmark_moved_from">Moved from %1$s</string>
   <!-- the toast that confirms a reading bookmark pin moved, and offers to undo it -->
-  <string name="reading_bookmark_moved_to_title">Moved %1$s to %2$s</string>
-  <string name="reading_bookmark_placed_title">Placed %1$s at %2$s</string>
-  <string name="reading_bookmark_cleared_title">Cleared %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Moved bookmark “%1$s” to %2$s</string>
+  <string name="reading_bookmark_placed_title">Placed bookmark “%1$s” at %2$s</string>
+  <string name="reading_bookmark_cleared_title">Cleared bookmark “%1$s”</string>
   <string name="reading_bookmark_was_at">Was at %1$s</string>
   <string name="reading_bookmark_dismiss_education">Dismiss</string>
 
@@ -386,13 +387,11 @@
 
   <!-- highlights section in the bookmarks tab -->
   <string name="highlights">Highlights</string>
-  <!-- header over the flat list of ayat, which mixes bookmarked and highlighted ayat -->
-  <string name="ayahs">Ayahs</string>
+  <string name="saved_ayahs">Saved ayahs</string>
   <string name="highlights_empty">No highlighted ayahs in this color yet.</string>
   <string name="collection_empty">No bookmarks in this collection yet.</string>
   <string name="expand_collection">Expand</string>
   <string name="collapse_collection">Collapse</string>
-  <string name="open_collection">Open</string>
   <plurals name="removed_highlights">
     <item quantity="one">Removed one highlight</item>
     <item quantity="other">Removed %d highlights</item>
@@ -401,18 +400,15 @@
 
   <string name="recent_pages">Recent pages</string>
   <string name="old_page_bookmarks">Old Page Bookmarks</string>
+  <string name="old_page_bookmarks_card_title">Your page bookmarks are here</string>
+  <!-- %1$s here and below is old_page_bookmarks, the collection's name -->
+  <string name="old_page_bookmarks_card_text">Each page you bookmarked is now its first ayah, in %1$s. To keep your place while reading, use reading bookmarks.</string>
+  <string name="old_page_bookmarks_card_open">Open %1$s</string>
+  <string name="old_page_bookmarks_explanation">Saved from your page bookmarks. Each page is now its first ayah.</string>
   <plurals name="plural_recent_pages" translatable="false">
     <item quantity="one">@string/menu_jump_last_page</item>
     <item quantity="other">@string/recent_pages</item>
   </plurals>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Tag</string>
-  <string name="tag_name">Name</string>
-  <string name="tag_blank_tag_error">Tag names cannot be blank!</string>
-  <string name="tag_duplicate_tag_error">Tag name already exists!</string>
-  <string name="tag_reserved_tag_error">This tag name is reserved!</string>
-  <string name="tag_too_long_tag_error">Tag name is too long!</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">No Bookmarks</string>
@@ -435,4 +431,5 @@
   <string name="notification_channel_download">Quran Downloads</string>
   <string name="notification_channel_audio">Quran Recitation</string>
   <string name="tag_save_error">Unable to rename this collection. It may no longer be available.</string>
+  <string name="search_key">Press the search key to look up a verse</string>
 </resources>

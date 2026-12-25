@@ -53,4 +53,11 @@ object ReadingBookmarkSlots {
   @Composable
   fun displayName(slot: ReadingBookmarkType, name: String?): String =
     name?.takeIf { it.isNotBlank() } ?: stringResource(this[slot].nameResourceId)
+
+  fun accessibilityName(context: Context, bookmark: ReadingBookmark): String =
+    context.getString(R.string.reading_bookmark_accessibility, displayName(context, bookmark))
+
+  @Composable
+  fun accessibilityName(slot: ReadingBookmarkType, name: String?): String =
+    stringResource(R.string.reading_bookmark_accessibility, displayName(slot, name))
 }

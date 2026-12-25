@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">笔记</string>
+  <string name="notes_search_placeholder">搜索你的笔记</string>
+  <string name="notes_search_empty_title">没有与“%1$s”匹配的笔记</string>
+  <string name="notes_search_empty_hint">试试你保存的笔记中的其他词语或章名。</string>
+  <string name="notes_selected">已选中 %1$d 条</string>
+  <string name="notes_share">分享</string>
+  <string name="notes_share_all">分享所有笔记</string>
+  <string name="notes_share_failed">无法分享笔记，请重试。</string>
+  <plurals name="notes_deleted">
+    <item quantity="other">已删除 %1$d 条笔记</item>
+  </plurals>
+  <string name="notes_undo">撤销</string>
+  <string name="notes_go_to_ayah">跳转到经文</string>
+  <string name="notes_empty_title">还没有笔记</string>
+  <string name="notes_empty_hint">阅读时，长按一节经文，然后点按“添加笔记”。</string>
+  <string name="notes_new_note">新建笔记</string>
+  <string name="notes_ayah">第%1$s节</string>
+  <string name="notes_ayahs">第%1$s至%2$s节</string>
+  <string name="notes_sura_ayahs">%1$s，%2$s</string>
+  <string name="notes_cross_sura">%1$s至%2$s</string>
+  <string name="notes_range_separator">"、"</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">关闭</string>
+  <string name="notes_edit">编辑</string>
+  <string name="notes_save">保存</string>
+  <string name="notes_edited">上次编辑：%1$s</string>
+  <string name="notes_placeholder">写下你的笔记</string>
+  <string name="notes_min_length">至少 %1$d 个字符</string>
+  <string name="notes_delete_note">删除笔记</string>
+  <string name="notes_confirm_delete">要删除这条笔记吗？</string>
+  <string name="notes_delete">删除</string>
+  <string name="notes_confirm_discard">放弃更改？</string>
+  <string name="notes_keep_editing">继续编辑</string>
+  <string name="notes_discard">放弃</string>
+  <string name="notes_too_long">笔记太长，请缩短至 %1$,d 个字符以内再试。</string>
+  <string name="notes_load_failed">无法加载这条笔记。</string>
+  <string name="notes_missing">这条笔记已不存在。</string>
+  <string name="notes_missing_draft">这条笔记已不存在。你仍可以在编辑器中选中并复制已输入的内容。</string>
+  <string name="notes_save_failed">无法保存这条笔记，请重试。</string>
+  <string name="notes_delete_failed">无法删除这条笔记，请重试。</string>
+</resources>

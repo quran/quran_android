@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="loading">Nalaganje…</string>
   <string name="default_collection">Priljubljene</string>
   <plurals name="ayah_collections">
     <item quantity="one">%d zbirka</item>
@@ -7,10 +8,22 @@
     <item quantity="few">%d zbirke</item>
     <item quantity="other">%d zbirk</item>
   </plurals>
+  <string name="ayah_note">Opomba</string>
+  <plurals name="ayah_notes">
+    <item quantity="one">%d opomba</item>
+    <item quantity="two">%d opombi</item>
+    <item quantity="few">%d opombe</item>
+    <item quantity="other">%d opomb</item>
+  </plurals>
   <!-- names of the ayah highlight colors -->
+  <string name="highlight_color_none">Brez</string>
   <string name="highlight_color_yellow">Rumena</string>
   <string name="highlight_color_green">Zelena</string>
   <string name="highlight_color_blue">Modra</string>
+  <string name="highlight_color_pink">Rožnata</string>
   <string name="highlight_color_purple">Vijolična</string>
+  <string name="reading_bookmark_teal">Modrozelena</string>
+  <string name="reading_bookmark_orange">Oranžna</string>
   <string name="reading_bookmark_red">Rdeča</string>
+  <string name="reading_bookmark_accessibility">Bralni zaznamek: %1$s</string>
 </resources>

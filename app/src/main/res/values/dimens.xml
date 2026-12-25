@@ -28,7 +28,7 @@
   <item name="empty_highlight_alpha" format="float" type="dimen">0.35</item>
 
   <!-- tags -->
-  <dimen name="tag_height">20dp</dimen>
+  <dimen name="tag_height">20sp</dimen>
   <dimen name="tag_margin">6dp</dimen>
   <dimen name="tag_padding">8dp</dimen>
   <dimen name="tag_text_size">12sp</dimen>

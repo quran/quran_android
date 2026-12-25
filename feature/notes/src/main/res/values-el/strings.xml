@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="notes_title">Σημειώσεις</string>
+  <string name="notes_search_placeholder">Ψάξτε στις σημειώσεις σας</string>
+  <string name="notes_search_empty_title">Καμία σημείωση δεν ταιριάζει με τον όρο «%1$s»</string>
+  <string name="notes_search_empty_hint">Δοκιμάστε μια άλλη λέξη από μια σημείωση που αποθηκεύσατε ή το όνομα μιας σούρας.</string>
+  <string name="notes_selected">Επιλεγμένες: %1$d</string>
+  <string name="notes_share">Κοινοποίηση</string>
+  <string name="notes_share_all">Κοινοποίηση όλων των σημειώσεων</string>
+  <string name="notes_share_failed">Δεν ήταν δυνατή η κοινοποίηση των σημειώσεων. Δοκιμάστε ξανά.</string>
+  <plurals name="notes_deleted">
+    <item quantity="one">Διαγράφηκε %1$d σημείωση</item>
+    <item quantity="other">Διαγράφηκαν %1$d σημειώσεις</item>
+  </plurals>
+  <string name="notes_undo">Αναίρεση</string>
+  <string name="notes_go_to_ayah">Μετάβαση στο εδάφιο</string>
+  <string name="notes_empty_title">Δεν υπάρχουν ακόμη σημειώσεις</string>
+  <string name="notes_empty_hint">Κατά την ανάγνωση, πατήστε παρατεταμένα ένα εδάφιο και μετά πατήστε «Προσθήκη σημείωσης».</string>
+  <string name="notes_new_note">Νέα σημείωση</string>
+  <string name="notes_ayah">Εδάφιο %1$s</string>
+  <string name="notes_ayahs">Εδάφια %1$s–%2$s</string>
+  <string name="notes_sura_ayahs">%1$s, %2$s</string>
+  <string name="notes_cross_sura">%1$s – %2$s</string>
+  <string name="notes_range_separator">", "</string>
+  <string name="notes_range_and_date">%1$s · %2$s</string>
+  <string name="notes_close">Κλείσιμο</string>
+  <string name="notes_edit">Επεξεργασία</string>
+  <string name="notes_save">Αποθήκευση</string>
+  <string name="notes_edited">Τελευταία επεξεργασία: %1$s</string>
+  <string name="notes_placeholder">Γράψτε τη σημείωσή σας</string>
+  <string name="notes_min_length">Τουλάχιστον %1$d χαρακτήρες</string>
+  <string name="notes_delete_note">Διαγραφή σημείωσης</string>
+  <string name="notes_confirm_delete">Να διαγραφεί η σημείωση;</string>
+  <string name="notes_delete">Διαγραφή</string>
+  <string name="notes_confirm_discard">Να απορριφθούν οι αλλαγές;</string>
+  <string name="notes_keep_editing">Συνέχεια επεξεργασίας</string>
+  <string name="notes_discard">Απόρριψη</string>
+  <string name="notes_too_long">Η σημείωσή σας είναι πολύ μεγάλη. Περιορίστε τη σε %1$,d χαρακτήρες ή λιγότερους και δοκιμάστε ξανά.</string>
+  <string name="notes_load_failed">Δεν ήταν δυνατή η φόρτωση αυτής της σημείωσης.</string>
+  <string name="notes_missing">Αυτή η σημείωση δεν υπάρχει πια.</string>
+  <string name="notes_missing_draft">Αυτή η σημείωση δεν υπάρχει πια. Μπορείτε ακόμα να επιλέξετε και να αντιγράψετε το κείμενό σας στο πρόγραμμα επεξεργασίας.</string>
+  <string name="notes_save_failed">Δεν ήταν δυνατή η αποθήκευση αυτής της σημείωσης. Δοκιμάστε ξανά.</string>
+  <string name="notes_delete_failed">Δεν ήταν δυνατή η διαγραφή αυτής της σημείωσης. Δοκιμάστε ξανά.</string>
+</resources>

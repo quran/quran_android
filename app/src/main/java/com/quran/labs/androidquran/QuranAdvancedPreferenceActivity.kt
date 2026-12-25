@@ -1,8 +1,10 @@
 package com.quran.labs.androidquran
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
 import android.widget.Toast
@@ -14,9 +16,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import com.quran.labs.androidquran.service.util.PermissionUtil
+import com.quran.labs.androidquran.ui.SendLogsActivity
 import com.quran.labs.androidquran.ui.fragment.QuranAdvancedSettingsFragment
 import com.quran.labs.androidquran.ui.util.ToastCompat
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.mobile.feature.sync.R as SyncR
 
 class QuranAdvancedPreferenceActivity : AppCompatActivity() {
 
@@ -71,6 +75,13 @@ class QuranAdvancedPreferenceActivity : AppCompatActivity() {
       outState.putString(SI_LOCATION_TO_WRITE, locationToWrite)
     }
     super.onSaveInstanceState(outState)
+  }
+
+  override fun onCreateOptionsMenu(menu: Menu): Boolean {
+    menu.add(SyncR.string.quran_send_logs_title)
+      .setIntent(Intent(this, SendLogsActivity::class.java))
+      .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+    return true
   }
 
   override fun onOptionsItemSelected(item: MenuItem): Boolean {

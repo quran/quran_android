@@ -16,12 +16,9 @@
   <string name="menu_settings">Ustawienia</string>
   <string name="menu_jump_last_page">Ostatnia strona</string>
   <string name="menu_bookmarks">Zakładki</string>
-  <string name="menu_bookmarks_page">Zakładki do stron</string>
   <string name="menu_sort">Sortowanie</string>
   <string name="menu_sort_date">Data dodania</string>
   <string name="menu_sort_location">Lokalizacja w Koranie</string>
-  <string name="menu_sort_group_by_tags">Grupuj według tagów</string>
-  <string name="menu_show_date">Pokaż datę</string>
   <string name="menu_translation">Pokaż tłumaczenie</string>
   <string name="menu_back_to_page">Pokaż Koran</string>
   <string name="menu_help">Pomoc</string>
@@ -133,8 +130,6 @@
   <string name="dialog_ok">OK</string>
   <string name="prefs_app_location_title">Katalog danych Koranu</string>
   <string name="prefs_app_location_summary">Wybierz, gdzie mają być przechowywane pliki Koranu</string>
-  <string name="prefs_send_logs_title">Wyślij logi</string>
-  <string name="prefs_send_logs_summary">Wyślij logi debugowania do programistów</string>
   <string name="prefs_sdcard_internal">Pamięć wewnętrzna</string>
   <string name="prefs_sdcard_external">Pamięć zewnętrzna %1$d</string>
   <string name="prefs_app_size">Aktualny rozmiar danych aplikacji to</string>
@@ -165,6 +160,7 @@
   <string name="import_data_error">Nieprawidłowy plik kopii zapasowej (lub błąd przy jego odczycie).</string>
   <string name="import_data">Zaimportuj dane</string>
   <string name="import_data_and_merge">Zaimportowanie tego pliku doda %1$d zakładkę/zakładki i %2$d tag/tagi do bieżących danych. Zaimportować?</string>
+  <string name="import_data_with_reading_bookmarks">Każda zakładka czytania z tej kopii zapasowej zastąpi zapisaną pozycję i nazwę zakładki tego samego koloru.\n\nZ bieżącymi danymi zostaną scalone zakładki (%1$d) i tagi (%2$d).\n\nJeśli jesteś zalogowany, zmiany zostaną zsynchronizowane z Twoimi pozostałymi urządzeniami.</string>
   <string name="import_successful">Import danych zakończony sukcesem</string>
   <string name="export_data_error">Błąd przy eksporcie danych</string>
   <string name="exported_data">Dane zostały wyeksportowane do %1$s</string>
@@ -200,7 +196,6 @@
   <string name="quran_ayah_details">%1$s - Ajat %2$s, Dżuz %3$s</string>
   <string name="quran_sura_title">Sura %1$s</string>
   <string name="sura_ayah_notification_str">Sura %1$s, Ajat %2$d</string>
-  <string name="sura_ayah_sharing_str">Sura %1$s: %2$d</string>
 
   <string name="juz2_description">Dżuz %1$s</string>
   <string name="manzil_description">Manzil %1$s</string>
@@ -272,9 +267,6 @@
   <string name="playback_prompt_title">Odtwarzaj od:</string>
   <string name="starting_page_label">Początku strony</string>
 
-  <!-- long press -->
-  <string name="ayah_copied_popup">Ajat skopiowany</string>
-
   <!-- bookmarks & tags contextual action bar -->
   <string name="tag_bookmark">Otaguj zakładkę</string>
   <string name="delete_tag">Usuń tag</string>
@@ -288,22 +280,49 @@
   </plurals>
   <string name="undo">Cofnij</string>
 
+  <!-- legacy bookmark migration -->
+  <string name="bookmark_migration_title">Nie udało się wczytać zakładek</string>
+  <string name="bookmark_migration_storage_title">Za mało miejsca na urządzeniu</string>
+  <string name="bookmark_migration_message">Nie udało się wczytać zakładek, tagów i historii czytania sprzed tej aktualizacji. Nie zostaną zsynchronizowane, dopóki nie zostaną wczytane. Twoje oryginalne dane nadal są na tym urządzeniu.</string>
+  <string name="bookmark_migration_storage">Zwolnij trochę miejsca, aby wczytać zakładki, tagi i historię czytania. Twoje oryginalne dane nadal są na tym urządzeniu.</string>
+  <string name="bookmark_migration_damaged">Nie udało się odczytać zakładek, tagów i historii czytania z wcześniejszej wersji aplikacji. Oryginalny plik nadal jest na tym urządzeniu.</string>
+  <string name="bookmark_migration_on_restart">Spróbujemy ponownie po ponownym uruchomieniu aplikacji.</string>
+  <string name="bookmark_migration_done">Zakładki wróciły</string>
+  <string name="bookmark_migration_still_failing">Nadal nie udało się wczytać zakładek</string>
+
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Brak zakładek</string>
   <string name="bookmarks_empty_subtitle">Dotknij ikony zakładki, aby zapisać stronę, lub przytrzymaj ajat, aby dodać go do zakładek.</string>
   <string name="reading_bookmark_movable_education_title">To jest przenośna zakładka czytania</string>
   <string name="reading_bookmark_movable_education_body">Zapisanie zakładki czytania zastępuje poprzednią. Aby zapisać kilka ajatów, przytrzymaj ajat i dodaj go do kolekcji.</string>
   <string name="reading_bookmark_moved_from">Przeniesiono z %1$s</string>
+  <string name="reading_bookmark_moved_to_title">Przeniesiono zakładkę „%1$s” do: %2$s</string>
+  <string name="reading_bookmark_placed_title">Ustawiono zakładkę „%1$s” na: %2$s</string>
+  <string name="reading_bookmark_cleared_title">Wyczyszczono zakładkę „%1$s”</string>
+  <string name="reading_bookmark_was_at">Poprzednio: %1$s</string>
   <string name="reading_bookmark_dismiss_education">Odrzuć</string>
+  <string name="reading_bookmark">Zakładka czytania</string>
+  <string name="reading_bookmarks">Zakładki czytania</string>
+  <string name="highlights">Podświetlenia</string>
+  <string name="saved_ayahs">Zapisane ajaty</string>
+  <string name="highlights_empty">Nie masz jeszcze ajatów podświetlonych tym kolorem.</string>
+  <string name="collection_empty">Nie masz jeszcze zakładek w tej kolekcji.</string>
+  <string name="expand_collection">Rozwiń</string>
+  <string name="collapse_collection">Zwiń</string>
+  <plurals name="removed_highlights">
+    <item quantity="one">Usunięto jedno podświetlenie</item>
+    <item quantity="few">Usunięto %d podświetlenia</item>
+    <item quantity="many">Usunięto %d podświetleń</item>
+    <item quantity="other">Usunięto %d podświetlenia</item>
+  </plurals>
+  <string name="remove_highlight">Usuń podświetlenie</string>
 
   <string name="recent_pages">Ostatnie strony</string>
   <string name="old_page_bookmarks">Stare zakładki stron</string>
-
-  <!-- tag dialog -->
-  <string name="tag_dlg_title">Tag</string>
-  <string name="tag_name">Nazwa</string>
-  <string name="tag_blank_tag_error">Nazwy tagów nie mogą być puste!</string>
-  <string name="tag_duplicate_tag_error">Taki tag już istnieje!</string>
+  <string name="old_page_bookmarks_card_title">Twoje zakładki stron są tutaj</string>
+  <string name="old_page_bookmarks_card_text">Każda strona dodana do zakładek to teraz jej pierwszy ajat w kolekcji „%1$s”. Aby nie zgubić miejsca podczas czytania, używaj zakładek czytania.</string>
+  <string name="old_page_bookmarks_card_open">Otwórz „%1$s”</string>
+  <string name="old_page_bookmarks_explanation">Zapisano z Twoich zakładek stron. Każda strona to teraz jej pierwszy ajat.</string>
 
   <!-- widgets -->
   <string name="bookmarks_list_empty">Brak zakładek</string>
@@ -320,4 +339,6 @@
   <!-- notification channel names [CHAR LIMIT=40] -->
   <string name="notification_channel_download">Pobrania Koranu</string>
   <string name="notification_channel_audio">Recytacja Koranu</string>
+  <string name="tag_save_error">Nie udało się zmienić nazwy tej kolekcji. Być może nie jest już dostępna.</string>
+  <string name="search_key">Naciśnij przycisk wyszukiwania, aby znaleźć werset</string>
 </resources>

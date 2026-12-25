@@ -12,6 +12,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
@@ -29,8 +30,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import androidx.viewpager.widget.ViewPager
-import com.quran.data.dao.RecentPagesDao
 import com.quran.data.model.Page
 import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.AboutUsActivity
@@ -42,6 +43,7 @@ import com.quran.labs.androidquran.SearchActivity
 import com.quran.labs.androidquran.ShortcutsActivity
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.feature.reading.model.LatestPageTracker
+import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
 import com.quran.labs.androidquran.presenter.data.QuranIndexEventLogger
 import com.quran.labs.androidquran.presenter.translation.TranslationManagerPresenter
 import com.quran.labs.androidquran.service.AudioService
@@ -51,8 +53,6 @@ import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.labs.androidquran.ui.fragment.JumpFragment
 import com.quran.labs.androidquran.ui.fragment.JuzListFragment
 import com.quran.labs.androidquran.ui.fragment.SuraListFragment
-import com.quran.labs.androidquran.ui.fragment.TagBookmarkDialog
-import com.quran.labs.androidquran.ui.fragment.TagBookmarkDialog.OnBookmarkTagsUpdateListener
 import com.quran.labs.androidquran.ui.helpers.JumpDestination
 import com.quran.labs.androidquran.ui.helpers.QuranNavigator
 import com.quran.labs.androidquran.ui.helpers.QuranRow
@@ -61,25 +61,24 @@ import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.view.SlidingTabLayout
 import com.quran.mobile.di.ExtraScreenProvider
+import com.quran.mobile.feature.notes.NotesFragment
 import dev.zacsweers.metro.Inject
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit.MILLISECONDS
-import kotlin.math.abs
+import com.quran.mobile.feature.notes.R as NotesR
 
 /**
- * The home screen activity for the app. Displays a toolbar and 3 fragments:
+ * The home screen activity for the app. Displays a toolbar and 4 fragments:
  *
  *  * [SuraListFragment]
  *  * [JuzListFragment]
  *  * [BookmarksFragment]
+ *  * [NotesFragment]
  *
  * When this activity is created, it may run a background check to see if updated translations
  * are available, and if so, show a dialog asking the user if they want to download them.
@@ -89,8 +88,10 @@ import kotlin.math.abs
  *  * [ShortcutsActivity]
  */
 class QuranActivity : AppCompatActivity(),
-    OnBookmarkTagsUpdateListener,
     JumpDestination {
+  @Inject lateinit var legacyBookmarksMigrator: LegacyBookmarksMigrator
+  private var migrationDialog: AlertDialog? = null
+  private var migrationToast: Toast? = null
   private var upgradeDialog: AlertDialog? = null
   private var showedTranslationUpgradeDialog = false
   private var isRtl = false
@@ -98,23 +99,8 @@ class QuranActivity : AppCompatActivity(),
   private var searchItem: MenuItem? = null
   private var supportActionMode: ActionMode? = null
   private val compositeDisposable = CompositeDisposable()
-  private val latestPageFlow: Flow<Int> by lazy {
-    combine(
-      recentPagesDao.recentPagesFlow()
-        .map { recentPages -> recentPages.firstOrNull()?.page ?: Constants.NO_PAGE },
-      latestPageTracker.latestPage
-    ) { persistedPage, latestPage ->
-      latestPage
-        ?.takeIf { it.pageType == settings.pageType }
-        ?.page
-        ?: persistedPage
-    }
-      .distinctUntilChanged()
-  }
 
-  suspend fun latestPage(): Int {
-    return latestPageFlow.first()
-  }
+  private val latestPageFlow: Flow<Int> get() = latestPageTracker.latestPage
 
   private var backStackListener: FragmentManager.OnBackStackChangedListener? = null
   private lateinit var searchItemCollapserCallback: OnBackPressedCallback
@@ -126,8 +112,6 @@ class QuranActivity : AppCompatActivity(),
   lateinit var settings: QuranSettings
   @Inject
   lateinit var audioUtils: AudioUtils
-  @Inject
-  lateinit var recentPagesDao: RecentPagesDao
   @Inject
   lateinit var latestPageTracker: LatestPageTracker
   @Inject
@@ -182,11 +166,8 @@ class QuranActivity : AppCompatActivity(),
     pager.adapter = pagerAdapter
     val indicator = findViewById<SlidingTabLayout>(R.id.indicator)
     indicator.setViewPager(pager)
-    jumpToPageOnResume = if (isRtl) {
-      TITLES.size - 1
-    } else {
-      0
-    }
+    val tab = savedInstanceState?.getInt(SI_SELECTED_TAB, SURA_LIST) ?: SURA_LIST
+    jumpToPageOnResume = mirrorIfRtl(tab)
 
     if (savedInstanceState != null) {
       showedTranslationUpgradeDialog = savedInstanceState.getBoolean(
@@ -199,17 +180,74 @@ class QuranActivity : AppCompatActivity(),
       val extras = intent.extras
       if (extras != null) {
         if (extras.getBoolean(EXTRA_SHOW_TRANSLATION_UPGRADE, false)) {
-          if (!showedTranslationUpgradeDialog) {
+          if (!showedTranslationUpgradeDialog && legacyBookmarksMigrator.failure.value == null) {
             showTranslationsUpgradeDialog()
           }
         }
       }
-      if (ShortcutsActivity.ACTION_JUMP_TO_LATEST == intent.action) {
-        jumpToLastPage()
-      }
     }
+    checkBookmarkMigration()
     updateTranslationsListAsNeeded()
     quranIndexEventLogger.logAnalytics()
+  }
+
+  // also covers a restore after process death, which skips QuranDataActivity
+  private fun checkBookmarkMigration() {
+    lifecycleScope.launch {
+      legacyBookmarksMigrator.migrateIfNeeded()
+      val action = intent?.action
+      if (action != null) {
+        // needs the imported reading history
+        if (action == ShortcutsActivity.ACTION_JUMP_TO_LATEST) jumpToLastPage()
+        return@launch
+      }
+      lifecycle.withResumed { showBookmarkMigrationDialog() }
+    }
+  }
+
+  private fun showBookmarkMigrationDialog() {
+    val failure = legacyBookmarksMigrator.failure.value ?: return
+    if (failure.dismissed || isFinishing) return
+    val dismiss = DialogInterface.OnClickListener { _, _ -> legacyBookmarksMigrator.dismiss(failure) }
+    val dialog = Builder(this)
+      .setTitle(failure.titleRes)
+      .setMessage(failure.message(resources))
+      .setOnCancelListener { legacyBookmarksMigrator.dismiss(failure) }
+    if (failure.damaged) {
+      dialog.setPositiveButton(android.R.string.ok, dismiss)
+    } else {
+      dialog.setNegativeButton(R.string.whats_new_continue, dismiss)
+    }
+    if (failure.canRetry) {
+      dialog.setPositiveButton(R.string.download_retry) { _, _ -> retryBookmarkMigration(failure) }
+    }
+    migrationDialog = dialog.show()
+  }
+
+  internal fun retryBookmarkMigration(failure: LegacyBookmarksMigrator.Failure) {
+    migrationToast?.cancel()
+    // prompts again if recreation cancels this
+    failure.dismissed = false
+    lifecycleScope.launch {
+      legacyBookmarksMigrator.migrateIfNeeded(failure)
+      lifecycle.withResumed {
+        // read now, since another screen may have retried meanwhile
+        val next = legacyBookmarksMigrator.failure.value
+        if (next != null && next.message(resources) != failure.message(resources)) {
+          showBookmarkMigrationDialog()
+        } else {
+          next?.dismissed = true
+          // an acknowledged damaged file also ends with nothing to warn about
+          val loaded = next == null && !settings.sawDamagedLegacyBookmarksNotice()
+          // not a snackbar, which would replace a pending deletion's Undo
+          migrationToast = Toast.makeText(
+            this@QuranActivity,
+            if (loaded) R.string.bookmark_migration_done else R.string.bookmark_migration_still_failing,
+            Toast.LENGTH_SHORT
+          ).also { it.show() }
+        }
+      }
+    }
   }
 
   public override fun onResume() {
@@ -251,6 +289,7 @@ class QuranActivity : AppCompatActivity(),
   }
 
   override fun onDestroy() {
+    migrationDialog?.dismiss()
     // only set to handle Android Q memory leaks
     backStackListener?.let {
       supportFragmentManager.removeOnBackStackChangedListener(it)
@@ -307,6 +346,8 @@ class QuranActivity : AppCompatActivity(),
   private fun isRtl(): Boolean {
     return QuranUtils.isRtl()
   }
+
+  private fun mirrorIfRtl(index: Int): Int = if (isRtl) TITLES.lastIndex - index else index
 
   override fun onCreateOptionsMenu(menu: Menu): Boolean {
     super.onCreateOptionsMenu(menu)
@@ -411,12 +452,15 @@ class QuranActivity : AppCompatActivity(),
         SI_SHOWED_UPGRADE_DIALOG,
         showedTranslationUpgradeDialog
     )
+    // the tab rather than its position, since rtl flips the order
+    val position = jumpToPageOnResume ?: findViewById<ViewPager>(R.id.index_pager).currentItem
+    outState.putInt(SI_SELECTED_TAB, mirrorIfRtl(position))
     super.onSaveInstanceState(outState)
   }
 
   private fun jumpToLastPage() {
     lifecycleScope.launch {
-      val recentPage = latestPage()
+      val recentPage = latestPageFlow.first()
       jumpTo(
         if (recentPage == Constants.NO_PAGE) 1 else recentPage
       )
@@ -469,7 +513,7 @@ class QuranActivity : AppCompatActivity(),
   }
 
   fun jumpTo(row: QuranRow) {
-    val location = if (row.isAyahBookmark || row.isHighlightedAyah) {
+    val location = if (row.rowType == QuranRow.AYAH_READING_BOOKMARK) {
       SuraAyah(row.sura, row.ayah)
     } else {
       Page(row.page)
@@ -501,80 +545,35 @@ class QuranActivity : AppCompatActivity(),
     }
   }
 
-  fun tagBookmarks(ids: Array<String>?) {
-    if (ids != null && ids.size == 1) {
-      tagBookmark(ids[0])
-      return
-    }
-
-    if (!isPaused) {
-      val fm = supportFragmentManager
-      val tagBookmarkDialog = TagBookmarkDialog.newInstance(ids)
-      tagBookmarkDialog.show(fm, TagBookmarkDialog.TAG)
-    }
-  }
-
-  private fun tagBookmark(id: String) {
-    if (!isPaused) {
-      val fm = supportFragmentManager
-      val tagBookmarkDialog = TagBookmarkDialog.newInstance(id)
-      tagBookmarkDialog.show(fm, TagBookmarkDialog.TAG)
-    }
-  }
-
-  override fun onAddTagSelected() {
-    val fm = supportFragmentManager
-    val dialog = AddTagDialog()
-    dialog.show(fm, AddTagDialog.TAG)
-  }
-
   private inner class PagerAdapter(fm: FragmentManager) :
       FragmentPagerAdapter(fm) {
 
-    override fun getCount() = 3
+    override fun getCount() = TITLES.size
 
     override fun getItem(position: Int): Fragment {
-      var pos = position
-      if (isRtl) {
-        pos = abs(position - 2)
-      }
-      return when (pos) {
+      return when (mirrorIfRtl(position)) {
         SURA_LIST -> SuraListFragment.newInstance()
         JUZ2_LIST -> JuzListFragment.newInstance()
         BOOKMARKS_LIST -> BookmarksFragment.newInstance()
-        else -> BookmarksFragment.newInstance()
+        else -> NotesFragment()
       }
     }
 
-    override fun getItemId(position: Int): Long {
-      val pos = if (isRtl) abs(position - 2) else position
-      return when (pos) {
-        SURA_LIST -> SURA_LIST.toLong()
-        JUZ2_LIST -> JUZ2_LIST.toLong()
-        BOOKMARKS_LIST -> BOOKMARKS_LIST.toLong()
-        else -> BOOKMARKS_LIST.toLong()
-      }
-    }
+    override fun getItemId(position: Int): Long = mirrorIfRtl(position).toLong()
 
-    override fun getPageTitle(position: Int): CharSequence {
-      val resId = if (isRtl) ARABIC_TITLES[position] else TITLES[position]
-      return getString(resId)
-    }
+    override fun getPageTitle(position: Int): CharSequence = getString(TITLES[mirrorIfRtl(position)])
   }
 
   companion object {
     private val TITLES = intArrayOf(
         R.string.quran_sura,
         R.string.quran_juz2,
-        R.string.menu_bookmarks
-    )
-    private val ARABIC_TITLES = intArrayOf(
         R.string.menu_bookmarks,
-        R.string.quran_juz2,
-        R.string.quran_sura
+        NotesR.string.notes_title
     )
     const val EXTRA_SHOW_TRANSLATION_UPGRADE = "transUp"
     private const val SI_SHOWED_UPGRADE_DIALOG = "si_showed_dialog"
+    private const val SI_SELECTED_TAB = "si_selected_tab"
     private const val SURA_LIST = 0
     private const val JUZ2_LIST = 1
     private const val BOOKMARKS_LIST = 2

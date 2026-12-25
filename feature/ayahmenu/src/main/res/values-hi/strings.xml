@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ayahmenu_play">चलाएँ</string>
+  <string name="ayahmenu_translation">अनुवाद</string>
+  <string name="ayahmenu_copy">कॉपी करें</string>
+  <string name="ayahmenu_share">शेयर करें</string>
+  <string name="ayahmenu_share_link">लिंक शेयर करें</string>
+  <string name="ayahmenu_share_text">टेक्स्ट शेयर करें</string>
+  <string name="ayahmenu_recite">यहाँ से पढ़ें</string>
+  <string name="ayahmenu_back">वापस</string>
+  <string name="ayahmenu_reading_bookmark_on_this_ayah">इस आयत पर</string>
+  <string name="ayahmenu_reading_bookmark_on_this_page">इस पृष्ठ पर</string>
+  <string name="ayahmenu_reading_bookmark_move">यहाँ ले जाएँ</string>
+  <string name="ayahmenu_reading_bookmark_set">यहाँ लगाएँ</string>
+  <string name="ayahmenu_reading_bookmark_clear">हटाएँ</string>
+  <string name="ayahmenu_other_reading_bookmarks">अन्य पठन बुकमार्क</string>
+  <string name="ayahmenu_collections">संग्रह</string>
+  <string name="ayahmenu_add_note">नोट जोड़ें</string>
+  <string name="ayahmenu_notes">नोट</string>
+</resources>
