@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -31,7 +32,6 @@ import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
-import com.quran.mobile.feature.ayahmenu.R
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import kotlin.time.Instant
@@ -111,10 +111,14 @@ class AyahMenuRowsTest {
   }
 
   @Test
-  fun `other bookmarks opens the other reading bookmarks`() {
+  fun `others sits under the reading bookmarks heading and keeps its full name for TalkBack`() {
     showBookmarks(placed)
 
-    compose.onNodeWithText("Other reading bookmarks").performClick()
+    val heading = compose.onNodeWithText("Reading bookmarks").assert(isHeading()).getUnclippedBoundsInRoot()
+    val others = compose.onNodeWithText("Others").assertContentDescriptionEquals("Other reading bookmarks")
+    assertThat(heading.bottom <= others.getUnclippedBoundsInRoot().top).isTrue()
+
+    others.performClick()
     compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.ShowOtherReadingBookmarks) }
   }
 
@@ -192,9 +196,8 @@ class AyahMenuRowsTest {
     compose.setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
         Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
-          AyahMenuReadingBookmarkRows(
+          AyahMenuReadingBookmarkSection(
             bookmarks = AyahMenuReadingBookmarks(suggested, isHere, persistentListOf()),
-            hereLabel = R.string.ayahmenu_reading_bookmark_on_this_ayah,
             locationResolver = { _, _ -> location },
             onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
             onClear = { events += AyahMenuEvent.ClearReadingBookmark },

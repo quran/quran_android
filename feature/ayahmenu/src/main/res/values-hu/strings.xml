@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Áthelyezés ide</string>
   <string name="ayahmenu_reading_bookmark_set">Ide helyezés</string>
   <string name="ayahmenu_reading_bookmark_clear">Törlés</string>
+  <string name="ayahmenu_reading_bookmarks">Olvasójelzők</string>
   <string name="ayahmenu_other_reading_bookmarks">További olvasójelzők</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Továbbiak</string>
   <string name="ayahmenu_bookmark_ayah">Könyvjelző hozzáadása</string>
   <string name="ayahmenu_remove_from_favorites">Eltávolítás a Kedvencekből</string>
   <string name="ayahmenu_collections">Gyűjtemények</string>

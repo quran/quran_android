@@ -47,6 +47,8 @@ class PageBookmarkButtonTest {
 
     compose.onNodeWithText("Move here").assertExists()
     compose.onNodeWithText("Page 42", useUnmergedTree = true).assertExists()
+    compose.onNodeWithText("Other reading bookmarks").assertExists()
+    compose.onNodeWithText("Reading bookmarks").assertDoesNotExist()
     compose.runOnIdle { assertThat(events).isEmpty() }
   }
 

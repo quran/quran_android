@@ -1,22 +1,32 @@
 package com.quran.mobile.feature.ayahmenu.ui
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
+import com.quran.data.model.bookmark.EmptyReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.selection.SelectionIndicator
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
+import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
+import kotlinx.collections.immutable.toImmutableList
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w427dp-h952dp")
@@ -50,23 +60,48 @@ class AyahMenuTest {
   }
 
   @Test
-  fun `the bookmark row sends each part's event and hides without a collection count`() {
-    state.value = state.value.copy(otherCollectionCount = 1)
-    compose.setContent { AyahMenu(state.value) }
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun `one ayah shows its bookmark first, then the reading bookmarks, then notes`() {
+    showSingleAyah()
+
+    val tops = listOf("Bookmark this ayah", "Reading bookmarks", "Orange", "Others", "Add note")
+      .map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
+    assertThat(tops).isInStrictOrder()
+    assertThat(menuHeight()).isWithin(1f).of(378f)
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun `several ayat leave no heading, row or extra line behind`() {
+    showSingleAyah()
+    compose.runOnIdle {
+      state.value = state.value.copy(end = SuraAyah(2, 35), otherCollectionCount = null, readingBookmarks = null)
+    }
+
+    for (text in listOf("Bookmark this ayah", "Reading bookmarks", "Others")) {
+      compose.onNodeWithText(text).assertDoesNotExist()
+    }
+    compose.onNodeWithContentDescription("Collections").assertDoesNotExist()
+    // the actions, highlights and note rows with one line between each
+    assertThat(menuHeight()).isWithin(1f).of(16f + 64f + 9f + 48f + 9f + 48f)
+  }
+
+  @Test
+  fun `each part of the bookmark and reading bookmark rows sends its own event`() {
+    showSingleAyah()
 
     compose.onNodeWithText("Bookmark this ayah").performClick()
-    compose.onNodeWithContentDescription("Collections, 1").performClick()
-    state.value = state.value.copy(isFavorite = true)
+    compose.onNodeWithContentDescription("Collections").performClick()
+    compose.onNodeWithText("Set here").performClick()
+    compose.onNodeWithText("Others").performClick()
+    compose.runOnIdle { state.value = state.value.copy(isFavorite = true) }
     compose.onNodeWithText("Remove from Favorites").performClick()
     compose.runOnIdle {
       assertThat(events).containsExactly(
-        AyahMenuEvent.AddToFavorites, AyahMenuEvent.ShowCollections, AyahMenuEvent.RemoveFromFavorites
+        AyahMenuEvent.AddToFavorites, AyahMenuEvent.ShowCollections, AyahMenuEvent.PlaceReadingBookmark,
+        AyahMenuEvent.ShowOtherReadingBookmarks, AyahMenuEvent.RemoveFromFavorites
       ).inOrder()
     }
-
-    state.value = menuFor(SuraAyah(2, 33)).copy(end = SuraAyah(2, 35))
-    compose.onNodeWithText("Bookmark this ayah").assertDoesNotExist()
-    compose.onNodeWithContentDescription("Collections").assertDoesNotExist()
   }
 
   @Test
@@ -91,4 +126,20 @@ class AyahMenuTest {
 
     compose.onNodeWithText("Play").assertIsDisplayed()
   }
+
+  private fun showSingleAyah() {
+    val unplaced = ReadingBookmarkType.entries.associateWith { EmptyReadingBookmark(it, Instant.DISTANT_PAST) }
+    state.value = state.value.copy(
+      otherCollectionCount = 0,
+      readingBookmarks = AyahMenuReadingBookmarks(
+        suggested = unplaced.getValue(ReadingBookmarkType.ORANGE),
+        isSuggestedHere = false,
+        others = (unplaced - ReadingBookmarkType.ORANGE).values.toImmutableList()
+      )
+    )
+    compose.setContent { AyahMenu(state.value, Modifier.testTag("menu")) }
+  }
+
+  private fun menuHeight(): Float =
+    compose.onNodeWithTag("menu").getUnclippedBoundsInRoot().let { (it.bottom - it.top).value }
 }

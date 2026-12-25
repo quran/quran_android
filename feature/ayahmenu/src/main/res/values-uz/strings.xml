@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Bu yerga ko‘chirish</string>
   <string name="ayahmenu_reading_bookmark_set">Shu yerga qo‘yish</string>
   <string name="ayahmenu_reading_bookmark_clear">Tozalash</string>
+  <string name="ayahmenu_reading_bookmarks">Oʻqish xatchoʻplari</string>
   <string name="ayahmenu_other_reading_bookmarks">Boshqa oʻqish xatchoʻplari</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Boshqalari</string>
   <string name="ayahmenu_bookmark_ayah">Oyatni xatchoʻplash</string>
   <string name="ayahmenu_remove_from_favorites">Sevimlilardan olib tashlash</string>
   <string name="ayahmenu_collections">Toʻplamlar</string>

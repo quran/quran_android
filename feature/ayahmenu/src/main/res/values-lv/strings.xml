@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">Pārvietot šurp</string>
   <string name="ayahmenu_reading_bookmark_set">Iestatīt šeit</string>
   <string name="ayahmenu_reading_bookmark_clear">Notīrīt</string>
+  <string name="ayahmenu_reading_bookmarks">Lasīšanas grāmatzīmes</string>
   <string name="ayahmenu_other_reading_bookmarks">Citas lasīšanas grāmatzīmes</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">Citas</string>
   <string name="ayahmenu_bookmark_ayah">Pievienot grāmatzīmi</string>
   <string name="ayahmenu_remove_from_favorites">Noņemt no Izlases</string>
   <string name="ayahmenu_collections">Kolekcijas</string>

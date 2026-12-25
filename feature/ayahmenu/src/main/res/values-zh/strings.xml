@@ -13,7 +13,9 @@
   <string name="ayahmenu_reading_bookmark_move">移到这里</string>
   <string name="ayahmenu_reading_bookmark_set">设在这里</string>
   <string name="ayahmenu_reading_bookmark_clear">清除</string>
+  <string name="ayahmenu_reading_bookmarks">阅读书签</string>
   <string name="ayahmenu_other_reading_bookmarks">其他阅读书签</string>
+  <string name="ayahmenu_other_reading_bookmarks_short">其他</string>
   <string name="ayahmenu_bookmark_ayah">收藏此节</string>
   <string name="ayahmenu_remove_from_favorites">取消收藏</string>
   <string name="ayahmenu_collections">收藏集</string>
