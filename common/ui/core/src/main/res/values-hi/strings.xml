@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="loading">लोड हो रहा है…</string>
+  <string name="default_collection">पसंदीदा</string>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">कोई नहीं</string>
   <string name="highlight_color_yellow">पीला</string>

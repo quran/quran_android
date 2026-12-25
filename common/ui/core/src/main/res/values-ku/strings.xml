@@ -5,6 +5,7 @@
   <string name="from">لە</string>
   <string name="to">بۆ</string>
   <string name="loading">چاوەڕوانبە…</string>
+  <string name="default_collection">دڵخوازەکان</string>
   <string name="canceling">هەڵوەشاندنەوە&#8230;</string>
   <!-- names of the ayah highlight colors -->
   <string name="highlight_color_none">هیچ</string>
