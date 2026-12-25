@@ -610,7 +610,6 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     // Setup recitation (if enabled)
     pagerActivityRecitationPresenter.bind(
       this, PagerActivityRecitationPresenter.Bridge(
-        { isDualPageVisible },
         { currentPage },
         { ayah: SuraAyah -> ensurePage(ayah.sura, ayah.ayah) },
         { sliderPage: Int -> showSlider(slidingPagerAdapter.getPagePosition(sliderPage)) }

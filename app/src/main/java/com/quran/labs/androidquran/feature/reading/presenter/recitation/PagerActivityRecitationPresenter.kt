@@ -40,7 +40,6 @@ class PagerActivityRecitationPresenter @Inject constructor(
   private lateinit var bridge: Bridge
 
   class Bridge(
-    val isDualPageVisible: () -> Boolean,
     val currentPage: () -> Int,
     val ensurePage: (ayah: SuraAyah) -> Unit,
     val showSlider: (sliderPage: Int) -> Unit,
@@ -160,13 +159,8 @@ class PagerActivityRecitationPresenter @Inject constructor(
   }
 
   private fun ayahToStartFrom(): SuraAyah {
-    val page = if (bridge.isDualPageVisible()) {
-      // subtracting 1 because in dual mode currentPage gives 2, 4, 6.. instead of 1, 3, 5..
-      // but we want to start from the first ayah of the first visible page
-      bridge.currentPage() - 1
-    } else {
-      bridge.currentPage()
-    }
+    // when two pages are showing, this is the first of them
+    val page = bridge.currentPage()
 
     // If we're in ayah mode, start from selected ayah
     return readingEventPresenter.currentAyahSelection().startSuraAyah()
