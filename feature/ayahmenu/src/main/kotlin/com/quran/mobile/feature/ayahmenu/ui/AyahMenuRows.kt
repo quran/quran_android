@@ -88,8 +88,8 @@ internal fun AyahMenuReadingBookmarkRows(
     ) {
       Text(
         text = stringResource(R.string.ayahmenu_other_reading_bookmarks),
-        style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier.weight(1f)
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.weight(1f).padding(vertical = 6.dp)
       )
       Icon(
         imageVector = QuranIcons.ChevronRight,
@@ -137,13 +137,13 @@ private fun SuggestedReadingBookmarkRow(
       ) {
         Text(
           text = name,
-          style = MaterialTheme.typography.labelLarge,
+          style = MaterialTheme.typography.titleMedium,
           modifier = Modifier.semantics { contentDescription = accessibilityName }
         )
         if (location != null) {
           Text(
             text = location,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
           )
         }
@@ -171,7 +171,7 @@ private fun SuggestedReadingBookmarkRow(
 private fun ActionText(@StringRes text: Int) {
   Text(
     text = stringResource(text),
-    style = MaterialTheme.typography.labelLarge,
+    style = MaterialTheme.typography.titleMedium,
     color = MaterialTheme.colorScheme.primary
   )
 }
@@ -281,10 +281,10 @@ private fun SplitRow(
           .clickable(role = Role.Button, onClick = onClick)
       ) {
         Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
-          Text(text = title, style = MaterialTheme.typography.labelLarge)
+          Text(text = title, style = MaterialTheme.typography.titleMedium)
           Text(
             text = action,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
           )
         }

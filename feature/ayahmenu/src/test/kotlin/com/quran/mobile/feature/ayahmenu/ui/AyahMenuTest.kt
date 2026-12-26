@@ -16,6 +16,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.selection.SelectionIndicator
+import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
@@ -137,7 +138,7 @@ class AyahMenuTest {
         others = (unplaced - ReadingBookmarkType.ORANGE).values.toImmutableList()
       )
     )
-    compose.setContent { AyahMenu(state.value, Modifier.testTag("menu")) }
+    compose.setContent { QuranTheme { AyahMenu(state.value, Modifier.testTag("menu")) } }
   }
 
   private fun menuHeight(): Float =
