@@ -35,6 +35,7 @@ import com.quran.labs.androidquran.presenter.translation.TranslationPresenter
 import com.quran.labs.androidquran.presenter.translationlist.TranslationListCallback
 import com.quran.labs.androidquran.presenter.translationlist.TranslationListPresenter
 import com.quran.labs.androidquran.ui.fragment.TabletFragment
+import com.quran.labs.androidquran.ui.translation.TranslationPlace
 import com.quran.labs.androidquran.ui.translation.TranslationView
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.TranslationUtil
@@ -135,17 +136,17 @@ class TabletTranslationTest {
 
   @Test fun `recreating the reader restores the right page's place`() {
     val state = Bundle()
-    var place = 0
+    var place: TranslationPlace? = null
     withPages { controller ->
       val rightPage = controller.get().translationViews().first()
       rightPage.list().scrollBy(0, 777)
       settle()
-      place = rightPage.findFirstCompletelyVisibleItemPosition()
+      place = rightPage.place
       controller.leave().saveInstanceState(state)
     }
-    assertThat(place).isGreaterThan(0)
+    assertThat(place).isNotNull()
     withPages(state = state) { controller ->
-      assertThat(controller.get().translationViews().first().place()).isEqualTo(place to 0)
+      assertThat(controller.get().translationViews().first().place).isEqualTo(place)
     }
   }
 

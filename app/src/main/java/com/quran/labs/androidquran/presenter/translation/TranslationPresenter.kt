@@ -37,7 +37,6 @@ class TranslationPresenter @Inject internal constructor(
         val screen = translationScreen
         if (screen != null && result.verses.isNotEmpty()) {
           screen.setVerses(getPage(result.verses), result.translations, result.verses)
-          screen.updateScrollPosition()
         }
       }
   }
@@ -57,7 +56,5 @@ class TranslationPresenter @Inject internal constructor(
       translations: List<LocalTranslation>,
       verses: List<QuranAyahInfo>
     )
-
-    fun updateScrollPosition()
   }
 }

@@ -109,6 +109,9 @@ import com.quran.labs.androidquran.ui.helpers.QuranPageAdapter
 import com.quran.labs.androidquran.ui.helpers.SlidingPagerAdapter
 import com.quran.labs.androidquran.ui.listener.AudioBarListener
 import com.quran.labs.androidquran.ui.readingbookmark.createReadingBookmarkToastView
+import com.quran.labs.androidquran.ui.translation.TranslationPlace
+import com.quran.labs.androidquran.ui.translation.getPlace
+import com.quran.labs.androidquran.ui.translation.putPlace
 import com.quran.labs.androidquran.ui.util.ToastCompat.makeText
 import com.quran.labs.androidquran.ui.util.TranslationsSpinnerAdapter
 import com.quran.labs.androidquran.util.AudioUtils
@@ -229,6 +232,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private var isSplitScreen = false
+  private var translationPlace: TranslationPlace? = null
 
   private lateinit var onClearAyahModeBackCallback: OnBackPressedCallback
   private lateinit var onShowingTranslationBackCallback: OnBackPressedCallback
@@ -372,6 +376,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       //
       // might be worth trying later to undo this and just remove the conversion below.
       val page = currentPage
+      translationPlace = currentTranslationPlace()
       readingEventPresenterBridge.clearMenuForSelection()
       isDualPages = nextIsDualPages
 
@@ -384,18 +389,42 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         pageProviderFactoryProvider.providePageViewFactory(quranSettings.pageType)
       )
       viewPager.adapter = pagerAdapter
-      // when going from two page per screen to one or vice versa, we adjust the page number,
-      // such that the first page is always selected.
-      val curPage = if (isDualPageVisible) {
-        quranInfo.mapSinglePageToDualPage(page)
-      } else {
-        quranInfo.mapDualPageToSinglePage(page)
-      }
-
-      val pageIndex = quranInfo.getPositionFromPage(curPage, isDualPageVisible)
+      val pageIndex = quranInfo.getPositionFromPage(adjustedPage(page), isDualPageVisible)
       viewPager.setCurrentItem(pageIndex)
       supportInvalidateOptionsMenu()
     }
+  }
+
+  /**
+   * The page to show after going from two pages per screen to one or vice versa. The first page is
+   * selected, unless the reader's place in the translation is on the second.
+   */
+  private fun adjustedPage(page: Int): Int {
+    val place = translationPlace?.suraAyah
+    return when {
+      // a split screen shows a single page
+      showingTranslation && isSplitScreen -> page
+      isDualPageVisible -> quranInfo.mapSinglePageToDualPage(page)
+      place != null -> quranInfo.getPageFromSuraAyah(place.sura, place.ayah)
+      else -> quranInfo.mapDualPageToSinglePage(page)
+    }
+  }
+
+  private fun currentTranslationPlace(): TranslationPlace? {
+    val place = when (val fragment = pagerAdapter.getFragmentIfExists(viewPager.currentItem)) {
+      is TranslationFragment -> fragment.place
+      is TabletFragment -> fragment.place
+      else -> null
+    }
+    return place ?: translationPlace
+  }
+
+  /** The place to restore on this page after going from two pages per screen to one or vice versa. */
+  fun takeTranslationPlace(page: Int): TranslationPlace? {
+    val place = translationPlace ?: return null
+    if (quranInfo.getPageFromSuraAyah(place.suraAyah.sura, place.suraAyah.ayah) != page) return null
+    translationPlace = null
+    return place
   }
 
   private fun initialize(savedInstanceState: Bundle?) {
@@ -441,6 +470,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       }
       val lastWasDualPages = savedInstanceState.getBoolean(LAST_WAS_DUAL_PAGES, isDualPages)
       shouldAdjustPageNumber = (lastWasDualPages != isDualPages)
+      if (shouldAdjustPageNumber) {
+        // the pages are made again, without what they saved
+        translationPlace = savedInstanceState.getPlace(LAST_TRANSLATION_PLACE)
+      }
     } else {
       val intent = intent
       val extras = intent.extras
@@ -568,14 +601,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     toggleActionBarVisibility(true)
 
     if (shouldAdjustPageNumber) {
-      // when going from two page per screen to one or vice versa, we adjust the page number,
-      // such that the first page is always selected.
-      val curPage = if (isDualPageVisible) {
-        quranInfo.mapSinglePageToDualPage(page)
-      } else {
-        quranInfo.mapDualPageToSinglePage(page)
-      }
-      page = curPage
+      page = adjustedPage(page)
     }
 
     val pageIndex = quranInfo.getPositionFromPage(page, isDualPageVisible)
@@ -1132,6 +1158,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     state.putBoolean(LAST_READING_MODE_IS_TRANSLATION, showingTranslation)
     state.putBoolean(LAST_ACTIONBAR_STATE, isActionBarHidden)
     state.putBoolean(LAST_WAS_DUAL_PAGES, isDualPages)
+    state.putPlace(LAST_TRANSLATION_PLACE, currentTranslationPlace())
     state.putBoolean(LAST_FOLDING_STATE, isFoldableDeviceOpenAndVertical)
     super.onSaveInstanceState(state)
   }
@@ -1938,6 +1965,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     private const val LAST_READING_MODE_IS_TRANSLATION = "LAST_READING_MODE_IS_TRANSLATION"
     private const val LAST_ACTIONBAR_STATE = "LAST_ACTIONBAR_STATE"
     private const val LAST_FOLDING_STATE = "LAST_FOLDING_STATE"
+    private const val LAST_TRANSLATION_PLACE = "LAST_TRANSLATION_PLACE"
 
     const val EXTRA_JUMP_TO_TRANSLATION: String = "jumpToTranslation"
     const val EXTRA_HIGHLIGHT_SURA: String = "highlightSura"
