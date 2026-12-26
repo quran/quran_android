@@ -278,8 +278,13 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Ainda não há marcadores</string>
   <string name="bookmarks_empty_subtitle">Toque no ícone de marcador para guardar uma página, ou mantenha pressionado um Ayah para marcá-lo.</string>
-  <string name="reading_bookmark_movable_education_title">Este é um marcador de leitura móvel</string>
-  <string name="reading_bookmark_movable_education_body">Guardar um marcador de leitura substitui o anterior. Para guardar vários Ayahs, mantenha pressionado um Ayah e adicione-o a uma coleção.</string>
+  <string name="reading_bookmark_movable_education_title">Mova este marcador à medida que lê</string>
+  <string name="reading_bookmark_movable_education_body">Funciona como um marca-páginas de verdade: coloque-o em outro lugar e ele se move para lá.</string>
+  <string name="reading_bookmark_first_move_tip">Como um marca-páginas de verdade, ele só pode ficar em um lugar. Para guardar mais, mantenha pressionado um Ayah para adicioná-lo aos Favoritos, destacá-lo ou adicioná-lo a uma coleção.</string>
+  <string name="reading_bookmark_removed">Marcador “%1$s” removido</string>
+  <string name="reading_bookmark_tap_to_place">Toque no ícone de marcador durante a leitura</string>
+  <string name="reading_bookmark_saved_at">Marcador de leitura salvo em %1$s</string>
+  <string name="reading_bookmark_removed_from">Marcador de leitura removido de %1$s</string>
   <string name="reading_bookmark_moved_from">Movido de %1$s</string>
   <string name="reading_bookmark_moved_to_title">Marcador “%1$s” movido para %2$s</string>
   <string name="reading_bookmark_placed_title">Marcador “%1$s” colocado em %2$s</string>

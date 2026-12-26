@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">یہاں لگائیں: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">یہاں منتقل کریں: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">ہٹائیں: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">موجودہ جگہ %1$s سے یہاں منتقل کریں</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">مزید چاہیے؟ کسی آیت کو دبا کر رکھیں، پھر اسے ہائی لائٹ کریں یا مجموعے میں شامل کریں۔</string>
   <string name="ayahmenu_other_reading_bookmarks">پڑھنے کے دیگر بُک مارکس</string>
   <string name="ayahmenu_bookmark">بُک مارک</string>
   <string name="ayahmenu_bookmarked">بُک مارک شدہ</string>

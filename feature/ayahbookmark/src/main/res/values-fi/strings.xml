@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Takaisin</string>
   <string name="readingbookmark_edit">Muokkaa</string>
   <string name="readingbookmark_done_editing">Valmis</string>
+  <string name="readingbookmark_new">Uusi lukumerkki</string>
+  <string name="readingbookmark_new_body">Käytä kullekin lukemiselle omaa merkkiä, esimerkiksi khatmalle tai ulkoa opettelulle.</string>
+  <string name="readingbookmark_name">Nimi (valinnainen)</string>
+  <string name="readingbookmark_add">Lisää</string>
+  <string name="readingbookmark_rename_title">Nimeä lukumerkki uudelleen</string>
+  <string name="readingbookmark_rename">Nimeä uudelleen</string>
   <string name="readingbookmark_editing_subtitle">Anna jokaiselle merkille nimi, jonka tunnistat</string>
 </resources>

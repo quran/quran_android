@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Sæt %1$s her</string>
   <string name="ayahmenu_reading_bookmark_move_named">Flyt %1$s hertil</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Fjern %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Flyt hertil fra %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Brug for flere? Tryk længe på et vers for at fremhæve det eller føje det til en samling.</string>
   <string name="ayahmenu_other_reading_bookmarks">Andre læsebogmærker</string>
   <string name="ayahmenu_bookmark">Bogmærke</string>
   <string name="ayahmenu_bookmarked">I bogmærker</string>

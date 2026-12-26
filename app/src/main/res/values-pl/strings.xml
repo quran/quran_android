@@ -293,8 +293,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Brak zakładek</string>
   <string name="bookmarks_empty_subtitle">Dotknij ikony zakładki, aby zapisać stronę, lub przytrzymaj ajat, aby dodać go do zakładek.</string>
-  <string name="reading_bookmark_movable_education_title">To jest przenośna zakładka czytania</string>
-  <string name="reading_bookmark_movable_education_body">Zapisanie zakładki czytania zastępuje poprzednią. Aby zapisać kilka ajatów, przytrzymaj ajat i dodaj go do kolekcji.</string>
+  <string name="reading_bookmark_movable_education_title">Przenoś tę zakładkę w miarę czytania</string>
+  <string name="reading_bookmark_movable_education_body">Działa jak prawdziwa zakładka: ustaw ją w innym miejscu, a tam się przeniesie.</string>
+  <string name="reading_bookmark_first_move_tip">Tak jak prawdziwa zakładka, ta może być tylko w jednym miejscu. Aby zachować więcej, przytrzymaj ajat, żeby dodać go do Ulubionych, podświetlić lub dodać do kolekcji.</string>
+  <string name="reading_bookmark_removed">Usunięto zakładkę „%1$s”</string>
+  <string name="reading_bookmark_tap_to_place">Podczas czytania dotknij ikony zakładki</string>
+  <string name="reading_bookmark_saved_at">Zapisano zakładkę czytania: %1$s</string>
+  <string name="reading_bookmark_removed_from">Usunięto zakładkę czytania: %1$s</string>
   <string name="reading_bookmark_moved_from">Przeniesiono z %1$s</string>
   <string name="reading_bookmark_moved_to_title">Przeniesiono zakładkę „%1$s” do: %2$s</string>
   <string name="reading_bookmark_placed_title">Ustawiono zakładkę „%1$s” na: %2$s</string>

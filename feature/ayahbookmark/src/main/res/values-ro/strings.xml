@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Înapoi</string>
   <string name="readingbookmark_edit">Editează</string>
   <string name="readingbookmark_done_editing">Terminat</string>
+  <string name="readingbookmark_new">Semn de carte de lectură nou</string>
+  <string name="readingbookmark_new_body">Folosește câte unul pentru fiecare lectură, de exemplu pentru khatma sau memorare.</string>
+  <string name="readingbookmark_name">Nume (opțional)</string>
+  <string name="readingbookmark_add">Adaugă</string>
+  <string name="readingbookmark_rename_title">Redenumește semnul de carte de lectură</string>
+  <string name="readingbookmark_rename">Redenumește</string>
   <string name="readingbookmark_editing_subtitle">Dă fiecărui semn un nume pe care îl vei recunoaște</string>
 </resources>

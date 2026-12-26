@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">بازگشت</string>
   <string name="readingbookmark_edit">ویرایش</string>
   <string name="readingbookmark_done_editing">پایان</string>
+  <string name="readingbookmark_new">نشانک مطالعه جدید</string>
+  <string name="readingbookmark_new_body">برای هر خوانش یکی را به کار ببرید، مثل ختم قرآن یا حفظ.</string>
+  <string name="readingbookmark_name">نام (اختیاری)</string>
+  <string name="readingbookmark_add">افزودن</string>
+  <string name="readingbookmark_rename_title">تغییر نام نشانک مطالعه</string>
+  <string name="readingbookmark_rename">تغییر نام</string>
   <string name="readingbookmark_editing_subtitle">برای هر نشانک نامی بگذارید که آن را بشناسید</string>
 </resources>

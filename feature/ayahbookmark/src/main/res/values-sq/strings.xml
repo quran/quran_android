@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Prapa</string>
   <string name="readingbookmark_edit">Redakto</string>
   <string name="readingbookmark_done_editing">U krye</string>
+  <string name="readingbookmark_new">Shënues i ri leximi</string>
+  <string name="readingbookmark_new_body">Përdorni një për çdo lexim, si hatmeja ose mësimi përmendësh.</string>
+  <string name="readingbookmark_name">Emri (opsional)</string>
+  <string name="readingbookmark_add">Shto</string>
+  <string name="readingbookmark_rename_title">Riemërto shënuesin e leximit</string>
+  <string name="readingbookmark_rename">Riemërto</string>
   <string name="readingbookmark_editing_subtitle">Jepini çdo shënuesi një emër që do ta njihni</string>
 </resources>

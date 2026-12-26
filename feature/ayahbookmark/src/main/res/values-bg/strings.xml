@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Назад</string>
   <string name="readingbookmark_edit">Редактиране</string>
   <string name="readingbookmark_done_editing">Готово</string>
+  <string name="readingbookmark_new">Нов маркер за четене</string>
+  <string name="readingbookmark_new_body">Използвайте по един за всяко четене, например за хатма или за наизустяване.</string>
+  <string name="readingbookmark_name">Име (по избор)</string>
+  <string name="readingbookmark_add">Добавяне</string>
+  <string name="readingbookmark_rename_title">Преименуване на маркера за четене</string>
+  <string name="readingbookmark_rename">Преименуване</string>
   <string name="readingbookmark_editing_subtitle">Дайте на всеки маркер име, което ще разпознаете</string>
 </resources>

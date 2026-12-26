@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">بۇ يەرگە قويۇش: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">بۇ يەرگە يۆتكەش: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">چىقىرىۋەت: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">%1$s دېگەن يەردىن بۇ يەرگە يۆتكەش</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">تېخىمۇ كۆپ كېرەكمۇ؟ ئايەتنى گەۋدىلەندۈرۈش ياكى توپلامغا قوشۇش ئۈچۈن ئۇنى بېسىپ تۇرۇڭ.</string>
   <string name="ayahmenu_other_reading_bookmarks">باشقا ئوقۇش خەتكۈچلىرى</string>
   <string name="ayahmenu_bookmark">خەتكۈچ</string>
   <string name="ayahmenu_bookmarked">خەتكۈچلەنگەن</string>

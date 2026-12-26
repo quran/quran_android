@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Retour</string>
   <string name="readingbookmark_edit">Modifier</string>
   <string name="readingbookmark_done_editing">Terminé</string>
+  <string name="readingbookmark_new">Nouveau signet de lecture</string>
+  <string name="readingbookmark_new_body">Utilisez-en un pour chaque lecture, comme votre khatma ou votre mémorisation.</string>
+  <string name="readingbookmark_name">Nom (facultatif)</string>
+  <string name="readingbookmark_add">Ajouter</string>
+  <string name="readingbookmark_rename_title">Renommer le signet de lecture</string>
+  <string name="readingbookmark_rename">Renommer</string>
   <string name="readingbookmark_editing_subtitle">Donnez à chaque signet un nom que vous reconnaîtrez</string>
 </resources>

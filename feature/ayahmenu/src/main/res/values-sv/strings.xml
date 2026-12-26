@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Placera %1$s här</string>
   <string name="ayahmenu_reading_bookmark_move_named">Flytta %1$s hit</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Ta bort %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Flytta hit från %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Behöver du fler? Tryck länge på en ayah för att markera den eller lägga till den i en samling.</string>
   <string name="ayahmenu_other_reading_bookmarks">Andra läsbokmärken</string>
   <string name="ayahmenu_bookmark">Bokmärke</string>
   <string name="ayahmenu_bookmarked">Bokmärkt</string>

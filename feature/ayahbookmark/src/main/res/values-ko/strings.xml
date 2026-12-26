@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">뒤로</string>
   <string name="readingbookmark_edit">편집</string>
   <string name="readingbookmark_done_editing">완료</string>
+  <string name="readingbookmark_new">새 읽기 책갈피</string>
+  <string name="readingbookmark_new_body">카트마나 암기처럼 읽기마다 하나씩 사용하세요.</string>
+  <string name="readingbookmark_name">이름(선택 사항)</string>
+  <string name="readingbookmark_add">추가</string>
+  <string name="readingbookmark_rename_title">읽기 책갈피 이름 변경</string>
+  <string name="readingbookmark_rename">이름 변경</string>
   <string name="readingbookmark_editing_subtitle">책갈피마다 알아보기 쉬운 이름을 붙이세요</string>
 </resources>

@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Поставити тут: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Перемістити сюди: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Прибрати: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Перемістити сюди з %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Потрібно більше? Натисніть і утримуйте аят, щоб виділити його або додати до колекції.</string>
   <string name="ayahmenu_other_reading_bookmarks">Інші закладки читання</string>
   <string name="ayahmenu_bookmark">Закладка</string>
   <string name="ayahmenu_bookmarked">У закладках</string>

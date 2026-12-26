@@ -278,9 +278,14 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Henüz işaret yok</string>
   <string name="bookmarks_empty_subtitle">Bir sayfayı kaydetmek için işaret simgesine dokunun, ya da bir âyete uzun basarak işaretleyin.</string>
-  <string name="reading_bookmark_movable_education_title">Bu, taşınabilir bir okuma işaretidir</string>
-  <string name="reading_bookmark_movable_education_body">Okuma işaretini kaydetmek eskisinin yerini alır. Birden çok âyeti kaydetmek için bir âyete uzun basıp koleksiyona ekleyin.</string>
-  <string name="reading_bookmark_moved_from">%1$s\'den taşındı</string>
+  <string name="reading_bookmark_movable_education_title">Okudukça bu yer imini taşıyın</string>
+  <string name="reading_bookmark_movable_education_body">Gerçek bir kitap ayracı gibi çalışır: başka bir yere koyduğunuzda oraya taşınır.</string>
+  <string name="reading_bookmark_first_move_tip">Gerçek bir kitap ayracı gibi yalnızca tek bir yerde olabilir. Daha fazlasını saklamak için bir âyete uzun basıp onu favorilere ekleyin, vurgulayın veya bir koleksiyona ekleyin.</string>
+  <string name="reading_bookmark_removed">“%1$s” yer imi kaldırıldı</string>
+  <string name="reading_bookmark_tap_to_place">Okurken yer imi simgesine dokunun</string>
+  <string name="reading_bookmark_saved_at">Okuma yer imi %1$s konumuna kaydedildi</string>
+  <string name="reading_bookmark_removed_from">%1$s konumundaki okuma yer imi kaldırıldı</string>
+  <string name="reading_bookmark_moved_from">%1$s konumundan taşındı</string>
   <string name="reading_bookmark_moved_to_title">“%1$s” yer imi şuraya taşındı: %2$s</string>
   <string name="reading_bookmark_placed_title">“%1$s” yer imi şuraya konuldu: %2$s</string>
   <string name="reading_bookmark_cleared_title">“%1$s” yer imi kaldırıldı</string>

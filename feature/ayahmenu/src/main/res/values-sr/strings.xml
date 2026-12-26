@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Postavi ovde: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Premesti ovde: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Ukloni: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Premesti ovde sa %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Treba vam više? Dugo pritisnite ajet da ga istaknete ili dodate u kolekciju.</string>
   <string name="ayahmenu_other_reading_bookmarks">Ostali markeri čitanja</string>
   <string name="ayahmenu_bookmark">Oznaka</string>
   <string name="ayahmenu_bookmarked">Označeno</string>

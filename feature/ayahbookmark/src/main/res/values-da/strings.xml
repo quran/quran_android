@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Tilbage</string>
   <string name="readingbookmark_edit">Rediger</string>
   <string name="readingbookmark_done_editing">Udført</string>
+  <string name="readingbookmark_new">Nyt læsebogmærke</string>
+  <string name="readingbookmark_new_body">Brug ét til hver læsning, f.eks. din khatmah eller udenadslære.</string>
+  <string name="readingbookmark_name">Navn (valgfrit)</string>
+  <string name="readingbookmark_add">Tilføj</string>
+  <string name="readingbookmark_rename_title">Omdøb læsebogmærke</string>
+  <string name="readingbookmark_rename">Omdøb</string>
   <string name="readingbookmark_editing_subtitle">Giv hvert bogmærke et navn, du kan genkende</string>
 </resources>

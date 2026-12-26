@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">পিছনে</string>
   <string name="readingbookmark_edit">সম্পাদনা করুন</string>
   <string name="readingbookmark_done_editing">সম্পন্ন</string>
+  <string name="readingbookmark_new">নতুন পঠন বুকমার্ক</string>
+  <string name="readingbookmark_new_body">প্রতিটি পাঠের জন্য একটি ব্যবহার করুন, যেমন খতম বা হিফজ।</string>
+  <string name="readingbookmark_name">নাম (ঐচ্ছিক)</string>
+  <string name="readingbookmark_add">যোগ করুন</string>
+  <string name="readingbookmark_rename_title">পঠন বুকমার্কের নাম পরিবর্তন করুন</string>
+  <string name="readingbookmark_rename">নাম পরিবর্তন করুন</string>
   <string name="readingbookmark_editing_subtitle">প্রতিটি বুকমার্কের এমন নাম দিন যা আপনি চিনতে পারবেন</string>
 </resources>

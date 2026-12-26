@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">वापस</string>
   <string name="readingbookmark_edit">संपादित करें</string>
   <string name="readingbookmark_done_editing">हो गया</string>
+  <string name="readingbookmark_new">नया पठन बुकमार्क</string>
+  <string name="readingbookmark_new_body">हर पठन के लिए एक इस्तेमाल करें, जैसे ख़त्म-ए-क़ुरआन या हिफ़्ज़ के लिए।</string>
+  <string name="readingbookmark_name">नाम (वैकल्पिक)</string>
+  <string name="readingbookmark_add">जोड़ें</string>
+  <string name="readingbookmark_rename_title">पठन बुकमार्क का नाम बदलें</string>
+  <string name="readingbookmark_rename">नाम बदलें</string>
   <string name="readingbookmark_editing_subtitle">हर बुकमार्क को ऐसा नाम दें जिसे आप पहचान सकें</string>
 </resources>

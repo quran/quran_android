@@ -289,8 +289,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Поки немає закладок</string>
   <string name="bookmarks_empty_subtitle">Торкніться значка закладки, щоб зберегти сторінку, або натисніть і утримуйте аят, щоб додати закладку.</string>
-  <string name="reading_bookmark_movable_education_title">Це рухома закладка читання</string>
-  <string name="reading_bookmark_movable_education_body">Збереження закладки читання замінює стару. Щоб зберегти декілька аятів, натисніть і утримуйте аят, а потім додайте його до колекції.</string>
+  <string name="reading_bookmark_movable_education_title">Переміщуйте цю закладку в міру читання</string>
+  <string name="reading_bookmark_movable_education_body">Вона працює як справжня закладка: поставте її в інше місце, і вона переміститься туди.</string>
+  <string name="reading_bookmark_first_move_tip">Як і справжня закладка, вона може бути лише в одному місці. Щоб зберегти більше, натисніть і утримуйте аят: його можна додати до Вибраного, виділити або додати до колекції.</string>
+  <string name="reading_bookmark_removed">Закладку «%1$s» видалено</string>
+  <string name="reading_bookmark_tap_to_place">Торкніться значка закладки під час читання</string>
+  <string name="reading_bookmark_saved_at">Закладку читання збережено: %1$s</string>
+  <string name="reading_bookmark_removed_from">Закладку читання видалено: %1$s</string>
   <string name="reading_bookmark_moved_from">Переміщено з %1$s</string>
   <string name="reading_bookmark_moved_to_title">Закладку «%1$s» переміщено сюди: %2$s</string>
   <string name="reading_bookmark_placed_title">Закладку «%1$s» поставлено тут: %2$s</string>

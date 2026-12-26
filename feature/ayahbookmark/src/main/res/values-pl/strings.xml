@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Wstecz</string>
   <string name="readingbookmark_edit">Edytuj</string>
   <string name="readingbookmark_done_editing">Gotowe</string>
+  <string name="readingbookmark_new">Nowa zakładka czytania</string>
+  <string name="readingbookmark_new_body">Używaj osobnej do każdego czytania, np. do chatmy lub nauki na pamięć.</string>
+  <string name="readingbookmark_name">Nazwa (opcjonalnie)</string>
+  <string name="readingbookmark_add">Dodaj</string>
+  <string name="readingbookmark_rename_title">Zmień nazwę zakładki czytania</string>
+  <string name="readingbookmark_rename">Zmień nazwę</string>
   <string name="readingbookmark_editing_subtitle">Nadaj każdej zakładce nazwę, którą rozpoznasz</string>
 </resources>

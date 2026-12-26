@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Terug</string>
   <string name="readingbookmark_edit">Bewerken</string>
   <string name="readingbookmark_done_editing">Klaar</string>
+  <string name="readingbookmark_new">Nieuwe leesbladwijzer</string>
+  <string name="readingbookmark_new_body">Gebruik er een voor elke lezing, zoals je khatmah of memorisatie.</string>
+  <string name="readingbookmark_name">Naam (optioneel)</string>
+  <string name="readingbookmark_add">Toevoegen</string>
+  <string name="readingbookmark_rename_title">Naam van leesbladwijzer wijzigen</string>
+  <string name="readingbookmark_rename">Naam wijzigen</string>
   <string name="readingbookmark_editing_subtitle">Geef elke bladwijzer een naam die je herkent</string>
 </resources>
