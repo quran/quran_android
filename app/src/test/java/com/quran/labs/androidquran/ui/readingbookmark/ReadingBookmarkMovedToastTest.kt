@@ -176,7 +176,6 @@ class ReadingBookmarkMovedToastTest {
     override fun getSuraNameWithNumber(context: Context, sura: Int, wantPrefix: Boolean) = SURA
     override fun getSuraAyahString(context: Context, sura: Int, ayah: Int) = "Surah $SURA, $LOCATION"
     override fun getSuraPageString(context: Context, page: Int) = SURA
-    override fun getPageSubtitle(context: Context, ayah: SuraAyah) = ""
   }
 
   private companion object {

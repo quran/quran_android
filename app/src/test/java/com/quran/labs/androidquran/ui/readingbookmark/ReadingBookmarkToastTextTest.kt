@@ -99,6 +99,5 @@ class ReadingBookmarkToastTextTest {
     override fun getSuraNameWithNumber(context: Context, sura: Int, wantPrefix: Boolean) = "$sura. Surah"
     override fun getSuraAyahString(context: Context, sura: Int, ayah: Int) = "Surah $sura, Ayah $ayah"
     override fun getSuraPageString(context: Context, page: Int) = "Surah (Page $page)"
-    override fun getPageSubtitle(context: Context, ayah: SuraAyah) = ""
   }
 }
