@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="mutashabihat_title">الآيات المتشابهة مع %1$s</string>
+  <string name="mutashabihat_none">لا توجد آيات متشابهة مع %1$s.</string>
+  <string name="mutashabihat_show_all">عرض الكل (%1$d)</string>
+  <plurals name="mutashabihat_other_ayat">
+    <item quantity="zero">في %1$d آية أخرى</item>
+    <item quantity="one">في آية أخرى</item>
+    <item quantity="two">في آيتين أخريين</item>
+    <item quantity="few">في %1$d آيات أخرى</item>
+    <item quantity="many">في %1$d آية أخرى</item>
+    <item quantity="other">في %1$d آية أخرى</item>
+  </plurals>
+</resources>

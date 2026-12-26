@@ -1,0 +1,33 @@
+-- The app ships this database as an asset, so these statements only describe it. The file has
+-- user_version 0, which makes SQLDelight run them when it first opens the file, hence IF NOT EXISTS.
+CREATE TABLE IF NOT EXISTS phrases(
+  id INTEGER NOT NULL PRIMARY KEY,
+  source_surah INTEGER NOT NULL,
+  source_ayah INTEGER NOT NULL,
+  source_word_from INTEGER NOT NULL,
+  source_word_to INTEGER NOT NULL,
+  surahs_count INTEGER NOT NULL,
+  ayahs_count INTEGER NOT NULL,
+  occurrences INTEGER NOT NULL
+);
+
+-- Word positions start at 1 and include both ends.
+CREATE TABLE IF NOT EXISTS phrase_verses(
+  phrase_id INTEGER NOT NULL,
+  surah INTEGER NOT NULL,
+  ayah INTEGER NOT NULL,
+  word_from INTEGER NOT NULL,
+  word_to INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS index_phrase_verses_on_ayah ON phrase_verses(surah, ayah);
+CREATE INDEX IF NOT EXISTS index_phrase_verses_on_phrase ON phrase_verses(phrase_id);
+
+placesForPhrasesInAyah:
+SELECT DISTINCT phrase_id, surah, ayah, word_from, word_to
+FROM phrase_verses
+WHERE phrase_id IN (
+  SELECT selected.phrase_id FROM phrase_verses AS selected
+  WHERE selected.surah = :surah AND selected.ayah = :ayah
+)
+ORDER BY phrase_id, surah, ayah, word_from;

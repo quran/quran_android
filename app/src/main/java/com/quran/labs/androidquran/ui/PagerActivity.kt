@@ -1837,6 +1837,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         showSlider(slidingPagerAdapter.getPagePosition(SlidingPagerAdapter.TRANSLATION_PAGE))
         return
       }
+      AyahMenuAction.ShowMutashabihat -> {
+        showSlider(slidingPagerAdapter.getPositionForOrder(SlidingPagerAdapter.MUTASHABIHAT_PAGE))
+        return
+      }
       AyahMenuAction.Recite -> {
         onEndSessionBackCallback.isEnabled = true
         pagerActivityRecitationPresenter.onRecitationPressed()

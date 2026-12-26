@@ -67,7 +67,7 @@ class AyahMenuTest {
     val tops = listOf("Bookmark", "Reading bookmark", "Add note")
       .map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
     assertThat(tops).isInStrictOrder()
-    assertThat(menuHeight()).isWithin(1f).of(299f)
+    assertThat(menuHeight()).isWithin(1f).of(299f + 48f)
   }
 
   @Test

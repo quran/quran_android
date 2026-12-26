@@ -131,6 +131,7 @@ class AyahMenuPresenterTest {
       selection.onAyahSelection(rangeSelection)
       sink(AyahMenuEvent.Play)
       sink(AyahMenuEvent.ShowTranslation)
+      sink(AyahMenuEvent.ShowMutashabihat)
       sink(AyahMenuEvent.Copy)
       sink(AyahMenuEvent.ShareLink)
       sink(AyahMenuEvent.ShareText)
@@ -151,6 +152,7 @@ class AyahMenuPresenterTest {
       assertThat(actions).containsExactly(
         AyahMenuAction.Play(first, second),
         AyahMenuAction.ShowTranslation,
+        AyahMenuAction.ShowMutashabihat,
         AyahMenuAction.Copy(first, second),
         AyahMenuAction.ShareLink(first, second),
         AyahMenuAction.ShareText(first, second),
