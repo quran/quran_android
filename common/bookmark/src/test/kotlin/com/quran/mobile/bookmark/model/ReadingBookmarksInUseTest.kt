@@ -3,13 +3,11 @@ package com.quran.mobile.bookmark.model
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.ReadingBookmarksInUse
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
+import com.quran.data.model.Page
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
-import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
-import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.ReadingBookmarkType.ORANGE
@@ -17,14 +15,13 @@ import com.quran.data.model.bookmark.ReadingBookmarkType.RED
 import com.quran.data.model.bookmark.ReadingBookmarkType.TEAL
 import com.quran.data.source.MushafType
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
-import com.quran.labs.test.FakeReadingBookmarkSlotStore
 import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.di.MobileSyncDatabase
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepositoryImpl
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -34,9 +31,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
+/** What the app remembers. mobile-core tests the rules themselves. */
 @RunWith(RobolectricTestRunner::class)
 class ReadingBookmarksInUseTest {
-  private val store = FakeReadingBookmarkSlotStore()
   private val scope = AppCoroutineScope()
   private lateinit var dao: ReadingBookmarksDaoImpl
   private lateinit var inUse: ReadingBookmarksInUse
@@ -54,185 +51,140 @@ class ReadingBookmarksInUseTest {
       ReadingBookmarksRepositoryImpl(MobileSyncDatabase(context).database.synced),
       FakeMobileSyncTimestampProvider()
     )
-    inUse = ReadingBookmarksInUse(dao, store)
-    inUse.bookmarks.launchIn(scope)
+    inUse = ReadingBookmarksInUse(dao, scope)
   }
 
   @After
   fun tearDown() = scope.cancel()
 
   @Test
-  fun `only the first bookmark is there from the start, and nothing is stored for it`() = runBlocking {
-    assertThat(shown()).containsExactly(ORANGE to null)
-    assertThat(dao.readingBookmarks()).isEmpty()
-    assertThat(store.slots).isEmpty()
+  fun `the first suggestion after the Quran opens is kept`() = runBlocking<Unit> {
+    dao.setPageReadingBookmark(TEAL, 100)
+    dao.setPageReadingBookmark(RED, 200)
+    inUse.onOpen(Page(103))
+    awaitLastUsed(TEAL)
+
+    // closer to the place the Quran opened at
+    dao.setPageReadingBookmark(RED, 102)
+    settle()
+    assertThat(inUse.memory.value.lastUsed).isEqualTo(TEAL)
+
+    inUse.onOpen(Page(103), RED)
+    assertThat(inUse.memory.value.lastUsed).isEqualTo(RED)
   }
 
   @Test
-  fun `added bookmarks and their names stay on the device until they are placed`() = runBlocking {
-    inUse.add("Memorization")
-    inUse.add(null)
-    inUse.add("One too many")
-
-    assertThat(shown()).containsExactly(TEAL to "Memorization", ORANGE to null, RED to null).inOrder()
-    assertThat(dao.readingBookmarks()).isEmpty()
-
-    inUse.rename(TEAL, "Hifz")
-    assertThat(shown()).contains(TEAL to "Hifz")
-    assertThat(dao.readingBookmarks()).isEmpty()
-
-    inUse.place(TEAL, ReadingBookmarkTarget.Page(42))
-    val stored = dao.readingBookmarks().single() as PageReadingBookmark
-    assertThat(stored.page).isEqualTo(42)
-    assertThat(stored.name).isEqualTo("Hifz")
-  }
-
-  @Test
-  fun `a bookmark placed by sync replaces a first one that was never used`() = runBlocking {
-    dao.setPageReadingBookmark(TEAL, 300)
-
-    awaitShown(TEAL to null)
-  }
-
-  @Test
-  fun `a bookmark placed by sync joins a first one that is in use`() = runBlocking {
-    inUse.place(ORANGE, ReadingBookmarkTarget.Page(5))
-    dao.setPageReadingBookmark(TEAL, 300)
-
-    awaitShown(TEAL to null, ORANGE to null)
-  }
-
-  @Test
-  fun `a synced bookmark keeps its own name over one that was waiting here`() = runBlocking {
-    inUse.add("Memorization")
-    dao.renameReadingBookmark(TEAL, "Khatmah")
-    dao.setPageReadingBookmark(TEAL, 300)
-    awaitWaiting(TEAL to null, ORANGE to null)
-
-    dao.clearReadingBookmark(TEAL)
-    assertThat(shown()).containsExactly(TEAL to "Khatmah", ORANGE to null).inOrder()
-  }
-
-  @Test
-  fun `a cleared bookmark stays with its name, a removed one goes with it`() = runBlocking {
-    inUse.add("Memorization")
-    inUse.place(TEAL, ReadingBookmarkTarget.Ayah(SuraAyah(2, 255)))
-    awaitWaiting(TEAL to null, ORANGE to null)
+  fun `one that was just cleared stays on offer until the reader closes`() = runBlocking<Unit> {
+    dao.setPageReadingBookmark(TEAL, 100)
+    dao.setPageReadingBookmark(RED, 200)
+    inUse.onOpen(Page(100), TEAL)
 
     inUse.clear(TEAL)
-    assertThat(shown()).containsExactly(TEAL to "Memorization", ORANGE to null).inOrder()
+    settle()
+    assertThat(inUse.memory.value.lastUsed).isEqualTo(TEAL)
 
-    inUse.remove(setOf(TEAL))
-    assertThat(shown()).containsExactly(ORANGE to null)
-    assertThat(dao.readingBookmarks().single().name).isNull()
-
-    inUse.add(null)
-    assertThat(shown()).containsExactly(TEAL to null, ORANGE to null).inOrder()
+    inUse.onOpen(Page(100))
+    awaitLastUsed(RED)
   }
 
   @Test
-  fun `the last bookmark is only cleared`() = runBlocking {
-    inUse.place(ORANGE, ReadingBookmarkTarget.Page(5))
-    inUse.rename(ORANGE, "Khatmah")
-    awaitWaiting(ORANGE to null)
+  fun `one that another device cleared is not offered anymore`() = runBlocking<Unit> {
+    dao.setPageReadingBookmark(TEAL, 100)
+    dao.setPageReadingBookmark(RED, 95)
+    inUse.onOpen(Page(100), TEAL)
+    settle()
 
-    inUse.remove(setOf(ORANGE))
+    dao.clearReadingBookmark(TEAL)
 
-    assertThat(shown()).containsExactly(ORANGE to "Khatmah")
-    assertThat(inUse.current().single()).isInstanceOf(EmptyReadingBookmark::class.java)
+    awaitLastUsed(RED)
   }
 
   @Test
-  fun `a new bookmark is offered first until it is placed`() = runBlocking {
-    inUse.add(null)
-    assertThat(inUse.justAdded.value).isEqualTo(TEAL)
+  fun `a new one is offered when the Quran opens, until it is placed`() = runBlocking<Unit> {
+    dao.setPageReadingBookmark(TEAL, 100)
+    assertThat(inUse.add(RED, "Memorization")).isTrue()
+
+    inUse.onOpen(Page(100))
+    settle()
+    assertThat(inUse.memory.value.lastUsed).isEqualTo(RED)
+
+    inUse.place(RED, ReadingBookmarkTarget.Page(5))
+    withTimeout(TIMEOUT) { inUse.memory.first { it.justAdded == null } }
+    assertThat(shown()).containsExactly(TEAL to null, RED to "Memorization").inOrder()
+  }
+
+  @Test
+  fun `a color that another device just took is refused`() = runBlocking<Unit> {
+    dao.setPageReadingBookmark(TEAL, 300)
+
+    assertThat(inUse.add(TEAL, "Memorization")).isFalse()
+
+    assertThat(inUse.memory.value.justAdded).isNull()
+    assertThat(shown()).containsExactly(TEAL to null)
+  }
+
+  @Test
+  fun `only a placed bookmark can lose its name`() = runBlocking<Unit> {
+    inUse.add(TEAL, "Memorization")
+    inUse.rename(TEAL, null)
+    assertThat(shown()).containsExactly(TEAL to "Memorization")
 
     inUse.place(TEAL, ReadingBookmarkTarget.Page(5))
-    withTimeout(TIMEOUT) { inUse.justAdded.first { it == null } }
-    Unit
+    inUse.rename(TEAL, null)
+    assertThat(shown()).containsExactly(TEAL to null)
   }
 
   @Test
-  fun `bookmarks in use are remembered`() = runBlocking {
-    inUse.add("Memorization")
-    inUse.place(ORANGE, ReadingBookmarkTarget.Page(5))
-    awaitWaiting(TEAL to "Memorization", ORANGE to null)
-    dao.clearReadingBookmark(ORANGE)
-
-    val restarted = ReadingBookmarksInUse(dao, store)
-    assertThat(restarted.current().map { it.slot to it.name })
-      .containsExactly(TEAL to "Memorization", ORANGE to null).inOrder()
-  }
-
-  @Test
-  fun `removing bookmarks that were never placed stores nothing`() = runBlocking {
-    inUse.add(null)
-    inUse.remove(setOf(TEAL, ORANGE))
-    assertThat(dao.readingBookmarks()).isEmpty()
-
-    inUse.add("Memorization")
-    inUse.remove(setOf(TEAL, ORANGE))
-    assertThat(dao.readingBookmarks()).isEmpty()
-    assertThat(shown()).hasSize(1)
-  }
-
-  @Test
-  fun `a name is never stored without a place`() = runBlocking {
-    val failing = object : ReadingBookmarksDao by dao {
-      override suspend fun setPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = false
-    }
-    val inUse = ReadingBookmarksInUse(failing, store)
-    inUse.add("Memorization")
-    inUse.place(TEAL, ReadingBookmarkTarget.Page(42))
-
-    assertThat(dao.readingBookmarks()).isEmpty()
-    assertThat(inUse.current().map { it.slot to it.name }).contains(TEAL to "Memorization")
-  }
-
-  @Test
-  fun `restoring puts back places and names, but not over a newer place`() = runBlocking {
-    inUse.add("Memorization")
+  fun `restoring puts back places and names, but not over a newer place`() = runBlocking<Unit> {
+    inUse.add(TEAL, "Memorization")
     inUse.place(TEAL, ReadingBookmarkTarget.Ayah(SuraAyah(2, 255)))
-    inUse.add("Later")
+    inUse.add(RED, "Later")
+    inUse.place(ORANGE, ReadingBookmarkTarget.Page(42))
     val before = shown()
 
-    val removed = inUse.remove(setOf(TEAL, RED))
-    assertThat(shown()).containsExactly(ORANGE to null)
-    inUse.restore(removed)
+    val deleted = inUse.delete(setOf(TEAL, RED, ORANGE))
+    assertThat(shown()).containsExactly(TEAL to null)
+    inUse.restore(deleted)
     assertThat(shown()).isEqualTo(before)
-    assertThat((dao.readingBookmarks().single { it.slot == TEAL } as AyahReadingBookmark).ayah).isEqualTo(255)
+    assertThat((bookmark(TEAL) as AyahReadingBookmark).ayah).isEqualTo(255)
+    assertThat((bookmark(ORANGE) as PageReadingBookmark).page).isEqualTo(42)
 
-    val removedAgain = inUse.remove(setOf(TEAL))
+    val deletedAgain = inUse.delete(setOf(TEAL, ORANGE))
     dao.setPageReadingBookmark(TEAL, 300)
-    inUse.restore(removedAgain)
-    assertThat((dao.readingBookmarks().single { it.slot == TEAL } as PageReadingBookmark).page).isEqualTo(300)
+    dao.setPageReadingBookmark(ORANGE, 301)
+    inUse.restore(deletedAgain)
+    assertThat((bookmark(TEAL) as PageReadingBookmark).page).isEqualTo(300)
+    assertThat((bookmark(ORANGE) as PageReadingBookmark).page).isEqualTo(301)
   }
 
   @Test
-  fun `signing out forgets the list and the names on it`() = runBlocking {
-    inUse.add("Memorization")
-    inUse.place(ORANGE, ReadingBookmarkTarget.Page(5))
-    dao.clearReadingBookmark(ORANGE)
+  fun `undo and signing out change what is remembered`() = runBlocking<Unit> {
+    dao.setPageReadingBookmark(TEAL, 100)
+    dao.setPageReadingBookmark(RED, 200)
+    inUse.onOpen(Page(100), TEAL)
+    val before = inUse.memory.value
+    inUse.place(RED, ReadingBookmarkTarget.Page(100))
+    assertThat(inUse.memory.value.lastUsed).isEqualTo(RED)
 
+    inUse.undoLastUsed(before)
+    assertThat(inUse.memory.value.lastUsed).isEqualTo(TEAL)
+
+    inUse.add(ORANGE, "Later")
     inUse.reset()
-
-    assertThat(shown()).containsExactly(ORANGE to null)
-    assertThat(store.slots).isEmpty()
-    assertThat(inUse.justAdded.value).isNull()
+    settle()
+    assertThat(inUse.memory.value).isEqualTo(ReadingBookmarksInUse.Memory())
   }
 
-  private suspend fun shown() = inUse.current().map { it.slot to it.name }
+  private suspend fun shown() = dao.readingBookmarks().enabled.map { it.slot to it.name }
 
-  private suspend fun awaitShown(vararg expected: Pair<ReadingBookmarkType, String?>) {
-    val bookmarks: List<ReadingBookmark> = withTimeout(TIMEOUT) {
-      inUse.bookmarks.first { list -> list.map { it.slot to it.name } == expected.toList() }
-    }
-    assertThat(bookmarks).hasSize(expected.size)
+  private suspend fun bookmark(slot: ReadingBookmarkType) = dao.readingBookmarks().all.single { it.slot == slot }
+
+  private suspend fun awaitLastUsed(slot: ReadingBookmarkType?) {
+    withTimeout(TIMEOUT) { inUse.memory.first { it.lastUsed == slot } }
   }
 
-  private suspend fun awaitWaiting(vararg expected: Pair<ReadingBookmarkType, String?>) {
-    withTimeout(TIMEOUT) { while (store.slots != expected.toMap()) kotlinx.coroutines.delay(10) }
-  }
+  // changes reach the memory on the app's own scope
+  private suspend fun settle() = delay(200)
 
   private companion object {
     const val TIMEOUT = 5_000L

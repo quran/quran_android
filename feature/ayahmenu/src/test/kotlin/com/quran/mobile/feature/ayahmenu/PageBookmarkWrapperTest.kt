@@ -9,21 +9,17 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.core.LastJumpLocation
-import com.quran.data.core.QuranInfo
-import com.quran.data.core.ReadingBookmarkSelector
 import com.quran.data.core.ReadingBookmarksInUse
-import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.di.AppCoroutineScope
+import com.quran.data.model.bookmark.EmptyReadingBookmark
+import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
-import com.quran.labs.test.FakeReadingBookmarkSlotStore
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.mobile.di.QuranReadingActivityComponent
 import com.quran.mobile.di.QuranReadingActivityComponentProvider
-import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranDataSource
 import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranNaming
 import com.quran.mobile.feature.ayahmenu.presenter.FakeReadingBookmarkUpdater
-import com.quran.mobile.feature.ayahmenu.presenter.FakeReadingBookmarksDao
 import com.quran.mobile.feature.ayahmenu.presenter.PageBookmarkPresenter
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flowOf
@@ -33,6 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "en")
@@ -42,14 +39,12 @@ class PageBookmarkWrapperTest {
   private val provider = object : QuranReadingActivityComponentProvider, QuranReadingActivityComponent, PageBookmarkComponent {
     override fun provideQuranReadingActivityComponent() = this
     override fun inject(view: PageBookmarkWrapper) {
-      val bookmarks = ReadingBookmarksInUse(
-        FakeReadingBookmarksDao(), FakeReadingBookmarkSlotStore(ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE))
-      val selector = ReadingBookmarkSelector(QuranInfo(FakeQuranDataSource))
+      val named = EmptyReadingBookmark(ReadingBookmarkType.ORANGE, Instant.DISTANT_PAST, "Memorization")
+      val placed = PageReadingBookmark(ReadingBookmarkType.TEAL, 5, Instant.DISTANT_PAST)
+      val bookmarks = ReadingBookmarksInUse(FakeReadingBookmarksDao(named, placed), scope)
       view.presenterFactory = PageBookmarkPresenter.Factory { targets, onShowOthers ->
         PageBookmarkPresenter(
-          targets, onShowOthers, bookmarks,
-          SuggestedReadingBookmark(LastJumpLocation(), bookmarks, selector, scope),
-          FakeReadingBookmarkUpdater(), FakeQuranNaming
+          targets, onShowOthers, bookmarks, FakeReadingBookmarkUpdater(), FakeQuranNaming
         )
       }
     }

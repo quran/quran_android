@@ -6,12 +6,9 @@ import com.quran.data.core.ReadingBookmarkUpdater
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.NotesDao
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahBookmark
 import com.quran.data.model.bookmark.Bookmark
-import com.quran.data.model.bookmark.EmptyReadingBookmark
-import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.Tag
@@ -42,27 +39,6 @@ internal class FakeHighlightsDao : HighlightsDao {
   override suspend fun clearHighlight(ayah: SuraAyah) {
     highlights.update { list -> list.filterNot { it.suraAyah == ayah } }
   }
-}
-
-internal class FakeReadingBookmarksDao : ReadingBookmarksDao {
-  val bookmarks = MutableStateFlow<List<ReadingBookmark>>(emptyList())
-
-  override fun readingBookmarksFlow() = bookmarks
-  override suspend fun readingBookmarks() = bookmarks.value
-  override suspend fun setPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
-  override suspend fun setAyahReadingBookmark(slot: ReadingBookmarkType, suraAyah: SuraAyah) = unused()
-  override suspend fun clearReadingBookmark(slot: ReadingBookmarkType): ReadingBookmark {
-    bookmarks.update { list -> list.filterNot { it.slot == slot } }
-    return EmptyReadingBookmark(slot, Instant.DISTANT_PAST)
-  }
-  override suspend fun renameReadingBookmark(slot: ReadingBookmarkType, name: String?) = unused()
-  override suspend fun isPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
-  override suspend fun togglePageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
-  override suspend fun updateReadingBookmarks(
-    ayah: SuraAyah,
-    added: List<ReadingBookmark>,
-    removed: List<ReadingBookmark>
-  ) = unused()
 }
 
 internal class FakeBookmarksDao : BookmarksDao {

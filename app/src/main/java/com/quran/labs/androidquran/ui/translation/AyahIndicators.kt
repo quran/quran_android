@@ -43,7 +43,7 @@ fun ayahIndicators(
 
   return (collections.keys + pins.keys + colors.keys + noteCounts.keys).associateWith { suraAyah ->
     AyahIndicators(
-      readingBookmarks = pins[suraAyah].orEmpty().sortedBy { it.slot },
+      readingBookmarks = pins[suraAyah].orEmpty(),
       collections = collections[suraAyah].orEmpty(),
       highlight = colors[suraAyah],
       noteCount = noteCounts[suraAyah] ?: 0

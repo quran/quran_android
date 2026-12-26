@@ -12,7 +12,6 @@ import com.quran.shared.auth.model.AuthState
 import com.quran.shared.auth.model.UserInfo
 import com.quran.shared.persistence.model.Collection
 import com.quran.shared.persistence.model.CollectionWithAyahBookmarks
-import com.quran.shared.persistence.model.EmptyReadingBookmark
 import com.quran.shared.persistence.model.Note
 import com.quran.shared.persistence.model.NoteRange
 import com.quran.shared.persistence.model.ReadingBookmark
@@ -240,7 +239,7 @@ class AccountSyncPresenterTest {
     val range = NoteRange(2, 300, 3, 1)
     val note = Note("note", listOf(range), time(100).toPlatform(), "note")
     val collection = Collection("system:test", time(100).toPlatform(), "collection")
-    val bookmark = EmptyReadingBookmark(ReadingBookmarkSlot.ORANGE, "My bookmark", time(100).toPlatform(), "bookmark")
+    val bookmark = ReadingBookmark("bookmark", ReadingBookmarkSlot.ORANGE, "My bookmark", place = null, time(100).toPlatform())
     notes.value = listOf(note)
     collections.value = listOf(CollectionWithAyahBookmarks(collection, emptyList()))
     bookmarks.value = listOf(bookmark)

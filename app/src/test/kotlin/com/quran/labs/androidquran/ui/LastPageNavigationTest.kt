@@ -14,12 +14,12 @@ import com.quran.data.model.bookmark.RecentPage
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.ShortcutsActivity
 import com.quran.labs.androidquran.base.TestApplication
-import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeRecentPagesDao
 import com.quran.labs.androidquran.feature.reading.model.LatestPageTracker
 import com.quran.labs.androidquran.feature.reading.presenter.RecentPagePresenter
 import com.quran.labs.androidquran.ui.fragment.JuzListFragment
 import com.quran.labs.androidquran.ui.fragment.SuraListFragment
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.labs.test.FakeSettings
 import com.quran.labs.test.TestDispatcherRule
 import com.quran.mobile.feature.sync.ReadingSessionWrites

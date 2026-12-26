@@ -5,11 +5,8 @@ import app.cash.molecule.moleculeFlow
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.core.LastJumpLocation
 import com.quran.data.core.QuranInfo
-import com.quran.data.core.ReadingBookmarkSelector
 import com.quran.data.core.ReadingBookmarksInUse
-import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.Page
 import com.quran.data.model.SuraAyah
@@ -26,7 +23,7 @@ import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteRange
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
-import com.quran.labs.test.FakeReadingBookmarkSlotStore
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.labs.test.TestDispatcherRule
 import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
@@ -68,10 +65,7 @@ class AyahMenuPresenterTest {
   private val updater = FakeReadingBookmarkUpdater()
   private val recitation = FakeRecitationPresenter()
   private val appScope = AppCoroutineScope()
-  private val inUse = ReadingBookmarksInUse(readingBookmarks, FakeReadingBookmarkSlotStore())
-  private val suggestion = SuggestedReadingBookmark(
-    LastJumpLocation(), inUse, ReadingBookmarkSelector(quranInfo), appScope
-  )
+  private val inUse = ReadingBookmarksInUse(readingBookmarks, appScope)
   private val actions = mutableListOf<AyahMenuAction>()
 
   @After fun tearDown() {
@@ -221,7 +215,7 @@ class AyahMenuPresenterTest {
   }
 
   @Test fun `a range omits single ayah data and ignores single ayah events`() = runTest {
-    readingBookmarks.bookmarks.value = listOf(pin(first, ReadingBookmarkType.RED, 1))
+    readingBookmarks.setReadingBookmarks(pin(first, ReadingBookmarkType.RED, 1))
     collections.collections.value = listOf(collection("default", first, isDefault = true))
     selection.onAyahSelection(rangeSelection)
 
@@ -388,9 +382,8 @@ class AyahMenuPresenterTest {
   @Test fun `the shared suggestion is kept when it is among the pins here`() = runTest {
     val earlier = pin(first, ReadingBookmarkType.TEAL, 1)
     val recent = pin(first, ReadingBookmarkType.RED, 2)
-    readingBookmarks.bookmarks.value = listOf(earlier, recent)
-    suggestion.onJump(Page(1), earlier.slot)
-    suggestion.bookmarkType.first { it == earlier.slot }
+    readingBookmarks.setReadingBookmarks(earlier, recent)
+    inUse.onOpen(Page(1), earlier.slot)
     selectFirst()
 
     states().test {
@@ -410,8 +403,8 @@ class AyahMenuPresenterTest {
     val earlier = pin(first, ReadingBookmarkType.TEAL, 1)
     val recent = pin(first, ReadingBookmarkType.RED, 2)
     val elsewhere = pin(second, ReadingBookmarkType.ORANGE, 3)
-    readingBookmarks.bookmarks.value = listOf(earlier, recent, elsewhere)
-    suggestion.bookmarkType.first { it == elsewhere.slot }
+    readingBookmarks.setReadingBookmarks(earlier, recent, elsewhere)
+    inUse.onOpen(Page(1), elsewhere.slot)
     selectFirst()
 
     states().test {
@@ -429,8 +422,8 @@ class AyahMenuPresenterTest {
 
   @Test fun `falls back to the shared suggestion when the pin is elsewhere`() = runTest {
     val elsewhere = pin(second, ReadingBookmarkType.RED, 1)
-    readingBookmarks.bookmarks.value = listOf(elsewhere)
-    suggestion.bookmarkType.first { it == elsewhere.slot }
+    readingBookmarks.setReadingBookmarks(elsewhere)
+    inUse.onOpen(Page(1), elsewhere.slot)
     selectFirst()
 
     states().test {
@@ -451,7 +444,7 @@ class AyahMenuPresenterTest {
     states().test {
       val visible = awaitVisible()
       val bookmarks = checkNotNull(visible.readingBookmarks)
-      assertThat(bookmarks.suggested).isEqualTo(emptyPin(ReadingBookmarkType.ORANGE))
+      assertThat(bookmarks.suggested).isEqualTo(emptyPin(ReadingBookmarkType.TEAL))
       assertThat(bookmarks.isSuggestedHere).isFalse()
       assertThat(visible.otherCollectionCount).isEqualTo(0)
     }
@@ -460,8 +453,8 @@ class AyahMenuPresenterTest {
   @Test fun `placing a pin updates the current ayah and ends selection`() = runTest {
     val here = pin(first, ReadingBookmarkType.TEAL, 1)
     val elsewhere = pin(SuraAyah(1, 3), ReadingBookmarkType.RED, 2)
-    readingBookmarks.bookmarks.value = listOf(here, elsewhere)
-    suggestion.bookmarkType.first { it == elsewhere.slot }
+    readingBookmarks.setReadingBookmarks(here, elsewhere)
+    inUse.onOpen(Page(1), elsewhere.slot)
     selectFirst()
 
     states().test {
@@ -479,8 +472,8 @@ class AyahMenuPresenterTest {
   @Test fun `clearing a pin clears the pin on the current ayah and ends selection`() = runTest {
     val firstPin = pin(first, ReadingBookmarkType.TEAL, 1)
     val secondPin = pin(second, ReadingBookmarkType.RED, 2)
-    readingBookmarks.bookmarks.value = listOf(firstPin, secondPin)
-    suggestion.bookmarkType.first { it == secondPin.slot }
+    readingBookmarks.setReadingBookmarks(firstPin, secondPin)
+    inUse.onOpen(Page(1), secondPin.slot)
     selectFirst()
 
     states().test {
@@ -499,7 +492,7 @@ class AyahMenuPresenterTest {
     val secondPin = pin(second, ReadingBookmarkType.RED, 2)
     states().test {
       assertThat(awaitItem()).isEqualTo(AyahMenuState.Hidden)
-      readingBookmarks.bookmarks.value = listOf(firstPin, secondPin)
+      readingBookmarks.setReadingBookmarks(firstPin, secondPin)
       highlights.highlights.value = listOf(
         Highlight(first, HighlightColor.BLUE, Instant.DISTANT_PAST),
         Highlight(second, HighlightColor.GREEN, Instant.DISTANT_PAST)
@@ -587,7 +580,7 @@ class AyahMenuPresenterTest {
 
   private fun states(isSharingEnabled: Boolean = true) = AyahMenuPresenter(
     isSharingEnabled, { actions += it }, selection, highlights, inUse, collections, notes,
-    suggestion, updater, recitation, FakeQuranNaming, quranInfo, appScope
+    updater, recitation, FakeQuranNaming, quranInfo, appScope
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }

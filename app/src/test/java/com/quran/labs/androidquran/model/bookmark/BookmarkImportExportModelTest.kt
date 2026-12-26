@@ -19,19 +19,19 @@ import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.fakes.FakeBookmarksDao
 import com.quran.labs.androidquran.fakes.FakePageProvider
-import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeRecentPagesDao
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.test.helpers.clearFileProviderCache
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.importdata.BookmarkBackupImportNormalizer
 import com.quran.mobile.bookmark.importdata.MobileSyncImportData
-import com.quran.mobile.bookmark.importdata.MobileSyncImportReadingBookmark
 import com.quran.mobile.bookmark.importdata.MobileSyncImportResult
 import com.quran.mobile.bookmark.importdata.MobileSyncImporter
 import com.quran.mobile.bookmark.importdata.toPersistenceImportData
 import com.quran.mobile.bookmark.model.ReadingBookmarkPageMapper
 import com.quran.mobile.bookmark.time.DefaultMobileSyncTimestampProvider
+import com.quran.shared.persistence.model.ReadingBookmarkPlace
 import io.reactivex.rxjava3.observers.TestObserver
 import kotlinx.coroutines.test.runTest
 import okio.Buffer
@@ -462,7 +462,7 @@ class BookmarkImportExportModelTest {
     val oldPageCollection = importedData.collections.single { collection ->
       collection.name == oldPageBookmarksTagName
     }
-    val readingBookmark = importedData.readingBookmarks.single() as MobileSyncImportReadingBookmark.Page
+    val readingBookmark = importedData.readingBookmarks.single()
 
     assertThat(importedData.collectionBookmarks.map { link -> link.timestampMillis })
       .containsExactly(bookmarkTimestampMillis, bookmarkTimestampMillis)
@@ -579,9 +579,8 @@ class BookmarkImportExportModelTest {
       )
     )
 
-    val readingBookmark = importedData().readingBookmarks.single() as MobileSyncImportReadingBookmark.Ayah
-    assertThat(readingBookmark.sura).isEqualTo(2)
-    assertThat(readingBookmark.ayah).isEqualTo(255)
+    val readingBookmark = importedData().readingBookmarks.single()
+    assertThat(readingBookmark.place).isEqualTo(ReadingBookmarkPlace.Ayah(2, 255))
     assertThat(readingBookmark.timestampMillis).isEqualTo(1_000_000)
   }
 

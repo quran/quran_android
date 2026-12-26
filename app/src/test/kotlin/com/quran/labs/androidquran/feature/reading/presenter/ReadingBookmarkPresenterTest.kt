@@ -11,9 +11,8 @@ import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.base.TestApplication
-import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.util.QuranSettings
-import com.quran.labs.test.FakeReadingBookmarkSlotStore
+import com.quran.labs.test.FakeReadingBookmarksDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -51,10 +50,10 @@ class ReadingBookmarkPresenterTest {
     QuranSettings.setInstance(null)
   }
 
-  private fun presenter(readingBookmarksDao: FakeReadingBookmarksDao, vararg inUse: ReadingBookmarkType) =
+  private fun presenter(readingBookmarksDao: FakeReadingBookmarksDao) =
     ReadingBookmarkPresenter(
       readingBookmarksDao,
-      ReadingBookmarksInUse(readingBookmarksDao, FakeReadingBookmarkSlotStore(*inUse)),
+      ReadingBookmarksInUse(readingBookmarksDao, appCoroutineScope),
       quranSettings,
       appCoroutineScope
     )
@@ -67,6 +66,9 @@ class ReadingBookmarkPresenterTest {
     ayah: Int,
     slot: ReadingBookmarkType = ReadingBookmarkType.ORANGE
   ) = AyahReadingBookmark(slot, sura, ayah, Instant.fromEpochSeconds(1))
+
+  private fun named(slot: ReadingBookmarkType, name: String = "Name") =
+    EmptyReadingBookmark(slot, Instant.fromEpochSeconds(1), name)
 
   // writes run on appCoroutineScope, which is backed by the real Dispatchers.IO rather than the
   // test's virtual-time dispatcher, so it isn't advanced by testDispatcher.scheduler - give it a
@@ -84,7 +86,7 @@ class ReadingBookmarkPresenterTest {
     presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(pageBookmark(42, ReadingBookmarkType.TEAL))
   }
 
@@ -102,7 +104,7 @@ class ReadingBookmarkPresenterTest {
     )
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(ayahBookmark(4, 6, ReadingBookmarkType.RED))
   }
 
@@ -118,7 +120,7 @@ class ReadingBookmarkPresenterTest {
     waitForRealDispatch()
 
     assertThat(screen.changes).isEmpty()
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(pageBookmark(42, ReadingBookmarkType.ORANGE))
   }
 
@@ -182,7 +184,7 @@ class ReadingBookmarkPresenterTest {
 
     assertThat(screen.changes.single().previous).isEqualTo(pageBookmark(42))
     assertThat(screen.tips).containsExactly(ReadingBookmarkTip.FirstMove)
-    assertThat(readingBookmarksDao.readingBookmarks().filterNot { it is EmptyReadingBookmark }).isEmpty()
+    assertThat(readingBookmarksDao.placed()).isEmpty()
   }
 
   @Test
@@ -196,7 +198,7 @@ class ReadingBookmarkPresenterTest {
     presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE)
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).isEmpty()
+    assertThat(readingBookmarksDao.placed()).isEmpty()
     assertThat(screen.changes.single())
       .isEqualTo(
         ReadingBookmarkChange.Cleared(
@@ -235,7 +237,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(pageBookmark(10, ReadingBookmarkType.TEAL))
     assertThat(screen.dismissCount).isEqualTo(1)
   }
@@ -254,7 +256,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).isEmpty()
+    assertThat(readingBookmarksDao.placed()).isEmpty()
   }
 
   @Test
@@ -271,7 +273,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(ayahBookmark(4, 6, ReadingBookmarkType.ORANGE))
   }
 
@@ -294,7 +296,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(newerBookmark)
+    assertThat(readingBookmarksDao.placed()).containsExactly(newerBookmark)
   }
 
   @Test
@@ -332,7 +334,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(newerBookmark)
+    assertThat(readingBookmarksDao.placed()).containsExactly(newerBookmark)
   }
 
   @Test
@@ -349,7 +351,7 @@ class ReadingBookmarkPresenterTest {
     presenter.placeReadingBookmark(ReadingBookmarkType.RED, ReadingBookmarkTarget.Page(43))
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(
+    assertThat(readingBookmarksDao.placed()).containsExactly(
       pageBookmark(42, ReadingBookmarkType.TEAL),
       pageBookmark(43, ReadingBookmarkType.RED)
     )
@@ -373,10 +375,10 @@ class ReadingBookmarkPresenterTest {
   @Test
   fun `a pin named while unplaced still reports its name when first placed`() = runTest {
     val readingBookmarksDao = FakeReadingBookmarksDao(
-      EmptyReadingBookmark(ReadingBookmarkType.RED, Instant.fromEpochSeconds(1), "Memorizing")
+      named(ReadingBookmarkType.RED, "Memorizing")
     )
     val screen = RecordingScreen()
-    val presenter = presenter(readingBookmarksDao, ReadingBookmarkType.RED)
+    val presenter = presenter(readingBookmarksDao)
 
     presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
@@ -392,7 +394,7 @@ class ReadingBookmarkPresenterTest {
   fun `the toolbar names the bookmark when there are several, without explaining the first placement`() = runTest {
     val screen = RecordingScreen()
     val presenter =
-      presenter(FakeReadingBookmarksDao(), ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE)
+      presenter(FakeReadingBookmarksDao(named(ReadingBookmarkType.TEAL), named(ReadingBookmarkType.ORANGE)))
 
     presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
@@ -406,9 +408,7 @@ class ReadingBookmarkPresenterTest {
   @Test
   fun `the first placement is not explained after the first move was`() = runTest {
     val screen = RecordingScreen()
-    val presenter = presenter(
-      FakeReadingBookmarksDao(pageBookmark(10)), ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE
-    )
+    val presenter = presenter(FakeReadingBookmarksDao(pageBookmark(10), named(ReadingBookmarkType.TEAL)))
 
     presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
@@ -438,7 +438,7 @@ class ReadingBookmarkPresenterTest {
 
     screen.undoActions.single().invoke()
     settle()
-    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(pageBookmark(5))
+    assertThat(readingBookmarksDao.placed()).containsExactly(pageBookmark(5))
   }
 
   @Test

@@ -38,7 +38,7 @@ import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.common.ui.core.icons.BookmarkIcon
 import com.quran.mobile.feature.ayahbookmark.R
 
-/** Names a new reading bookmark, or renames one. Without a name it goes by its color. */
+/** Names a new reading bookmark, or renames one. Only a rename can leave the name empty. */
 @Composable
 fun ReadingBookmarkNameDialog(
   slot: ReadingBookmarkType,
@@ -51,7 +51,8 @@ fun ReadingBookmarkNameDialog(
     mutableStateOf(TextFieldValue(name.orEmpty(), TextRange(name.orEmpty().length)))
   }
   val focusRequester = remember { FocusRequester() }
-  val confirm = { onConfirm(text.text.trim().ifEmpty { null }) }
+  val canConfirm = !isNew || text.text.isNotBlank()
+  val confirm = { if (canConfirm) onConfirm(text.text.trim().ifEmpty { null }) }
   LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
 
   AlertDialog(
@@ -91,7 +92,7 @@ fun ReadingBookmarkNameDialog(
       }
     },
     confirmButton = {
-      TextButton(onClick = confirm) {
+      TextButton(onClick = confirm, enabled = canConfirm) {
         Text(stringResource(if (isNew) R.string.readingbookmark_add else R.string.readingbookmark_rename))
       }
     },

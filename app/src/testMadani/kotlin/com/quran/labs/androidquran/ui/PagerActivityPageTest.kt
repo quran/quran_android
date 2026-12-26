@@ -68,11 +68,11 @@ class PagerActivityPageTest {
       awaitUntil { compose.onAllNodes(ribbon).fetchSemanticsNodes().isNotEmpty() }
       compose.onNode(ribbon).performClick()
       val presenter = reader.readingBookmarkPresenter
-      fun bookmark() = presenter.readingBookmarkFor(ReadingBookmarkType.ORANGE) as PageReadingBookmark?
+      fun bookmark() = presenter.readingBookmarkFor(ReadingBookmarkType.TEAL) as PageReadingBookmark?
       awaitUntil { bookmark() != null }
       val page = bookmark()?.page
       // other tests share this database
-      presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE)
+      presenter.clearReadingBookmark(ReadingBookmarkType.TEAL)
       awaitUntil { bookmark() == null }
       assertThat(page).isEqualTo(1)
 

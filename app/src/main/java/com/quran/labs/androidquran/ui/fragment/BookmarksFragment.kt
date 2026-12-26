@@ -222,17 +222,28 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
         name = if (dialog.isNew) null else bookmarkPresenter.readingBookmark(dialog.slot)?.name,
         isNew = dialog.isNew,
         onConfirm = { name ->
-          nameDialog = null
           if (dialog.isNew) {
             // it may take the place of a removed one
             snackbar?.dismiss()
-            bookmarkPresenter.addReadingBookmark(name)
+            addReadingBookmark(dialog.slot, name.orEmpty())
           } else {
+            nameDialog = null
             bookmarkPresenter.renameReadingBookmark(dialog.slot, name)
           }
         },
         onDismiss = { nameDialog = null }
       )
+    }
+  }
+
+  private fun addReadingBookmark(slot: ReadingBookmarkType, name: String) {
+    viewLifecycleOwner.lifecycleScope.launch {
+      if (bookmarkPresenter.addReadingBookmark(slot, name)) {
+        nameDialog = null
+      } else if (nameDialog != null) {
+        // another device just took the color, so the dialog keeps the name and takes the next color
+        nameDialog = NameDialog(bookmarkPresenter.nextReadingBookmark() ?: slot, isNew = true)
+      }
     }
   }
 
@@ -387,9 +398,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       isVisible = only != null
       setTitle(if (only?.isReadingBookmark == true) AyahBookmarkR.string.readingbookmark_rename else R.string.edit_tag)
     }
-    // the last reading bookmark is only cleared, so there's nothing to do when it isn't placed
-    val isNothingToClear = only != null && only.page == 0 && bookmarkPresenter.isLastReadingBookmark(only)
-    menu.findItem(R.id.cab_delete).isVisible = selected.isNotEmpty() && !isNothingToClear
+    val isNothingToDelete = only != null && bookmarkPresenter.isUnusedReadingBookmark(only)
+    menu.findItem(R.id.cab_delete).isVisible = selected.isNotEmpty() && !isNothingToDelete
   }
 
   fun onContextualActionClicked(itemId: Int): Boolean {

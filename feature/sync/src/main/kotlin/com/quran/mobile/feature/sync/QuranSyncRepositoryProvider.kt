@@ -14,7 +14,9 @@ import com.quran.shared.persistence.model.CollectionWithAyahBookmarks
 import com.quran.shared.persistence.model.Mushaf
 import com.quran.shared.persistence.model.Note
 import com.quran.shared.persistence.model.ReadingBookmark
+import com.quran.shared.persistence.model.ReadingBookmarkPlace
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
+import com.quran.shared.persistence.model.ReadingBookmarks
 import com.quran.shared.persistence.model.ReadingSession
 import com.quran.shared.persistence.repository.bookmark.repository.BookmarksRepository
 import com.quran.shared.persistence.repository.collection.repository.CollectionsRepository
@@ -248,11 +250,11 @@ private class SyncNotesRepository(
 private class SyncReadingBookmarksRepository(
   private val quranDataService: QuranDataService
 ) : ReadingBookmarksRepository {
-  override suspend fun getReadingBookmarks(mushaf: Mushaf): List<ReadingBookmark> {
+  override suspend fun getReadingBookmarks(mushaf: Mushaf): ReadingBookmarks {
     return quranDataService.readingBookmarks(mushaf).first()
   }
 
-  override fun getReadingBookmarksFlow(mushaf: Mushaf): Flow<List<ReadingBookmark>> {
+  override fun getReadingBookmarksFlow(mushaf: Mushaf): Flow<ReadingBookmarks> {
     return quranDataService.readingBookmarks(mushaf)
   }
 
@@ -303,6 +305,16 @@ private class SyncReadingBookmarksRepository(
   ): ReadingBookmark {
     return quranDataService.renameReadingBookmark(slot, name, mushaf, timestamp)
   }
+
+  override suspend fun addReadingBookmark(
+    slot: ReadingBookmarkSlot,
+    name: String,
+    place: ReadingBookmarkPlace?,
+    timestamp: PlatformDateTime
+  ) = quranDataService.addReadingBookmark(slot, name, place, timestamp)
+
+  override suspend fun deleteReadingBookmark(slot: ReadingBookmarkSlot, timestamp: PlatformDateTime) =
+    quranDataService.deleteReadingBookmark(slot, timestamp)
 }
 
 private class SyncReadingSessionsRepository(

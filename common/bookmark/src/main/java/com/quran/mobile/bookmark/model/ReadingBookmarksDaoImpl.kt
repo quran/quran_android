@@ -7,9 +7,12 @@ import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.mobile.bookmark.time.MobileSyncTimestampProvider
 import com.quran.shared.persistence.model.Mushaf
+import com.quran.shared.persistence.model.ReadingBookmarkPlace
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepository
 import com.quran.shared.persistence.util.PlatformDateTime
@@ -23,10 +26,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import com.quran.shared.persistence.model.AyahReadingBookmark as SyncAyahReadingBookmark
-import com.quran.shared.persistence.model.EmptyReadingBookmark as SyncEmptyReadingBookmark
-import com.quran.shared.persistence.model.PageReadingBookmark as SyncPageReadingBookmark
 import com.quran.shared.persistence.model.ReadingBookmark as SyncReadingBookmark
+import com.quran.shared.persistence.model.ReadingBookmarks as SyncReadingBookmarks
 
 /**
  * Reading bookmark DAO backed by mobile-sync persistence.
@@ -46,22 +47,21 @@ class ReadingBookmarksDaoImpl(
   private val timestampProvider: MobileSyncTimestampProvider
 ) : ReadingBookmarksDao {
   @OptIn(ExperimentalCoroutinesApi::class)
-  override fun readingBookmarksFlow(): Flow<List<ReadingBookmark>> {
+  override fun readingBookmarksFlow(): Flow<ReadingBookmarks> {
     // Keep this flow cold so new collectors start from the repository's current value instead of a
     // previously cached null. The IO dispatcher preserves the old off-main mapping behavior.
     return pageMapper.pageTypeFlow()
       .flatMapLatest { pageType ->
         readingBookmarksRepository.getReadingBookmarksFlow(pageMapper.mushafFor(pageType))
-          .map { bookmarks -> bookmarks.map { toReadingBookmark(it) } }
+          .map { MobileSyncReadingBookmarks(it) }
       }
       .distinctUntilChanged()
       .flowOn(Dispatchers.IO)
   }
 
-  override suspend fun readingBookmarks(): List<ReadingBookmark> {
+  override suspend fun readingBookmarks(): ReadingBookmarks {
     return withContext(Dispatchers.IO) {
-      readingBookmarksRepository.getReadingBookmarks(currentMushaf())
-        .map { toReadingBookmark(it) }
+      MobileSyncReadingBookmarks(readingBookmarksRepository.getReadingBookmarks(currentMushaf()))
     }
   }
 
@@ -104,7 +104,7 @@ class ReadingBookmarksDaoImpl(
     val cleared = withContext(Dispatchers.IO) {
       readingBookmarksRepository.clearReadingBookmark(slot.toSyncSlot())
     }
-    return toReadingBookmark(cleared)
+    return cleared.toReadingBookmark()
   }
 
   override suspend fun renameReadingBookmark(slot: ReadingBookmarkType, name: String?) {
@@ -113,54 +113,32 @@ class ReadingBookmarksDaoImpl(
     }
   }
 
-  override suspend fun isPageReadingBookmark(slot: ReadingBookmarkType, page: Int): Boolean {
-    return withContext(Dispatchers.IO) {
-      isPageReadingBookmark(slot, page, currentMushaf())
-    }
-  }
-
-  /** Whether [slot] is on [page] of [mushaf], compared in the pages [readingBookmarks] shows. */
-  private suspend fun isPageReadingBookmark(slot: ReadingBookmarkType, page: Int, mushaf: Mushaf): Boolean {
-    val syncSlot = slot.toSyncSlot()
-    return readingBookmarksRepository.getReadingBookmarks(mushaf)
-      .any { it.slot == syncSlot && it is SyncPageReadingBookmark && it.page == page }
-  }
-
-  override suspend fun togglePageReadingBookmark(slot: ReadingBookmarkType, page: Int): Boolean {
+  override suspend fun addReadingBookmark(
+    slot: ReadingBookmarkType,
+    name: String,
+    target: ReadingBookmarkTarget?
+  ): Boolean {
     val timestamp = timestampProvider.now()
     return withContext(Dispatchers.IO) {
-      val mushaf = currentMushaf()
-      if (isPageReadingBookmark(slot, page, mushaf)) {
-        readingBookmarksRepository.clearReadingBookmark(slot.toSyncSlot())
+      val place = when (target) {
+        is ReadingBookmarkTarget.Page -> ReadingBookmarkPlace.Page(target.page, currentMushaf())
+        is ReadingBookmarkTarget.Ayah -> target.suraAyah.toPlace()
+        null -> null
+      }
+      try {
+        readingBookmarksRepository.addReadingBookmark(slot.toSyncSlot(), name, place, timestamp)
+        true
+      } catch (_: IllegalArgumentException) {
+        // a ReadingBookmarkInUseException, or a name or a page that mobile-sync doesn't accept
         false
-      } else {
-        setPageReadingBookmark(slot, page, mushaf, timestamp)
       }
     }
   }
 
-  private fun toReadingBookmark(bookmark: SyncReadingBookmark): ReadingBookmark {
-    return when (bookmark) {
-      is SyncAyahReadingBookmark -> {
-        AyahReadingBookmark(
-          slot = bookmark.slot.asBookmarkType(),
-          sura = bookmark.sura,
-          ayah = bookmark.ayah,
-          timestamp = bookmark.lastUpdated,
-          name = bookmark.name
-        )
-      }
-      is SyncPageReadingBookmark -> PageReadingBookmark(
-        slot = bookmark.slot.asBookmarkType(),
-        page = bookmark.page,
-        timestamp = bookmark.lastUpdated,
-        name = bookmark.name
-      )
-      is SyncEmptyReadingBookmark -> EmptyReadingBookmark(
-        slot = bookmark.slot.asBookmarkType(),
-        timestamp = bookmark.lastUpdated,
-        name = bookmark.name
-      )
+  override suspend fun deleteReadingBookmark(slot: ReadingBookmarkType) {
+    val timestamp = timestampProvider.now()
+    withContext(Dispatchers.IO) {
+      readingBookmarksRepository.deleteReadingBookmark(slot.toSyncSlot(), timestamp)
     }
   }
 
@@ -197,19 +175,45 @@ class ReadingBookmarksDaoImpl(
       allSet
     }
   }
-
-  private fun ReadingBookmarkSlot.asBookmarkType(): ReadingBookmarkType {
-    return when (this) {
-      ReadingBookmarkSlot.TEAL -> ReadingBookmarkType.TEAL
-      ReadingBookmarkSlot.ORANGE -> ReadingBookmarkType.ORANGE
-      ReadingBookmarkSlot.RED -> ReadingBookmarkType.RED
-    }
-  }
-
-  internal fun ReadingBookmarkType.toSyncSlot(): ReadingBookmarkSlot =
-    when (this) {
-      ReadingBookmarkType.TEAL -> ReadingBookmarkSlot.TEAL
-      ReadingBookmarkType.ORANGE -> ReadingBookmarkSlot.ORANGE
-      ReadingBookmarkType.RED -> ReadingBookmarkSlot.RED
-    }
 }
+
+/** mobile-sync's reading bookmarks, in the app's types. */
+data class MobileSyncReadingBookmarks(private val bookmarks: SyncReadingBookmarks) : ReadingBookmarks {
+  override val all = bookmarks.all.map { it.toReadingBookmark() }
+  override val enabled = bookmarks.enabled.map { it.toReadingBookmark() }
+  override val slotsToAdd = bookmarks.slotsToAdd.map { it.asBookmarkType() }
+
+  override fun suggested(target: ReadingBookmarkTarget, lastUsed: ReadingBookmarkType?): ReadingBookmark {
+    val slot = lastUsed?.toSyncSlot()
+    return when (target) {
+      is ReadingBookmarkTarget.Page -> bookmarks.suggested(listOfNotNull(target.page, target.otherPage), slot)
+      is ReadingBookmarkTarget.Ayah -> bookmarks.suggested(target.suraAyah.toPlace(), slot)
+    }.toReadingBookmark()
+  }
+}
+
+private fun SuraAyah.toPlace() = ReadingBookmarkPlace.Ayah(sura, ayah)
+
+private fun SyncReadingBookmark.toReadingBookmark(): ReadingBookmark {
+  val slot = slot.asBookmarkType()
+  return when (val place = place) {
+    is ReadingBookmarkPlace.Ayah -> AyahReadingBookmark(slot, place.sura, place.ayah, lastUpdated, name)
+    is ReadingBookmarkPlace.Page -> PageReadingBookmark(slot, place.page, lastUpdated, name)
+    null -> EmptyReadingBookmark(slot, lastUpdated, name)
+  }
+}
+
+private fun ReadingBookmarkSlot.asBookmarkType(): ReadingBookmarkType {
+  return when (this) {
+    ReadingBookmarkSlot.TEAL -> ReadingBookmarkType.TEAL
+    ReadingBookmarkSlot.ORANGE -> ReadingBookmarkType.ORANGE
+    ReadingBookmarkSlot.RED -> ReadingBookmarkType.RED
+  }
+}
+
+private fun ReadingBookmarkType.toSyncSlot(): ReadingBookmarkSlot =
+  when (this) {
+    ReadingBookmarkType.TEAL -> ReadingBookmarkSlot.TEAL
+    ReadingBookmarkType.ORANGE -> ReadingBookmarkSlot.ORANGE
+    ReadingBookmarkType.RED -> ReadingBookmarkSlot.RED
+  }

@@ -5,11 +5,7 @@ import app.cash.molecule.moleculeFlow
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.core.LastJumpLocation
-import com.quran.data.core.QuranInfo
-import com.quran.data.core.ReadingBookmarkSelector
 import com.quran.data.core.ReadingBookmarksInUse
-import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.Page
 import com.quran.data.model.bookmark.AyahReadingBookmark
@@ -17,19 +13,14 @@ import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
-import com.quran.labs.test.FakeReadingBookmarkSlotStore
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkEvent
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkState
-import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,10 +35,7 @@ class PageBookmarkPresenterTest {
   private val readingBookmarks = FakeReadingBookmarksDao()
   private val updater = FakeReadingBookmarkUpdater()
   private val appScope = AppCoroutineScope()
-  private val inUse = ReadingBookmarksInUse(readingBookmarks, FakeReadingBookmarkSlotStore())
-  private val suggestion = SuggestedReadingBookmark(
-    LastJumpLocation(), inUse, ReadingBookmarkSelector(QuranInfo(FakeQuranDataSource)), appScope
-  )
+  private val inUse = ReadingBookmarksInUse(readingBookmarks, appScope)
   private val shownTargets = mutableListOf<ReadingBookmarkTarget.Page>()
 
   @After fun tearDown() {
@@ -115,22 +103,10 @@ class PageBookmarkPresenterTest {
     }
   }
 
-  @Test fun `an unplaced suggestion does not stay once bookmarks are placed`() = runTest {
-    inUse.clear(ReadingBookmarkType.TEAL)
-    suggestion.bookmarkType.first { it == ReadingBookmarkType.TEAL }
-    readingBookmarks.bookmarks.value = listOf(
-      PageReadingBookmark(ReadingBookmarkType.TEAL, 42, Instant.fromEpochSeconds(1)),
-      PageReadingBookmark(ReadingBookmarkType.RED, 50, Instant.fromEpochSeconds(2))
-    )
-    withContext(Dispatchers.Default) {
-      withTimeout(5.seconds) { suggestion.bookmarkType.first { it == ReadingBookmarkType.RED } }
-    }
-  }
-
   @Test fun `a bookmark that was just added is offered first`() = runTest {
     suggest(ReadingBookmarkType.ORANGE, pin(ReadingBookmarkType.ORANGE, 42))
-    inUse.add("Memorization")
-    suggestion.bookmarkType.first { it == ReadingBookmarkType.TEAL }
+    inUse.add(ReadingBookmarkType.TEAL, "Memorization")
+    inUse.onOpen(Page(51))
     target.value = ReadingBookmarkTarget.Page(51)
     states().test {
       val bookmarks = awaitLoaded().bookmarks
@@ -140,14 +116,13 @@ class PageBookmarkPresenterTest {
     }
   }
 
-  private suspend fun suggest(slot: ReadingBookmarkType, vararg bookmarks: ReadingBookmark) {
-    readingBookmarks.bookmarks.value = bookmarks.toList()
-    suggestion.onJump(Page(1), slot)
-    suggestion.bookmarkType.first { it == slot }
+  private fun suggest(slot: ReadingBookmarkType, vararg bookmarks: ReadingBookmark) {
+    readingBookmarks.setReadingBookmarks(*bookmarks)
+    inUse.onOpen(Page(1), slot)
   }
 
   private fun states() = PageBookmarkPresenter(
-    target.filterNotNull(), { shownTargets += it }, inUse, suggestion, updater, FakeQuranNaming
+    target.filterNotNull(), { shownTargets += it }, inUse, updater, FakeQuranNaming
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }

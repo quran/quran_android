@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -59,7 +60,7 @@ internal class AccountSyncPresenter(
     syncManager.quranDataService.notes,
     syncManager.quranDataService.collectionsWithBookmarks,
     pageMapper.pageTypeFlow().flatMapLatest { pageType ->
-      syncManager.quranDataService.readingBookmarks(pageMapper.mushafFor(pageType))
+      syncManager.quranDataService.readingBookmarks(pageMapper.mushafFor(pageType)).map { it.all }
     },
     syncManager.quranDataService.unsyncedItems,
     syncManager::logout

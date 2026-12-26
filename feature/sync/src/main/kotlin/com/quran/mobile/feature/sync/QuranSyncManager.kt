@@ -2,7 +2,6 @@ package com.quran.mobile.feature.sync
 
 import android.content.Context
 import com.quran.data.core.ReadingBookmarksInUse
-import com.quran.data.dao.ReadingBookmarkSlotStore
 import androidx.activity.ComponentActivity
 import androidx.core.app.LocaleManagerCompat
 import androidx.core.content.edit
@@ -66,7 +65,6 @@ import java.util.UUID
 class QuranSyncManager(
   @param:ApplicationContext private val context: Context,
   settings: Settings,
-  private val readingBookmarkSlotStore: ReadingBookmarkSlotStore,
   // the bookmarks come from here, so it can only be asked for later
   private val readingBookmarksInUse: Provider<ReadingBookmarksInUse>
 ) {
@@ -405,7 +403,6 @@ class QuranSyncManager(
       safeLog.clear()
       tokenStore.removeTokens()
     }
-    readingBookmarkSlotStore.save(emptyMap())
     clearLogoutPending()
   }
 

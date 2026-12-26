@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.quran.data.core.ReadingBookmarkUpdater
 import com.quran.data.core.ReadingBookmarksInUse
-import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkEvent
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkState
@@ -23,7 +22,6 @@ class PageBookmarkPresenter(
   @Assisted private val targets: Flow<ReadingBookmarkTarget.Page>,
   @Assisted private val onShowOthers: (ReadingBookmarkTarget.Page) -> Unit,
   private val readingBookmarksInUse: ReadingBookmarksInUse,
-  private val suggestedReadingBookmark: SuggestedReadingBookmark,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val quranNaming: QuranNaming
 ) {
@@ -39,12 +37,12 @@ class PageBookmarkPresenter(
   fun present(): PageBookmarkState {
     val currentTarget by targets.collectAsState(null)
     val readingBookmarks by readingBookmarksInUse.bookmarks.collectAsState(null)
-    val suggestedType by suggestedReadingBookmark.bookmarkType.collectAsState()
+    val memory by readingBookmarksInUse.memory.collectAsState()
 
     val target = currentTarget ?: return PageBookmarkState.Loading
     val loadedBookmarks = readingBookmarks ?: return PageBookmarkState.Loading
-    return remember(target, loadedBookmarks, suggestedType) {
-      val bookmarks = readingBookmarksFor(target, loadedBookmarks, suggestedType)
+    return remember(target, loadedBookmarks, memory.lastUsed) {
+      val bookmarks = readingBookmarksFor(target, loadedBookmarks, memory.lastUsed)
       val slot = bookmarks.suggested.slot
       PageBookmarkState.Loaded(
         target = target,
