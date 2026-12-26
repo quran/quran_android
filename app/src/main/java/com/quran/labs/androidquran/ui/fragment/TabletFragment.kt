@@ -30,7 +30,10 @@ import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener
 import com.quran.labs.androidquran.ui.helpers.AyahTracker
 import com.quran.labs.androidquran.ui.helpers.QuranPage
+import com.quran.labs.androidquran.ui.translation.TranslationPlace
 import com.quran.labs.androidquran.ui.translation.TranslationView
+import com.quran.labs.androidquran.ui.translation.getPlace
+import com.quran.labs.androidquran.ui.translation.putPlace
 import com.quran.labs.androidquran.ui.util.PageController
 import com.quran.labs.androidquran.util.QuranScreenInfo
 import com.quran.labs.androidquran.util.QuranSettings
@@ -63,7 +66,6 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
 
   private var mode = 0
   private var pageNumber = 0
-  private var translationScrollPosition = 0
   private var ayahCoordinatesError = false
   private var isSplitScreen = false
   private var isQuranOnRight = true
@@ -96,13 +98,12 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
 
   private val scope = MainScope()
 
+  /** The reader's place, on the second page if that one is scrolled. */
+  val place: TranslationPlace?
+    get() = splitTranslationView?.place ?: leftTranslation?.place ?: rightTranslation?.place
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    if (savedInstanceState != null) {
-      translationScrollPosition = savedInstanceState.getInt(
-        SI_RIGHT_TRANSLATION_SCROLL_POSITION
-      )
-    }
     pageViewFactory =
       pageProviderFactoryProvider.providePageViewFactory(quranSettings.pageType)
     isCustomArabicPageType = pageViewFactory != null
@@ -148,9 +149,15 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
       } else {
         initSplitMode()
       }
+      (splitTranslationView ?: rightTranslation)
+        ?.restorePlace(savedPlace(savedInstanceState, SI_PLACE, pageNumber))
+      leftTranslation?.restorePlace(savedPlace(savedInstanceState, SI_LEFT_PLACE, pageNumber + 1))
     }
     return mainView
   }
+
+  private fun savedPlace(state: Bundle?, key: String, page: Int): TranslationPlace? =
+    if (state == null) (activity as PagerActivity).takeTranslationPlace(page) else state.getPlace(key)
 
   private fun initSplitMode() {
     val skip = quranInfo.skip
@@ -230,19 +237,8 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
-    if (mode == Mode.TRANSLATION) {
-      if (isSplitScreen) {
-        outState.putInt(
-          SI_RIGHT_TRANSLATION_SCROLL_POSITION,
-          splitTranslationView!!.findFirstCompletelyVisibleItemPosition()
-        )
-      } else {
-        outState.putInt(
-          SI_RIGHT_TRANSLATION_SCROLL_POSITION,
-          rightTranslation!!.findFirstCompletelyVisibleItemPosition()
-        )
-      }
-    }
+    outState.putPlace(SI_PLACE, (splitTranslationView ?: rightTranslation)?.place)
+    outState.putPlace(SI_LEFT_PLACE, leftTranslation?.place)
     super.onSaveInstanceState(outState)
   }
 
@@ -406,15 +402,6 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
     ayahTrackerPresenter.showJump()
   }
 
-  override fun updateScrollPosition() {
-    // only restores the saved position, the views keep their own place after that
-    if (translationScrollPosition > 0) {
-      val translationView = if (isSplitScreen) splitTranslationView else rightTranslation
-      translationView?.setScrollPosition(translationScrollPosition)
-      translationScrollPosition = 0
-    }
-  }
-
   fun refresh() {
     if (mode == Mode.TRANSLATION) {
       scope.launch {
@@ -485,8 +472,8 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
     private const val FIRST_PAGE_EXTRA = "pageNumber"
     private const val MODE_EXTRA = "mode"
     private const val IS_SPLIT_SCREEN = "splitScreenMode"
-    private const val SI_RIGHT_TRANSLATION_SCROLL_POSITION =
-      "SI_RIGHT_TRANSLATION_SCROLL_POSITION"
+    private const val SI_PLACE = "SI_PLACE"
+    private const val SI_LEFT_PLACE = "SI_LEFT_PLACE"
 
     fun newInstance(firstPage: Int, mode: Int, isSplitScreen: Boolean): TabletFragment {
       val f = TabletFragment()

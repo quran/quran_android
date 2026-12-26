@@ -160,6 +160,19 @@ internal class TranslationAdapter(
     return if (position != -1) position else data.indexOfFirst { it.ayahInfo.ayahId == ayahId }
   }
 
+  fun placeAt(position: Int): TranslationPlace? {
+    // the space after an ayah belongs to the next one
+    val start = if (rowAt(position)?.type == TranslationViewRow.Type.SPACER) position + 1 else position
+    val ayah = rowAt(start)?.ayahInfo?.asSuraAyah() ?: return null
+    return TranslationPlace(ayah, start - data.indexOfFirst { it.ayahInfo.asSuraAyah() == ayah })
+  }
+
+  /** The row at this place, or the ayah's last row if it has fewer rows now. */
+  fun rowAt(place: TranslationPlace): TranslationViewRow? {
+    val rows = data.filter { it.ayahInfo.asSuraAyah() == place.suraAyah }
+    return rows.getOrNull(place.row) ?: rows.lastOrNull()
+  }
+
   fun highlightedAyahInfo(): QuranAyahInfo? {
     return data.firstOrNull { it.ayahInfo.ayahId == highlightedAyah }?.ayahInfo
   }

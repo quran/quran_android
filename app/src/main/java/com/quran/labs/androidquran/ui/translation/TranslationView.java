@@ -32,6 +32,10 @@ import dev.chrisbanes.insetter.Insetter;
 
 public class TranslationView extends FrameLayout implements View.OnClickListener,
     TranslationAdapter.OnVerseSelectedListener, TranslationAdapter.OnJumpToAyahListener {
+  // where jumps and audio scroll an ayah to
+  private static final int PLACE_TOP = 64;
+
+  private final RecyclerView translationRecycler;
   private final TranslationAdapter translationAdapter;
 
   private SuraAyah selectedAyah;
@@ -46,6 +50,9 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
   @Nullable private TranslationViewRow anchorRow;
   private int anchorTop;
 
+  // where to go once the verses load
+  @Nullable private TranslationPlace restoredPlace;
+
   public TranslationView(Context context) {
     this(context, null);
   }
@@ -56,7 +63,7 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
 
   public TranslationView(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
-    RecyclerView translationRecycler = new RecyclerView(context);
+    translationRecycler = new RecyclerView(context);
     layoutManager = new LinearLayoutManager(context);
     translationRecycler.setLayoutManager(layoutManager);
     translationRecycler.setItemAnimator(new DefaultItemAnimator());
@@ -167,6 +174,10 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     }
     translationAdapter.setData(rows);
     translationAdapter.notifyDataSetChanged();
+    if (anchorRow == null && restoredPlace != null) {
+      anchorRow = translationAdapter.rowAt(restoredPlace);
+      anchorTop = PLACE_TOP;
+    }
     if (anchorRow != null) {
       scrollToAnchor();
       // setData also posts a scroll to the highlighted ayah
@@ -322,11 +333,20 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
     pageController.handleLongPress(suraAyah);
   }
 
-  public int findFirstCompletelyVisibleItemPosition() {
-    return layoutManager.findFirstCompletelyVisibleItemPosition();
+  /** Where the reader is, or will be once the verses load. Null at the top of the page. */
+  @Nullable
+  public TranslationPlace getPlace() {
+    if (translationRecycler.getChildCount() == 0) {
+      return restoredPlace;
+    }
+    final View row = translationRecycler.findChildViewUnder(translationRecycler.getWidth() / 2f, PLACE_TOP);
+    if (row == null || !translationRecycler.canScrollVertically(-1)) {
+      return null;
+    }
+    return translationAdapter.placeAt(translationRecycler.getChildLayoutPosition(row));
   }
 
-  public void setScrollPosition(int position) {
-    layoutManager.scrollToPosition(position);
+  public void restorePlace(@Nullable TranslationPlace place) {
+    restoredPlace = place;
   }
 }
