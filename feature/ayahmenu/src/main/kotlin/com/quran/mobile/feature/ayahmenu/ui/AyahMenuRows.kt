@@ -225,6 +225,8 @@ internal fun AyahMenuReadingBookmarkRow(
 ) {
   val suggested = bookmarks.suggested
   val isHere = bookmarks.isSuggestedHere
+  // isolated, so a name in another script keeps its own order
+  val name = "\u2068${ReadingBookmarkSlots.displayName(suggested.slot, suggested.name)}\u2069"
   val action = when {
     isHere -> R.string.ayahmenu_reading_bookmark_remove_named
     suggested is EmptyReadingBookmark -> R.string.ayahmenu_reading_bookmark_set_named
@@ -234,7 +236,7 @@ internal fun AyahMenuReadingBookmarkRow(
     isFilled = isHere,
     tint = colorResource(ReadingBookmarkSlots[suggested.slot].colorResourceId),
     title = stringResource(R.string.ayahmenu_reading_bookmark),
-    action = stringResource(action, ReadingBookmarkSlots.displayName(suggested.slot, suggested.name)),
+    action = stringResource(action, name),
     onClick = if (isHere) onClear else onPlace,
     buttonDescription = stringResource(R.string.ayahmenu_other_reading_bookmarks),
     onButtonClick = onShowOthers,
@@ -270,7 +272,7 @@ private fun SplitRow(
 ) {
   Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
     // a change landing mid-press cancels it rather than doing something else
-    key(action) {
+    key(action, tint) {
       AyahMenuRow(
         leading = { Icon(ribbon(isFilled), contentDescription = null, tint = tint) },
         modifier = Modifier
