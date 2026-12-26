@@ -226,13 +226,13 @@ class AyahMenuRowsTest {
     showReadingBookmarkRow(bookmarks)
     val row = compose.onNodeWithText("Reading bookmark")
 
-    row.assertTextEquals("Reading bookmark", "Set Orange here").performClick()
+    row.assertTextEquals("Reading bookmark", "Set \u2068Orange\u2069 here").performClick()
 
     compose.runOnIdle { bookmarks.value = bookmarks.value.copy(suggested = placed.copy(name = "Morning")) }
-    row.assertTextEquals("Reading bookmark", "Move Morning here").performClick()
+    row.assertTextEquals("Reading bookmark", "Move \u2068Morning\u2069 here").performClick()
 
     compose.runOnIdle { bookmarks.value = bookmarks.value.copy(isSuggestedHere = true) }
-    row.assertTextEquals("Reading bookmark", "Remove Morning").performClick()
+    row.assertTextEquals("Reading bookmark", "Remove \u2068Morning\u2069").performClick()
     compose.runOnIdle {
       assertThat(events).containsExactly(
         AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark
