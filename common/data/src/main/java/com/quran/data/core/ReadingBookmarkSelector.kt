@@ -57,11 +57,16 @@ class ReadingBookmarkSelector @Inject constructor(private val quranInfo: QuranIn
 
       val preceding = pages.filter { it.second < page }.sortedByDescending { it.second }
       val closest = preceding.firstOrNull()
-      val runnerUp = preceding.getOrNull(1)
-      if (closest != null && page - closest.second <= 25 &&
-        (runnerUp == null || closest.second - runnerUp.second >= 3)
-      ) {
-        return closest.first.slot
+      if (closest != null) {
+        val distance = page - closest.second
+        val runnerUpDistance = preceding.getOrNull(1)?.let { page - it.second }
+        val clearChoice = when {
+          distance <= 25 -> runnerUpDistance == null || runnerUpDistance - distance >= 3
+          // Longer jumps need a second bookmark for comparison and a wider lead.
+          distance <= 40 -> runnerUpDistance != null && runnerUpDistance >= 2 * distance
+          else -> false
+        }
+        if (clearChoice) return closest.first.slot
       }
     }
 
