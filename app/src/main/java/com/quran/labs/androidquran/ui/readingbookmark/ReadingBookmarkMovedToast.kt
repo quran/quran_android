@@ -56,6 +56,7 @@ internal fun ReadingBookmarkMovedToast(
           style = ToastTextStyles.title,
           color = MaterialTheme.colorScheme.inversePrimary,
           modifier = Modifier
+            .padding(start = 8.dp)
             .clickable(onClick = onUndo)
             .padding(2.dp)
         )
@@ -92,15 +93,34 @@ internal fun ReadingBookmarkMovedToast(
   }
 }
 
-@Preview
-@Preview("dark theme", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview("first move, with the tip")
+@Preview("first move, dark theme", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview("first move, large text", fontScale = 2f)
+@Preview("first move in Arabic", locale = "ar")
 @Composable
-private fun ReadingBookmarkMovedToastEducationPreview() {
+private fun ReadingBookmarkMovedToastFirstMovePreview() {
+  QuranTheme {
+    Surface {
+      ReadingBookmarkMovedToast(
+        title = stringResource(R.string.reading_bookmark_moved_from, "Surah Al-Muṭaffifīn, Ayah 36"),
+        movedFromText = null,
+        body = stringResource(R.string.reading_bookmark_first_move_tip),
+        onUndo = {},
+        onDismiss = {},
+        modifier = Modifier.padding(14.dp)
+      )
+    }
+  }
+}
+
+@Preview("first placement, with the tip")
+@Composable
+private fun ReadingBookmarkMovedToastFirstPlacementPreview() {
   QuranTheme {
     Surface {
       ReadingBookmarkMovedToast(
         title = stringResource(R.string.reading_bookmark_movable_education_title),
-        movedFromText = stringResource(R.string.reading_bookmark_moved_from, "Page 77"),
+        movedFromText = null,
         body = stringResource(R.string.reading_bookmark_movable_education_body),
         onUndo = {},
         onDismiss = {},
@@ -110,17 +130,17 @@ private fun ReadingBookmarkMovedToastEducationPreview() {
   }
 }
 
-@Preview("education, no previous bookmark")
+@Preview("only one bookmark, moved")
 @Composable
-private fun ReadingBookmarkMovedToastEducationNoPreviousPreview() {
+private fun ReadingBookmarkMovedToastOnlyOnePreview() {
   QuranTheme {
     Surface {
       ReadingBookmarkMovedToast(
-        title = stringResource(R.string.reading_bookmark_movable_education_title),
+        title = stringResource(R.string.reading_bookmark_moved_from, "An-Nisāʾ (Page 77)"),
         movedFromText = null,
-        body = stringResource(R.string.reading_bookmark_movable_education_body),
-        onUndo = null,
-        onDismiss = {},
+        body = null,
+        onUndo = {},
+        onDismiss = null,
         modifier = Modifier.padding(14.dp)
       )
     }
