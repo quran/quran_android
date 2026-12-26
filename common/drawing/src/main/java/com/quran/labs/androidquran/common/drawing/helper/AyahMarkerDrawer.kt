@@ -3,6 +3,7 @@ package com.quran.labs.androidquran.common.drawing.helper
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.widget.ImageView
 import com.quran.labs.androidquran.common.drawing.AyahMarkerDrawable
@@ -18,6 +19,9 @@ class AyahMarkerDrawer(private val drawable: AyahMarkerDrawable) : ImageDrawHelp
   private val largeTextRatio = 0.03f
   private val points = floatArrayOf(0.0f, 0.0f)
   private val rect = RectF()
+
+  private val digits = "١٢٣٤٥٦٧٨٩"
+  private val digitBounds = Rect()
 
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG or
       Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
@@ -52,10 +56,11 @@ class AyahMarkerDrawer(private val drawable: AyahMarkerDrawable) : ImageDrawHelp
             canvas.translate(-x, -y)
 
             paint.textSize = width * if (it.ayah > 100) largeTextRatio else textRatio
-            val yOffset = (paint.descent() - paint.ascent()) / 2 - paint.descent()
+            // center on the digits, since their height varies between Arabic fonts
+            paint.getTextBounds(digits, 0, digits.length, digitBounds)
             canvas.drawText(formatter.format(it.ayah),
                 points[0] + image.paddingLeft,
-                points[1] + yOffset + image.paddingTop + 4,
+                points[1] - digitBounds.exactCenterY() + image.paddingTop,
                 paint)
           }
     }
