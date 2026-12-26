@@ -2,6 +2,7 @@ package com.quran.labs.androidquran
 
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.Signature
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
 import com.quran.labs.androidquran.base.TestApplication
@@ -79,6 +80,48 @@ class QuranForwarderActivityTest {
     assertThat(forward("quran://sura")).isNull()
   }
 
+  @Test
+  fun `app link lets the user pick when another riwaya app opens it too`() {
+    installRiwayaApp(WARSH, signedLikeThisApp = true)
+
+    val chooser = forward("https://mobile.quran.app/2/255")!!
+
+    assertThat(chooser.action).isEqualTo(Intent.ACTION_CHOOSER)
+    val thisApp = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+    assertThat(thisApp.component?.className).isEqualTo(QuranForwarderActivity::class.java.name)
+    val others = chooser.getParcelableArrayExtra(Intent.EXTRA_ALTERNATE_INTENTS, Intent::class.java)!!
+    assertThat(others.map { it.component?.packageName }).containsExactly(WARSH)
+
+    // whichever app is picked opens the ayah without asking again
+    assertOpensAyah(forward(thisApp)!!, 42, 2, 255)
+    assertOpensAyah(forward(Intent(others.single()).setComponent(thisApp.component))!!, 42, 2, 255)
+  }
+
+  @Test
+  fun `app link ignores apps signed with another key`() {
+    installRiwayaApp(WARSH, signedLikeThisApp = false)
+
+    assertOpensAyah(forward("https://mobile.quran.app/2/255")!!, 42, 2, 255)
+  }
+
+  // registers another app with this app's link filter, signed with this app's key or another one
+  private fun installRiwayaApp(packageName: String, signedLikeThisApp: Boolean) {
+    val app = RuntimeEnvironment.getApplication()
+    val packageManager = shadowOf(app.packageManager)
+    val forwarder = ComponentName(app, QuranForwarderActivity::class.java)
+    val other = ComponentName(packageName, forwarder.className)
+    packageManager.addActivityIfNotPresent(other).exported = true
+    packageManager.addIntentFilterForActivity(
+      other,
+      packageManager.getIntentFiltersForActivity(forwarder).single { it.hasDataScheme("https") }
+    )
+
+    val key = Signature("0123")
+    packageManager.getInternalMutablePackageInfo(app.packageName).signatures = arrayOf(key)
+    packageManager.getInternalMutablePackageInfo(packageName).signatures =
+      arrayOf(if (signedLikeThisApp) key else Signature("4567"))
+  }
+
   private fun launcherIntent() = Intent.makeMainActivity(
     ComponentName(RuntimeEnvironment.getApplication(), QuranDataActivity::class.java)
   )
@@ -102,13 +145,16 @@ class QuranForwarderActivityTest {
       reader
     }
 
-  private fun forward(url: String): Intent? =
-    Robolectric.buildActivity(
-      QuranForwarderActivity::class.java,
-      Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    ).use { controller ->
+  private fun forward(url: String): Intent? = forward(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
+  private fun forward(intent: Intent): Intent? =
+    Robolectric.buildActivity(QuranForwarderActivity::class.java, intent).use { controller ->
       val activity = controller.create().get()
       assertThat(activity.isFinishing).isTrue()
       shadowOf(activity).nextStartedActivity
     }
+
+  companion object {
+    private const val WARSH = "com.quran.labs.androidquran.warsh"
+  }
 }
