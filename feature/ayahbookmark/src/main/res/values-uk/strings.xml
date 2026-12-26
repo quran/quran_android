@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Назад</string>
   <string name="readingbookmark_edit">Редагувати</string>
   <string name="readingbookmark_done_editing">Готово</string>
+  <string name="readingbookmark_new">Нова закладка читання</string>
+  <string name="readingbookmark_new_body">Використовуйте окрему для кожного читання, наприклад для хатму або заучування.</string>
+  <string name="readingbookmark_name">Назва (необов’язково)</string>
+  <string name="readingbookmark_add">Додати</string>
+  <string name="readingbookmark_rename_title">Перейменувати закладку читання</string>
+  <string name="readingbookmark_rename">Перейменувати</string>
   <string name="readingbookmark_editing_subtitle">Дайте кожній закладці впізнавану назву</string>
 </resources>

@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Ustaw tutaj: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Przenieś tutaj: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Usuń: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Przenieś tutaj z %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Potrzebujesz więcej? Przytrzymaj ajat, aby go podświetlić lub dodać do kolekcji.</string>
   <string name="ayahmenu_other_reading_bookmarks">Inne zakładki czytania</string>
   <string name="ayahmenu_bookmark">Zakładka</string>
   <string name="ayahmenu_bookmarked">W zakładkach</string>

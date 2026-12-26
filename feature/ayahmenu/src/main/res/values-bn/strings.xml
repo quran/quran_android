@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">%1$s এখানে রাখুন</string>
   <string name="ayahmenu_reading_bookmark_move_named">%1$s এখানে সরান</string>
   <string name="ayahmenu_reading_bookmark_remove_named">%1$s মুছুন</string>
+  <string name="ayahmenu_reading_bookmark_move_from">%1$s থেকে এখানে সরান</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">আরও দরকার? কোনো আয়াত চেপে ধরে সেটি হাইলাইট করুন বা সংগ্রহে যোগ করুন।</string>
   <string name="ayahmenu_other_reading_bookmarks">অন্যান্য পঠন বুকমার্ক</string>
   <string name="ayahmenu_bookmark">বুকমার্ক</string>
   <string name="ayahmenu_bookmarked">বুকমার্ক করা হয়েছে</string>

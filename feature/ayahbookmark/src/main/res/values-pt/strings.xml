@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Voltar</string>
   <string name="readingbookmark_edit">Editar</string>
   <string name="readingbookmark_done_editing">Concluído</string>
+  <string name="readingbookmark_new">Novo marcador de leitura</string>
+  <string name="readingbookmark_new_body">Use um para cada leitura, como sua khatmah ou memorização.</string>
+  <string name="readingbookmark_name">Nome (opcional)</string>
+  <string name="readingbookmark_add">Adicionar</string>
+  <string name="readingbookmark_rename_title">Renomear marcador de leitura</string>
+  <string name="readingbookmark_rename">Renomear</string>
   <string name="readingbookmark_editing_subtitle">Dê a cada marcador um nome que você reconheça</string>
 </resources>

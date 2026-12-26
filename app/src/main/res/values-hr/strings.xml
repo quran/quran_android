@@ -298,9 +298,14 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Još nema oznaka</string>
   <string name="bookmarks_empty_subtitle">Dodirnite ikonu oznake da spremite stranicu, ili dugo pritisnite ajet da ga označite.</string>
-  <string name="reading_bookmark_movable_education_title">Ovo je pomični čitateljski marker</string>
-  <string name="reading_bookmark_movable_education_body">Spremanje čitateljskog markera zamjenjuje stari. Za spremanje više ajeta, dugo pritisnite ajet i dodajte ga u zbirku.</string>
-  <string name="reading_bookmark_moved_from">Premješteno s %1$s</string>
+  <string name="reading_bookmark_movable_education_title">Premještajte ovaj marker dok čitate</string>
+  <string name="reading_bookmark_movable_education_body">Radi kao pravi straničnik: kad ga postavite na drugo mjesto, premjesti se tamo.</string>
+  <string name="reading_bookmark_first_move_tip">Kao pravi straničnik, može biti samo na jednom mjestu. Da biste sačuvali više, dugo pritisnite ajet da ga dodate u Favorite, istaknete ili dodate u zbirku.</string>
+  <string name="reading_bookmark_removed">Marker „%1$s“ uklonjen</string>
+  <string name="reading_bookmark_tap_to_place">Dodirnite ikonu oznake dok čitate</string>
+  <string name="reading_bookmark_saved_at">Marker čitanja spremljen: %1$s</string>
+  <string name="reading_bookmark_removed_from">Marker čitanja uklonjen: %1$s</string>
+  <string name="reading_bookmark_moved_from">Premješteno sa %1$s</string>
   <string name="reading_bookmark_moved_to_title">Marker „%1$s“ premješten na: %2$s</string>
   <string name="reading_bookmark_placed_title">Marker „%1$s“ postavljen na: %2$s</string>
   <string name="reading_bookmark_cleared_title">Marker „%1$s“ uklonjen</string>

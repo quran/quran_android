@@ -290,8 +290,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Még nincs könyvjelző</string>
   <string name="bookmarks_empty_subtitle">Koppints a könyvjelző ikonra egy oldal mentéséhez, vagy tartsd lenyomva az áját a könyvjelzőzéshez.</string>
-  <string name="reading_bookmark_movable_education_title">Ez egy mozgatható olvasási könyvjelző</string>
-  <string name="reading_bookmark_movable_education_body">Az olvasási könyvjelző mentése felülírja a régit. Több ája mentéséhez tartsd lenyomva az áját, és add hozzá egy gyűjteményhez.</string>
+  <string name="reading_bookmark_movable_education_title">Olvasás közben helyezd át ezt a könyvjelzőt</string>
+  <string name="reading_bookmark_movable_education_body">Úgy működik, mint egy igazi könyvjelző: ha máshová teszed, oda kerül át.</string>
+  <string name="reading_bookmark_first_move_tip">Mint egy igazi könyvjelző, ez is csak egy helyen lehet. Ha többet szeretnél megtartani, tartsd lenyomva az áját, hogy a Kedvencekhez add, kiemeld vagy egy gyűjteménybe tedd.</string>
+  <string name="reading_bookmark_removed">„%1$s” könyvjelző eltávolítva</string>
+  <string name="reading_bookmark_tap_to_place">Olvasás közben koppints a könyvjelző ikonra</string>
+  <string name="reading_bookmark_saved_at">Olvasójelző elmentve itt: %1$s</string>
+  <string name="reading_bookmark_removed_from">Olvasójelző eltávolítva innen: %1$s</string>
   <string name="reading_bookmark_moved_from">Áthelyezve innen: %1$s</string>
   <string name="reading_bookmark_moved_to_title">„%1$s” könyvjelző áthelyezve ide: %2$s</string>
   <string name="reading_bookmark_placed_title">„%1$s” könyvjelző elhelyezve itt: %2$s</string>

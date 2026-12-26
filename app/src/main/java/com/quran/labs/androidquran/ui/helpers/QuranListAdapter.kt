@@ -21,6 +21,7 @@ import com.quran.labs.androidquran.ui.util.TypefaceManager
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.view.JuzView
 import com.quran.labs.androidquran.view.TagsViewGroup
+import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
 
 class QuranListAdapter(
   private val context: Context,
@@ -43,13 +44,8 @@ class QuranListAdapter(
       VIEW_TYPE_HEADER ->
         NumberedHolder(inflater.inflate(R.layout.index_header_row, parent, false))
 
-      VIEW_TYPE_COLLECTIONS_HEADER -> {
-        val header = inflater.inflate(R.layout.index_collections_header_row, parent, false)
-        header.findViewById<View>(R.id.add_collection).setOnClickListener {
-          touchListener?.onAddCollectionClick()
-        }
-        HeaderHolder(header)
-      }
+      VIEW_TYPE_ADD_HEADER ->
+        AddHeaderHolder(inflater.inflate(R.layout.index_add_header_row, parent, false))
 
       VIEW_TYPE_COUNTED_ROW ->
         CountedRowHolder(
@@ -63,7 +59,7 @@ class QuranListAdapter(
   override fun onBindViewHolder(holder: HeaderHolder, position: Int) {
     when (getItemViewType(position)) {
       VIEW_TYPE_HEADER -> bindHeader(holder as NumberedHolder, position)
-      VIEW_TYPE_COLLECTIONS_HEADER -> holder.title.text = elements[position].text
+      VIEW_TYPE_ADD_HEADER -> bindAddHeader(holder as AddHeaderHolder, position)
       VIEW_TYPE_COUNTED_ROW -> bindCountedRow(holder as CountedRowHolder, position)
       else -> bindRow(holder, position)
     }
@@ -76,7 +72,7 @@ class QuranListAdapter(
   override fun getItemViewType(position: Int): Int {
     return when (elements[position].rowType) {
       QuranRow.HEADER, QuranRow.HIGHLIGHTS_HEADER -> VIEW_TYPE_HEADER
-      QuranRow.COLLECTIONS_HEADER -> VIEW_TYPE_COLLECTIONS_HEADER
+      QuranRow.COLLECTIONS_HEADER, QuranRow.READING_BOOKMARKS_HEADER -> VIEW_TYPE_ADD_HEADER
       QuranRow.HIGHLIGHT_COLOR, QuranRow.SAVED_AYAHS, QuranRow.COLLECTION -> VIEW_TYPE_COUNTED_ROW
       else -> VIEW_TYPE_ROW
     }
@@ -228,6 +224,18 @@ class QuranListAdapter(
     holder.setEnabled(isEnabled(pos))
   }
 
+  private fun bindAddHeader(holder: AddHeaderHolder, pos: Int) {
+    val item = elements[pos]
+    val isCollections = item.rowType == QuranRow.COLLECTIONS_HEADER
+    holder.title.text = item.text
+    holder.add.contentDescription = context.getString(
+      if (isCollections) AyahBookmarkR.string.ayahbookmark_new_collection else AyahBookmarkR.string.readingbookmark_new
+    )
+    holder.add.setOnClickListener {
+      if (isCollections) touchListener?.onAddCollectionClick() else touchListener?.onAddReadingBookmarkClick()
+    }
+  }
+
   private fun bindCountedRow(holder: CountedRowHolder, pos: Int) {
     val item = elements[pos]
     holder.title.text = item.text
@@ -257,6 +265,10 @@ class QuranListAdapter(
 
   open inner class HeaderHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     val title: TextView = itemView.findViewById(R.id.title)
+  }
+
+  private inner class AddHeaderHolder(itemView: View) : HeaderHolder(itemView) {
+    val add: View = itemView.findViewById(R.id.add)
   }
 
   private open inner class NumberedHolder(itemView: View) : HeaderHolder(itemView) {
@@ -292,12 +304,13 @@ class QuranListAdapter(
     fun onClick(row: QuranRow, position: Int)
     fun onLongClick(row: QuranRow, position: Int): Boolean
     fun onAddCollectionClick() = Unit
+    fun onAddReadingBookmarkClick() = Unit
   }
 
   private companion object {
     private const val VIEW_TYPE_HEADER = 0
     private const val VIEW_TYPE_ROW = 1
     private const val VIEW_TYPE_COUNTED_ROW = 2
-    private const val VIEW_TYPE_COLLECTIONS_HEADER = 3
+    private const val VIEW_TYPE_ADD_HEADER = 3
   }
 }

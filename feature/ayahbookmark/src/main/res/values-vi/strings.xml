@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Quay lại</string>
   <string name="readingbookmark_edit">Sửa</string>
   <string name="readingbookmark_done_editing">Xong</string>
+  <string name="readingbookmark_new">Dấu trang đọc mới</string>
+  <string name="readingbookmark_new_body">Dùng một dấu trang cho mỗi lần đọc, như khatmah hoặc học thuộc lòng của bạn.</string>
+  <string name="readingbookmark_name">Tên (không bắt buộc)</string>
+  <string name="readingbookmark_add">Thêm</string>
+  <string name="readingbookmark_rename_title">Đổi tên dấu trang đọc</string>
+  <string name="readingbookmark_rename">Đổi tên</string>
   <string name="readingbookmark_editing_subtitle">Đặt cho mỗi dấu trang một tên dễ nhận ra</string>
 </resources>

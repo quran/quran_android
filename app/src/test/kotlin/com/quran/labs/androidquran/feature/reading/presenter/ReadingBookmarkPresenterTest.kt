@@ -2,6 +2,7 @@ package com.quran.labs.androidquran.feature.reading.presenter
 
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
@@ -12,6 +13,7 @@ import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.labs.test.FakeReadingBookmarkSlotStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -49,8 +51,13 @@ class ReadingBookmarkPresenterTest {
     QuranSettings.setInstance(null)
   }
 
-  private fun presenter(readingBookmarksDao: FakeReadingBookmarksDao) =
-    ReadingBookmarkPresenter(readingBookmarksDao, quranSettings, appCoroutineScope)
+  private fun presenter(readingBookmarksDao: FakeReadingBookmarksDao, vararg inUse: ReadingBookmarkType) =
+    ReadingBookmarkPresenter(
+      readingBookmarksDao,
+      ReadingBookmarksInUse(readingBookmarksDao, FakeReadingBookmarkSlotStore(*inUse)),
+      quranSettings,
+      appCoroutineScope
+    )
 
   private fun pageBookmark(page: Int, slot: ReadingBookmarkType = ReadingBookmarkType.ORANGE) =
     PageReadingBookmark(slot, page, Instant.fromEpochSeconds(1))
@@ -134,7 +141,7 @@ class ReadingBookmarkPresenterTest {
   }
 
   @Test
-  fun `the first ever placement gets the education toast, later ones do not`() = runTest {
+  fun `the first placement and the first move each get a tip, later moves do not`() = runTest {
     val readingBookmarksDao = FakeReadingBookmarksDao()
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
@@ -145,8 +152,37 @@ class ReadingBookmarkPresenterTest {
     waitForRealDispatch()
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43))
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(44))
 
-    assertThat(screen.isEducation).containsExactly(true, false).inOrder()
+    assertThat(screen.tips)
+      .containsExactly(ReadingBookmarkTip.FirstPlacement, ReadingBookmarkTip.FirstMove, null)
+      .inOrder()
+  }
+
+  @Test
+  fun `the only bookmark shows a message from the toolbar just when it moves`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao()
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    assertThat(screen.changes).isEmpty()
+
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43), isFromToolbar = true)
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+    waitForRealDispatch()
+
+    assertThat(screen.changes.single().previous).isEqualTo(pageBookmark(42))
+    assertThat(screen.tips).containsExactly(ReadingBookmarkTip.FirstMove)
+    assertThat(readingBookmarksDao.readingBookmarks().filterNot { it is EmptyReadingBookmark }).isEmpty()
   }
 
   @Test
@@ -340,7 +376,7 @@ class ReadingBookmarkPresenterTest {
       EmptyReadingBookmark(ReadingBookmarkType.RED, Instant.fromEpochSeconds(1), "Memorizing")
     )
     val screen = RecordingScreen()
-    val presenter = presenter(readingBookmarksDao)
+    val presenter = presenter(readingBookmarksDao, ReadingBookmarkType.RED)
 
     presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
@@ -352,21 +388,104 @@ class ReadingBookmarkPresenterTest {
     assertThat(change.previous).isNull()
   }
 
+  @Test
+  fun `the toolbar names the bookmark when there are several, without explaining the first placement`() = runTest {
+    val screen = RecordingScreen()
+    val presenter =
+      presenter(FakeReadingBookmarksDao(), ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE)
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
+
+    assertThat(screen.changes.single().slot).isEqualTo(ReadingBookmarkType.TEAL)
+    assertThat(screen.tips).containsExactly(null)
+    assertThat(screen.isOnlyOne).containsExactly(false)
+  }
+
+  @Test
+  fun `the first placement is not explained after the first move was`() = runTest {
+    val screen = RecordingScreen()
+    val presenter = presenter(
+      FakeReadingBookmarksDao(pageBookmark(10)), ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE
+    )
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
+    presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
+
+    assertThat(screen.tips).containsExactly(ReadingBookmarkTip.FirstMove, null).inOrder()
+  }
+
+  @Test
+  fun `undo still works after tapping the toolbar button again`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao(pageBookmark(5))
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+    fun settle() {
+      waitForRealDispatch()
+      testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(100), isFromToolbar = true)
+    settle()
+    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+    settle()
+    assertThat(screen.dismissCount).isEqualTo(0)
+
+    screen.undoActions.single().invoke()
+    settle()
+    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(pageBookmark(5))
+  }
+
+  @Test
+  fun `an undo that no longer applies goes away with a silent placement`() = runTest {
+    val screen = RecordingScreen()
+    val presenter = presenter(FakeReadingBookmarksDao(pageBookmark(5)))
+    fun tap(page: Int) {
+      val isHere = (presenter.readingBookmarkFor(ReadingBookmarkType.ORANGE) as? PageReadingBookmark)?.page == page
+      if (isHere) {
+        presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+      } else {
+        presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(page), isFromToolbar = true)
+      }
+      waitForRealDispatch()
+      testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    tap(100)
+    tap(100)
+    tap(100)
+    assertThat(screen.dismissCount).isEqualTo(0)
+
+    tap(100)
+    tap(101)
+    assertThat(screen.dismissCount).isEqualTo(1)
+  }
+
   private class RecordingScreen : ReadingBookmarkPresenter.Screen {
     val changes = mutableListOf<ReadingBookmarkChange>()
-    val isEducation = mutableListOf<Boolean>()
+    val tips = mutableListOf<ReadingBookmarkTip?>()
+    val isOnlyOne = mutableListOf<Boolean>()
     val undoActions = mutableListOf<() -> Unit>()
     val dismissActions = mutableListOf<() -> Unit>()
     var dismissCount = 0
 
     override fun showReadingBookmarkChangedToast(
       change: ReadingBookmarkChange,
-      isEducation: Boolean,
+      tip: ReadingBookmarkTip?,
+      isOnlyOne: Boolean,
       onUndo: () -> Unit,
       onDismiss: () -> Unit
     ) {
       changes += change
-      this.isEducation += isEducation
+      tips += tip
+      this.isOnlyOne += isOnlyOne
       undoActions += onUndo
       dismissActions += onDismiss
     }

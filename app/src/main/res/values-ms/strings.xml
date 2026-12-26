@@ -253,8 +253,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Belum ada penanda</string>
   <string name="bookmarks_empty_subtitle">Ketik ikon penanda untuk menyimpan halaman, atau tekan lama pada ayat untuk menandakannya.</string>
-  <string name="reading_bookmark_movable_education_title">Ini ialah penanda bacaan yang boleh dipindahkan</string>
-  <string name="reading_bookmark_movable_education_body">Menyimpan penanda bacaan menggantikan yang lama. Untuk menyimpan beberapa ayat, tekan lama pada ayat dan tambahkannya ke koleksi.</string>
+  <string name="reading_bookmark_movable_education_title">Alihkan penanda ini semasa anda membaca</string>
+  <string name="reading_bookmark_movable_education_body">Ia berfungsi seperti penanda buku sebenar: letakkannya di tempat lain, dan ia beralih ke situ.</string>
+  <string name="reading_bookmark_first_move_tip">Seperti penanda buku sebenar, ia hanya boleh berada di satu tempat. Untuk menyimpan lebih banyak, tekan lama pada ayat untuk menambahkannya ke Kegemaran, menyorotnya atau menambahkannya ke koleksi.</string>
+  <string name="reading_bookmark_removed">Penanda “%1$s” dialih keluar</string>
+  <string name="reading_bookmark_tap_to_place">Ketik ikon penanda semasa membaca</string>
+  <string name="reading_bookmark_saved_at">Penanda bacaan disimpan pada %1$s</string>
+  <string name="reading_bookmark_removed_from">Penanda bacaan pada %1$s telah dialih keluar</string>
   <string name="reading_bookmark_moved_from">Dipindahkan daripada %1$s</string>
   <string name="reading_bookmark_moved_to_title">Penanda “%1$s” dipindahkan ke %2$s</string>
   <string name="reading_bookmark_placed_title">Penanda “%1$s” diletakkan di %2$s</string>

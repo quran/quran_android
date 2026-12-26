@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">شاته</string>
   <string name="readingbookmark_edit">سمول</string>
   <string name="readingbookmark_done_editing">بشپړ شو</string>
+  <string name="readingbookmark_new">د لوستلو نوې نښه</string>
+  <string name="readingbookmark_new_body">د هر لوست لپاره یوه وکاروئ، لکه ختم یا حفظ.</string>
+  <string name="readingbookmark_name">نوم (اختیاري)</string>
+  <string name="readingbookmark_add">زیاتول</string>
+  <string name="readingbookmark_rename_title">د لوستلو د نښې نوم بدلول</string>
+  <string name="readingbookmark_rename">نوم بدلول</string>
   <string name="readingbookmark_editing_subtitle">هرې نښې ته داسې نوم ورکړئ چې ویې پېژنئ</string>
 </resources>

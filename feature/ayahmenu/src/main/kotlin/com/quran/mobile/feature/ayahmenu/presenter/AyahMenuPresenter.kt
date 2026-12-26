@@ -6,12 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkUpdater
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.core.suggestedBookmarkFor
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.NotesDao
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.ReadingBookmark
@@ -29,6 +29,8 @@ import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
 import com.quran.mobile.feature.ayahmenu.state.readingBookmarksFor
+import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.readingBookmarkLocation
 import com.quran.reading.common.ReadingEventPresenter
 import com.quran.recitation.presenter.RecitationPresenter
 import dev.zacsweers.metro.Assisted
@@ -46,12 +48,13 @@ class AyahMenuPresenter(
   @Assisted private val onAction: (AyahMenuAction) -> Unit,
   private val readingEventPresenter: ReadingEventPresenter,
   private val highlightsDao: HighlightsDao,
-  private val readingBookmarksDao: ReadingBookmarksDao,
+  private val readingBookmarksInUse: ReadingBookmarksInUse,
   private val bookmarksDao: BookmarksDao,
   private val notesDao: NotesDao,
   private val suggestedReadingBookmark: SuggestedReadingBookmark,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val recitationPresenter: RecitationPresenter,
+  quranNaming: QuranNaming,
   private val quranInfo: QuranInfo,
   private val appCoroutineScope: AppCoroutineScope
 ) {
@@ -61,12 +64,13 @@ class AyahMenuPresenter(
   }
 
   private val writes = Mutex()
+  private val locationResolver = quranNaming::readingBookmarkLocation
 
   @Composable
   fun present(): AyahMenuState {
     val selection by readingEventPresenter.ayahSelectionFlow.collectAsState()
     val highlights = remember { highlightsDao.highlightsFlow() }.collectAsState(null)
-    val readingBookmarks = remember { readingBookmarksDao.readingBookmarksFlow() }.collectAsState(null)
+    val readingBookmarks = readingBookmarksInUse.bookmarks.collectAsState(null)
     val collections = remember { bookmarksDao.collectionsWithBookmarksFlow() }.collectAsState(null)
     val notes = remember { notesDao.notesFlow() }.collectAsState(null)
     val suggestedType by suggestedReadingBookmark.bookmarkType.collectAsState()
@@ -114,6 +118,7 @@ class AyahMenuPresenter(
         .map { it.readingCollection }
     }
     return visible.copy(
+      locationResolver = locationResolver,
       isBookmarked = savedIn.any { !OldPageBookmarksCollection.matches(it.name) },
       isFavorite = savedIn.any { it.isDefault },
       otherCollectionCount = savedIn.count { !it.isDefault },

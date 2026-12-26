@@ -12,9 +12,12 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.LastJumpLocation
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkSelector
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
+import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.labs.test.FakeReadingBookmarkSlotStore
 import com.quran.mobile.di.QuranReadingActivityComponent
 import com.quran.mobile.di.QuranReadingActivityComponentProvider
 import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranDataSource
@@ -39,7 +42,8 @@ class PageBookmarkWrapperTest {
   private val provider = object : QuranReadingActivityComponentProvider, QuranReadingActivityComponent, PageBookmarkComponent {
     override fun provideQuranReadingActivityComponent() = this
     override fun inject(view: PageBookmarkWrapper) {
-      val bookmarks = FakeReadingBookmarksDao()
+      val bookmarks = ReadingBookmarksInUse(
+        FakeReadingBookmarksDao(), FakeReadingBookmarkSlotStore(ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE))
       val selector = ReadingBookmarkSelector(QuranInfo(FakeQuranDataSource))
       view.presenterFactory = PageBookmarkPresenter.Factory { targets, onShowOthers ->
         PageBookmarkPresenter(

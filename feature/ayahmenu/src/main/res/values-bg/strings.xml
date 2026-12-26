@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Постави тук: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Премести тук: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Премахни: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Премести тук от %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Нужни са ви още? Натиснете и задръжте върху аят, за да го откроите или добавите в колекция.</string>
   <string name="ayahmenu_other_reading_bookmarks">Други маркери за четене</string>
   <string name="ayahmenu_bookmark">Отметка</string>
   <string name="ayahmenu_bookmarked">С отметка</string>

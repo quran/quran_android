@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">%1$s यहाँ लगाएँ</string>
   <string name="ayahmenu_reading_bookmark_move_named">%1$s यहाँ ले जाएँ</string>
   <string name="ayahmenu_reading_bookmark_remove_named">%1$s हटाएँ</string>
+  <string name="ayahmenu_reading_bookmark_move_from">%1$s से यहाँ ले जाएँ</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">और चाहिए? किसी आयत को दबाकर रखें, फिर उसे हाइलाइट करें या संग्रह में जोड़ें।</string>
   <string name="ayahmenu_other_reading_bookmarks">अन्य पठन बुकमार्क</string>
   <string name="ayahmenu_bookmark">बुकमार्क</string>
   <string name="ayahmenu_bookmarked">बुकमार्क किया गया</string>

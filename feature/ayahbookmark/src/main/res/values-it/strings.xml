@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Indietro</string>
   <string name="readingbookmark_edit">Modifica</string>
   <string name="readingbookmark_done_editing">Fatto</string>
+  <string name="readingbookmark_new">Nuovo segnalibro di lettura</string>
+  <string name="readingbookmark_new_body">Usane uno per ogni lettura, come la tua khatmah o la memorizzazione.</string>
+  <string name="readingbookmark_name">Nome (facoltativo)</string>
+  <string name="readingbookmark_add">Aggiungi</string>
+  <string name="readingbookmark_rename_title">Rinomina segnalibro di lettura</string>
+  <string name="readingbookmark_rename">Rinomina</string>
   <string name="readingbookmark_editing_subtitle">Dai a ogni segnalibro un nome che riconoscerai</string>
 </resources>

@@ -267,9 +267,14 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">هێشتا هیچ نیشانەیەک نییە</string>
   <string name="bookmarks_empty_subtitle">دەستنیشانی وێنۆچکەی نیشانە بکە بۆ هەڵگرتنی پەڕەیەک، یان دەست بگرە سەر ئایەتێک بۆ نیشانەکردنی.</string>
-  <string name="reading_bookmark_movable_education_title">ئەمە نیشانەیەکی خوێندنەوەی گواستراوەیە</string>
-  <string name="reading_bookmark_movable_education_body">هەڵگرتنی نیشانەی خوێندنەوە جێی کۆنەکە دەگرێتەوە. بۆ هەڵگرتنی چەند ئایەتێک، دەست بگرە سەر ئایەتێک و زیادی بکە بۆ کۆکراوەیەک.</string>
-  <string name="reading_bookmark_moved_from">گوازراوەتەوە لە %1$s</string>
+  <string name="reading_bookmark_movable_education_title">&#x2067;لەگەڵ خوێندنەوەدا ئەم نیشانەیە بگوازەرەوە&#x2069;</string>
+  <string name="reading_bookmark_movable_education_body">&#x2067;وەک نیشانەی ڕاستەقینەی کتێب کار دەکات: ئەگەر لە شوێنێکی تر دایبنێیت، دەگوازرێتەوە بۆ ئەوێ.&#x2069;</string>
+  <string name="reading_bookmark_first_move_tip">&#x2067;وەک نیشانەی ڕاستەقینەی کتێب، تەنها دەتوانێت لە یەک شوێن بێت. بۆ هەڵگرتنی زیاتر، دەست بگرە سەر ئایەتێک بۆ ئەوەی زیادی بکەیت بۆ دڵخوازەکان، هایلایتی بکەیت، یان زیادی بکەیت بۆ کۆکراوەیەک.&#x2069;</string>
+  <string name="reading_bookmark_removed">&#x2067;نیشانەی «%1$s» لابرا&#x2069;</string>
+  <string name="reading_bookmark_tap_to_place">&#x2067;لە کاتی خوێندنەوەدا دەست لە وێنۆچکەی نیشانە بدە&#x2069;</string>
+  <string name="reading_bookmark_saved_at">&#x2067;نیشانەی خوێندنەوە دانرا لە %1$s&#x2069;</string>
+  <string name="reading_bookmark_removed_from">&#x2067;نیشانەی خوێندنەوە لابرا لە %1$s&#x2069;</string>
+  <string name="reading_bookmark_moved_from">&#x2067;گوازراوەتەوە لە %1$s&#x2069;</string>
   <string name="reading_bookmark_moved_to_title">نیشانەی «%1$s» گوازرایەوە بۆ %2$s</string>
   <string name="reading_bookmark_placed_title">نیشانەی «%1$s» لە %2$s دانرا</string>
   <string name="reading_bookmark_cleared_title">نیشانەی «%1$s» لابرا</string>

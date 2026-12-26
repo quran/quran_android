@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">返回</string>
   <string name="readingbookmark_edit">编辑</string>
   <string name="readingbookmark_done_editing">完成</string>
+  <string name="readingbookmark_new">新建阅读书签</string>
+  <string name="readingbookmark_new_body">每项阅读各用一个，例如通读全经或背诵。</string>
+  <string name="readingbookmark_name">名称（可选）</string>
+  <string name="readingbookmark_add">添加</string>
+  <string name="readingbookmark_rename_title">重命名阅读书签</string>
+  <string name="readingbookmark_rename">重命名</string>
   <string name="readingbookmark_editing_subtitle">给每个书签起一个容易辨认的名称</string>
 </resources>

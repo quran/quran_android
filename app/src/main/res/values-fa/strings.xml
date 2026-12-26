@@ -248,8 +248,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">هنوز نشانکی وجود ندارد</string>
   <string name="bookmarks_empty_subtitle">برای ذخیره صفحه روی نماد نشانک ضربه بزنید، یا برای نشانک‌گذاری یک آیه، روی آن فشار طولانی دهید.</string>
-  <string name="reading_bookmark_movable_education_title">این یک نشانک مطالعه قابل‌جابجایی است</string>
-  <string name="reading_bookmark_movable_education_body">ذخیره نشانک مطالعه، نشانک قبلی را جایگزین می‌کند. برای ذخیره چند آیه، روی یک آیه فشار طولانی دهید و آن را به یک مجموعه اضافه کنید.</string>
+  <string name="reading_bookmark_movable_education_title">هنگام خواندن، این نشانک را جابه‌جا کنید</string>
+  <string name="reading_bookmark_movable_education_body">مثل نشانک واقعی کتاب است: اگر آن را جای دیگری بگذارید، به همان‌جا منتقل می‌شود.</string>
+  <string name="reading_bookmark_first_move_tip">این نشانک، مثل نشانک واقعی کتاب، فقط می‌تواند در یک جا باشد. برای نگه داشتن آیه‌های بیشتر، روی یک آیه فشار طولانی دهید تا آن را به برگزیده‌ها اضافه کنید، برجسته کنید یا به یک مجموعه اضافه کنید.</string>
+  <string name="reading_bookmark_removed">نشانک «%1$s» حذف شد</string>
+  <string name="reading_bookmark_tap_to_place">هنگام خواندن روی نماد نشانک ضربه بزنید</string>
+  <string name="reading_bookmark_saved_at">نشانک مطالعه در %1$s ذخیره شد</string>
+  <string name="reading_bookmark_removed_from">نشانک مطالعه از %1$s حذف شد</string>
   <string name="reading_bookmark_moved_from">جابجا شده از %1$s</string>
   <string name="reading_bookmark_moved_to_title">نشانک «%1$s» به %2$s منتقل شد</string>
   <string name="reading_bookmark_placed_title">نشانک «%1$s» در %2$s قرار گرفت</string>

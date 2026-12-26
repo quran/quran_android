@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Vissza</string>
   <string name="readingbookmark_edit">Szerkesztés</string>
   <string name="readingbookmark_done_editing">Kész</string>
+  <string name="readingbookmark_new">Új olvasójelző</string>
+  <string name="readingbookmark_new_body">Minden olvasáshoz használj külön jelzőt, például a hatmához vagy a memorizáláshoz.</string>
+  <string name="readingbookmark_name">Név (nem kötelező)</string>
+  <string name="readingbookmark_add">Hozzáadás</string>
+  <string name="readingbookmark_rename_title">Olvasójelző átnevezése</string>
+  <string name="readingbookmark_rename">Átnevezés</string>
   <string name="readingbookmark_editing_subtitle">Adj minden jelzőnek olyan nevet, amelyet felismersz</string>
 </resources>

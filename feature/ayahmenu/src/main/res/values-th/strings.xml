@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">ตั้ง %1$s ไว้ที่นี่</string>
   <string name="ayahmenu_reading_bookmark_move_named">ย้าย %1$s มาที่นี่</string>
   <string name="ayahmenu_reading_bookmark_remove_named">ลบ %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">ย้ายมาที่นี่จาก %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">ต้องการมากกว่านี้ไหม กดค้างที่อายะห์เพื่อไฮไลต์หรือเพิ่มลงในคอลเลกชัน</string>
   <string name="ayahmenu_other_reading_bookmarks">ที่คั่นการอ่านอื่น ๆ</string>
   <string name="ayahmenu_bookmark">บุ๊กมาร์ก</string>
   <string name="ayahmenu_bookmarked">บุ๊กมาร์กแล้ว</string>

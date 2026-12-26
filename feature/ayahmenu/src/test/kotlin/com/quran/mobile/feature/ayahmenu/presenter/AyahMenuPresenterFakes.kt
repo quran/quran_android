@@ -10,6 +10,7 @@ import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahBookmark
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
@@ -50,7 +51,10 @@ internal class FakeReadingBookmarksDao : ReadingBookmarksDao {
   override suspend fun readingBookmarks() = bookmarks.value
   override suspend fun setPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
   override suspend fun setAyahReadingBookmark(slot: ReadingBookmarkType, suraAyah: SuraAyah) = unused()
-  override suspend fun clearReadingBookmark(slot: ReadingBookmarkType) = unused()
+  override suspend fun clearReadingBookmark(slot: ReadingBookmarkType): ReadingBookmark {
+    bookmarks.update { list -> list.filterNot { it.slot == slot } }
+    return EmptyReadingBookmark(slot, Instant.DISTANT_PAST)
+  }
   override suspend fun renameReadingBookmark(slot: ReadingBookmarkType, name: String?) = unused()
   override suspend fun isPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
   override suspend fun togglePageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
@@ -119,13 +123,16 @@ internal class FakeNotesDao : NotesDao {
 internal class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   val placements = mutableListOf<Pair<ReadingBookmarkType, ReadingBookmarkTarget>>()
   val clears = mutableListOf<ReadingBookmarkType>()
+  val fromToolbar = mutableListOf<Boolean>()
 
-  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget) {
+  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget, isFromToolbar: Boolean) {
     placements += slot to target
+    fromToolbar += isFromToolbar
   }
 
-  override fun clearReadingBookmark(slot: ReadingBookmarkType) {
+  override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     clears += slot
+    fromToolbar += isFromToolbar
   }
 }
 

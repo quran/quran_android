@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Iestatīt šeit: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Pārvietot šurp: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Noņemt: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Pārvietot šurp no: %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Vajag vairāk? Nospiediet un turiet ajatu, lai to izceltu vai pievienotu kolekcijai.</string>
   <string name="ayahmenu_other_reading_bookmarks">Citas lasīšanas grāmatzīmes</string>
   <string name="ayahmenu_bookmark">Grāmatzīme</string>
   <string name="ayahmenu_bookmarked">Ar grāmatzīmi</string>

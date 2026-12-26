@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Tagasi</string>
   <string name="readingbookmark_edit">Muuda</string>
   <string name="readingbookmark_done_editing">Valmis</string>
+  <string name="readingbookmark_new">Uus lugemismärgis</string>
+  <string name="readingbookmark_new_body">Kasutage iga lugemise jaoks eraldi märgist, näiteks hatma või päheõppimise jaoks.</string>
+  <string name="readingbookmark_name">Nimi (valikuline)</string>
+  <string name="readingbookmark_add">Lisa</string>
+  <string name="readingbookmark_rename_title">Nimeta lugemismärgis ümber</string>
+  <string name="readingbookmark_rename">Nimeta ümber</string>
   <string name="readingbookmark_editing_subtitle">Andke igale märgisele nimi, mille ära tunnete</string>
 </resources>

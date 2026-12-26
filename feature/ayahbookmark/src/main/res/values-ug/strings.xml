@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">قايتىش</string>
   <string name="readingbookmark_edit">تەھرىرلەش</string>
   <string name="readingbookmark_done_editing">تامام</string>
+  <string name="readingbookmark_new">يېڭى ئوقۇش خەتكۈچى</string>
+  <string name="readingbookmark_new_body">ھەر بىر ئوقۇش ئۈچۈن بىرنى ئىشلىتىڭ، مەسىلەن خەتمە ياكى يادلاش ئۈچۈن.</string>
+  <string name="readingbookmark_name">نامى (ئىختىيارىي)</string>
+  <string name="readingbookmark_add">قوشۇش</string>
+  <string name="readingbookmark_rename_title">ئوقۇش خەتكۈچىنىڭ نامىنى ئۆزگەرتىش</string>
+  <string name="readingbookmark_rename">نامىنى ئۆزگەرتىش</string>
   <string name="readingbookmark_editing_subtitle">ھەر بىر خەتكۈچكە تونۇيالايدىغان نام بېرىڭ</string>
 </resources>

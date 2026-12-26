@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">رجوع</string>
   <string name="readingbookmark_edit">تعديل</string>
   <string name="readingbookmark_done_editing">تم</string>
+  <string name="readingbookmark_new">علامة موضع قراءة جديدة</string>
+  <string name="readingbookmark_new_body">استخدم علامة لكل قراءة، مثل ختمتك أو حفظك.</string>
+  <string name="readingbookmark_name">الاسم (اختياري)</string>
+  <string name="readingbookmark_add">إضافة</string>
+  <string name="readingbookmark_rename_title">إعادة تسمية علامة موضع القراءة</string>
+  <string name="readingbookmark_rename">إعادة التسمية</string>
   <string name="readingbookmark_editing_subtitle">أعطِ كل علامة اسمًا يسهل عليك تذكره</string>
 </resources>

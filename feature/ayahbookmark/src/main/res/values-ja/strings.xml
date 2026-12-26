@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">戻る</string>
   <string name="readingbookmark_edit">編集</string>
   <string name="readingbookmark_done_editing">完了</string>
+  <string name="readingbookmark_new">新しい読書ブックマーク</string>
+  <string name="readingbookmark_new_body">ハトム（通読）や暗記など、目的ごとに1つずつ使えます。</string>
+  <string name="readingbookmark_name">名前（任意）</string>
+  <string name="readingbookmark_add">追加</string>
+  <string name="readingbookmark_rename_title">読書ブックマークの名前を変更</string>
+  <string name="readingbookmark_rename">名前を変更</string>
   <string name="readingbookmark_editing_subtitle">それぞれに見分けやすい名前を付けてください</string>
 </resources>

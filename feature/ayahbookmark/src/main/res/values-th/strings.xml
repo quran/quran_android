@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">กลับ</string>
   <string name="readingbookmark_edit">แก้ไข</string>
   <string name="readingbookmark_done_editing">เสร็จสิ้น</string>
+  <string name="readingbookmark_new">ที่คั่นการอ่านใหม่</string>
+  <string name="readingbookmark_new_body">ใช้หนึ่งอันสำหรับการอ่านแต่ละแบบ เช่น การอ่านจบเล่มหรือการท่องจำ</string>
+  <string name="readingbookmark_name">ชื่อ (ไม่บังคับ)</string>
+  <string name="readingbookmark_add">เพิ่ม</string>
+  <string name="readingbookmark_rename_title">เปลี่ยนชื่อที่คั่นการอ่าน</string>
+  <string name="readingbookmark_rename">เปลี่ยนชื่อ</string>
   <string name="readingbookmark_editing_subtitle">ตั้งชื่อที่คั่นแต่ละอันให้คุณจำได้</string>
 </resources>

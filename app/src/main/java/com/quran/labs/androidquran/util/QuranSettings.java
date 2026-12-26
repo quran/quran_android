@@ -422,11 +422,18 @@ public class QuranSettings implements PageThemeSettings {
 
   /** Marks the education as seen and returns whether this is its first presentation. */
   public boolean markMovableBookmarkEducationSeen() {
-    final boolean isFirstPresentation = !perInstallationPrefs.getBoolean(
-        Constants.PREF_HAS_SEEN_MOVABLE_BOOKMARK_EDUCATION, false);
+    return markSeen(Constants.PREF_HAS_SEEN_MOVABLE_BOOKMARK_EDUCATION);
+  }
+
+  /** Marks the tip about moving a reading bookmark as seen and returns whether it was new. */
+  public boolean markReadingBookmarkMoveTipSeen() {
+    return markSeen(Constants.PREF_HAS_SEEN_READING_BOOKMARK_MOVE_TIP);
+  }
+
+  private boolean markSeen(String key) {
+    final boolean isFirstPresentation = !perInstallationPrefs.getBoolean(key, false);
     if (isFirstPresentation) {
-      perInstallationPrefs.edit()
-          .putBoolean(Constants.PREF_HAS_SEEN_MOVABLE_BOOKMARK_EDUCATION, true).apply();
+      perInstallationPrefs.edit().putBoolean(key, true).apply();
     }
     return isFirstPresentation;
   }

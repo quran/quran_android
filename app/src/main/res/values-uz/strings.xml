@@ -318,9 +318,14 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Hozircha xatchoʻplar yoʻq</string>
   <string name="bookmarks_empty_subtitle">Sahifani saqlash uchun xatchoʻp belgisiga bosing yoki oyatni xatchoʻp qilish uchun uni bosib turing.</string>
-  <string name="reading_bookmark_movable_education_title">Bu koʻchiriladigan oʻqish xatchoʻpi</string>
-  <string name="reading_bookmark_movable_education_body">Oʻqish xatchoʻpini saqlash eskisining oʻrnini bosadi. Bir nechta oyatni saqlash uchun oyatni bosib turing va toʻplamga qoʻshing.</string>
-  <string name="reading_bookmark_moved_from">%1$s dan koʻchirildi</string>
+  <string name="reading_bookmark_movable_education_title">Oʻqiganingiz sari bu xatchoʻpni koʻchirib boring</string>
+  <string name="reading_bookmark_movable_education_body">U haqiqiy kitob xatchoʻpiga oʻxshaydi: boshqa joyga qoʻysangiz, oʻsha yerga koʻchadi.</string>
+  <string name="reading_bookmark_first_move_tip">Haqiqiy kitob xatchoʻpi kabi, u faqat bitta joyda boʻlishi mumkin. Koʻproq saqlash uchun oyatni bosib turib, uni sevimlilarga qoʻshing, ajratib koʻrsating yoki toʻplamga qoʻshing.</string>
+  <string name="reading_bookmark_removed">“%1$s” xatchoʻpi olib tashlandi</string>
+  <string name="reading_bookmark_tap_to_place">Oʻqish paytida xatchoʻp belgisiga bosing</string>
+  <string name="reading_bookmark_saved_at">Oʻqish xatchoʻpi saqlandi: %1$s</string>
+  <string name="reading_bookmark_removed_from">Oʻqish xatchoʻpi olib tashlandi: %1$s</string>
+  <string name="reading_bookmark_moved_from">%1$s joyidan koʻchirildi</string>
   <string name="reading_bookmark_moved_to_title">“%1$s” xatchoʻpi bu yerga koʻchirildi: %2$s</string>
   <string name="reading_bookmark_placed_title">“%1$s” xatchoʻpi bu yerga qoʻyildi: %2$s</string>
   <string name="reading_bookmark_cleared_title">“%1$s” xatchoʻpi olib tashlandi</string>

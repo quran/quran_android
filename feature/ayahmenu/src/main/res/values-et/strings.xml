@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Määra siia: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Teisalda siia: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Eemalda: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Teisalda siia kohast %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Vajate rohkem? Vajutage pikalt salmile, et see esile tõsta või kogusse lisada.</string>
   <string name="ayahmenu_other_reading_bookmarks">Muud lugemismärgised</string>
   <string name="ayahmenu_bookmark">Järjehoidja</string>
   <string name="ayahmenu_bookmarked">Järjehoidjates</string>

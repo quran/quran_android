@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Geri</string>
   <string name="readingbookmark_edit">Düzenle</string>
   <string name="readingbookmark_done_editing">Tamam</string>
+  <string name="readingbookmark_new">Yeni okuma yer imi</string>
+  <string name="readingbookmark_new_body">Hatim veya ezber gibi her okuma için birini kullanın.</string>
+  <string name="readingbookmark_name">Ad (isteğe bağlı)</string>
+  <string name="readingbookmark_add">Ekle</string>
+  <string name="readingbookmark_rename_title">Okuma yer imini yeniden adlandır</string>
+  <string name="readingbookmark_rename">Yeniden adlandır</string>
   <string name="readingbookmark_editing_subtitle">Her yer imine tanıyacağınız bir ad verin</string>
 </resources>

@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Tillbaka</string>
   <string name="readingbookmark_edit">Redigera</string>
   <string name="readingbookmark_done_editing">Klar</string>
+  <string name="readingbookmark_new">Nytt läsbokmärke</string>
+  <string name="readingbookmark_new_body">Använd ett för varje läsning, till exempel din khatmah eller memorering.</string>
+  <string name="readingbookmark_name">Namn (valfritt)</string>
+  <string name="readingbookmark_add">Lägg till</string>
+  <string name="readingbookmark_rename_title">Byt namn på läsbokmärke</string>
+  <string name="readingbookmark_rename">Byt namn</string>
   <string name="readingbookmark_editing_subtitle">Ge varje bokmärke ett namn du känner igen</string>
 </resources>
