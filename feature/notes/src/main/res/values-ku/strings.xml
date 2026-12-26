@@ -22,7 +22,6 @@
   <string name="notes_sura_ayahs">&#x2067;%1$s، %2$s&#x2069;</string>
   <string name="notes_cross_sura">&#x2067;%1$s – %2$s&#x2069;</string>
   <string name="notes_range_separator">"، "</string>
-  <string name="notes_range_and_date">&#x2067;%1$s · &#x2068;%2$s&#x2069;&#x2069;</string>
   <string name="notes_close">&#x2067;داخستن&#x2069;</string>
   <string name="notes_edit">&#x2067;دەستکاری&#x2069;</string>
   <string name="notes_save">&#x2067;پاشەکەوتکردن&#x2069;</string>
