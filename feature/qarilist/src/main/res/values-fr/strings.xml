@@ -7,4 +7,5 @@
   <string name="qarilist_gapped">Non-continu</string>
   <string name="qarilist_selected">Sélectionné</string>
   <string name="qarilist_dismiss">Rejeter</string>
+  <string name="qarilist_search_hint">Rechercher</string>
 </resources>
