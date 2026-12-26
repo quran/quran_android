@@ -135,7 +135,7 @@ class AyahMenuRowsTest {
       }
     }
     val tag = compose.onNodeWithContentDescription("المجموعات").getUnclippedBoundsInRoot()
-    val label = compose.onNodeWithText("مرجعية").getUnclippedBoundsInRoot()
+    val label = compose.onNodeWithText("إشارة مرجعية").getUnclippedBoundsInRoot()
     assertThat(tag.right <= label.left).isTrue()
 
     compose.runOnIdle { count.intValue = 3 }
