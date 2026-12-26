@@ -57,9 +57,6 @@ class NotesNavigationTest {
       scenario.onActivity { activity ->
         val notes = activity.supportFragmentManager.fragments.filterIsInstance<NotesFragment>().single()
         val ayah = SuraAyah(2, 33)
-        assertThat(notes.quranNaming.getPageSubtitle(activity, ayah)).isEqualTo("Page 6, Juz' 1")
-        assertThat(notes.quranNaming.getPageSubtitle(activity, SuraAyah(5, 81))).isEqualTo("Page 121, Juz' 6")
-        assertThat(notes.quranNaming.getPageSubtitle(activity, SuraAyah(5, 82))).isEqualTo("Page 121, Juz' 7")
         for (translation in listOf(true, false)) {
           app.quranSettings.wasShowingTranslation = translation
           notes.navigator.openAyah(activity, ayah)
@@ -82,7 +79,6 @@ class NotesNavigationTest {
       scenario.onActivity { activity ->
         val notes = activity.supportFragmentManager.fragments.filterIsInstance<NotesFragment>().single()
         val missing = SuraAyah(3, 201)
-        assertThat(notes.quranNaming.getPageSubtitle(activity, missing)).isEqualTo("Page 1, Juz' 1")
         notes.navigator.openAyah(activity, missing)
         val reader = shadowOf(activity).nextStartedActivity
         assertThat(reader.getIntExtra("page", -1)).isEqualTo(1)

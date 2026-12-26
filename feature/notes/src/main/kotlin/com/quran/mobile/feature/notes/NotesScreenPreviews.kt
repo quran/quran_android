@@ -27,13 +27,10 @@ private fun NotesScreenPreview() {
       Note("2", "أراجع هذه الآيات مع التفسير.", listOf(range), now - 2.hours),
       Note("3", "- Read\n- Listen\n- Repeat\n- Review", listOf(range), now - 5.hours)
     ),
-    arabicText = mapOf(
-      listOf(range) to "قَالَ يَا آدَمُ أَنْبِئْهُمْ بِأَسْمَائِهِمْ ٣٣ وَإِذْ قُلْنَا لِلْمَلَائِكَةِ ٣٤ وَقُلْنَا يَا آدَمُ ٣٥"
-    ),
     eventSink = {}
   )
   QuranTheme {
-    NotesScreen(state, PreviewQuranNaming, PreviewUthmaniTypeface)
+    NotesScreen(state, PreviewQuranNaming)
   }
 }
 
@@ -41,6 +38,6 @@ private fun NotesScreenPreview() {
 @Composable
 private fun EmptyNotesPreview() {
   QuranTheme {
-    NotesScreen(NotesState(emptyList(), emptyMap()) {}, PreviewQuranNaming, PreviewUthmaniTypeface)
+    NotesScreen(NotesState(emptyList()) {}, PreviewQuranNaming)
   }
 }

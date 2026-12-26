@@ -189,11 +189,9 @@ class NotesFragmentTest {
     }
   }
 
-  @Test fun `the list displays Uthmani text but shares the system font text`() {
+  @Test fun `sharing a note adds its verses in the system font text`() {
     app.data.installed = true
     ActivityScenario.launch(HostActivity::class.java).use {
-      val preview = "${app.data.ayah} ٣٣ وَإِذْ قُلْنَا لِلْمَلَائِكَةِ ٣٤ وَقُلْنَا يَا آدَمُ ٣٥"
-      compose.onNodeWithText(preview, useUnmergedTree = true).assertIsDisplayed()
       compose.onNodeWithText(app.data.note.body).performTouchInput { longClick() }
       compose.onNodeWithContentDescription("Share").performClick()
       assertThat(sharedText()).isEqualTo(
@@ -608,9 +606,7 @@ class NotesFragmentTest {
     override fun inject(fragment: NotesFragment) {
       fragment.notesDao = dao
       fragment.arabicSource = data
-      fragment.uthmaniSource = data
       fragment.quranNaming = PreviewQuranNaming
-      fragment.typefaceProvider = PreviewUthmaniTypeface
       fragment.appScope = scope
       fragment.navigator = NotesNavigator { _, ayah -> opened = ayah }
     }

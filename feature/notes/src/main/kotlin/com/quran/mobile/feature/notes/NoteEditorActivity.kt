@@ -90,7 +90,7 @@ class NoteEditorActivity : AppCompatActivity() {
     fun editNoteIntent(context: Context, id: String): Intent =
       Intent(context, NoteEditorActivity::class.java).putExtra(EXTRA_ID, id)
 
-    internal fun readNoteIntent(context: Context, id: String): Intent =
+    fun readNoteIntent(context: Context, id: String): Intent =
       editNoteIntent(context, id).putExtra(EXTRA_READ, true)
   }
 }

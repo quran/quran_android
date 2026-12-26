@@ -36,14 +36,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quran.data.model.note.Note
-import com.quran.data.model.note.NoteRange
-import com.quran.mobile.feature.notes.FormattedNoteText
+import com.quran.mobile.feature.notes.NoteSummary
 import com.quran.mobile.feature.notes.R
 import com.quran.mobile.feature.notes.SwipeToDeleteNote
 import com.quran.mobile.feature.notes.noteRangeName
-import com.quran.mobile.feature.notes.noteRangesName
-import com.quran.mobile.feature.notes.noteRelativeDate
 import com.quran.mobile.feature.notes.rememberNotesListState
 import com.quran.page.common.data.QuranNaming
 
@@ -88,21 +84,15 @@ internal fun AyahNotesSheet(
 
       itemsIndexed(state.notes, key = { _, note -> note.id }) { index, note ->
         SwipeToDeleteNote(onDelete = { state.eventSink(AyahNotesEvent.DeleteNote(note.id)) }) { rowModifier ->
-          Column(
+          NoteSummary(
+            note = note,
+            quranNaming = quranNaming,
             modifier = rowModifier
               .fillMaxWidth()
               .background(MaterialTheme.colorScheme.surface)
               .clickable { state.eventSink(AyahNotesEvent.OpenNote(note.id)) }
-              .padding(horizontal = 22.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-          ) {
-            FormattedNoteText(note.body)
-            Text(
-              text = noteCaption(note, state.selection, quranNaming),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-          }
+              .padding(horizontal = 22.dp, vertical = 12.dp)
+          )
         }
         if (index < state.notes.lastIndex) HorizontalDivider(modifier = Modifier.padding(horizontal = 18.dp))
       }
@@ -142,16 +132,6 @@ private fun SheetSnackbar(state: AyahNotesState) {
       state.eventSink(AyahNotesEvent.DismissError)
     }
   }
-}
-
-@Composable
-private fun noteCaption(note: Note, selection: NoteRange, quranNaming: QuranNaming): String {
-  val date = noteRelativeDate(note.updatedAt)
-  if (note.ranges.none { it.start < selection.start || it.end > selection.end }) return date
-
-  val headingSura = selection.start.sura.takeIf { it == selection.end.sura }
-  val ranges = quranNaming.noteRangesName(LocalContext.current, note.ranges, headingSura)
-  return stringResource(R.string.notes_range_and_date, ranges, date)
 }
 
 @Composable

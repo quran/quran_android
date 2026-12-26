@@ -42,7 +42,6 @@ import com.quran.data.di.AppScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
 import com.quran.data.source.ArabicShareTextSource
-import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.common.ui.core.findSuraNameMatches
 import com.quran.mobile.di.QuranApplicationComponentProvider
@@ -51,7 +50,6 @@ import com.quran.mobile.feature.notes.presenter.NotesPresenter
 import com.quran.mobile.feature.notes.presenter.NotesSession
 import com.quran.mobile.feature.notes.presenter.NotesState
 import com.quran.page.common.data.QuranNaming
-import com.quran.page.common.data.UthmaniTypefaceProvider
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
 
@@ -69,9 +67,7 @@ fun interface NotesNavigator {
 class NotesFragment : Fragment() {
   @Inject lateinit var notesDao: NotesDao
   @Inject lateinit var arabicSource: ArabicShareTextSource
-  @Inject lateinit var uthmaniSource: UthmaniAyahTextSource
   @Inject lateinit var quranNaming: QuranNaming
-  @Inject lateinit var typefaceProvider: UthmaniTypefaceProvider
   @Inject lateinit var navigator: NotesNavigator
   @Inject lateinit var appScope: AppCoroutineScope
 
@@ -148,7 +144,6 @@ class NotesFragment : Fragment() {
       val activity = requireActivity()
       NotesPresenter(
         session,
-        uthmaniSource,
         matchingSuras = { findSuraNameMatches(activity, it).keys },
         onOpenNote = { startActivity(NoteEditorActivity.readNoteIntent(activity, it)) },
         onOpenAyah = { navigator.openAyah(activity, it) },
@@ -173,7 +168,7 @@ class NotesFragment : Fragment() {
       if (!isCurrentTab) focusManager.clearFocus()
     }
     BackHandler(enabled = isCurrentTab && state.canGoBack) { state.eventSink(NotesEvent.Back) }
-    NotesScreen(state, quranNaming, typefaceProvider)
+    NotesScreen(state, quranNaming)
   }
 
   private suspend fun share(notes: List<Note>) {

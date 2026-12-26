@@ -1718,7 +1718,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         provider = this,
         start = start,
         end = end,
-        onOpenNote = { startActivity(NoteEditorActivity.editNoteIntent(this, it)) },
+        onOpenNote = { startActivity(NoteEditorActivity.readNoteIntent(this, it)) },
         onAddNote = { first, last -> startActivity(NoteEditorActivity.newNoteIntent(this, first, last)) },
         onDismissed = ::dismissSheet
       )

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
@@ -64,10 +65,11 @@ class AyahNotesWrapperTest {
   private val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
   private val note = Note("example", "**Review** this", listOf(range), Clock.System.now() - 2.hours)
 
-  @Test fun `tapping formatted text opens the note and the sheet follows edits and deletion`() {
+  @Test fun `tapping the text opens the note and the sheet follows edits and deletion`() {
     show(NoteRange(range.start, range.start), note)
     compose.onNodeWithText("Surah Al-Baqarah, Ayah 33").assertIsDisplayed()
-    compose.onNodeWithText("Ayahs 33–35 · 2 hours ago").assertIsDisplayed()
+    compose.onNodeWithText("Review this")
+      .assertTextEquals("Surah Al-Baqarah, 33–35", "Review this", "2 hours ago")
     compose.onNodeWithText("Review this", useUnmergedTree = true).performTouchInput { click() }
     compose.runOnIdle {
       assertThat(opened).containsExactly(note.id)
@@ -75,7 +77,7 @@ class AyahNotesWrapperTest {
       dao.notes.value = listOf(note.copy(body = "*Edited* content", updatedAt = Clock.System.now()))
     }
     compose.onNodeWithText("Edited content").assertIsDisplayed()
-    compose.onNodeWithText("Ayahs 33–35 · 1 minute ago").assertIsDisplayed()
+      .assertTextEquals("Surah Al-Baqarah, 33–35", "Edited content", "1 minute ago")
     compose.runOnIdle { dao.notes.value = emptyList() }
     compose.onNodeWithText("New note").assertDoesNotExist()
     compose.runOnIdle { assertThat(dismissals).isEqualTo(1) }
@@ -251,14 +253,14 @@ class AyahNotesWrapperTest {
   }
 
   @Test fun `syncing a note while the heading is off screen keeps the first note in place`() {
-    val reading = note.copy(body = "First line\n".repeat(60))
-    show(range, reading)
+    val reading = note.copy(body = "First line")
+    show(range, listOf(reading) + olderNotes())
     compose.onNode(hasScrollToKeyAction()).performScrollToKey(reading.id)
     compose.onNodeWithText("Notes").assertIsNotDisplayed()
-    val row = compose.onNodeWithText("First line", substring = true)
+    val row = compose.onNodeWithText("First line")
     val top = row.assertIsDisplayed().getUnclippedBoundsInRoot().top
 
-    compose.runOnIdle { dao.notes.value = listOf(note.copy(id = "new"), reading) }
+    compose.runOnIdle { dao.notes.value = listOf(note.copy(id = "new"), reading) + olderNotes() }
 
     assertThat(row.assertIsDisplayed().getUnclippedBoundsInRoot().top).isEqualTo(top)
   }
@@ -284,9 +286,9 @@ class AyahNotesWrapperTest {
     val row = compose.onNodeWithText("Long note", substring = true)
     val top = row.getUnclippedBoundsInRoot().top
     list.performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
-      check(scroll(0f, with(compose.density) { 240.dp.toPx() }))
+      check(scroll(0f, with(compose.density) { 60.dp.toPx() }))
     }
-    assertThat(row.getUnclippedBoundsInRoot().top).isLessThan(top - 150.dp)
+    assertThat(row.getUnclippedBoundsInRoot().top).isLessThan(top - 40.dp)
 
     row.performTouchInput { swipeLeft() }
     row.assertDoesNotExist()
@@ -346,11 +348,9 @@ class AyahNotesWrapperTest {
     assertThat(after.right).isLessThan(before.right)
   }
 
-  @Test fun `new note stays visible under a long body and uses the original range`() {
-    val body = "Line of text\n".repeat(60) + "Last line"
-    show(range, note.copy(body = body))
+  @Test fun `new note stays visible under many notes and uses the original range`() {
+    show(range, olderNotes())
     compose.onNodeWithText("Surah Al-Baqarah, Ayahs 33–35").assertIsDisplayed()
-    assertThat(layoutFor("Last line").lineCount).isEqualTo(61)
     compose.onNodeWithText("New note").assertIsDisplayed().performClick()
     compose.runOnIdle {
       assertThat(added).containsExactly(range)
@@ -358,14 +358,14 @@ class AyahNotesWrapperTest {
     }
   }
 
-  @Test fun `each paragraph follows its own direction and an exact match only shows the date`() {
-    val body = "First paragraph\nالفقرة الثانية"
-    show(range, note.copy(body = body))
-    compose.onNodeWithText("2 hours ago").assertIsDisplayed()
-    val layout = layoutFor("First paragraph")
-    assertThat(layout.getParagraphDirection(0)).isEqualTo(ResolvedTextDirection.Ltr)
-    assertThat(layout.getParagraphDirection(layout.layoutInput.text.lastIndex)).isEqualTo(ResolvedTextDirection.Rtl)
-    assertThat(layout.getLineLeft(0)).isLessThan(layout.getLineLeft(1))
+  @Test fun `a long note stays two lines and follows its own direction`() {
+    show(range, listOf(note.copy(body = "سطر من النص\n".repeat(60)), note.copy(id = "short", body = "Short")))
+    val layout = layoutFor("سطر من النص")
+    assertThat(layout.lineCount).isEqualTo(2)
+    assertThat(layout.isLineEllipsized(1)).isTrue()
+    assertThat(layout.getParagraphDirection(0)).isEqualTo(ResolvedTextDirection.Rtl)
+    val long = compose.onNodeWithText("سطر من النص", substring = true).fetchSemanticsNode().size
+    assertThat(compose.onNodeWithText("Short").fetchSemanticsNode().size).isEqualTo(long)
   }
 
   @Test
@@ -373,11 +373,12 @@ class AyahNotesWrapperTest {
   fun `Arabic UI uses local digits while English text aligns left`() {
     show(range, note)
     compose.onNodeWithText("Surah Al-Baqarah، الآيات ٣٣–٣٥").assertIsDisplayed()
+    compose.onNodeWithText("Surah Al-Baqarah، ٣٣–٣٥").assertIsDisplayed()
     assertThat(layoutFor("Review this").getLineLeft(0)).isEqualTo(0f)
   }
 
   @Test fun `one back press dismisses an expanded sheet`() {
-    show(range, note.copy(body = "Long note\n".repeat(40)))
+    show(range, olderNotes())
     compose.onNodeWithText("New note").assertIsDisplayed()
     pressBack()
     compose.onNodeWithText("New note").assertDoesNotExist()
@@ -396,7 +397,7 @@ class AyahNotesWrapperTest {
     val other = NoteRange(SuraAyah(1, 7), SuraAyah(2, 1))
     show(range, note.copy(ranges = listOf(other, range)))
     compose.onNodeWithText(
-      "Surah Al-Fatihah, Ayah 7 – Surah Al-Baqarah, Ayah 1, Surah Al-Baqarah, Ayahs 33–35 · 2 hours ago"
+      "Surah Al-Fatihah, 7 – Surah Al-Baqarah, 1, Surah Al-Baqarah, 33–35"
     ).assertIsDisplayed()
   }
 
@@ -446,6 +447,5 @@ class AyahNotesWrapperTest {
     override fun getSuraNameWithNumber(context: Context, sura: Int, wantPrefix: Boolean) = error("Unused")
     override fun getSuraAyahString(context: Context, sura: Int, ayah: Int) = error("Unused")
     override fun getSuraPageString(context: Context, page: Int) = error("Unused")
-    override fun getPageSubtitle(context: Context, ayah: SuraAyah) = error("Unused")
   }
 }

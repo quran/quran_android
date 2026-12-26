@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -14,18 +13,13 @@ import com.quran.common.search.NoteTextQuery
 import com.quran.common.search.foldNoteTextForSearch
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
-import com.quran.data.model.note.NoteRange
-import com.quran.data.source.UthmaniAyahTextSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private const val INITIAL_PREVIEW_COUNT = 20
-
 internal data class NotesState(
   val notes: List<Note>?,
-  val arabicText: Map<List<NoteRange>, String>,
   val search: TextFieldState = TextFieldState(),
   val query: String = "",
   val noMatches: Boolean = false,
@@ -58,7 +52,6 @@ internal sealed interface NotesEvent {
 
 internal class NotesPresenter(
   private val session: NotesSession,
-  private val uthmaniSource: UthmaniAyahTextSource,
   private val matchingSuras: (String) -> Set<Int>,
   private val onOpenNote: (String) -> Unit,
   private val onOpenAyah: (SuraAyah) -> Unit,
@@ -71,27 +64,6 @@ internal class NotesPresenter(
   fun present(): NotesState {
     val scope = rememberCoroutineScope()
     val notes by session.notes.collectAsState(null)
-    val noteRanges = remember(notes) {
-      notes.orEmpty().mapTo(mutableSetOf()) { it.ranges }
-    }
-    val arabicText by produceState<Map<List<NoteRange>, String>>(emptyMap(), noteRanges) {
-      val texts = value.toMutableMap()
-      texts.keys.retainAll(noteRanges)
-      for ((index, ranges) in noteRanges.withIndex()) {
-        if (index == INITIAL_PREVIEW_COUNT) value = texts.toMap()
-        if (ranges in texts) continue
-        val text = try {
-          uthmaniSource.readNoteVersePreview(ranges)
-        } catch (exception: CancellationException) {
-          throw exception
-        } catch (_: Exception) {
-          null
-        }
-        if (text != null) texts[ranges] = text
-      }
-      value = texts.toMap()
-    }
-
     val visible = if (session.hasHiddenNotes) notes?.filterNot { session.isHidden(it.id) } else notes
     val search = session.search
     val query = search.text.trim().toString()
@@ -114,7 +86,6 @@ internal class NotesPresenter(
 
     return NotesState(
       notes = matches,
-      arabicText = arabicText,
       search = search,
       query = query,
       noMatches = !visible.isNullOrEmpty() && matches.isNullOrEmpty(),
