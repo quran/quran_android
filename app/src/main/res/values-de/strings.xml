@@ -280,7 +280,7 @@
   </string-array>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Zu Sammlung hinzufügen</string>
+  <string name="tag_bookmark">In Sammlung speichern</string>
   <string name="delete_tag">Aus Sammlung entfernen</string>
   <string name="removed_from_collection">Aus Sammlung entfernt</string>
   <string name="delete">Löschen</string>

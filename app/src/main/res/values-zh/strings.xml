@@ -155,7 +155,7 @@
   </plurals>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">添加到收藏集</string>
+  <string name="tag_bookmark">保存到收藏集</string>
   <string name="delete_tag">从收藏集中移除</string>
   <string name="removed_from_collection">已从收藏集中移除</string>
   <string name="delete">删除</string>

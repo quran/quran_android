@@ -286,7 +286,7 @@
   <string name="starting_page_label">Đầu Trang</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Thêm vào bộ sưu tập</string>
+  <string name="tag_bookmark">Lưu vào bộ sưu tập</string>
   <string name="delete_tag">Xóa khỏi bộ sưu tập</string>
   <string name="removed_from_collection">Đã xóa khỏi bộ sưu tập</string>
   <string name="delete">Xóa</string>

@@ -262,7 +262,7 @@
   </string-array>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Жинаққа қосу</string>
+  <string name="tag_bookmark">Жинаққа сақтау</string>
   <string name="delete_tag">Жинақтан алып тастау</string>
   <string name="removed_from_collection">Жинақтан алып тасталды</string>
   <string name="delete">Жою</string>

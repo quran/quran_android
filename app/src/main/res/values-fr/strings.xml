@@ -234,7 +234,7 @@
   </string-array>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Ajouter à une collection</string>
+  <string name="tag_bookmark">Enregistrer dans une collection</string>
   <string name="delete_tag">Retirer de la collection</string>
   <string name="removed_from_collection">Retiré de la collection</string>
   <string name="delete">Supprimer</string>

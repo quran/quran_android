@@ -185,7 +185,7 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   </plurals>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Adicionar a uma coleção</string>
+  <string name="tag_bookmark">Salvar em coleção</string>
   <string name="delete_tag">Remover da coleção</string>
   <string name="removed_from_collection">Removido da coleção</string>
   <string name="delete">Excluir</string>
