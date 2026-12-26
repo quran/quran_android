@@ -21,7 +21,7 @@
   <string name="ayahmenu_bookmarked">خەتكۈچلەنگەن</string>
   <string name="ayahmenu_add_to_favorites">ياقتۇرىدىغانلارغا قوش</string>
   <string name="ayahmenu_remove_from_favorites">ياقتۇرىدىغانلاردىن چىقىرىۋەت</string>
-  <string name="ayahmenu_collections">يىغقۇچلار</string>
+  <string name="ayahmenu_collections">توپلاملار</string>
   <string name="ayahmenu_add_note">خاتىرە قوشۇش</string>
   <string name="ayahmenu_notes">خاتىرىلەر</string>
 </resources>
