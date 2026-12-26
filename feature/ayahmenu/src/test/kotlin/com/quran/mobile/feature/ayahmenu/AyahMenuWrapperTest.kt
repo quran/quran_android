@@ -10,11 +10,13 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.LastJumpLocation
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkSelector
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
+import com.quran.labs.test.FakeReadingBookmarkSlotStore
 import com.quran.mobile.di.QuranReadingActivityComponent
 import com.quran.mobile.di.QuranReadingActivityComponentProvider
 import com.quran.mobile.feature.ayahmenu.presenter.AyahMenuPresenter
@@ -22,6 +24,7 @@ import com.quran.mobile.feature.ayahmenu.presenter.FakeBookmarksDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeHighlightsDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeNotesDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranDataSource
+import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranNaming
 import com.quran.mobile.feature.ayahmenu.presenter.FakeReadingBookmarkUpdater
 import com.quran.mobile.feature.ayahmenu.presenter.FakeReadingBookmarksDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeRecitationPresenter
@@ -44,12 +47,12 @@ class AyahMenuWrapperTest {
   private val provider = object : QuranReadingActivityComponentProvider, QuranReadingActivityComponent, AyahMenuComponent {
     override fun provideQuranReadingActivityComponent() = this
     override fun inject(view: AyahMenuWrapper) {
-      val bookmarks = FakeReadingBookmarksDao()
+      val bookmarks = ReadingBookmarksInUse(FakeReadingBookmarksDao(), FakeReadingBookmarkSlotStore(), scope)
       view.presenterFactory = AyahMenuPresenter.Factory { sharing, onAction ->
         AyahMenuPresenter(
           sharing, onAction, reading, FakeHighlightsDao(), bookmarks, FakeBookmarksDao(), FakeNotesDao(),
           SuggestedReadingBookmark(LastJumpLocation(), bookmarks, ReadingBookmarkSelector(quranInfo), scope),
-          FakeReadingBookmarkUpdater(), FakeRecitationPresenter(), quranInfo, scope
+          FakeReadingBookmarkUpdater(), FakeRecitationPresenter(), FakeQuranNaming, quranInfo, scope
         )
       }
     }

@@ -8,6 +8,7 @@ import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.LastJumpLocation
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkSelector
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.core.SuggestedReadingBookmark
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.Page
@@ -25,11 +26,13 @@ import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteRange
 import com.quran.data.model.selection.AyahSelection
 import com.quran.data.model.selection.SelectionIndicator
+import com.quran.labs.test.FakeReadingBookmarkSlotStore
 import com.quran.labs.test.TestDispatcherRule
 import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
 import com.quran.reading.common.ReadingEventPresenter
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -43,7 +46,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -66,8 +68,9 @@ class AyahMenuPresenterTest {
   private val updater = FakeReadingBookmarkUpdater()
   private val recitation = FakeRecitationPresenter()
   private val appScope = AppCoroutineScope()
+  private val inUse = ReadingBookmarksInUse(readingBookmarks, FakeReadingBookmarkSlotStore(), appScope)
   private val suggestion = SuggestedReadingBookmark(
-    LastJumpLocation(), readingBookmarks, ReadingBookmarkSelector(quranInfo), appScope
+    LastJumpLocation(), inUse, ReadingBookmarkSelector(quranInfo), appScope
   )
   private val actions = mutableListOf<AyahMenuAction>()
 
@@ -395,7 +398,7 @@ class AyahMenuPresenterTest {
       val bookmarks = checkNotNull(visible.readingBookmarks)
       assertThat(bookmarks.suggested).isEqualTo(earlier)
       assertThat(bookmarks.isSuggestedHere).isTrue()
-      assertThat(bookmarks.others).containsExactly(emptyPin(ReadingBookmarkType.ORANGE), recent).inOrder()
+      assertThat(bookmarks.others).containsExactly(recent)
 
       visible.eventSink(AyahMenuEvent.ClearReadingBookmark)
       assertThat(updater.clears).containsExactly(earlier.slot)
@@ -435,9 +438,7 @@ class AyahMenuPresenterTest {
       val bookmarks = checkNotNull(visible.readingBookmarks)
       assertThat(bookmarks.suggested).isEqualTo(elsewhere)
       assertThat(bookmarks.isSuggestedHere).isFalse()
-      assertThat(bookmarks.others).containsExactly(
-        emptyPin(ReadingBookmarkType.TEAL), emptyPin(ReadingBookmarkType.ORANGE)
-      ).inOrder()
+      assertThat(bookmarks.isOnlyOne).isTrue()
 
       visible.eventSink(AyahMenuEvent.ClearReadingBookmark)
       assertThat(updater.clears).isEmpty()
@@ -584,8 +585,8 @@ class AyahMenuPresenterTest {
   }
 
   private fun states(isSharingEnabled: Boolean = true) = AyahMenuPresenter(
-    isSharingEnabled, { actions += it }, selection, highlights, readingBookmarks, collections, notes,
-    suggestion, updater, recitation, quranInfo, appScope
+    isSharingEnabled, { actions += it }, selection, highlights, inUse, collections, notes,
+    suggestion, updater, recitation, FakeQuranNaming, quranInfo, appScope
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }

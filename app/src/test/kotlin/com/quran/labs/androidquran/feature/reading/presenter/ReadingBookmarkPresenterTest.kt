@@ -2,6 +2,7 @@ package com.quran.labs.androidquran.feature.reading.presenter
 
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
@@ -12,6 +13,8 @@ import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.labs.test.FakeReadingBookmarkSlotStore
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -25,7 +28,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.time.Instant
 
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
@@ -49,8 +51,13 @@ class ReadingBookmarkPresenterTest {
     QuranSettings.setInstance(null)
   }
 
-  private fun presenter(readingBookmarksDao: FakeReadingBookmarksDao) =
-    ReadingBookmarkPresenter(readingBookmarksDao, quranSettings, appCoroutineScope)
+  private fun presenter(readingBookmarksDao: FakeReadingBookmarksDao, vararg inUse: ReadingBookmarkType) =
+    ReadingBookmarkPresenter(
+      readingBookmarksDao,
+      ReadingBookmarksInUse(readingBookmarksDao, FakeReadingBookmarkSlotStore(*inUse), appCoroutineScope),
+      quranSettings,
+      appCoroutineScope
+    )
 
   private fun pageBookmark(page: Int, slot: ReadingBookmarkType = ReadingBookmarkType.ORANGE) =
     PageReadingBookmark(slot, page, Instant.fromEpochSeconds(1))
@@ -369,7 +376,7 @@ class ReadingBookmarkPresenterTest {
       EmptyReadingBookmark(ReadingBookmarkType.RED, Instant.fromEpochSeconds(1), "Memorizing")
     )
     val screen = RecordingScreen()
-    val presenter = presenter(readingBookmarksDao)
+    val presenter = presenter(readingBookmarksDao, ReadingBookmarkType.RED)
 
     presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()

@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.ayahmenu.state
 
+import android.content.Context
 import androidx.compose.runtime.Immutable
 import com.quran.data.core.suggestedBookmarkFor
 import com.quran.data.model.SuraAyah
@@ -31,6 +32,7 @@ sealed interface AyahMenuState {
     val noteCount: Int = 0,
     val isSharingEnabled: Boolean = true,
     val isRecitationEnabled: Boolean = false,
+    val locationResolver: (Context, ReadingBookmark) -> String? = { _, _ -> null },
     val eventSink: (AyahMenuEvent) -> Unit = {}
   ) : AyahMenuState
 }
@@ -40,7 +42,10 @@ data class AyahMenuReadingBookmarks(
   val suggested: ReadingBookmark,
   val isSuggestedHere: Boolean,
   val others: ImmutableList<ReadingBookmark>
-)
+) {
+  val isOnlyOne: Boolean get() = others.isEmpty()
+  val areAllInUse: Boolean get() = others.size + 1 == ReadingBookmarkType.entries.size
+}
 
 internal fun readingBookmarksFor(
   target: ReadingBookmarkTarget,
@@ -48,11 +53,7 @@ internal fun readingBookmarksFor(
   suggestedType: ReadingBookmarkType
 ): AyahMenuReadingBookmarks {
   val suggested = suggestedBookmarkFor(target, bookmarks, suggestedType)
-  val placed = bookmarks.filterNot { it is EmptyReadingBookmark }.associateBy { it.slot }
-  val others = ReadingBookmarkType.entries
-    .filterNot { it == suggested.slot }
-    .map { placed[it] ?: EmptyReadingBookmark(it, Instant.DISTANT_PAST) }
-    .toImmutableList()
+  val others = bookmarks.filterNot { it.slot == suggested.slot }.toImmutableList()
   return AyahMenuReadingBookmarks(suggested, suggested.isAt(target), others)
 }
 

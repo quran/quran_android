@@ -137,9 +137,9 @@ class ReadingBookmarkSelectorTest {
   }
 
   @Test
-  fun `no placed bookmarks falls back to orange`() {
+  fun `no placed bookmarks falls back to the first one in use, or else orange`() {
     val bookmarks = listOf(EmptyReadingBookmark(TEAL, time(10)))
-    assertThat(selector.select(destination, bookmarks, TEAL, TEAL)).isEqualTo(ORANGE)
+    assertThat(selector.select(destination, bookmarks, RED, RED)).isEqualTo(TEAL)
     assertThat(selector.select(null, emptyList())).isEqualTo(ORANGE)
   }
 

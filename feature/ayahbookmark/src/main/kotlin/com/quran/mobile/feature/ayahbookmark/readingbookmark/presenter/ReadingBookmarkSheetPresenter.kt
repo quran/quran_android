@@ -6,7 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.quran.data.core.QuranInfo
-import com.quran.data.dao.ReadingBookmarksDao
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
@@ -32,7 +32,7 @@ class ReadingBookmarkSheetPresenter(
   @Assisted private val target: ReadingBookmarkTarget,
   @Assisted private val isNested: Boolean,
   @Assisted private val onAction: (ReadingBookmarkAction) -> Unit,
-  private val readingBookmarksDao: ReadingBookmarksDao,
+  private val readingBookmarksInUse: ReadingBookmarksInUse,
   private val quranNaming: QuranNaming,
   private val quranInfo: QuranInfo,
   private val appCoroutineScope: AppCoroutineScope
@@ -49,24 +49,20 @@ class ReadingBookmarkSheetPresenter(
 
   @Composable
   fun present(): ReadingBookmarkSheetState {
-    val readingBookmarks = readingBookmarksDao.readingBookmarksFlow().collectAsState(null)
-    val stored = remember(readingBookmarks.value) {
-      readingBookmarks.value.orEmpty().associateBy { it.slot }
-    }
+    val readingBookmarks = readingBookmarksInUse.bookmarks.collectAsState(emptyList())
 
     val isEditing = remember { mutableStateOf(false) }
     val isDismissed = remember { mutableStateOf(false) }
     val draftNames = remember { mutableStateOf<Map<ReadingBookmarkType, String>>(emptyMap()) }
 
-    val slots = remember(stored, draftNames.value, target) {
-      ReadingBookmarkType.entries.map { slot ->
-        val row = stored[slot]
+    val slots = remember(readingBookmarks.value, draftNames.value, target) {
+      readingBookmarks.value.map { bookmark ->
         ReadingBookmarkSlotItem(
-          slot = slot,
-          name = row?.name,
-          draftName = draftNames.value[slot] ?: row?.name.orEmpty(),
-          bookmark = row?.takeIf { it !is EmptyReadingBookmark },
-          isAtTarget = row?.isAt(target) == true
+          slot = bookmark.slot,
+          name = bookmark.name,
+          draftName = draftNames.value[bookmark.slot] ?: bookmark.name.orEmpty(),
+          bookmark = bookmark.takeIf { it !is EmptyReadingBookmark },
+          isAtTarget = bookmark.isAt(target)
         )
       }.toImmutableList()
     }
@@ -76,8 +72,8 @@ class ReadingBookmarkSheetPresenter(
       draftNames.value = emptyMap()
       drafts.forEach { (slot, draft) ->
         val name = draft.trim().ifBlank { null }
-        if (name != stored[slot]?.name) {
-          appCoroutineScope.launch { readingBookmarksDao.renameReadingBookmark(slot, name) }
+        if (name != readingBookmarks.value.firstOrNull { it.slot == slot }?.name) {
+          appCoroutineScope.launch { readingBookmarksInUse.rename(slot, name) }
         }
       }
     }

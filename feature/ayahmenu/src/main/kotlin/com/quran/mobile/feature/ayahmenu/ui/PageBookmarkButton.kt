@@ -62,7 +62,13 @@ private fun LoadedButton(state: PageBookmarkState.Loaded, label: String, modifie
 
   Box(modifier = modifier) {
     IconButton(
-      onClick = { isOpen = true },
+      onClick = {
+        when {
+          !state.bookmarks.isOnlyOne -> isOpen = true
+          isHere -> state.eventSink(PageBookmarkEvent.Clear)
+          else -> state.eventSink(PageBookmarkEvent.Place)
+        }
+      },
       modifier = Modifier.semantics { stateDescription = description }
     ) {
       Icon(

@@ -10,6 +10,7 @@ import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahBookmark
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
@@ -21,11 +22,11 @@ import com.quran.data.model.note.Note
 import com.quran.data.source.QuranDataSource
 import com.quran.page.common.data.QuranNaming
 import com.quran.recitation.presenter.RecitationPresenter
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
-import kotlin.time.Instant
 
 internal class FakeHighlightsDao : HighlightsDao {
   val highlights = MutableStateFlow<List<Highlight>>(emptyList())
@@ -50,7 +51,10 @@ internal class FakeReadingBookmarksDao : ReadingBookmarksDao {
   override suspend fun readingBookmarks() = bookmarks.value
   override suspend fun setPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
   override suspend fun setAyahReadingBookmark(slot: ReadingBookmarkType, suraAyah: SuraAyah) = unused()
-  override suspend fun clearReadingBookmark(slot: ReadingBookmarkType) = unused()
+  override suspend fun clearReadingBookmark(slot: ReadingBookmarkType): ReadingBookmark {
+    bookmarks.update { list -> list.filterNot { it.slot == slot } }
+    return EmptyReadingBookmark(slot, Instant.DISTANT_PAST)
+  }
   override suspend fun renameReadingBookmark(slot: ReadingBookmarkType, name: String?) = unused()
   override suspend fun isPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
   override suspend fun togglePageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
@@ -119,13 +123,16 @@ internal class FakeNotesDao : NotesDao {
 internal class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   val placements = mutableListOf<Pair<ReadingBookmarkType, ReadingBookmarkTarget>>()
   val clears = mutableListOf<ReadingBookmarkType>()
+  val quiet = mutableListOf<Boolean>()
 
   override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget, isQuiet: Boolean) {
     placements += slot to target
+    quiet += isQuiet
   }
 
   override fun clearReadingBookmark(slot: ReadingBookmarkType, isQuiet: Boolean) {
     clears += slot
+    quiet += isQuiet
   }
 }
 

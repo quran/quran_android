@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
@@ -99,12 +100,31 @@ class PageBookmarkButtonTest {
     assertThat(at(left = 0, width = 300)).isEqualTo(IntOffset(8, 72))
   }
 
-  private fun loaded(page: Int) = PageBookmarkState.Loaded(
+  @Test
+  fun `the only bookmark moves or clears in one tap`() {
+    state.value = loaded(page = 50, hasOther = false)
+    compose.setContent { PageBookmarkButton(state.value, "Bookmarks") }
+    ribbon.performClick()
+    compose.onNodeWithText("Move here").assertDoesNotExist()
+
+    compose.runOnIdle { state.value = loaded(page = 42, hasOther = false) }
+    ribbon.performClick()
+    compose.onNodeWithText("Clear").assertDoesNotExist()
+    compose.runOnIdle {
+      assertThat(events).containsExactly(PageBookmarkEvent.Place, PageBookmarkEvent.Clear).inOrder()
+    }
+  }
+
+  private fun loaded(page: Int, hasOther: Boolean = true) = PageBookmarkState.Loaded(
     target = ReadingBookmarkTarget.Page(page),
     bookmarks = AyahMenuReadingBookmarks(
       suggested = PageReadingBookmark(ReadingBookmarkType.TEAL, 42, Instant.fromEpochSeconds(1)),
       isSuggestedHere = page == 42,
-      others = persistentListOf()
+      others = if (hasOther) {
+        persistentListOf(EmptyReadingBookmark(ReadingBookmarkType.ORANGE, Instant.fromEpochSeconds(1)))
+      } else {
+        persistentListOf()
+      }
     ),
     locationResolver = { _, _ -> "Page 42" },
     eventSink = { events += it }

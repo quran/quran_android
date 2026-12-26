@@ -18,6 +18,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkUpdater
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
@@ -25,6 +26,7 @@ import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.test.FakeReadingBookmarkSlotStore
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.presenter.ReadingBookmarkSheetPresenter
 import com.quran.page.common.data.QuranNaming
 import kotlinx.coroutines.cancel
@@ -116,7 +118,8 @@ class ReadingBookmarkSheetWrapperTest {
       ReadingBookmarkSheetPresenter.Factory { target, isNested, onAction ->
         ReadingBookmarkSheetPresenter(
           target, isNested, onAction,
-          FakeReadingBookmarksDao, FakeQuranNaming, QuranInfo(MadaniDataSource()), scope
+          ReadingBookmarksInUse(FakeReadingBookmarksDao, FakeReadingBookmarkSlotStore(ReadingBookmarkType.TEAL), scope),
+          FakeQuranNaming, QuranInfo(MadaniDataSource()), scope
         )
       }
   }

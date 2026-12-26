@@ -5,8 +5,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.quran.data.core.ReadingBookmarkUpdater
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.core.SuggestedReadingBookmark
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkEvent
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkState
@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
 class PageBookmarkPresenter(
   @Assisted private val targets: Flow<ReadingBookmarkTarget.Page>,
   @Assisted private val onShowOthers: (ReadingBookmarkTarget.Page) -> Unit,
-  private val readingBookmarksDao: ReadingBookmarksDao,
+  private val readingBookmarksInUse: ReadingBookmarksInUse,
   private val suggestedReadingBookmark: SuggestedReadingBookmark,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val quranNaming: QuranNaming
@@ -38,7 +38,7 @@ class PageBookmarkPresenter(
   @Composable
   fun present(): PageBookmarkState {
     val currentTarget by targets.collectAsState(null)
-    val readingBookmarks by remember { readingBookmarksDao.readingBookmarksFlow() }.collectAsState(null)
+    val readingBookmarks by readingBookmarksInUse.bookmarks.collectAsState(null)
     val suggestedType by suggestedReadingBookmark.bookmarkType.collectAsState()
 
     val target = currentTarget ?: return PageBookmarkState.Loading
@@ -52,8 +52,8 @@ class PageBookmarkPresenter(
         locationResolver = quranNaming::readingBookmarkLocation,
         eventSink = { event ->
           when (event) {
-            PageBookmarkEvent.Place -> readingBookmarkUpdater.placeReadingBookmark(slot, target)
-            PageBookmarkEvent.Clear -> readingBookmarkUpdater.clearReadingBookmark(slot)
+            PageBookmarkEvent.Place -> readingBookmarkUpdater.placeReadingBookmark(slot, target, isQuiet = bookmarks.isOnlyOne)
+            PageBookmarkEvent.Clear -> readingBookmarkUpdater.clearReadingBookmark(slot, isQuiet = bookmarks.isOnlyOne)
             PageBookmarkEvent.ShowOthers -> onShowOthers(target)
           }
         }

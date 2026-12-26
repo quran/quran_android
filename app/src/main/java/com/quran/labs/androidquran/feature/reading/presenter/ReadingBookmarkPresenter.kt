@@ -1,6 +1,7 @@
 package com.quran.labs.androidquran.feature.reading.presenter
 
 import com.quran.data.core.ReadingBookmarkUpdater
+import com.quran.data.core.ReadingBookmarksInUse
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.di.AppScope
@@ -29,6 +30,7 @@ import kotlin.time.Duration.Companion.seconds
 @ContributesBinding(AppScope::class)
 class ReadingBookmarkPresenter @Inject constructor(
   private val readingBookmarksDao: ReadingBookmarksDao,
+  private val readingBookmarksInUse: ReadingBookmarksInUse,
   private val quranSettings: QuranSettings,
   private val appCoroutineScope: AppCoroutineScope
 ) : ReadingBookmarkUpdater {
@@ -41,7 +43,7 @@ class ReadingBookmarkPresenter @Inject constructor(
   fun bind(screen: Screen) {
     currentJob?.cancel()
     this.screen = screen
-    currentJob = readingBookmarksDao.readingBookmarksFlow()
+    currentJob = readingBookmarksInUse.bookmarks
       .onEach { readingBookmarks = it }
       .launchIn(scope)
   }
@@ -69,17 +71,7 @@ class ReadingBookmarkPresenter @Inject constructor(
   ) {
     val previous = readingBookmarkFor(slot)
     if (previous?.isAt(target) != true) {
-      appCoroutineScope.launch {
-        when (target) {
-          is ReadingBookmarkTarget.Page -> readingBookmarksDao.setPageReadingBookmark(
-            slot,
-            target.page
-          )
-
-          is ReadingBookmarkTarget.Ayah ->
-            readingBookmarksDao.setAyahReadingBookmark(slot, target.suraAyah)
-        }
-      }
+      appCoroutineScope.launch { readingBookmarksInUse.place(slot, target) }
 
       if (isQuiet && previous == null) return
 
@@ -99,7 +91,7 @@ class ReadingBookmarkPresenter @Inject constructor(
     val previous = readingBookmarkFor(slot)
 
     if (previous != null) {
-      appCoroutineScope.launch { readingBookmarksDao.clearReadingBookmark(slot) }
+      appCoroutineScope.launch { readingBookmarksInUse.clear(slot) }
       if (!isQuiet) showToast(ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous), tip = null)
     }
   }
@@ -114,7 +106,7 @@ class ReadingBookmarkPresenter @Inject constructor(
     screen?.showReadingBookmarkChangedToast(
       change = change,
       tip = tip,
-      isOnlyOne = false,
+      isOnlyOne = readingBookmarks.size == 1,
       onUndo = { undo(change) },
       onDismiss = { dismissToast() }
     )
