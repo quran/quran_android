@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Kembali</string>
   <string name="readingbookmark_edit">Edit</string>
   <string name="readingbookmark_done_editing">Selesai</string>
+  <string name="readingbookmark_new">Penanda bacaan baharu</string>
+  <string name="readingbookmark_new_body">Gunakan satu untuk setiap bacaan, seperti khatam atau hafazan anda.</string>
+  <string name="readingbookmark_name">Nama (pilihan)</string>
+  <string name="readingbookmark_add">Tambah</string>
+  <string name="readingbookmark_rename_title">Namakan semula penanda bacaan</string>
+  <string name="readingbookmark_rename">Namakan semula</string>
   <string name="readingbookmark_editing_subtitle">Beri setiap penanda nama yang mudah anda kenali</string>
 </resources>

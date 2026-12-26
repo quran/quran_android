@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Atgal</string>
   <string name="readingbookmark_edit">Redaguoti</string>
   <string name="readingbookmark_done_editing">Atlikta</string>
+  <string name="readingbookmark_new">Nauja skaitymo žyma</string>
+  <string name="readingbookmark_new_body">Kiekvienam skaitymui naudokite atskirą žymą, pvz., chatmai ar mokymuisi atmintinai.</string>
+  <string name="readingbookmark_name">Pavadinimas (neprivaloma)</string>
+  <string name="readingbookmark_add">Pridėti</string>
+  <string name="readingbookmark_rename_title">Pervadinti skaitymo žymą</string>
+  <string name="readingbookmark_rename">Pervadinti</string>
   <string name="readingbookmark_editing_subtitle">Kiekvienai žymai suteikite pavadinimą, kurį atpažinsite</string>
 </resources>

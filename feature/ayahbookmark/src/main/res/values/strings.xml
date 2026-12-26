@@ -27,6 +27,7 @@
   <string name="readingbookmark_edit">Edit</string>
   <string name="readingbookmark_done_editing">Done editing</string>
   <string name="readingbookmark_new">New reading bookmark</string>
+  <string name="readingbookmark_new_body">Use one for each reading, like your khatmah or memorization.</string>
   <string name="readingbookmark_name">Name (optional)</string>
   <string name="readingbookmark_add">Add</string>
   <string name="readingbookmark_rename_title">Rename reading bookmark</string>

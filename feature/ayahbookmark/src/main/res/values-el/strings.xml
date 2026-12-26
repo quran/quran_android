@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Πίσω</string>
   <string name="readingbookmark_edit">Επεξεργασία</string>
   <string name="readingbookmark_done_editing">Τέλος</string>
+  <string name="readingbookmark_new">Νέος σελιδοδείκτης ανάγνωσης</string>
+  <string name="readingbookmark_new_body">Χρησιμοποιήστε έναν για κάθε ανάγνωση, όπως για το χατμ ή την απομνημόνευση.</string>
+  <string name="readingbookmark_name">Όνομα (προαιρετικό)</string>
+  <string name="readingbookmark_add">Προσθήκη</string>
+  <string name="readingbookmark_rename_title">Μετονομασία σελιδοδείκτη ανάγνωσης</string>
+  <string name="readingbookmark_rename">Μετονομασία</string>
   <string name="readingbookmark_editing_subtitle">Δώστε σε κάθε σελιδοδείκτη ένα όνομα που θα αναγνωρίζετε</string>
 </resources>

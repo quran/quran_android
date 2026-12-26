@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Orqaga</string>
   <string name="readingbookmark_edit">Tahrirlash</string>
   <string name="readingbookmark_done_editing">Tayyor</string>
+  <string name="readingbookmark_new">Yangi oʻqish xatchoʻpi</string>
+  <string name="readingbookmark_new_body">Har bir oʻqish uchun bittasini ishlating, masalan, xatm yoki yodlash uchun.</string>
+  <string name="readingbookmark_name">Nomi (ixtiyoriy)</string>
+  <string name="readingbookmark_add">Qoʻshish</string>
+  <string name="readingbookmark_rename_title">Oʻqish xatchoʻpi nomini oʻzgartirish</string>
+  <string name="readingbookmark_rename">Nomini oʻzgartirish</string>
   <string name="readingbookmark_editing_subtitle">Har bir xatchoʻpga oʻzingiz taniydigan nom bering</string>
 </resources>

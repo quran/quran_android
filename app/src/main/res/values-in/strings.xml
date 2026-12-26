@@ -303,8 +303,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Belum ada penanda</string>
   <string name="bookmarks_empty_subtitle">Ketuk ikon penanda untuk menyimpan halaman, atau tekan lama sebuah ayat untuk menandainya.</string>
-  <string name="reading_bookmark_movable_education_title">Ini adalah penanda baca yang dapat dipindahkan</string>
-  <string name="reading_bookmark_movable_education_body">Menyimpan penanda baca akan menggantikan yang lama. Untuk menyimpan beberapa ayat, tekan lama sebuah ayat dan tambahkan ke koleksi.</string>
+  <string name="reading_bookmark_movable_education_title">Pindahkan penanda ini seiring Anda membaca</string>
+  <string name="reading_bookmark_movable_education_body">Cara kerjanya seperti pembatas buku: letakkan di tempat lain, dan penanda ini pindah ke sana.</string>
+  <string name="reading_bookmark_first_move_tip">Seperti pembatas buku, penanda ini hanya bisa berada di satu tempat. Untuk menyimpan lebih banyak, tekan lama sebuah ayat untuk menambahkannya ke Favorit, menyorotnya, atau menambahkannya ke koleksi.</string>
+  <string name="reading_bookmark_removed">Penanda “%1$s” dihapus</string>
+  <string name="reading_bookmark_tap_to_place">Ketuk ikon penanda saat membaca</string>
+  <string name="reading_bookmark_saved_at">Penanda bacaan disimpan di %1$s</string>
+  <string name="reading_bookmark_removed_from">Penanda bacaan dihapus dari %1$s</string>
   <string name="reading_bookmark_moved_from">Dipindahkan dari %1$s</string>
   <string name="reading_bookmark_moved_to_title">Penanda “%1$s” dipindahkan ke %2$s</string>
   <string name="reading_bookmark_placed_title">Penanda “%1$s” diletakkan di %2$s</string>

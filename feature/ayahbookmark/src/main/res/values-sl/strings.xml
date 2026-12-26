@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Nazaj</string>
   <string name="readingbookmark_edit">Uredi</string>
   <string name="readingbookmark_done_editing">Končano</string>
+  <string name="readingbookmark_new">Nov bralni zaznamek</string>
+  <string name="readingbookmark_new_body">Za vsako branje uporabite ločen zaznamek, na primer za hatmo ali učenje na pamet.</string>
+  <string name="readingbookmark_name">Ime (neobvezno)</string>
+  <string name="readingbookmark_add">Dodaj</string>
+  <string name="readingbookmark_rename_title">Preimenuj bralni zaznamek</string>
+  <string name="readingbookmark_rename">Preimenuj</string>
   <string name="readingbookmark_editing_subtitle">Vsakemu zaznamku dajte ime, ki ga boste prepoznali</string>
 </resources>

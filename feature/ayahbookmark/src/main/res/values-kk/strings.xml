@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Артқа</string>
   <string name="readingbookmark_edit">Өңдеу</string>
   <string name="readingbookmark_done_editing">Дайын</string>
+  <string name="readingbookmark_new">Жаңа оқу бетбелгісі</string>
+  <string name="readingbookmark_new_body">Әр оқу үшін біреуін пайдаланыңыз, мысалы, хатым немесе жаттау үшін.</string>
+  <string name="readingbookmark_name">Атауы (міндетті емес)</string>
+  <string name="readingbookmark_add">Қосу</string>
+  <string name="readingbookmark_rename_title">Оқу бетбелгісінің атын өзгерту</string>
+  <string name="readingbookmark_rename">Атын өзгерту</string>
   <string name="readingbookmark_editing_subtitle">Әр бетбелгіге өзіңіз танитын атау беріңіз</string>
 </resources>

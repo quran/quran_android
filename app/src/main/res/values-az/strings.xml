@@ -278,9 +278,14 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Hələ əlfəcin yoxdur</string>
   <string name="bookmarks_empty_subtitle">Səhifəni yadda saxlamaq üçün əlfəcin nişanına toxunun, və ya ayəyə uzun basaraq onu əlfəcinləyin.</string>
-  <string name="reading_bookmark_movable_education_title">Bu, daşına bilən oxu əlfəcinidir</string>
-  <string name="reading_bookmark_movable_education_body">Oxu əlfəcinini yadda saxlamaq köhnəsini əvəz edir. Bir neçə ayəni saxlamaq üçün ayəyə uzun basıb kolleksiyaya əlavə edin.</string>
-  <string name="reading_bookmark_moved_from">%1$s-dən köçürüldü</string>
+  <string name="reading_bookmark_movable_education_title">Oxuduqca bu əlfəcini köçürün</string>
+  <string name="reading_bookmark_movable_education_body">Əsl əlfəcin kimidir: başqa yerə qoysanız, ora köçür.</string>
+  <string name="reading_bookmark_first_move_tip">Əsl əlfəcin kimi, bu da yalnız bir yerdə ola bilər. Daha çoxunu saxlamaq üçün ayəyə uzun basıb onu sevimlilərə əlavə edin, vurğulayın və ya kolleksiyaya əlavə edin.</string>
+  <string name="reading_bookmark_removed">“%1$s” əlfəcini silindi</string>
+  <string name="reading_bookmark_tap_to_place">Oxuyarkən əlfəcin nişanına toxunun</string>
+  <string name="reading_bookmark_saved_at">Oxu əlfəcini saxlanıldı: %1$s</string>
+  <string name="reading_bookmark_removed_from">Oxu əlfəcini silindi: %1$s</string>
+  <string name="reading_bookmark_moved_from">%1$s yerindən köçürüldü</string>
   <string name="reading_bookmark_moved_to_title">“%1$s” əlfəcini bura köçürüldü: %2$s</string>
   <string name="reading_bookmark_placed_title">“%1$s” əlfəcini bura qoyuldu: %2$s</string>
   <string name="reading_bookmark_cleared_title">“%1$s” əlfəcini təmizləndi</string>

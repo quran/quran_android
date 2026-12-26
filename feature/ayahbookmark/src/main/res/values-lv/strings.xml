@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Atpakaļ</string>
   <string name="readingbookmark_edit">Rediģēt</string>
   <string name="readingbookmark_done_editing">Gatavs</string>
+  <string name="readingbookmark_new">Jauna lasīšanas grāmatzīme</string>
+  <string name="readingbookmark_new_body">Katrai lasīšanai izmantojiet savu grāmatzīmi, piemēram, hatmai vai iegaumēšanai.</string>
+  <string name="readingbookmark_name">Nosaukums (neobligāti)</string>
+  <string name="readingbookmark_add">Pievienot</string>
+  <string name="readingbookmark_rename_title">Pārdēvēt lasīšanas grāmatzīmi</string>
+  <string name="readingbookmark_rename">Pārdēvēt</string>
   <string name="readingbookmark_editing_subtitle">Piešķiriet katrai grāmatzīmei nosaukumu, ko atpazīsiet</string>
 </resources>

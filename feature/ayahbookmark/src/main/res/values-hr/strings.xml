@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Natrag</string>
   <string name="readingbookmark_edit">Uredi</string>
   <string name="readingbookmark_done_editing">Gotovo</string>
+  <string name="readingbookmark_new">Novi marker čitanja</string>
+  <string name="readingbookmark_new_body">Koristite po jedan za svako čitanje, npr. za hatmu ili učenje napamet.</string>
+  <string name="readingbookmark_name">Naziv (neobavezno)</string>
+  <string name="readingbookmark_add">Dodaj</string>
+  <string name="readingbookmark_rename_title">Preimenuj marker čitanja</string>
+  <string name="readingbookmark_rename">Preimenuj</string>
   <string name="readingbookmark_editing_subtitle">Dajte svakom markeru ime koje ćete prepoznati</string>
 </resources>

@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Ορισμός εδώ: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Μετακίνηση εδώ: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Κατάργηση: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Μετακίνηση εδώ από %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Χρειάζεστε περισσότερους; Πατήστε παρατεταμένα ένα εδάφιο για να το επισημάνετε ή να το προσθέσετε σε μια συλλογή.</string>
   <string name="ayahmenu_other_reading_bookmarks">Άλλοι σελιδοδείκτες ανάγνωσης</string>
   <string name="ayahmenu_bookmark">Σελιδοδείκτης</string>
   <string name="ayahmenu_bookmarked">Με σελιδοδείκτη</string>

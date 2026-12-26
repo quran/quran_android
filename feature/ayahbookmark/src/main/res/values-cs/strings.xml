@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Zpět</string>
   <string name="readingbookmark_edit">Upravit</string>
   <string name="readingbookmark_done_editing">Hotovo</string>
+  <string name="readingbookmark_new">Nová záložka čtení</string>
+  <string name="readingbookmark_new_body">Pro každé čtení použijte jednu, třeba pro chatmu nebo učení nazpaměť.</string>
+  <string name="readingbookmark_name">Název (nepovinné)</string>
+  <string name="readingbookmark_add">Přidat</string>
+  <string name="readingbookmark_rename_title">Přejmenovat záložku čtení</string>
+  <string name="readingbookmark_rename">Přejmenovat</string>
   <string name="readingbookmark_editing_subtitle">Dejte každé záložce název, který poznáte</string>
 </resources>

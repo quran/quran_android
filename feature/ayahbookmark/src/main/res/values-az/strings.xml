@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">Geri</string>
   <string name="readingbookmark_edit">Redaktə edin</string>
   <string name="readingbookmark_done_editing">Hazır</string>
+  <string name="readingbookmark_new">Yeni oxu əlfəcini</string>
+  <string name="readingbookmark_new_body">Hər oxu üçün birindən istifadə edin, məsələn, xətm və ya əzbər üçün.</string>
+  <string name="readingbookmark_name">Ad (istəyə bağlı)</string>
+  <string name="readingbookmark_add">Əlavə edin</string>
+  <string name="readingbookmark_rename_title">Oxu əlfəcininin adını dəyişin</string>
+  <string name="readingbookmark_rename">Adını dəyişin</string>
   <string name="readingbookmark_editing_subtitle">Hər əlfəcinə tanıyacağınız ad verin</string>
 </resources>

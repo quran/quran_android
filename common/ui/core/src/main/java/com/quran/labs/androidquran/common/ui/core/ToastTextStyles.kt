@@ -6,16 +6,17 @@ import androidx.compose.ui.unit.sp
 /** Text styles for the toasts [BottomToastHost] shows. */
 object ToastTextStyles {
   val title = AppTypography.bodyMedium.copy(
-    fontSize = 15.sp,
+    fontSize = 16.sp,
+    lineHeight = 22.sp,
     fontWeight = FontWeight.Bold,
     letterSpacing = 0.1.sp
   )
 
   val body = AppTypography.bodySmall.copy(
-    fontSize = 13.sp,
-    lineHeight = 18.sp,
+    fontSize = 15.sp,
+    lineHeight = 21.sp,
     letterSpacing = 0.25.sp
   )
 
-  const val BodyAlpha = 0.8f
+  const val BodyAlpha = 0.87f
 }

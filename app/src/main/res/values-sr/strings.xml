@@ -298,8 +298,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Još nema oznaka</string>
   <string name="bookmarks_empty_subtitle">Dodirnite ikonicu oznake da sačuvate stranicu, ili dugo pritisnite ajet da ga označite.</string>
-  <string name="reading_bookmark_movable_education_title">Ovo je pomerljiva čitalačka oznaka</string>
-  <string name="reading_bookmark_movable_education_body">Čuvanje čitalačke oznake zamenjuje staru. Da sačuvate više ajeta, dugo pritisnite ajet i dodajte ga u kolekciju.</string>
+  <string name="reading_bookmark_movable_education_title">Pomerajte ovu oznaku dok čitate</string>
+  <string name="reading_bookmark_movable_education_body">Radi kao pravi obeleživač u knjizi: kad je postavite na drugo mesto, premesti se tamo.</string>
+  <string name="reading_bookmark_first_move_tip">Kao pravi obeleživač u knjizi, može biti samo na jednom mestu. Da sačuvate više, dugo pritisnite ajet da ga dodate u Omiljeno, istaknete ili dodate u kolekciju.</string>
+  <string name="reading_bookmark_removed">Oznaka „%1$s“ uklonjena</string>
+  <string name="reading_bookmark_tap_to_place">Dodirnite ikonicu oznake dok čitate</string>
+  <string name="reading_bookmark_saved_at">Marker čitanja sačuvan: %1$s</string>
+  <string name="reading_bookmark_removed_from">Marker čitanja uklonjen: %1$s</string>
   <string name="reading_bookmark_moved_from">Pomereno sa %1$s</string>
   <string name="reading_bookmark_moved_to_title">Oznaka „%1$s“ pomerena na: %2$s</string>
   <string name="reading_bookmark_placed_title">Oznaka „%1$s“ postavljena na: %2$s</string>

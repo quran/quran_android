@@ -25,5 +25,11 @@
   <string name="readingbookmark_back">گەڕانەوە</string>
   <string name="readingbookmark_edit">دەستکاری</string>
   <string name="readingbookmark_done_editing">تەواو</string>
+  <string name="readingbookmark_new">&#x2067;نیشانەی خوێندنەوەی نوێ&#x2069;</string>
+  <string name="readingbookmark_new_body">&#x2067;بۆ هەر خوێندنەوەیەک یەکێک بەکاربهێنە، وەک خەتمە یان لەبەرکردن.&#x2069;</string>
+  <string name="readingbookmark_name">&#x2067;ناو (ئارەزوومەندانە)&#x2069;</string>
+  <string name="readingbookmark_add">&#x2067;زیادکردن&#x2069;</string>
+  <string name="readingbookmark_rename_title">&#x2067;گۆڕینی ناوی نیشانەی خوێندنەوە&#x2069;</string>
+  <string name="readingbookmark_rename">&#x2067;ناو گۆڕین&#x2069;</string>
   <string name="readingbookmark_editing_subtitle">ناوێک بدە بە هەر نیشانەیەک کە بیناسیتەوە</string>
 </resources>
