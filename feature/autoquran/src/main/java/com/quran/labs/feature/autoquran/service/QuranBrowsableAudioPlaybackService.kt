@@ -1,5 +1,6 @@
 package com.quran.labs.feature.autoquran.service
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import androidx.annotation.OptIn
@@ -7,6 +8,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -96,20 +98,32 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
       }
     }
 
-    return RecentPlaybackRecorder(delayedExecutor) { qariId, sura ->
+    return RecentPlaybackRecorder(delayedExecutor, positionProvider = ::playbackPosition) { qariId, sura, position, firstRecord ->
       if (::recentQariManager.isInitialized) {
-        recentQariManager.recordQari(qariId, sura)
-        scope.launch {
-          val recentCount = surahBuilder.children(BrowsableSurahBuilder.RECENT_ID).size
-          mediaSession?.notifyChildrenChanged(
-            BrowsableSurahBuilder.RECENT_ID, recentCount, null
-          )
-          mediaSession?.notifyChildrenChanged(
-            BrowsableSurahBuilder.ROOT_ID, if (recentCount > 0) 2 else 1, null
-          )
+        if (firstRecord) {
+          recentQariManager.recordQari(qariId, sura, position.positionMs, position.completed)
+          scope.launch {
+            val recentCount = surahBuilder.children(BrowsableSurahBuilder.RECENT_ID).size
+            mediaSession?.notifyChildrenChanged(
+              BrowsableSurahBuilder.RECENT_ID, recentCount, null
+            )
+            mediaSession?.notifyChildrenChanged(
+              BrowsableSurahBuilder.ROOT_ID, if (recentCount > 0) 2 else 1, null
+            )
+          }
+        } else {
+          recentQariManager.updatePosition(qariId, sura, position.positionMs, position.completed)
         }
       }
     }
+  }
+
+  private fun playbackPosition(): RecentPlaybackRecorder.Position? {
+    val item = exoPlayer.currentMediaItem ?: return null
+    return RecentPlaybackRecorder.Position(
+      item.mediaId, exoPlayer.currentPosition,
+      completed = exoPlayer.playbackState == Player.STATE_ENDED,
+    )
   }
 
   override fun onCreate() {
@@ -126,7 +140,13 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     mediaSession = MediaLibrarySession.Builder(this, exoPlayer, QuranServiceCallback()).build()
   }
 
+  override fun onTaskRemoved(rootIntent: Intent?) {
+    recentPlaybackRecorder?.flush()
+    super.onTaskRemoved(rootIntent)
+  }
+
   override fun onDestroy() {
+    recentPlaybackRecorder?.flush()
     recentPlaybackRecorder?.clear()
     scope.cancel()
     val mediaSession = mediaSession
@@ -150,19 +170,72 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     mediaSession
 
   private inner class PlayerEventListener : Player.Listener {
+    private var checkedResumeItem: MediaItem? = null
+
+    override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+      recentPlaybackRecorder?.onPositionDiscontinuity(
+        RecentPlaybackRecorder.Position(
+          oldPosition.mediaItem?.mediaId.orEmpty(), oldPosition.positionMs,
+          completed = reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION,
+        ),
+        RecentPlaybackRecorder.Position(
+          newPosition.mediaItem?.mediaId.orEmpty(), newPosition.positionMs,
+        ),
+        reason,
+      )
+    }
+
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
       if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) return
-      recentPlaybackRecorder?.onMediaItemTransition(mediaItem, exoPlayer.isPlaying)
+      val hasHistory = ::recentQariManager.isInitialized && recentQariManager.getRecentQaris().any {
+        mediaItem?.mediaId == "sura_${it.lastSura}_${it.qariId}"
+      }
+      recentPlaybackRecorder?.onMediaItemTransition(mediaItem, exoPlayer.isPlaying, hasHistory)
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
       recentPlaybackRecorder?.onIsPlayingChanged(isPlaying)
+    }
+
+    override fun onPlayerError(error: PlaybackException) {
+      recentPlaybackRecorder?.flush()
+    }
+
+    override fun onEvents(player: Player, events: Player.Events) {
+      checkResumePosition()
+      if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) && player.playbackState == Player.STATE_ENDED) {
+        recentPlaybackRecorder?.flush()
+      }
+    }
+
+    private fun checkResumePosition() {
+      val item = exoPlayer.currentMediaItem ?: return
+      val resume = item.localConfiguration?.tag as? QuranPlaybackCallback.ResumePosition ?: return
+      val duration = exoPlayer.duration
+      if (item === checkedResumeItem || duration <= 0) return
+      checkedResumeItem = item
+      // ExoPlayer can clamp an out-of-range seek to the end before STATE_READY.
+      if (resume.positionMs >= duration) exoPlayer.seekTo(0)
     }
   }
 
   internal inner class QuranServiceCallback(
     private val scope: CoroutineScope = this@QuranBrowsableAudioPlaybackService.scope,
   ) : QuranPlaybackCallback(this@QuranBrowsableAudioPlaybackService, surahBuilder, scope) {
+    override fun onSetMediaItems(
+      mediaSession: MediaSession,
+      controller: MediaSession.ControllerInfo,
+      mediaItems: List<MediaItem>,
+      startIndex: Int,
+      startPositionMs: Long,
+    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+      if (mediaItems.singleOrNull()?.mediaId?.startsWith("recent_") == true) {
+        // This callback runs on the player looper, before the asynchronous history lookup.
+        recentPlaybackRecorder?.flush()
+      }
+      return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+    }
+
     override fun onGetLibraryRoot(
       session: MediaLibrarySession,
       browser: MediaSession.ControllerInfo,

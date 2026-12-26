@@ -103,6 +103,13 @@ class BrowsableSurahBuilder @Inject constructor(
       val qari = pageProvider.getQaris().firstOrNull { it.id == qariId }
       when {
         mediaId.startsWith("quran_") && qari != null -> makeMediaItem(qari)
+        mediaId.startsWith("recent_") -> {
+          val recent = recentPlayback(mediaId)
+          if (qari != null && recent != null) {
+            makeSuraMediaItem(qari, recent.lastSura, showQariSubtitle = true)
+              .buildUpon().setMediaId(mediaId).build()
+          } else null
+        }
         mediaId.startsWith("sura_") -> {
           val sura = mediaId.substringAfter("_").substringBefore("_").toIntOrNull() ?: -1
           if (qari != null && sura in 1..114) {
@@ -208,7 +215,9 @@ class BrowsableSurahBuilder @Inject constructor(
       if (qari == null) {
         null
       } else {
-        if (request.mediaId == "quran_${qari.id}") {
+        if (request.mediaId.startsWith("recent_")) {
+          recentPlayback(request.mediaId)?.let { makeSuraMediaItem(qari, it.lastSura) }
+        } else if (request.mediaId == "quran_${qari.id}") {
           makeSuraMediaItem(qari, 1)
         } else {
           child(request.mediaId)?.takeIf { it.mediaMetadata.isPlayable == true }
@@ -252,6 +261,16 @@ class BrowsableSurahBuilder @Inject constructor(
     }
   }
 
+  /** A null ID selects the latest valid recording for system playback resumption. */
+  suspend fun recentPlayback(mediaId: String? = null): RecentQari? = withContext(Dispatchers.IO) {
+    if (mediaId != null && !mediaId.startsWith("recent_")) return@withContext null
+    val qaris = pageProvider.getQaris().filter { it.isGapless }
+    recentQariManager.getRecentQaris().firstOrNull { recent ->
+      recent.lastSura in 1..114 && qaris.any { it.id == recent.qariId } &&
+        (mediaId == null || mediaId == "recent_${recent.lastSura}_${recent.qariId}")
+    }
+  }
+
   /**
    * Return playable [MediaItem]s for the most recently played qaris.
    * Each item represents the last sura played for that qari.
@@ -266,8 +285,9 @@ class BrowsableSurahBuilder @Inject constructor(
     if (recents.isEmpty()) return ImmutableList.of()
     val items = recents.mapNotNull { recent ->
       val qari = qaris.firstOrNull { it.id == recent.qariId }
-      if (qari != null && recent.lastSura in 1..114) {
+      if (qari != null && qari.isGapless && recent.lastSura in 1..114) {
         makeSuraMediaItem(qari, recent.lastSura, showQariSubtitle = true)
+          .buildUpon().setMediaId("recent_${recent.lastSura}_${recent.qariId}").build()
       } else {
         null
       }
