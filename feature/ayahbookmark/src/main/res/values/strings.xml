@@ -26,5 +26,10 @@
   <string name="readingbookmark_back">Back</string>
   <string name="readingbookmark_edit">Edit</string>
   <string name="readingbookmark_done_editing">Done editing</string>
+  <string name="readingbookmark_new">New reading bookmark</string>
+  <string name="readingbookmark_name">Name (optional)</string>
+  <string name="readingbookmark_add">Add</string>
+  <string name="readingbookmark_rename_title">Rename reading bookmark</string>
+  <string name="readingbookmark_rename">Rename</string>
   <string name="readingbookmark_editing_subtitle">Give each pin a name you’ll recognize</string>
 </resources>

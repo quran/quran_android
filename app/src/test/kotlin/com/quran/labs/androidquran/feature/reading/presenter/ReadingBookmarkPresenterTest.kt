@@ -134,7 +134,7 @@ class ReadingBookmarkPresenterTest {
   }
 
   @Test
-  fun `the first ever placement gets the education toast, later ones do not`() = runTest {
+  fun `the first placement and the first move each get a tip, later moves do not`() = runTest {
     val readingBookmarksDao = FakeReadingBookmarksDao()
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
@@ -145,8 +145,37 @@ class ReadingBookmarkPresenterTest {
     waitForRealDispatch()
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43))
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(44))
 
-    assertThat(screen.isEducation).containsExactly(true, false).inOrder()
+    assertThat(screen.tips)
+      .containsExactly(ReadingBookmarkTip.FirstPlacement, ReadingBookmarkTip.FirstMove, null)
+      .inOrder()
+  }
+
+  @Test
+  fun `a quiet change only shows a message when the bookmark moves`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao()
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42), isQuiet = true)
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    assertThat(screen.changes).isEmpty()
+
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43), isQuiet = true)
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isQuiet = true)
+    waitForRealDispatch()
+
+    assertThat(screen.changes.single().previous).isEqualTo(pageBookmark(42))
+    assertThat(screen.tips).containsExactly(ReadingBookmarkTip.FirstMove)
+    assertThat(readingBookmarksDao.readingBookmarks().filterNot { it is EmptyReadingBookmark }).isEmpty()
   }
 
   @Test
@@ -354,19 +383,20 @@ class ReadingBookmarkPresenterTest {
 
   private class RecordingScreen : ReadingBookmarkPresenter.Screen {
     val changes = mutableListOf<ReadingBookmarkChange>()
-    val isEducation = mutableListOf<Boolean>()
+    val tips = mutableListOf<ReadingBookmarkTip?>()
     val undoActions = mutableListOf<() -> Unit>()
     val dismissActions = mutableListOf<() -> Unit>()
     var dismissCount = 0
 
     override fun showReadingBookmarkChangedToast(
       change: ReadingBookmarkChange,
-      isEducation: Boolean,
+      tip: ReadingBookmarkTip?,
+      isOnlyOne: Boolean,
       onUndo: () -> Unit,
       onDismiss: () -> Unit
     ) {
       changes += change
-      this.isEducation += isEducation
+      tips += tip
       undoActions += onUndo
       dismissActions += onDismiss
     }

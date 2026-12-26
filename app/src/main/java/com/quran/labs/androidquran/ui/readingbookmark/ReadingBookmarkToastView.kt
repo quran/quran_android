@@ -13,13 +13,15 @@ import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.feature.reading.presenter.ReadingBookmarkChange
+import com.quran.labs.androidquran.feature.reading.presenter.ReadingBookmarkTip
 import com.quran.page.common.data.QuranNaming
 import com.quran.page.common.data.readingBookmarkLocation
 
 internal fun createReadingBookmarkToastView(
   context: Context,
   change: ReadingBookmarkChange,
-  isEducation: Boolean,
+  tip: ReadingBookmarkTip?,
+  isOnlyOne: Boolean,
   quranNaming: QuranNaming,
   onUndo: () -> Unit,
   onDismiss: () -> Unit
@@ -29,7 +31,8 @@ internal fun createReadingBookmarkToastView(
       QuranTheme {
         ReadingBookmarkToastContent(
           change = change,
-          isEducation = isEducation,
+          tip = tip,
+          isOnlyOne = isOnlyOne,
           quranNaming = quranNaming,
           onUndo = onUndo,
           onDismiss = onDismiss
@@ -42,7 +45,8 @@ internal fun createReadingBookmarkToastView(
 @Composable
 private fun ReadingBookmarkToastContent(
   change: ReadingBookmarkChange,
-  isEducation: Boolean,
+  tip: ReadingBookmarkTip?,
+  isOnlyOne: Boolean,
   quranNaming: QuranNaming,
   onUndo: () -> Unit,
   onDismiss: () -> Unit
@@ -52,7 +56,10 @@ private fun ReadingBookmarkToastContent(
   val previousLocation = change.previous?.let { quranNaming.readingBookmarkLocation(context, it) }
 
   val title = when {
-    isEducation -> stringResource(R.string.reading_bookmark_movable_education_title)
+    tip == ReadingBookmarkTip.FirstPlacement ->
+      stringResource(R.string.reading_bookmark_movable_education_title)
+    isOnlyOne && previousLocation != null && change is ReadingBookmarkChange.Placed ->
+      stringResource(R.string.reading_bookmark_moved_from, previousLocation)
     change is ReadingBookmarkChange.Placed -> {
       val location = quranNaming.targetLabel(context, change.target)
       if (previousLocation != null) {
@@ -65,19 +72,23 @@ private fun ReadingBookmarkToastContent(
   }
 
   val subtitle = when {
-    previousLocation == null -> null
+    previousLocation == null || (isOnlyOne && change is ReadingBookmarkChange.Placed) -> null
     change is ReadingBookmarkChange.Cleared ->
       stringResource(R.string.reading_bookmark_was_at, previousLocation)
     else -> stringResource(R.string.reading_bookmark_moved_from, previousLocation)
   }
-  val body = if (isEducation) stringResource(R.string.reading_bookmark_movable_education_body) else null
+  val body = when (tip) {
+    ReadingBookmarkTip.FirstPlacement -> stringResource(R.string.reading_bookmark_movable_education_body)
+    ReadingBookmarkTip.FirstMove -> stringResource(R.string.reading_bookmark_first_move_tip)
+    null -> null
+  }
 
   ReadingBookmarkMovedToast(
     title = title,
     movedFromText = subtitle,
     body = body,
     onUndo = onUndo,
-    onDismiss = onDismiss.takeIf { isEducation },
+    onDismiss = onDismiss.takeIf { tip != null },
     modifier = Modifier.padding(14.dp)
   )
 }

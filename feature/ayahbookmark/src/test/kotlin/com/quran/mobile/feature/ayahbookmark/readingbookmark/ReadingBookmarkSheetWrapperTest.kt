@@ -129,11 +129,11 @@ class ReadingBookmarkSheetWrapperTest {
 private class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   val actions = mutableListOf<ReadingBookmarkAction>()
 
-  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget) {
+  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget, isQuiet: Boolean) {
     actions += ReadingBookmarkAction.Place(slot, target)
   }
 
-  override fun clearReadingBookmark(slot: ReadingBookmarkType) {
+  override fun clearReadingBookmark(slot: ReadingBookmarkType, isQuiet: Boolean) {
     actions += ReadingBookmarkAction.Clear(slot)
   }
 }

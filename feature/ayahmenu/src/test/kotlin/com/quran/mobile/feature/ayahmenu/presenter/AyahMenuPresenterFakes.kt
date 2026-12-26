@@ -120,11 +120,11 @@ internal class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   val placements = mutableListOf<Pair<ReadingBookmarkType, ReadingBookmarkTarget>>()
   val clears = mutableListOf<ReadingBookmarkType>()
 
-  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget) {
+  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget, isQuiet: Boolean) {
     placements += slot to target
   }
 
-  override fun clearReadingBookmark(slot: ReadingBookmarkType) {
+  override fun clearReadingBookmark(slot: ReadingBookmarkType, isQuiet: Boolean) {
     clears += slot
   }
 }
