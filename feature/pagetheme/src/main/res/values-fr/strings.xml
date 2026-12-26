@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="prefs_page_theme_title">Thème de la page</string>
+  <string name="prefs_old_background_title">Ancien fond</string>
   <string name="prefs_night_mode_text_brightness_title">Luminosité du texte</string>
   <string name="prefs_night_mode_background_brightness_title">Luminosité de fond</string>
+  <string name="page_theme_sepia">Sépia</string>
+  <string name="theme_light">Clair</string>
+  <string name="theme_dark">Sombre</string>
+  <string name="page_theme_match_app">Suivre le thème de l\'application</string>
+  <string name="page_theme_match_app_summary">Sombre quand l\'application est sombre</string>
+  <string name="page_theme_close">Fermer</string>
 </resources>
