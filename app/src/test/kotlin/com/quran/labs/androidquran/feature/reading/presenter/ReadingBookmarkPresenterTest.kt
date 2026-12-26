@@ -418,6 +418,56 @@ class ReadingBookmarkPresenterTest {
     assertThat(screen.tips).containsExactly(ReadingBookmarkTip.FirstMove, null).inOrder()
   }
 
+  @Test
+  fun `undo still works after tapping the toolbar button again`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao(pageBookmark(5))
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+    fun settle() {
+      waitForRealDispatch()
+      testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(100), isFromToolbar = true)
+    settle()
+    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+    settle()
+    assertThat(screen.dismissCount).isEqualTo(0)
+
+    screen.undoActions.single().invoke()
+    settle()
+    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(pageBookmark(5))
+  }
+
+  @Test
+  fun `an undo that no longer applies goes away with a silent placement`() = runTest {
+    val screen = RecordingScreen()
+    val presenter = presenter(FakeReadingBookmarksDao(pageBookmark(5)))
+    fun tap(page: Int) {
+      val isHere = (presenter.readingBookmarkFor(ReadingBookmarkType.ORANGE) as? PageReadingBookmark)?.page == page
+      if (isHere) {
+        presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+      } else {
+        presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(page), isFromToolbar = true)
+      }
+      waitForRealDispatch()
+      testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    tap(100)
+    tap(100)
+    tap(100)
+    assertThat(screen.dismissCount).isEqualTo(0)
+
+    tap(100)
+    tap(101)
+    assertThat(screen.dismissCount).isEqualTo(1)
+  }
+
   private class RecordingScreen : ReadingBookmarkPresenter.Screen {
     val changes = mutableListOf<ReadingBookmarkChange>()
     val tips = mutableListOf<ReadingBookmarkTip?>()
