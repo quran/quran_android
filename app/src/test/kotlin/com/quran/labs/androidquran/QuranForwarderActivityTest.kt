@@ -75,6 +75,23 @@ class QuranForwarderActivityTest {
   }
 
   @Test
+  fun `quran scheme keeps the ayah when the link carries a query`() {
+    assertOpensAyah(forward("quran://2/255?play=true")!!, 42, 2, 255)
+    assertOpensAyah(forward("quran://2/255/?play=true")!!, 42, 2, 255)
+    assertOpensAyah(forward("quran://quran.com/2/255?play=true")!!, 42, 2, 255)
+  }
+
+  @Test
+  fun `quran scheme keeps the ayah when the link carries a fragment`() {
+    assertOpensAyah(forward("quran://2/255#section")!!, 42, 2, 255)
+  }
+
+  @Test
+  fun `quran scheme with no numbers opens nothing`() {
+    assertThat(forward("quran://invalid/path")).isNull()
+  }
+
+  @Test
   fun `quran scheme without a sura opens nothing`() {
     assertThat(forward("quran://sura")).isNull()
   }
