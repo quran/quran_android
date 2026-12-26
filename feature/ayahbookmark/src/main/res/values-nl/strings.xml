@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="ayahbookmark_done">Klaar</string>
-  <string name="ayahbookmark_collections_header">Collecties</string>
-  <string name="ayahbookmark_new_collection">Nieuwe collectie</string>
-  <string name="ayahbookmark_collection_name_hint">Naam van collectie</string>
+  <string name="ayahbookmark_collections_header">Verzamelingen</string>
+  <string name="ayahbookmark_new_collection">Nieuwe verzameling</string>
+  <string name="ayahbookmark_collection_name_hint">Naam van verzameling</string>
   <string name="ayahbookmark_cancel">Annuleren</string>
   <string name="ayahbookmark_create">Maken</string>
-  <string name="ayahbookmark_collection_name_error">Die collectienaam is niet beschikbaar.</string>
-  <string name="ayahbookmark_collection_name_duplicate">Er bestaat al een collectie met de naam ‘%1$s’.</string>
+  <string name="ayahbookmark_collection_name_error">Die naam voor een verzameling is niet beschikbaar.</string>
+  <string name="ayahbookmark_collection_name_duplicate">Er bestaat al een verzameling met de naam ‘%1$s’.</string>
   <string name="ayahbookmark_collection_name_reserved">‘%1$s’ is een gereserveerde naam.</string>
-  <string name="ayahbookmark_collection_name_empty">De naam van een collectie mag niet leeg zijn.</string>
-  <string name="ayahbookmark_collection_name_too_long">De naam van de collectie is te lang.</string>
+  <string name="ayahbookmark_collection_name_empty">De naam van een verzameling mag niet leeg zijn.</string>
+  <string name="ayahbookmark_collection_name_too_long">De naam van de verzameling is te lang.</string>
   <string name="readingbookmark_title">Leesbladwijzers</string>
   <string name="readingbookmark_subtitle">Elke bladwijzer markeert één plek – verplaats hem terwijl je leest</string>
   <string name="readingbookmark_placing_on">Plaatsen bij %1$s</string>

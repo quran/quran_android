@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="ayahbookmark_done">تامام</string>
-  <string name="ayahbookmark_collections_header">يىغقۇچلار</string>
-  <string name="ayahbookmark_new_collection">يېڭى يىغقۇچ</string>
-  <string name="ayahbookmark_collection_name_hint">يىغقۇچ نامى</string>
+  <string name="ayahbookmark_collections_header">توپلاملار</string>
+  <string name="ayahbookmark_new_collection">يېڭى توپلام</string>
+  <string name="ayahbookmark_collection_name_hint">توپلام نامى</string>
   <string name="ayahbookmark_cancel">ۋاز كەچ</string>
   <string name="ayahbookmark_create">قۇر</string>
-  <string name="ayahbookmark_collection_name_error">بۇ يىغقۇچ نامىنى ئىشلەتكىلى بولمايدۇ.</string>
-  <string name="ayahbookmark_collection_name_duplicate">ئاللىبۇرۇن «%1$s» ناملىق يىغقۇچ بار.</string>
+  <string name="ayahbookmark_collection_name_error">بۇ توپلام نامىنى ئىشلەتكىلى بولمايدۇ.</string>
+  <string name="ayahbookmark_collection_name_duplicate">«%1$s» ناملىق توپلام ئاللىبۇرۇن بار.</string>
   <string name="ayahbookmark_collection_name_reserved">بۇ نام ساقلاپ قويۇلغان: «%1$s».</string>
-  <string name="ayahbookmark_collection_name_empty">يىغقۇچ نامى بوش بولسا بولمايدۇ.</string>
-  <string name="ayahbookmark_collection_name_too_long">يىغقۇچ نامى بەك ئۇزۇن.</string>
+  <string name="ayahbookmark_collection_name_empty">توپلام نامى بوش بولسا بولمايدۇ.</string>
+  <string name="ayahbookmark_collection_name_too_long">توپلام نامى بەك ئۇزۇن.</string>
   <string name="readingbookmark_title">ئوقۇش خەتكۈچلىرى</string>
   <string name="readingbookmark_subtitle">ھەر بىر خەتكۈچ بىر ئورۇننى بەلگىلەيدۇ، ئوقۇغانسېرى ئۇنى يۆتكەڭ</string>
   <string name="readingbookmark_placing_on">قويۇلىدىغان ئورۇن: %1$s</string>

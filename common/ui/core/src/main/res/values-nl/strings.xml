@@ -8,8 +8,8 @@
   <string name="canceling">Annuleren&#8230;</string>
   <string name="default_collection">Favorieten</string>
   <plurals name="ayah_collections">
-    <item quantity="one">%d collectie</item>
-    <item quantity="other">%d collecties</item>
+    <item quantity="one">%d verzameling</item>
+    <item quantity="other">%d verzamelingen</item>
   </plurals>
   <string name="ayah_note">Notitie</string>
   <plurals name="ayah_notes">
