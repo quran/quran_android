@@ -61,38 +61,48 @@ class ReadingBookmarkPresenter @Inject constructor(
   fun readingBookmarkFor(slot: ReadingBookmarkType): ReadingBookmark? =
     readingBookmarks.firstOrNull { it.slot == slot && it !is EmptyReadingBookmark }
 
+  private val isOnlyOne: Boolean
+    get() = readingBookmarks.size == 1
+
+  private fun nextTip(isMove: Boolean, isFromToolbar: Boolean): ReadingBookmarkTip? = when {
+    isMove -> {
+      // covers what the first placement would say
+      quranSettings.markMovableBookmarkEducationSeen()
+      ReadingBookmarkTip.FirstMove.takeIf { quranSettings.markReadingBookmarkMoveTipSeen() }
+    }
+    isFromToolbar -> null
+    else -> ReadingBookmarkTip.FirstPlacement.takeIf { quranSettings.markMovableBookmarkEducationSeen() }
+  }
+
   private fun nameFor(slot: ReadingBookmarkType): String? =
     readingBookmarks.firstOrNull { it.slot == slot }?.name
 
   override fun placeReadingBookmark(
     slot: ReadingBookmarkType,
     target: ReadingBookmarkTarget,
-    isQuiet: Boolean
+    isFromToolbar: Boolean
   ) {
     val previous = readingBookmarkFor(slot)
     if (previous?.isAt(target) != true) {
       appCoroutineScope.launch { readingBookmarksInUse.place(slot, target) }
 
-      if (isQuiet && previous == null) return
+      if (isFromToolbar && isOnlyOne && previous == null) return
 
       // undo applies only to the page that was saved, not the one beside it
       val placedAt = if (target is ReadingBookmarkTarget.Page) target.copy(otherPage = null) else target
       showToast(
         change = ReadingBookmarkChange.Placed(slot, nameFor(slot), placedAt, previous),
-        tip = when {
-          previous != null -> ReadingBookmarkTip.FirstMove.takeIf { quranSettings.markReadingBookmarkMoveTipSeen() }
-          else -> ReadingBookmarkTip.FirstPlacement.takeIf { quranSettings.markMovableBookmarkEducationSeen() }
-        }
+        tip = nextTip(isMove = previous != null, isFromToolbar)
       )
     }
   }
 
-  override fun clearReadingBookmark(slot: ReadingBookmarkType, isQuiet: Boolean) {
+  override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     val previous = readingBookmarkFor(slot)
 
     if (previous != null) {
       appCoroutineScope.launch { readingBookmarksInUse.clear(slot) }
-      if (!isQuiet) showToast(ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous), tip = null)
+      if (!isFromToolbar || !isOnlyOne) showToast(ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous), tip = null)
     }
   }
 
@@ -106,7 +116,7 @@ class ReadingBookmarkPresenter @Inject constructor(
     screen?.showReadingBookmarkChangedToast(
       change = change,
       tip = tip,
-      isOnlyOne = readingBookmarks.size == 1,
+      isOnlyOne = isOnlyOne,
       onUndo = { undo(change) },
       onDismiss = { dismissToast() }
     )

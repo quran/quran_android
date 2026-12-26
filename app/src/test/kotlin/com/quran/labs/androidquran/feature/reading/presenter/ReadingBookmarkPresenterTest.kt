@@ -14,7 +14,6 @@ import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.test.FakeReadingBookmarkSlotStore
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -28,6 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Instant
 
 @Config(application = TestApplication::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
@@ -162,22 +162,22 @@ class ReadingBookmarkPresenterTest {
   }
 
   @Test
-  fun `a quiet change only shows a message when the bookmark moves`() = runTest {
+  fun `the only bookmark shows a message from the toolbar just when it moves`() = runTest {
     val readingBookmarksDao = FakeReadingBookmarksDao()
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
 
     presenter.bind(screen)
     testDispatcher.scheduler.advanceUntilIdle()
-    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42), isQuiet = true)
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
     waitForRealDispatch()
     testDispatcher.scheduler.advanceUntilIdle()
     assertThat(screen.changes).isEmpty()
 
-    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43), isQuiet = true)
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43), isFromToolbar = true)
     waitForRealDispatch()
     testDispatcher.scheduler.advanceUntilIdle()
-    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isQuiet = true)
+    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
     waitForRealDispatch()
 
     assertThat(screen.changes.single().previous).isEqualTo(pageBookmark(42))
@@ -388,9 +388,40 @@ class ReadingBookmarkPresenterTest {
     assertThat(change.previous).isNull()
   }
 
+  @Test
+  fun `the toolbar names the bookmark when there are several, without explaining the first placement`() = runTest {
+    val screen = RecordingScreen()
+    val presenter =
+      presenter(FakeReadingBookmarksDao(), ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE)
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
+
+    assertThat(screen.changes.single().slot).isEqualTo(ReadingBookmarkType.TEAL)
+    assertThat(screen.tips).containsExactly(null)
+    assertThat(screen.isOnlyOne).containsExactly(false)
+  }
+
+  @Test
+  fun `the first placement is not explained after the first move was`() = runTest {
+    val screen = RecordingScreen()
+    val presenter = presenter(
+      FakeReadingBookmarksDao(pageBookmark(10)), ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE
+    )
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
+    presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
+
+    assertThat(screen.tips).containsExactly(ReadingBookmarkTip.FirstMove, null).inOrder()
+  }
+
   private class RecordingScreen : ReadingBookmarkPresenter.Screen {
     val changes = mutableListOf<ReadingBookmarkChange>()
     val tips = mutableListOf<ReadingBookmarkTip?>()
+    val isOnlyOne = mutableListOf<Boolean>()
     val undoActions = mutableListOf<() -> Unit>()
     val dismissActions = mutableListOf<() -> Unit>()
     var dismissCount = 0
@@ -404,6 +435,7 @@ class ReadingBookmarkPresenterTest {
     ) {
       changes += change
       tips += tip
+      this.isOnlyOne += isOnlyOne
       undoActions += onUndo
       dismissActions += onDismiss
     }

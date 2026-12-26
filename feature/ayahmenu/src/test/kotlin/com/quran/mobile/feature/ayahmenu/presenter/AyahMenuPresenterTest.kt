@@ -32,7 +32,6 @@ import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
 import com.quran.reading.common.ReadingEventPresenter
-import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -46,6 +45,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -469,6 +469,7 @@ class AyahMenuPresenterTest {
       selection.onAyahSelection(secondSelection)
       sink(AyahMenuEvent.PlaceReadingBookmark)
       assertThat(updater.placements).containsExactly(elsewhere.slot to ReadingBookmarkTarget.Ayah(second))
+      assertThat(updater.fromToolbar).containsExactly(false)
       assertThat(selection.currentAyahSelection()).isEqualTo(AyahSelection.None)
       runCurrent()
       assertThat(expectMostRecentItem()).isEqualTo(AyahMenuState.Hidden)

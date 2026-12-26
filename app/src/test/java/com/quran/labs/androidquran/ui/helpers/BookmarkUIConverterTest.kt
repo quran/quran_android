@@ -22,18 +22,18 @@ import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.R
+import com.quran.mobile.common.ui.core.R as CoreR
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.ui.util.TypefaceManager
 import com.quran.labs.androidquran.view.JuzView
-import com.quran.mobile.common.ui.core.R as CoreR
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 @Config(application = Application::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)

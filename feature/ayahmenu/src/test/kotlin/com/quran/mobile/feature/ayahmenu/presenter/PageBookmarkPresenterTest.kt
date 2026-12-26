@@ -21,7 +21,6 @@ import com.quran.labs.test.FakeReadingBookmarkSlotStore
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkEvent
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkState
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -109,23 +109,9 @@ class PageBookmarkPresenterTest {
       val onPage = awaitLoaded()
       onPage.eventSink(PageBookmarkEvent.Clear)
       assertThat(updater.clears).containsExactly(ReadingBookmarkType.ORANGE)
+      assertThat(updater.fromToolbar).containsExactly(true, true)
       onPage.eventSink(PageBookmarkEvent.ShowOthers)
       assertThat(shownTargets).containsExactly(ReadingBookmarkTarget.Page(50))
-    }
-  }
-
-  @Test fun `changes are quiet only with one bookmark in use`() = runTest {
-    target.value = ReadingBookmarkTarget.Page(51)
-    states().test {
-      val only = awaitLoaded()
-      assertThat(only.bookmarks.isOnlyOne).isTrue()
-      only.eventSink(PageBookmarkEvent.Place)
-
-      suggest(ReadingBookmarkType.TEAL, pin(ReadingBookmarkType.TEAL, 42), pin(ReadingBookmarkType.ORANGE, 50))
-      val several = expectMostRecentItem() as PageBookmarkState.Loaded
-      assertThat(several.bookmarks.isOnlyOne).isFalse()
-      several.eventSink(PageBookmarkEvent.Place)
-      assertThat(updater.quiet).containsExactly(true, false).inOrder()
     }
   }
 

@@ -22,11 +22,11 @@ import com.quran.data.model.note.Note
 import com.quran.data.source.QuranDataSource
 import com.quran.page.common.data.QuranNaming
 import com.quran.recitation.presenter.RecitationPresenter
-import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
+import kotlin.time.Instant
 
 internal class FakeHighlightsDao : HighlightsDao {
   val highlights = MutableStateFlow<List<Highlight>>(emptyList())
@@ -123,16 +123,16 @@ internal class FakeNotesDao : NotesDao {
 internal class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   val placements = mutableListOf<Pair<ReadingBookmarkType, ReadingBookmarkTarget>>()
   val clears = mutableListOf<ReadingBookmarkType>()
-  val quiet = mutableListOf<Boolean>()
+  val fromToolbar = mutableListOf<Boolean>()
 
-  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget, isQuiet: Boolean) {
+  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget, isFromToolbar: Boolean) {
     placements += slot to target
-    quiet += isQuiet
+    fromToolbar += isFromToolbar
   }
 
-  override fun clearReadingBookmark(slot: ReadingBookmarkType, isQuiet: Boolean) {
+  override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     clears += slot
-    quiet += isQuiet
+    fromToolbar += isFromToolbar
   }
 }
 
