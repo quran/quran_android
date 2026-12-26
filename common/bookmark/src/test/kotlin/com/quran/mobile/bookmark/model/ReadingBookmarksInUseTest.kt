@@ -3,8 +3,10 @@ package com.quran.mobile.bookmark.model
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.ReadingBookmarksInUse
+import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
+import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
@@ -160,6 +162,63 @@ class ReadingBookmarksInUseTest {
     val restarted = ReadingBookmarksInUse(dao, store)
     assertThat(restarted.current().map { it.slot to it.name })
       .containsExactly(TEAL to "Memorization", ORANGE to null).inOrder()
+  }
+
+  @Test
+  fun `removing bookmarks that were never placed stores nothing`() = runBlocking {
+    inUse.add(null)
+    inUse.remove(setOf(TEAL, ORANGE))
+    assertThat(dao.readingBookmarks()).isEmpty()
+
+    inUse.add("Memorization")
+    inUse.remove(setOf(TEAL, ORANGE))
+    assertThat(dao.readingBookmarks()).isEmpty()
+    assertThat(shown()).hasSize(1)
+  }
+
+  @Test
+  fun `a name is never stored without a place`() = runBlocking {
+    val failing = object : ReadingBookmarksDao by dao {
+      override suspend fun setPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = false
+    }
+    val inUse = ReadingBookmarksInUse(failing, store)
+    inUse.add("Memorization")
+    inUse.place(TEAL, ReadingBookmarkTarget.Page(42))
+
+    assertThat(dao.readingBookmarks()).isEmpty()
+    assertThat(inUse.current().map { it.slot to it.name }).contains(TEAL to "Memorization")
+  }
+
+  @Test
+  fun `restoring puts back places and names, but not over a newer place`() = runBlocking {
+    inUse.add("Memorization")
+    inUse.place(TEAL, ReadingBookmarkTarget.Ayah(SuraAyah(2, 255)))
+    inUse.add("Later")
+    val before = shown()
+
+    val removed = inUse.remove(setOf(TEAL, RED))
+    assertThat(shown()).containsExactly(ORANGE to null)
+    inUse.restore(removed)
+    assertThat(shown()).isEqualTo(before)
+    assertThat((dao.readingBookmarks().single { it.slot == TEAL } as AyahReadingBookmark).ayah).isEqualTo(255)
+
+    val removedAgain = inUse.remove(setOf(TEAL))
+    dao.setPageReadingBookmark(TEAL, 300)
+    inUse.restore(removedAgain)
+    assertThat((dao.readingBookmarks().single { it.slot == TEAL } as PageReadingBookmark).page).isEqualTo(300)
+  }
+
+  @Test
+  fun `signing out forgets the list and the names on it`() = runBlocking {
+    inUse.add("Memorization")
+    inUse.place(ORANGE, ReadingBookmarkTarget.Page(5))
+    dao.clearReadingBookmark(ORANGE)
+
+    inUse.reset()
+
+    assertThat(shown()).containsExactly(ORANGE to null)
+    assertThat(store.slots).isEmpty()
+    assertThat(inUse.justAdded.value).isNull()
   }
 
   private suspend fun shown() = inUse.current().map { it.slot to it.name }

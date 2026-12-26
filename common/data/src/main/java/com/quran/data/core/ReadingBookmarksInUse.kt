@@ -3,24 +3,31 @@ package com.quran.data.core
 import com.quran.data.dao.ReadingBookmarkSlotStore
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppScope
+import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
+import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
-import kotlin.time.Instant
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** What's left after removing [removed]. One always stays, so it's only cleared. */
 fun List<ReadingBookmark>.without(removed: Set<ReadingBookmarkType>): List<ReadingBookmark> =
   filterNot { it.slot in removed }
     .ifEmpty { take(1).map { EmptyReadingBookmark(it.slot, it.timestamp, it.name) } }
+
+private fun List<ReadingBookmark>.placedSlots(): Set<ReadingBookmarkType> =
+  filterNot { it is EmptyReadingBookmark }.mapTo(mutableSetOf()) { it.slot }
 
 /** The one to add next to these, or null when all of them are in use. */
 fun List<ReadingBookmark>.nextToAdd(): ReadingBookmarkType? =
@@ -39,6 +46,7 @@ class ReadingBookmarksInUse @Inject constructor(
 ) {
   // slots in use with the name an unplaced one is waiting to store, where "" means no name
   private val slots = MutableStateFlow(store.load())
+  private val writes = Mutex()
 
   /** Offered first until it's placed. */
   val justAdded: StateFlow<ReadingBookmarkType?>
@@ -52,7 +60,7 @@ class ReadingBookmarksInUse @Inject constructor(
     var known = emptySet<ReadingBookmarkType>()
     readingBookmarksDao.readingBookmarksFlow().collect { bookmarks ->
       emit(bookmarks)
-      val placed = bookmarks.filterNot { it is EmptyReadingBookmark }.map { it.slot }.toSet()
+      val placed = bookmarks.placedSlots()
       if (placed != known) {
         known = placed
         onPlaced(placed)
@@ -62,51 +70,86 @@ class ReadingBookmarksInUse @Inject constructor(
 
   suspend fun current(): List<ReadingBookmark> = inUse(readingBookmarksDao.readingBookmarks(), slots.value)
 
-  suspend fun add(name: String?) {
+  suspend fun add(name: String?) = writes.withLock {
     val shown = current()
-    val slot = shown.nextToAdd() ?: return
+    val slot = shown.nextToAdd() ?: return@withLock
     update { inUse -> shown.associate { it.slot to inUse[it.slot] } + (slot to name.orEmpty()) }
     justAdded.value = slot
   }
 
-  suspend fun place(slot: ReadingBookmarkType, target: ReadingBookmarkTarget) {
-    slots.value[slot]?.let { waiting ->
-      val name = waiting.ifEmpty { null }
-      val stored = readingBookmarksDao.readingBookmarks().firstOrNull { it.slot == slot }
-      if (stored?.name != name) readingBookmarksDao.renameReadingBookmark(slot, name)
-    }
-    when (target) {
+  suspend fun place(slot: ReadingBookmarkType, target: ReadingBookmarkTarget) = writes.withLock {
+    val waitingName = slots.value[slot]
+    val isPlaced = when (target) {
       is ReadingBookmarkTarget.Page -> readingBookmarksDao.setPageReadingBookmark(slot, target.page)
       is ReadingBookmarkTarget.Ayah -> readingBookmarksDao.setAyahReadingBookmark(slot, target.suraAyah)
     }
-    onPlaced(setOf(slot))
+    if (isPlaced) {
+      // after the place, so a name is never stored without one
+      if (waitingName != null) storeName(slot, waitingName.ifEmpty { null })
+      onPlaced(setOf(slot))
+    }
   }
 
-  suspend fun clear(slot: ReadingBookmarkType) {
+  suspend fun clear(slot: ReadingBookmarkType) = writes.withLock {
     update { it + (slot to it[slot]) }
     readingBookmarksDao.clearReadingBookmark(slot)
   }
 
-  suspend fun rename(slot: ReadingBookmarkType, name: String?) {
-    if (current().any { it.slot == slot && it !is EmptyReadingBookmark }) {
+  suspend fun rename(slot: ReadingBookmarkType, name: String?) = writes.withLock {
+    if (slot in placedSlots()) {
       readingBookmarksDao.renameReadingBookmark(slot, name)
     } else {
       update { it + (slot to name.orEmpty()) }
     }
   }
 
-  /** Takes [removed] off the list. One always stays, so it's only cleared. */
-  suspend fun remove(removed: Set<ReadingBookmarkType>) {
-    val stored = readingBookmarksDao.readingBookmarks().associateBy { it.slot }
-    val left = inUse(stored.values.toList(), slots.value).without(removed).map { it.slot }
-    removed.intersect(left.toSet()).forEach { clear(it) }
-    (removed - left.toSet()).forEach { slot ->
-      val bookmark = stored[slot]
-      if (bookmark != null && bookmark !is EmptyReadingBookmark) readingBookmarksDao.clearReadingBookmark(slot)
-      if (bookmark?.name != null) readingBookmarksDao.renameReadingBookmark(slot, null)
-      update { it - slot }
-      if (justAdded.value == slot) justAdded.value = null
+  /** Takes [removed] off the list and returns them as they were. One always stays, so it's only cleared. */
+  suspend fun remove(removed: Set<ReadingBookmarkType>): List<ReadingBookmark> = writes.withLock {
+    val shown = current()
+    val placed = placedSlots()
+    val left = shown.without(removed).map { it.slot }
+    removed.forEach { slot ->
+      // clearing one that was never placed would store an empty bookmark
+      if (slot in placed) readingBookmarksDao.clearReadingBookmark(slot)
+      if (slot in left) {
+        update { it + (slot to it[slot]) }
+      } else {
+        storeName(slot, null)
+        update { it - slot }
+        if (justAdded.value == slot) justAdded.value = null
+      }
     }
+    shown.filter { it.slot in removed }
+  }
+
+  /** Puts back what [remove] took, except where something was placed since. */
+  suspend fun restore(removed: List<ReadingBookmark>) = writes.withLock {
+    val placed = placedSlots()
+    removed.filterNot { it.slot in placed }.forEach { bookmark ->
+      val slot = bookmark.slot
+      when (bookmark) {
+        is PageReadingBookmark -> readingBookmarksDao.setPageReadingBookmark(slot, bookmark.page)
+        is AyahReadingBookmark -> readingBookmarksDao.setAyahReadingBookmark(slot, bookmark.asSuraAyah())
+        is EmptyReadingBookmark -> update { it + (slot to bookmark.name.orEmpty()) }
+      }
+      if (bookmark !is EmptyReadingBookmark) {
+        storeName(slot, bookmark.name)
+        onPlaced(setOf(slot))
+      }
+    }
+  }
+
+  /** Forgets this device's list, for when signing out removes the bookmarks. */
+  suspend fun reset() = writes.withLock {
+    update { emptyMap() }
+    justAdded.value = null
+  }
+
+  private suspend fun placedSlots(): Set<ReadingBookmarkType> = readingBookmarksDao.readingBookmarks().placedSlots()
+
+  private suspend fun storeName(slot: ReadingBookmarkType, name: String?) {
+    val stored = readingBookmarksDao.readingBookmarks().firstOrNull { it.slot == slot }
+    if (stored != null && stored.name != name) readingBookmarksDao.renameReadingBookmark(slot, name)
   }
 
   private fun onPlaced(placed: Set<ReadingBookmarkType>) {

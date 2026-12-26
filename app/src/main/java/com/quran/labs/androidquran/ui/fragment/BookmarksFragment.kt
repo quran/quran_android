@@ -219,6 +219,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
         onConfirm = { name ->
           nameDialog = null
           if (dialog.isNew) {
+            // it may take the place of a removed one
+            snackbar?.dismiss()
             bookmarkPresenter.addReadingBookmark(name)
           } else {
             bookmarkPresenter.renameReadingBookmark(dialog.slot, name)
@@ -329,8 +331,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   override fun onAddReadingBookmarkClick() {
     if (bookmarksContextualModePresenter.isInActionMode()) return
     val slot = bookmarkPresenter.nextReadingBookmark() ?: return
-    // adding finishes a removal, so it can't be undone anymore
-    snackbar?.dismiss()
     nameDialog = NameDialog(slot, isNew = true)
   }
 
@@ -371,7 +371,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   }
 
   private val mOnUndoClickListener: View.OnClickListener = View.OnClickListener {
-    bookmarkPresenter.cancelDeletion()
+    bookmarkPresenter.undoDeletion()
     bookmarkPresenter.requestData(true)
   }
 
@@ -396,7 +396,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
           val selected: List<QuranRow> = bookmarksAdapter.getCheckedItems()
           val message = deletedMessage(selected)
           val res = resources
-          bookmarkPresenter.deleteAfterSomeTime(selected)
+          bookmarkPresenter.delete(selected)
           val recyclerView = recyclerView
           if (recyclerView != null) {
             val snackbar = Snackbar.make(
