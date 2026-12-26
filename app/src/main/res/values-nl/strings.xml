@@ -363,7 +363,7 @@
   <string name="starting_page_label">Begin van Pagina</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Toevoegen aan collectie</string>
+  <string name="tag_bookmark">Opslaan in collectie</string>
   <string name="delete_tag">Verwijderen uit collectie</string>
   <string name="removed_from_collection">Verwijderd uit collectie</string>
   <string name="delete">Verwijderen</string>

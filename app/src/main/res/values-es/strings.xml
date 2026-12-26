@@ -152,7 +152,7 @@
 
   <!-- long press -->
   <!--bookmarks & tags contextual action bar-->
-  <string name="tag_bookmark">Añadir a una colección</string>
+  <string name="tag_bookmark">Guardar en colección</string>
   <string name="delete_tag">Quitar de la colección</string>
   <string name="removed_from_collection">Quitado de la colección</string>
   <string name="delete">Eliminar</string>

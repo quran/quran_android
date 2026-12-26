@@ -230,7 +230,7 @@
   <string name="starting_page_label">Mula muka surat</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Tambah pada koleksi</string>
+  <string name="tag_bookmark">Simpan ke koleksi</string>
   <string name="delete_tag">Alih keluar daripada koleksi</string>
   <string name="removed_from_collection">Dialih keluar daripada koleksi</string>
   <string name="delete">Padam</string>

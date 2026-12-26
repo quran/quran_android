@@ -208,7 +208,7 @@
   <string name="starting_page_label">أول الصفحة</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">إضافة إلى مجموعة</string>
+  <string name="tag_bookmark">حفظ في مجموعة</string>
   <string name="delete_tag">إزالة من المجموعة</string>
   <string name="removed_from_collection">تمت الإزالة من المجموعة</string>
   <string name="delete">حذف</string>

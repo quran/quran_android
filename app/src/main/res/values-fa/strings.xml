@@ -153,7 +153,7 @@
   </plurals>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">افزودن به مجموعه</string>
+  <string name="tag_bookmark">ذخیره در مجموعه</string>
   <string name="delete_tag">حذف از مجموعه</string>
   <string name="removed_from_collection">از مجموعه حذف شد</string>
   <string name="delete">حذف</string>

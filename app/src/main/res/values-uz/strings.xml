@@ -294,7 +294,7 @@
   <string name="starting_page_label">Sahifa boshlanishi</string>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">Toʻplamga qoʻshish</string>
+  <string name="tag_bookmark">Toʻplamga saqlash</string>
   <string name="delete_tag">Toʻplamdan olib tashlash</string>
   <string name="removed_from_collection">Toʻplamdan olib tashlandi</string>
   <string name="delete">Oʻchirish</string>
