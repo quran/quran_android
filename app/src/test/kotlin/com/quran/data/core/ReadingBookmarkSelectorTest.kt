@@ -73,8 +73,40 @@ class ReadingBookmarkSelectorTest {
   }
 
   @Test
-  fun `twenty five page window includes boundary but not page twenty six`() {
+  fun `one page back is still ambiguous when another bookmark is two pages back`() {
+    val bookmarks = listOf(page(TEAL, 99), page(RED, 98, 10))
+    assertThat(selector.select(Page(100), bookmarks)).isEqualTo(RED)
+  }
+
+  @Test
+  fun `a lone predecessor wins only within twenty five pages`() {
     val bookmarks = listOf(page(TEAL, 75), page(RED, 200, 10))
+    assertThat(selector.select(Page(100), bookmarks)).isEqualTo(TEAL)
+    assertThat(selector.select(Page(101), bookmarks)).isEqualTo(RED)
+  }
+
+  @Test
+  fun `opening Al Ankabut suggests Ash Shuara over a newer bookmark in Hud`() {
+    val hud = ayah(RED, SuraAyah(11, 50), 10)
+    val shuara = ayah(TEAL, SuraAyah(26, 1))
+    val ankabut = Page(quranInfo.getPageNumberForSura(29))
+
+    assertThat(selector.select(ankabut, listOf(hud, shuara), previousType = RED)).isEqualTo(TEAL)
+  }
+
+  @Test
+  fun `at twenty six pages the next closest predecessor must be at least twice as far`() {
+    val closest = page(TEAL, 74)
+    val twiceAsFar = page(RED, 48, 10)
+    val justShort = page(RED, 49, 10)
+
+    assertThat(selector.select(Page(100), listOf(closest, twiceAsFar))).isEqualTo(TEAL)
+    assertThat(selector.select(Page(100), listOf(closest, justShort, page(ORANGE, 1)))).isEqualTo(RED)
+  }
+
+  @Test
+  fun `a clear distance advantage wins at forty pages but not forty one`() {
+    val bookmarks = listOf(page(TEAL, 60), page(RED, 10, 10))
     assertThat(selector.select(Page(100), bookmarks)).isEqualTo(TEAL)
     assertThat(selector.select(Page(101), bookmarks)).isEqualTo(RED)
   }
