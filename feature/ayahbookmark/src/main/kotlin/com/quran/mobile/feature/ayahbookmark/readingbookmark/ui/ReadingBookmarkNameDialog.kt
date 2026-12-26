@@ -1,10 +1,13 @@
 package com.quran.mobile.feature.ayahbookmark.readingbookmark.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -57,28 +60,34 @@ fun ReadingBookmarkNameDialog(
       Text(stringResource(if (isNew) R.string.readingbookmark_new else R.string.readingbookmark_rename_title))
     },
     text = {
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically
+      Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.verticalScroll(rememberScrollState())
       ) {
-        Icon(
-          imageVector = BookmarkIcon,
-          contentDescription = null,
-          tint = colorResource(ReadingBookmarkSlots[slot].colorResourceId)
-        )
-        OutlinedTextField(
-          value = text,
-          onValueChange = { text = it },
-          singleLine = true,
-          label = { Text(stringResource(R.string.readingbookmark_name)) },
-          placeholder = { Text(ReadingBookmarkSlots.displayName(slot, null)) },
-          keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            imeAction = ImeAction.Done
-          ),
-          keyboardActions = KeyboardActions(onDone = { confirm() }),
-          modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
-        )
+        if (isNew) Text(stringResource(R.string.readingbookmark_new_body))
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(14.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Icon(
+            imageVector = BookmarkIcon,
+            contentDescription = null,
+            tint = colorResource(ReadingBookmarkSlots[slot].colorResourceId)
+          )
+          OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            singleLine = true,
+            label = { Text(stringResource(R.string.readingbookmark_name)) },
+            placeholder = { Text(ReadingBookmarkSlots.displayName(slot, null)) },
+            keyboardOptions = KeyboardOptions(
+              capitalization = KeyboardCapitalization.Sentences,
+              imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(onDone = { confirm() }),
+            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
+          )
+        }
       }
     },
     confirmButton = {

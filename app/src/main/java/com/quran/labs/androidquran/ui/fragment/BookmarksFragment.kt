@@ -54,6 +54,8 @@ import com.quran.labs.androidquran.ui.helpers.SingleViewAdapter
 import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.ui.ReadingBookmarkNameDialog
 import com.quran.mobile.feature.sync.QuranSyncManager
+import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.readingBookmarkLocation
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -82,6 +84,9 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
 
   @Inject
   lateinit var syncManager: QuranSyncManager
+
+  @Inject
+  lateinit var quranNaming: QuranNaming
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -214,7 +219,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     QuranTheme {
       ReadingBookmarkNameDialog(
         slot = dialog.slot,
-        name = if (dialog.isNew) null else bookmarkPresenter.readingBookmarkName(dialog.slot),
+        name = if (dialog.isNew) null else bookmarkPresenter.readingBookmark(dialog.slot)?.name,
         isNew = dialog.isNew,
         onConfirm = { name ->
           nameDialog = null
@@ -432,12 +437,14 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private fun deletedMessage(rows: List<QuranRow>): String {
     val row = rows.singleOrNull()?.takeIf { it.isReadingBookmark }
       ?: return resources.getQuantityString(R.plurals.bookmark_tag_deleted, rows.size, rows.size)
-    val message = if (bookmarkPresenter.isLastReadingBookmark(row)) {
-      R.string.reading_bookmark_cleared_title
+    val location = bookmarkPresenter.readingBookmark(row.readingBookmarkType)
+      ?.takeIf { bookmarkPresenter.isLastReadingBookmark(row) }
+      ?.let { quranNaming.readingBookmarkLocation(requireContext(), it) }
+    return if (location != null) {
+      getString(R.string.reading_bookmark_removed_from, location)
     } else {
-      R.string.reading_bookmark_removed
+      getString(R.string.reading_bookmark_removed, row.imageContentDescription)
     }
-    return getString(message, row.imageContentDescription)
   }
 
   fun onCloseContextualActionMenu() {

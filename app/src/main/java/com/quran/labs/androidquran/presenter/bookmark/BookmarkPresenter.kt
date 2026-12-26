@@ -189,8 +189,8 @@ class BookmarkPresenter @Inject internal constructor(
 
   fun nextReadingBookmark(): ReadingBookmarkType? = readingBookmarks.nextToAdd()
 
-  fun readingBookmarkName(slot: ReadingBookmarkType): String? =
-    readingBookmarks.firstOrNull { it.slot == slot }?.name
+  fun readingBookmark(slot: ReadingBookmarkType): ReadingBookmark? =
+    readingBookmarks.firstOrNull { it.slot == slot }
 
   fun addReadingBookmark(name: String?) {
     appCoroutineScope.launch { readingBookmarksInUse.add(name) }
