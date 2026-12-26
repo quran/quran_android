@@ -117,11 +117,11 @@
   <string name="prefs_category_advanced">ئالىي تاللانما</string>
   <string name="prefs_category_advanced_summary">خەتكۈچ ئەكىر/چىقار، قۇرئان سانلىق مەلۇماتلىرى مۇندەرىجىسىنى بەلگىلەش قاتارلىق.</string>
   <string name="prefs_import_title">ئەكىر</string>
-  <string name="prefs_import_summary">خەتكۈچ ۋە يىغقۇچلارنى ئەكىرىدۇ</string>
+  <string name="prefs_import_summary">خەتكۈچ ۋە توپلاملارنى ئەكىرىدۇ</string>
   <string name="prefs_export_title">چىقار</string>
-  <string name="prefs_export_summary">خەتكۈچ ۋە يىغقۇچلارنىڭ كۆپەيتىلمىسىنى چىقىرىدۇ</string>
+  <string name="prefs_export_summary">خەتكۈچ ۋە توپلاملارنىڭ كۆپەيتىلمىسىنى چىقىرىدۇ</string>
   <string name="prefs_export_csv_title">CSV غا چىقار</string>
-  <string name="prefs_export_csv_summary">خەتكۈچ ۋە يىغقۇچلارنىڭ كۆپەيتىلمىسىنى CSV غا چىقىرىدۇ</string>
+  <string name="prefs_export_csv_summary">خەتكۈچ ۋە توپلاملارنىڭ كۆپەيتىلمىسىنى CSV غا چىقىرىدۇ</string>
   <string name="prefs_page_type_title">بەت تىپى (سىناق)</string>
   <string name="prefs_page_type_summary">ئوقۇش بېتىنىڭ تىپى تاللىنىدۇ</string>
   <string name="prefs_sura_translated_name_summary">سۈرە ئىسمىنىڭ تەرجىمىسىنى كۆرسەت</string>
@@ -132,8 +132,8 @@
   <string name="import_data_permissions_error">ئىجازەت خاتالىقى سەۋەبىدىن زاپاس ھۆججەتنى ئوقۇيالمىدى.</string>
   <string name="import_data_error">ئىناۋەتسىز زاپاس ھۆججەت (ياكى زاپاس ھۆججەتنى ئوقۇيالمىدى).</string>
   <string name="import_data">سانلىق مەلۇمات ئەكىر</string>
-  <string name="import_data_and_merge">ئەگەر بۇ ھۆججەتنى ئەكىرسىڭىز، ھازىرقى سانلىق مەلۇماتىڭىزغا %1$d خەتكۈچ ۋە %2$d يىغقۇچ قوشۇلىدۇ. ئەكىرەمدۇ؟</string>
-  <string name="import_data_with_reading_bookmarks">بۇ زاپاس نۇسخىدىكى ھەر بىر ئوقۇش خەتكۈچى ئوخشاش رەڭدىكى خەتكۈچنىڭ ساقلانغان ئورنى ۋە نامىنى ئالماشتۇرىدۇ.\n\n%1$d خەتكۈچ ۋە %2$d يىغقۇچ ھازىرقى سانلىق مەلۇماتلىرىڭىز بىلەن بىرلەشتۈرۈلىدۇ.\n\nھېساباتىڭىزغا كىرگەن بولسىڭىز، بۇ ئۆزگىرىشلەر باشقا ئۈسكۈنىلىرىڭىز بىلەنمۇ ماسقەدەملىنىدۇ.</string>
+  <string name="import_data_and_merge">ئەگەر بۇ ھۆججەتنى ئەكىرسىڭىز، ھازىرقى سانلىق مەلۇماتىڭىزغا %1$d خەتكۈچ ۋە %2$d توپلام قوشۇلىدۇ. ئەكىرەمدۇ؟</string>
+  <string name="import_data_with_reading_bookmarks">بۇ زاپاس نۇسخىدىكى ھەر بىر ئوقۇش خەتكۈچى ئوخشاش رەڭدىكى خەتكۈچنىڭ ساقلانغان ئورنى ۋە نامىنى ئالماشتۇرىدۇ.\n\n%1$d خەتكۈچ ۋە %2$d توپلام ھازىرقى سانلىق مەلۇماتلىرىڭىز بىلەن بىرلەشتۈرۈلىدۇ.\n\nھېساباتىڭىزغا كىرگەن بولسىڭىز، بۇ ئۆزگىرىشلەر باشقا ئۈسكۈنىلىرىڭىز بىلەنمۇ ماسقەدەملىنىدۇ.</string>
   <string name="import_successful">مۇۋەپپەقىيەتلىك ئەكىرىلدى</string>
   <string name="export_data_error">سانلىق مەلۇمات چىقارغاندا خاتالىق كۆرۈلدى</string>
   <string name="exported_data">سانلىق مەلۇماتنى %1$s غا چىقاردى</string>
@@ -217,11 +217,11 @@
   </plurals>
 
   <!-- bookmarks & tags contextual action bar -->
-  <string name="tag_bookmark">يىغقۇچقا ساقلاش</string>
-  <string name="delete_tag">يىغقۇچتىن چىقىرىۋەت</string>
-  <string name="removed_from_collection">يىغقۇچتىن چىقىرىۋېتىلدى</string>
+  <string name="tag_bookmark">توپلامغا ساقلاش</string>
+  <string name="delete_tag">توپلامدىن چىقىرىۋەت</string>
+  <string name="removed_from_collection">توپلامدىن چىقىرىۋېتىلدى</string>
   <string name="delete">ئۆچۈرۈش</string>
-  <string name="edit_tag">يىغقۇچ نامىنى ئۆزگەرتىش</string>
+  <string name="edit_tag">توپلام نامىنى ئۆزگەرتىش</string>
   <plurals name="bookmark_tag_deleted">
     <item quantity="one">بىر تۈر ئۆچۈرۈلدى</item>
     <item quantity="other">%d تۈر ئۆچۈرۈلدى</item>
@@ -231,9 +231,9 @@
   <!-- legacy bookmark migration -->
   <string name="bookmark_migration_title">خەتكۈچلىرىڭىزنى يۈكلىگىلى بولمىدى</string>
   <string name="bookmark_migration_storage_title">ساقلاش بوشلۇقى يېتەرلىك ئەمەس</string>
-  <string name="bookmark_migration_message">بۇ يېڭىلاشتىن ئىلگىرىكى خەتكۈچ، يىغقۇچ ۋە ئوقۇش خاتىرىسىنى يۈكلىگىلى بولمىدى، ئۇلار يۈكلەنمىگۈچە قەدەمداشلانمايدۇ. ئەسلى سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ ئۈسكۈنىدە.</string>
-  <string name="bookmark_migration_storage">خەتكۈچ، يىغقۇچ ۋە ئوقۇش خاتىرىسىنى يۈكلەش ئۈچۈن ئازراق بوشلۇق بىكارلاڭ. ئەسلى سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ ئۈسكۈنىدە.</string>
-  <string name="bookmark_migration_damaged">ئەپنىڭ ئىلگىرىكى نەشرىدىكى خەتكۈچ، يىغقۇچ ۋە ئوقۇش خاتىرىسىنى ئوقۇغىلى بولمىدى. ئەسلى ھۆججەت يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_message">بۇ يېڭىلاشتىن ئىلگىرىكى خەتكۈچ، توپلام ۋە ئوقۇش خاتىرىسىنى يۈكلىگىلى بولمىدى، ئۇلار يۈكلەنمىگۈچە قەدەمداشلانمايدۇ. ئەسلى سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_storage">خەتكۈچ، توپلام ۋە ئوقۇش خاتىرىسىنى يۈكلەش ئۈچۈن ئازراق بوشلۇق بىكارلاڭ. ئەسلى سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ ئۈسكۈنىدە.</string>
+  <string name="bookmark_migration_damaged">ئەپنىڭ ئىلگىرىكى نەشرىدىكى خەتكۈچ، توپلام ۋە ئوقۇش خاتىرىسىنى ئوقۇغىلى بولمىدى. ئەسلى ھۆججەت يەنىلا بۇ ئۈسكۈنىدە.</string>
   <string name="bookmark_migration_on_restart">ئەپ قايتا قوزغالغاندا قايتا سىنايمىز.</string>
   <string name="bookmark_migration_done">خەتكۈچلىرىڭىز قايتىپ كەلدى</string>
   <string name="bookmark_migration_still_failing">خەتكۈچلىرىڭىزنى يەنىلا يۈكلىگىلى بولمىدى</string>
@@ -242,7 +242,7 @@
   <string name="bookmarks_empty_title">تېخى خەتكۈچ يوق</string>
   <string name="bookmarks_empty_subtitle">بەتنى ساقلاش ئۈچۈن خەتكۈچ سىنبەلگىسىنى چېكىڭ ياكى ئايەتنى خەتكۈچلەش ئۈچۈن ئۇنى بېسىپ تۇرۇڭ.</string>
   <string name="reading_bookmark_movable_education_title">بۇ يۆتكىلىشچان ئوقۇش خەتكۈچى</string>
-  <string name="reading_bookmark_movable_education_body">ئوقۇش خەتكۈچىنى ساقلاش كونىسىنىڭ ئورنىنى ئالىدۇ. بىر قانچە ئايەتنى ساقلاش ئۈچۈن، ئايەتنى بېسىپ تۇرۇپ يىغقۇچقا قوشۇڭ.</string>
+  <string name="reading_bookmark_movable_education_body">ئوقۇش خەتكۈچىنى ساقلاش كونىسىنىڭ ئورنىنى ئالىدۇ. بىر قانچە ئايەتنى ساقلاش ئۈچۈن، ئايەتنى بېسىپ تۇرۇپ توپلامغا قوشۇڭ.</string>
   <string name="reading_bookmark_moved_from">%1$s دىن يۆتكەلدى</string>
   <string name="reading_bookmark_moved_to_title">خەتكۈچ «%1$s» بۇ يەرگە يۆتكەلدى: %2$s</string>
   <string name="reading_bookmark_placed_title">خەتكۈچ «%1$s» بۇ يەرگە قويۇلدى: %2$s</string>
@@ -254,7 +254,7 @@
   <string name="highlights">گەۋدىلەندۈرۈشلەر</string>
   <string name="saved_ayahs">ساقلانغان ئايەتلەر</string>
   <string name="highlights_empty">تېخى بۇ رەڭدە گەۋدىلەندۈرۈلگەن ئايەت يوق.</string>
-  <string name="collection_empty">بۇ يىغقۇچتا تېخى خەتكۈچ يوق.</string>
+  <string name="collection_empty">بۇ توپلامدا تېخى خەتكۈچ يوق.</string>
   <string name="expand_collection">يېيىش</string>
   <string name="collapse_collection">يىغىش</string>
   <plurals name="removed_highlights">
@@ -303,6 +303,6 @@
   <string name="play_restrict_range">پەقەت يۇقىرىدىكى ئايەتلەرنىلا ئاڭلاڭ</string>
   <string name="play_verses_range">بىر يۈرۈش ئايەتلەرنى ئاڭلاڭ:</string>
   <string name="play_each_verse">ھەر بىر ئايەتنى ئاڭلاڭ:</string>
-  <string name="tag_save_error">بۇ يىغقۇچنىڭ نامىنى ئۆزگەرتكىلى بولمىدى. ئۇ ئەمدى مەۋجۇت بولماسلىقى مۇمكىن.</string>
+  <string name="tag_save_error">بۇ توپلامنىڭ نامىنى ئۆزگەرتكىلى بولمىدى. ئۇ ئەمدى مەۋجۇت بولماسلىقى مۇمكىن.</string>
   <string name="search_key">ئىزدە كۇنۇپكىسى بېسىلسا سۈرە ئىزدەيدۇ</string>
 </resources>

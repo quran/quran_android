@@ -8,8 +8,8 @@
   <string name="canceling">ۋاز كېچىۋاتىدۇ…</string>
   <string name="default_collection">ياقتۇرىدىغانلار</string>
   <plurals name="ayah_collections">
-    <item quantity="one">%d يىغقۇچ</item>
-    <item quantity="other">%d يىغقۇچ</item>
+    <item quantity="one">%d توپلام</item>
+    <item quantity="other">%d توپلام</item>
   </plurals>
   <string name="ayah_note">خاتىرە</string>
   <plurals name="ayah_notes">
