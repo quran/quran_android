@@ -94,15 +94,19 @@ class ReadingBookmarkSheetWrapper(
     }
   }
 
+  // the ayah menu opens it for an ayah
+  private val isFromToolbar: Boolean
+    get() = target is ReadingBookmarkTarget.Page
+
   private fun finish() {
     val action = chosenAction
     chosenAction = null
     onDismissed()
     when (action) {
       is ReadingBookmarkAction.Place ->
-        readingBookmarkUpdater.placeReadingBookmark(action.slot, action.target)
+        readingBookmarkUpdater.placeReadingBookmark(action.slot, action.target, isFromToolbar)
 
-      is ReadingBookmarkAction.Clear -> readingBookmarkUpdater.clearReadingBookmark(action.slot)
+      is ReadingBookmarkAction.Clear -> readingBookmarkUpdater.clearReadingBookmark(action.slot, isFromToolbar)
       null -> Unit
     }
   }

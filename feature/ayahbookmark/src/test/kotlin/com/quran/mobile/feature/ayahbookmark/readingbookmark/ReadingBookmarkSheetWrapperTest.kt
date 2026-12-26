@@ -44,7 +44,7 @@ class ReadingBookmarkSheetWrapperTest {
   @get:Rule val compose = createComposeRule()
 
   private val scope = AppCoroutineScope()
-  private val target = ReadingBookmarkTarget.Ayah(SuraAyah(2, 34))
+  private var target: ReadingBookmarkTarget = ReadingBookmarkTarget.Ayah(SuraAyah(2, 34))
   private val mounted = mutableStateOf(true)
   private val updater = FakeReadingBookmarkUpdater()
   private var dismissals = 0
@@ -63,6 +63,19 @@ class ReadingBookmarkSheetWrapperTest {
     startClosing()
     dialog().performTouchInput { click(Offset(centerX, height * 0.1f)) }
     assertClosedOnce()
+  }
+
+  @Test fun `only a sheet opened for a page counts as the toolbar`() {
+    startClosing()
+    assertClosedOnce()
+    compose.runOnIdle { assertThat(updater.fromToolbar).containsExactly(false) }
+  }
+
+  @Test fun `a sheet opened for a page tells the reader it came from the toolbar`() {
+    target = ReadingBookmarkTarget.Page(3)
+    startClosing()
+    assertClosedOnce()
+    compose.runOnIdle { assertThat(updater.fromToolbar).containsExactly(true) }
   }
 
   @Test fun `leaving the composition during the hide animation does not finish`() {
@@ -131,13 +144,16 @@ class ReadingBookmarkSheetWrapperTest {
 
 private class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   val actions = mutableListOf<ReadingBookmarkAction>()
+  val fromToolbar = mutableListOf<Boolean>()
 
   override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget, isFromToolbar: Boolean) {
     actions += ReadingBookmarkAction.Place(slot, target)
+    fromToolbar += isFromToolbar
   }
 
   override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     actions += ReadingBookmarkAction.Clear(slot)
+    fromToolbar += isFromToolbar
   }
 }
 
