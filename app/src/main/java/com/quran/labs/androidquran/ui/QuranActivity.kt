@@ -26,12 +26,14 @@ import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withResumed
 import androidx.viewpager.widget.ViewPager
+import com.quran.data.core.QuranInfo
 import com.quran.data.model.Page
 import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.AboutUsActivity
@@ -52,6 +54,7 @@ import com.quran.labs.androidquran.ui.fragment.AddTagDialog.Companion.newInstanc
 import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.labs.androidquran.ui.fragment.JumpFragment
 import com.quran.labs.androidquran.ui.fragment.JuzListFragment
+import com.quran.labs.androidquran.ui.fragment.RandomAyahRangeDialogFragment
 import com.quran.labs.androidquran.ui.fragment.SuraListFragment
 import com.quran.labs.androidquran.ui.helpers.JumpDestination
 import com.quran.labs.androidquran.ui.helpers.QuranNavigator
@@ -59,7 +62,7 @@ import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.util.AudioUtils
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
-import com.quran.labs.androidquran.view.SlidingTabLayout
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.quran.mobile.di.ExtraScreenProvider
 import com.quran.mobile.feature.notes.NotesFragment
 import dev.zacsweers.metro.Inject
@@ -97,6 +100,7 @@ class QuranActivity : AppCompatActivity(),
   private var isRtl = false
   private var isPaused = false
   private var searchItem: MenuItem? = null
+  private lateinit var bottomNav: BottomNavigationView
   private var supportActionMode: ActionMode? = null
   private val compositeDisposable = CompositeDisposable()
 
@@ -120,6 +124,8 @@ class QuranActivity : AppCompatActivity(),
   lateinit var quranIndexEventLogger: QuranIndexEventLogger
   @Inject
   lateinit var extraScreens: Set<@JvmSuppressWildcards ExtraScreenProvider>
+  @Inject
+  lateinit var quranInfo: QuranInfo
 
   private var jumpToPageOnResume: Int? = null
 
@@ -147,11 +153,25 @@ class QuranActivity : AppCompatActivity(),
         topMargin = insets.top
         leftMargin = insets.left
         rightMargin = insets.right
+        // the toolbar and bottom navigation live at the bottom of the screen,
+        // so reserve space for the navigation/gesture bar as well.
+        bottomMargin = insets.bottom
       }
 
       // if we return WindowInsetsCompat.CONSUMED, the SnackBar won't
       // be properly positioned on Android 29 and below (will be under
       // the navigation bar).
+      windowInsets
+    }
+
+    val toolbarArea = findViewById<View>(R.id.toolbar_area)
+    // lift only the search toolbar above the keyboard; the bottom nav stays hidden
+    // while search is expanded (see onCreateOptionsMenu).
+    ViewCompat.setOnApplyWindowInsetsListener(toolbarArea) { view, windowInsets ->
+      val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+      val keyboardOverlap = (ime.bottom - systemBars.bottom).coerceAtLeast(0)
+      view.updatePadding(0, 0, 0, keyboardOverlap)
       windowInsets
     }
 
@@ -164,8 +184,36 @@ class QuranActivity : AppCompatActivity(),
     pager.offscreenPageLimit = 3
     val pagerAdapter = PagerAdapter(supportFragmentManager)
     pager.adapter = pagerAdapter
-    val indicator = findViewById<SlidingTabLayout>(R.id.indicator)
-    indicator.setViewPager(pager)
+
+    bottomNav = findViewById(R.id.bottom_nav)
+    // Material BottomNavigationView applies a default elevation that casts a shadow onto
+    // the action toolbar below; force a flat surface for both bottom chrome bars.
+    listOf(
+      findViewById<View>(R.id.bottom_chrome),
+      bottomNav,
+      findViewById(R.id.toolbar_area),
+      findViewById<View>(R.id.toolbar),
+    ).forEach { view ->
+      ViewCompat.setElevation(view, 0f)
+      ViewCompat.setTranslationZ(view, 0f)
+    }
+    // guards against the page-change -> nav-select -> page-change feedback loop
+    var syncingNavSelection = false
+    bottomNav.setOnItemSelectedListener { item ->
+      if (!syncingNavSelection) {
+        pager.currentItem = pagerPositionForMenuItem(item.itemId)
+      }
+      true
+    }
+    pager.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+      override fun onPageSelected(position: Int) {
+        syncingNavSelection = true
+        bottomNav.selectedItemId = menuItemForPagerPosition(position)
+        syncingNavSelection = false
+      }
+    })
+    bottomNav.selectedItemId = menuItemForPagerPosition(pager.currentItem)
+
     val tab = savedInstanceState?.getInt(SI_SELECTED_TAB, SURA_LIST) ?: SURA_LIST
     jumpToPageOnResume = mirrorIfRtl(tab)
 
@@ -349,6 +397,29 @@ class QuranActivity : AppCompatActivity(),
 
   private fun mirrorIfRtl(index: Int): Int = if (isRtl) TITLES.lastIndex - index else index
 
+  /** Maps a bottom navigation menu item to its ViewPager position (RTL reverses the order). */
+  private fun pagerPositionForMenuItem(itemId: Int): Int {
+    val logical = when (itemId) {
+      R.id.nav_surahs -> SURA_LIST
+      R.id.nav_juz -> JUZ2_LIST
+      R.id.nav_bookmarks -> BOOKMARKS_LIST
+      R.id.nav_notes -> NOTES_LIST
+      else -> SURA_LIST
+    }
+    return mirrorIfRtl(logical)
+  }
+
+  /** Maps a ViewPager position to its bottom navigation menu item (RTL reverses the order). */
+  private fun menuItemForPagerPosition(position: Int): Int {
+    return when (mirrorIfRtl(position)) {
+      SURA_LIST -> R.id.nav_surahs
+      JUZ2_LIST -> R.id.nav_juz
+      BOOKMARKS_LIST -> R.id.nav_bookmarks
+      NOTES_LIST -> R.id.nav_notes
+      else -> R.id.nav_surahs
+    }
+  }
+
   override fun onCreateOptionsMenu(menu: Menu): Boolean {
     super.onCreateOptionsMenu(menu)
     val inflater = menuInflater
@@ -357,11 +428,13 @@ class QuranActivity : AppCompatActivity(),
     searchItem?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
       override fun onMenuItemActionExpand(item: MenuItem): Boolean {
         searchItemCollapserCallback.isEnabled = true
+        bottomNav.visibility = View.GONE
         return true
       }
 
       override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
         searchItemCollapserCallback.isEnabled = false
+        bottomNav.visibility = View.VISIBLE
         return true
       }
     })
@@ -398,6 +471,18 @@ class QuranActivity : AppCompatActivity(),
       }
       R.id.jump -> {
         gotoPageDialog()
+      }
+      R.id.random_ayah_whole -> {
+        jumpToRandomAyah()
+      }
+      R.id.random_ayah_sura_range -> {
+        showRandomAyahRangeDialog(RandomAyahRangeDialogFragment.Mode.SURA)
+      }
+      R.id.random_ayah_ayah_range -> {
+        showRandomAyahRangeDialog(RandomAyahRangeDialogFragment.Mode.AYAH)
+      }
+      R.id.random_ayah_juz_range -> {
+        showRandomAyahRangeDialog(RandomAyahRangeDialogFragment.Mode.JUZ)
       }
       R.id.other_apps -> {
         val intent = Intent(Intent.ACTION_VIEW)
@@ -521,6 +606,19 @@ class QuranActivity : AppCompatActivity(),
     quranNavigator.jumpTo(location, row.readingBookmarkType, settings.wasShowingTranslation)
   }
 
+  private fun jumpToRandomAyah() {
+    val randomAyah = quranInfo.getRandomAyah()
+    val page = quranInfo.getPageFromSuraAyah(randomAyah.sura, randomAyah.ayah)
+    jumpToAndHighlight(page, randomAyah.sura, randomAyah.ayah)
+  }
+
+  private fun showRandomAyahRangeDialog(mode: RandomAyahRangeDialogFragment.Mode) {
+    if (!isPaused) {
+      RandomAyahRangeDialogFragment.newInstance(mode)
+          .show(supportFragmentManager, RandomAyahRangeDialogFragment.TAG)
+    }
+  }
+
   private fun gotoPageDialog() {
     if (!isPaused) {
       val fm = supportFragmentManager
@@ -577,6 +675,7 @@ class QuranActivity : AppCompatActivity(),
     private const val SURA_LIST = 0
     private const val JUZ2_LIST = 1
     private const val BOOKMARKS_LIST = 2
+    private const val NOTES_LIST = 3
     private var updatedTranslations = false
   }
 }
