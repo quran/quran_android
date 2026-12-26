@@ -409,6 +409,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
               message,
               BookmarkPresenter.DELAY_DELETION_DURATION_IN_MS
             )
+            snackbar.setTextMaxLines(4)
             snackbar.setAction(R.string.undo, mOnUndoClickListener)
             snackbar.setTextColor(res.getColor(R.color.default_text))
             snackbar.getView()
