@@ -62,7 +62,7 @@ internal fun ReadingBookmarkMovedToast(
     val titleWidth = maxWidth - undoWidth - if (onDismiss == null) 0.dp else DismissWidth
     val hasRoomBesideTitle = titleWidth >= MinTitleWidth * LocalDensity.current.fontScale
 
-    Column(modifier = Modifier.heightIn(max = maxHeight * MaxHeightFraction)) {
+    Column(modifier = Modifier.fillMaxWidth().heightIn(max = maxHeight * MaxHeightFraction)) {
       if (hasRoomBesideTitle) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           ToastTitle(title, modifier = Modifier.weight(1f))

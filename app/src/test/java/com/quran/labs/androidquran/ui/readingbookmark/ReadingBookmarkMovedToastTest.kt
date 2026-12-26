@@ -25,6 +25,8 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
+import com.quran.data.model.bookmark.PageReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.R
@@ -98,6 +100,17 @@ class ReadingBookmarkMovedToastTest {
     assertUndoIsBesideTitle()
   }
 
+  @Test
+  fun `Undo on its own line reaches the edge below a short title`() {
+    val page = PageReadingBookmark(ReadingBookmarkType.TEAL, 588, Instant.DISTANT_PAST)
+    show("de", height = 640, fontScale = 1.3f, tip = null, previous = page)
+
+    val title = bounds(compose.onNodeWithText(SURA, substring = true))
+    val undo = bounds(undo())
+    assertThat(undo.top.value).isAtLeast(title.bottom.value)
+    assertThat(undo.right.value).isWithin(1f).of(WIDTH - 14f - 15f)
+  }
+
   private fun checkFirstMove(language: String, height: Int, fontScale: Float) {
     show(language, height, fontScale, ReadingBookmarkTip.FirstMove)
 
@@ -124,14 +137,20 @@ class ReadingBookmarkMovedToastTest {
     assertThat((undo.top + undo.height / 2).value).isWithin(1f).of((title.top + title.height / 2).value)
   }
 
-  private fun show(language: String, height: Int, fontScale: Float, tip: ReadingBookmarkTip?) {
+  private fun show(
+    language: String,
+    height: Int,
+    fontScale: Float,
+    tip: ReadingBookmarkTip?,
+    previous: ReadingBookmark = AyahReadingBookmark(ReadingBookmarkType.TEAL, 83, 36, Instant.DISTANT_PAST)
+  ) {
     RuntimeEnvironment.setQualifiers("$language-w${WIDTH}dp-h${height}dp-xhdpi")
     RuntimeEnvironment.setFontScale(fontScale)
     val change = ReadingBookmarkChange.Placed(
       slot = ReadingBookmarkType.TEAL,
       name = null,
       target = ReadingBookmarkTarget.Ayah(SuraAyah(4, 7)),
-      previous = AyahReadingBookmark(ReadingBookmarkType.TEAL, 83, 36, Instant.DISTANT_PAST)
+      previous = previous
     )
     scenario = ActivityScenario.launch(ComponentActivity::class.java).onActivity {
       activity = it
