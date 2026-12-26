@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -33,14 +35,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.data.model.bookmark.isAt
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
@@ -63,119 +67,47 @@ internal fun AyahMenuReadingBookmarkRows(
   onShowOthers: () -> Unit,
   modifier: Modifier = Modifier
 ) {
+  val context = LocalContext.current
   Column(modifier = modifier) {
     SuggestedReadingBookmarkRow(
-      bookmarks = bookmarks,
-      icon = if (bookmarks.suggested is EmptyReadingBookmark) BookmarkOutlineIcon else BookmarkIcon,
-      hereLabel = hereLabel,
-      locationResolver = locationResolver,
+      suggested = bookmarks.suggested,
+      isHere = bookmarks.isSuggestedHere,
+      location = if (bookmarks.isSuggestedHere) {
+        stringResource(hereLabel)
+      } else {
+        remember(context, bookmarks.suggested) { locationResolver(context, bookmarks.suggested) }
+      },
       onPlace = onPlace,
       onClear = onClear
     )
-    OtherReadingBookmarksRow(
-      label = stringResource(R.string.ayahmenu_other_reading_bookmarks),
+    AyahMenuRow(
       leading = { ReadingBookmarkStack(bookmarks.others) },
-      onClick = onShowOthers
-    )
-  }
-}
-
-@Composable
-internal fun AyahMenuReadingBookmarkSection(
-  bookmarks: AyahMenuReadingBookmarks,
-  locationResolver: (Context, ReadingBookmark) -> String?,
-  onPlace: () -> Unit,
-  onClear: () -> Unit,
-  onShowOthers: () -> Unit,
-  modifier: Modifier = Modifier
-) {
-  Column(modifier = modifier) {
-    Text(
-      text = stringResource(R.string.ayahmenu_reading_bookmarks),
-      style = MaterialTheme.typography.labelMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier
-        .padding(start = 8.dp, top = 6.dp, end = 8.dp)
-        .semantics { heading() }
-    )
-    SuggestedReadingBookmarkRow(
-      bookmarks = bookmarks,
-      icon = bookmarks.suggested.ribbon,
-      hereLabel = R.string.ayahmenu_reading_bookmark_on_this_ayah,
-      locationResolver = locationResolver,
-      onPlace = onPlace,
-      onClear = onClear
-    )
-    OtherReadingBookmarksRow(
-      label = stringResource(R.string.ayahmenu_other_reading_bookmarks_short),
-      leading = { OtherRibbons(bookmarks.others) },
-      onClick = onShowOthers,
-      description = stringResource(R.string.ayahmenu_other_reading_bookmarks)
-    )
-  }
-}
-
-private val ReadingBookmark.ribbon: ImageVector
-  get() = if (this is EmptyReadingBookmark) QuranIcons.BookmarkBorder else QuranIcons.Bookmark
-
-@Composable
-private fun OtherRibbons(bookmarks: List<ReadingBookmark>) {
-  Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-    bookmarks.forEach { bookmark ->
+        .clip(AyahMenuItemShape)
+        .clickable(role = Role.Button, onClick = onShowOthers)
+    ) {
+      Text(
+        text = stringResource(R.string.ayahmenu_other_reading_bookmarks),
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.weight(1f)
+      )
       Icon(
-        imageVector = bookmark.ribbon,
+        imageVector = QuranIcons.ChevronRight,
         contentDescription = null,
-        tint = colorResource(ReadingBookmarkSlots[bookmark.slot].colorResourceId),
-        // leaves out the icon's side margins
-        modifier = Modifier.width(10.5.dp).requiredSize(18.dp)
+        tint = MaterialTheme.colorScheme.onSurfaceVariant
       )
     }
   }
 }
 
 @Composable
-private fun OtherReadingBookmarksRow(
-  label: String,
-  leading: @Composable () -> Unit,
-  onClick: () -> Unit,
-  description: String = label
-) {
-  AyahMenuRow(
-    leading = leading,
-    modifier = Modifier
-      .clip(AyahMenuItemShape)
-      .clickable(role = Role.Button, onClick = onClick)
-  ) {
-    Text(
-      text = label,
-      style = MaterialTheme.typography.labelLarge,
-      modifier = Modifier.weight(1f).semantics { contentDescription = description }
-    )
-    Icon(
-      imageVector = QuranIcons.ChevronRight,
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-  }
-}
-
-@Composable
 private fun SuggestedReadingBookmarkRow(
-  bookmarks: AyahMenuReadingBookmarks,
-  icon: ImageVector,
-  @StringRes hereLabel: Int,
-  locationResolver: (Context, ReadingBookmark) -> String?,
+  suggested: ReadingBookmark,
+  isHere: Boolean,
+  location: String?,
   onPlace: () -> Unit,
   onClear: () -> Unit
 ) {
-  val context = LocalContext.current
-  val suggested = bookmarks.suggested
-  val isHere = bookmarks.isSuggestedHere
-  val location = if (isHere) {
-    stringResource(hereLabel)
-  } else {
-    remember(context, suggested) { locationResolver(context, suggested) }
-  }
   val name = ReadingBookmarkSlots.displayName(suggested.slot, suggested.name)
   val accessibilityName = ReadingBookmarkSlots.accessibilityName(suggested.slot, suggested.name)
   val isPlaced = suggested !is EmptyReadingBookmark
@@ -186,7 +118,7 @@ private fun SuggestedReadingBookmarkRow(
   AyahMenuRow(
     leading = {
       Icon(
-        imageVector = icon,
+        imageVector = if (isPlaced) BookmarkIcon else BookmarkOutlineIcon,
         contentDescription = null,
         tint = colorResource(ReadingBookmarkSlots[suggested.slot].colorResourceId)
       )
@@ -254,69 +186,121 @@ internal fun AyahMenuBookmarkRow(
   onShowCollections: () -> Unit,
   modifier: Modifier = Modifier
 ) {
+  val collections = stringResource(R.string.ayahmenu_collections)
+  val hasCollections = otherCollectionCount > 0
+  SplitRow(
+    isFilled = isBookmarked,
+    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    title = stringResource(if (isBookmarked) R.string.ayahmenu_bookmarked else R.string.ayahmenu_bookmark),
+    action = stringResource(
+      if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_add_to_favorites
+    ),
+    onClick = if (isFavorite) onRemove else onAdd,
+    buttonDescription = if (hasCollections) "$collections, ${formattedCount(otherCollectionCount)}" else collections,
+    onButtonClick = onShowCollections,
+    modifier = modifier
+  ) {
+    Icon(
+      imageVector = if (hasCollections) QuranIcons.LocalOffer else QuranIcons.LocalOfferOutlined,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(start = if (hasCollections) 3.dp else 0.dp).size(20.dp)
+    )
+    if (hasCollections) {
+      Box(modifier = Modifier.padding(start = 4.dp, end = 3.dp).clearAndSetSemantics {}) {
+        MenuCount(otherCollectionCount)
+      }
+    }
+  }
+}
+
+@Composable
+internal fun AyahMenuReadingBookmarkRow(
+  bookmarks: AyahMenuReadingBookmarks,
+  ayah: SuraAyah,
+  onPlace: () -> Unit,
+  onClear: () -> Unit,
+  onShowOthers: () -> Unit,
+  modifier: Modifier = Modifier
+) {
+  val suggested = bookmarks.suggested
+  val isHere = bookmarks.isSuggestedHere
+  val action = when {
+    isHere -> R.string.ayahmenu_reading_bookmark_remove_named
+    suggested is EmptyReadingBookmark -> R.string.ayahmenu_reading_bookmark_set_named
+    else -> R.string.ayahmenu_reading_bookmark_move_named
+  }
+  SplitRow(
+    isFilled = isHere,
+    tint = colorResource(ReadingBookmarkSlots[suggested.slot].colorResourceId),
+    title = stringResource(R.string.ayahmenu_reading_bookmark),
+    action = stringResource(action, ReadingBookmarkSlots.displayName(suggested.slot, suggested.name)),
+    onClick = if (isHere) onClear else onPlace,
+    buttonDescription = stringResource(R.string.ayahmenu_other_reading_bookmarks),
+    onButtonClick = onShowOthers,
+    modifier = modifier
+  ) {
+    bookmarks.others.forEach { bookmark ->
+      Icon(
+        imageVector = ribbon(isFilled = bookmark.isAt(ReadingBookmarkTarget.Ayah(ayah))),
+        contentDescription = null,
+        tint = colorResource(ReadingBookmarkSlots[bookmark.slot].colorResourceId),
+        // leaves out the icon's side margins
+        modifier = Modifier.width(10.5.dp).requiredSize(18.dp)
+      )
+    }
+  }
+}
+
+private fun ribbon(isFilled: Boolean): ImageVector =
+  if (isFilled) QuranIcons.Bookmark else QuranIcons.BookmarkBorder
+
+/** A row that acts in one tap, with a round button at its end for the other choices. */
+@Composable
+private fun SplitRow(
+  isFilled: Boolean,
+  tint: Color,
+  title: String,
+  action: String,
+  onClick: () -> Unit,
+  buttonDescription: String,
+  onButtonClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  button: @Composable RowScope.() -> Unit
+) {
   Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-    // a save landing mid-press cancels it rather than flipping it
-    key(isFavorite) {
+    // a change landing mid-press cancels it rather than doing something else
+    key(action) {
       AyahMenuRow(
-        leading = {
-          Icon(
-            imageVector = if (isBookmarked) QuranIcons.Bookmark else QuranIcons.BookmarkBorder,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-          )
-        },
+        leading = { Icon(ribbon(isFilled), contentDescription = null, tint = tint) },
         modifier = Modifier
           .weight(1f)
           .clip(AyahMenuItemShape)
-          .clickable(role = Role.Button, onClick = if (isFavorite) onRemove else onAdd)
+          .clickable(role = Role.Button, onClick = onClick)
       ) {
         Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+          Text(text = title, style = MaterialTheme.typography.labelLarge)
           Text(
-            text = stringResource(
-              if (isBookmarked) R.string.ayahmenu_bookmarked else R.string.ayahmenu_bookmark
-            ),
-            style = MaterialTheme.typography.labelLarge
-          )
-          Text(
-            text = stringResource(
-              if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_add_to_favorites
-            ),
+            text = action,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
           )
         }
       }
     }
-    CollectionsButton(otherCollectionCount, onShowCollections)
-  }
-}
-
-@Composable
-private fun CollectionsButton(count: Int, onClick: () -> Unit) {
-  val collections = stringResource(R.string.ayahmenu_collections)
-  val hasCollections = count > 0
-  val description = if (hasCollections) "$collections, ${formattedCount(count)}" else collections
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-    verticalAlignment = Alignment.CenterVertically,
-    modifier = Modifier
-      .padding(start = 10.dp, end = 2.dp)
-      .clip(CircleShape)
-      .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-      .clickable(role = Role.Button, onClick = onClick)
-      .semantics { contentDescription = description }
-      .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
-      .padding(horizontal = if (hasCollections) 11.dp else 0.dp)
-  ) {
-    Icon(
-      imageVector = if (hasCollections) QuranIcons.LocalOffer else QuranIcons.LocalOfferOutlined,
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.size(20.dp)
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier
+        .padding(start = 10.dp, end = 2.dp)
+        .clip(CircleShape)
+        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+        .clickable(role = Role.Button, onClick = onButtonClick)
+        .semantics { contentDescription = buttonDescription }
+        .sizeIn(minWidth = 36.dp, minHeight = 36.dp)
+        .padding(horizontal = 8.dp),
+      content = button
     )
-    if (hasCollections) {
-      Box(modifier = Modifier.clearAndSetSemantics {}) { MenuCount(count) }
-    }
   }
 }
 
@@ -396,9 +380,9 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
           onRemove = {},
           onShowCollections = {}
         )
-        AyahMenuReadingBookmarkSection(
+        AyahMenuReadingBookmarkRow(
           bookmarks = AyahMenuReadingBookmarks(suggested, isHere, others),
-          locationResolver = { _, _ -> "Surah Al-Baqarah, Ayah 255" },
+          ayah = SuraAyah(2, 255),
           onPlace = {},
           onClear = {},
           onShowOthers = {}

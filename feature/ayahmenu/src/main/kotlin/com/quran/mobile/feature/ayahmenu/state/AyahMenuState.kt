@@ -1,6 +1,5 @@
 package com.quran.mobile.feature.ayahmenu.state
 
-import android.content.Context
 import androidx.compose.runtime.Immutable
 import com.quran.data.core.suggestedBookmarkFor
 import com.quran.data.model.SuraAyah
@@ -32,7 +31,6 @@ sealed interface AyahMenuState {
     val noteCount: Int = 0,
     val isSharingEnabled: Boolean = true,
     val isRecitationEnabled: Boolean = false,
-    val locationResolver: (Context, ReadingBookmark) -> String? = { _, _ -> null },
     val eventSink: (AyahMenuEvent) -> Unit = {}
   ) : AyahMenuState
 }

@@ -61,27 +61,27 @@ class AyahMenuTest {
 
   @Test
   @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `one ayah shows its bookmark first, then the reading bookmarks, then notes`() {
+  fun `one ayah shows its bookmark, then a reading bookmark, then notes`() {
     showSingleAyah()
 
-    val tops = listOf("Bookmark", "Reading bookmarks", "Orange", "Others", "Add note")
+    val tops = listOf("Bookmark", "Reading bookmark", "Add note")
       .map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
     assertThat(tops).isInStrictOrder()
-    assertThat(menuHeight()).isWithin(1f).of(378f)
+    assertThat(menuHeight()).isWithin(1f).of(299f)
   }
 
   @Test
   @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `several ayat leave no heading, row or extra line behind`() {
+  fun `several ayat leave no row or extra line behind`() {
     showSingleAyah()
     compose.runOnIdle {
       state.value = state.value.copy(end = SuraAyah(2, 35), otherCollectionCount = null, readingBookmarks = null)
     }
 
-    for (text in listOf("Bookmark", "Reading bookmarks", "Others")) {
-      compose.onNodeWithText(text).assertDoesNotExist()
-    }
+    compose.onNodeWithText("Bookmark").assertDoesNotExist()
+    compose.onNodeWithText("Reading bookmark").assertDoesNotExist()
     compose.onNodeWithContentDescription("Collections").assertDoesNotExist()
+    compose.onNodeWithContentDescription("Other reading bookmarks").assertDoesNotExist()
     // the actions, highlights and note rows with one line between each
     assertThat(menuHeight()).isWithin(1f).of(16f + 64f + 9f + 48f + 9f + 48f)
   }
@@ -92,8 +92,8 @@ class AyahMenuTest {
 
     compose.onNodeWithText("Bookmark").performClick()
     compose.onNodeWithContentDescription("Collections").performClick()
-    compose.onNodeWithText("Set here").performClick()
-    compose.onNodeWithText("Others").performClick()
+    compose.onNodeWithText("Reading bookmark").performClick()
+    compose.onNodeWithContentDescription("Other reading bookmarks").performClick()
     compose.runOnIdle { state.value = state.value.copy(isBookmarked = true, isFavorite = true) }
     compose.onNodeWithText("Bookmarked").performClick()
     compose.runOnIdle {

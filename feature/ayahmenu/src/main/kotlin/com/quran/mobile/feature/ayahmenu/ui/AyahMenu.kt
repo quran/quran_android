@@ -62,18 +62,17 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
             onRemove = { state.eventSink(AyahMenuEvent.RemoveFromFavorites) },
             onShowCollections = { state.eventSink(AyahMenuEvent.ShowCollections) }
           )
-          MenuDivider()
         }
         state.readingBookmarks?.let { bookmarks ->
-          AyahMenuReadingBookmarkSection(
+          AyahMenuReadingBookmarkRow(
             bookmarks = bookmarks,
-            locationResolver = state.locationResolver,
+            ayah = state.start,
             onPlace = { state.eventSink(AyahMenuEvent.PlaceReadingBookmark) },
             onClear = { state.eventSink(AyahMenuEvent.ClearReadingBookmark) },
             onShowOthers = { state.eventSink(AyahMenuEvent.ShowOtherReadingBookmarks) }
           )
-          MenuDivider()
         }
+        if (state.otherCollectionCount != null || state.readingBookmarks != null) MenuDivider()
         AyahMenuNotesRow(
           count = state.noteCount,
           onAdd = { state.eventSink(AyahMenuEvent.AddNote) },
