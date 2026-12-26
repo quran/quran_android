@@ -100,7 +100,7 @@ internal fun AyahMenuReadingBookmarkRows(
     if (bookmarks.areAllInUse) {
       Text(
         text = stringResource(R.string.ayahmenu_reading_bookmarks_need_more),
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 44.dp, end = 8.dp, top = 2.dp, bottom = 8.dp)
       )
