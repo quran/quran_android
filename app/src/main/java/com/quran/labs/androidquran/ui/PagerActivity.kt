@@ -1516,13 +1516,13 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
   }
 
-  private fun playFromAyah(startSura: Int, startAyah: Int) {
+  private fun playFromAyah(startSura: Int, startAyah: Int, playIsti3athaIntro: Boolean = false) {
     val page = quranInfo.getPageFromSuraAyah(startSura, startAyah)
     val start = SuraAyah(startSura, startAyah)
     val end = selectionEnd
     // handle the case of multiple ayat being selected and play them as a range if so
     val ending = if ((end == null || start == end || start.after(end))) null else end
-    playFromAyah(start, ending, page, 0, 0, ending != null, 1.0f)
+    playFromAyah(start, ending, page, 0, 0, ending != null, 1.0f, playIsti3athaIntro)
   }
 
   fun playFromAyah(
@@ -1532,7 +1532,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     verseRepeat: Int,
     rangeRepeat: Int,
     enforceRange: Boolean,
-    playbackSpeed: Float
+    playbackSpeed: Float,
+    playIsti3athaIntro: Boolean
   ) {
     val ending = end
       ?: audioUtils.getLastAyahToPlay(
@@ -1556,7 +1557,8 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         rangeRepeat,
         enforceRange,
         playbackSpeed,
-        shouldStream
+        shouldStream,
+        playIsti3athaIntro = playIsti3athaIntro
       )
     }
   }
@@ -1830,7 +1832,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
           QuranEventLogger.AudioPlaybackSource.AYAH,
           currentQariItem(), isDualPages, showingTranslation, isSplitScreen
         )
-        playFromAyah(action.start.sura, action.start.ayah)
+        playFromAyah(action.start.sura, action.start.ayah, playIsti3athaIntro = true)
         toggleActionBarVisibility(true)
       }
       AyahMenuAction.ShowTranslation -> {
