@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -20,7 +21,6 @@ import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -31,10 +31,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.mobile.feature.ayahmenu.R
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuReadingBookmarks
 import kotlin.time.Instant
@@ -80,11 +82,11 @@ class AyahMenuRowsTest {
   }
 
   @Test
-  fun `only the Clear button clears a pin on this ayah`() {
+  fun `only the Clear button clears a pin on this page`() {
     showBookmarks(placed, isHere = true)
 
     compose.onNodeWithText("Orange")
-      .assert(hasText("On this ayah"))
+      .assert(hasText("On this page"))
       .assertContentDescriptionEquals("Reading bookmark: Orange")
       .assertHasNoClickAction()
       .performTouchInput { click() }
@@ -114,14 +116,10 @@ class AyahMenuRowsTest {
   }
 
   @Test
-  fun `others sits under the reading bookmarks heading and keeps its full name for TalkBack`() {
+  fun `other bookmarks opens the other reading bookmarks`() {
     showBookmarks(placed)
 
-    val heading = compose.onNodeWithText("Reading bookmarks").assert(isHeading()).getUnclippedBoundsInRoot()
-    val others = compose.onNodeWithText("Others").assertContentDescriptionEquals("Other reading bookmarks")
-    assertThat(heading.bottom <= others.getUnclippedBoundsInRoot().top).isTrue()
-
-    others.performClick()
+    compose.onNodeWithText("Other reading bookmarks").performClick()
     compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.ShowOtherReadingBookmarks) }
   }
 
@@ -221,12 +219,61 @@ class AyahMenuRowsTest {
     )
   }
 
+  @Test
+  fun `the reading bookmark row sets, moves or removes the suggested one by name`() {
+    val unused = EmptyReadingBookmark(ReadingBookmarkType.ORANGE, timestamp)
+    val bookmarks = mutableStateOf(AyahMenuReadingBookmarks(unused, isSuggestedHere = false, persistentListOf()))
+    showReadingBookmarkRow(bookmarks)
+    val row = compose.onNodeWithText("Reading bookmark")
+
+    row.assertTextEquals("Reading bookmark", "Set Orange here").performClick()
+
+    compose.runOnIdle { bookmarks.value = bookmarks.value.copy(suggested = placed.copy(name = "Morning")) }
+    row.assertTextEquals("Reading bookmark", "Move Morning here").performClick()
+
+    compose.runOnIdle { bookmarks.value = bookmarks.value.copy(isSuggestedHere = true) }
+    row.assertTextEquals("Reading bookmark", "Remove Morning").performClick()
+    compose.runOnIdle {
+      assertThat(events).containsExactly(
+        AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark
+      ).inOrder()
+    }
+  }
+
+  @Test
+  fun `the ribbons open the other reading bookmarks`() {
+    val others = persistentListOf(
+      EmptyReadingBookmark(ReadingBookmarkType.TEAL, timestamp), EmptyReadingBookmark(ReadingBookmarkType.RED, timestamp)
+    )
+    showReadingBookmarkRow(mutableStateOf(AyahMenuReadingBookmarks(placed, isSuggestedHere = false, others)))
+
+    compose.onNodeWithContentDescription("Other reading bookmarks")
+      .assertTouchHeightIsEqualTo(48.dp)
+      .performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.ShowOtherReadingBookmarks) }
+  }
+
+  private fun showReadingBookmarkRow(bookmarks: State<AyahMenuReadingBookmarks>) {
+    compose.setContent {
+      Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
+        AyahMenuReadingBookmarkRow(
+          bookmarks = bookmarks.value,
+          ayah = SuraAyah(1, 1),
+          onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
+          onClear = { events += AyahMenuEvent.ClearReadingBookmark },
+          onShowOthers = { events += AyahMenuEvent.ShowOtherReadingBookmarks }
+        )
+      }
+    }
+  }
+
   private fun showBookmarks(suggested: ReadingBookmark, isHere: Boolean = false, fontScale: Float = 1f) {
     compose.setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
         Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
-          AyahMenuReadingBookmarkSection(
+          AyahMenuReadingBookmarkRows(
             bookmarks = AyahMenuReadingBookmarks(suggested, isHere, persistentListOf()),
+            hereLabel = R.string.ayahmenu_reading_bookmark_on_this_page,
             locationResolver = { _, _ -> location },
             onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
             onClear = { events += AyahMenuEvent.ClearReadingBookmark },

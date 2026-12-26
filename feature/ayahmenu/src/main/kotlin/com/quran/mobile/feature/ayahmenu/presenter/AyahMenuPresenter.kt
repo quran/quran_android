@@ -29,8 +29,6 @@ import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
 import com.quran.mobile.feature.ayahmenu.state.readingBookmarksFor
-import com.quran.page.common.data.QuranNaming
-import com.quran.page.common.data.readingBookmarkLocation
 import com.quran.reading.common.ReadingEventPresenter
 import com.quran.recitation.presenter.RecitationPresenter
 import dev.zacsweers.metro.Assisted
@@ -55,7 +53,6 @@ class AyahMenuPresenter(
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val recitationPresenter: RecitationPresenter,
   private val quranInfo: QuranInfo,
-  quranNaming: QuranNaming,
   private val appCoroutineScope: AppCoroutineScope
 ) {
   @AssistedFactory
@@ -64,7 +61,6 @@ class AyahMenuPresenter(
   }
 
   private val writes = Mutex()
-  private val locationResolver = quranNaming::readingBookmarkLocation
 
   @Composable
   fun present(): AyahMenuState {
@@ -106,7 +102,6 @@ class AyahMenuPresenter(
       },
       isSharingEnabled = isSharingEnabled,
       isRecitationEnabled = isRecitationReady && isRecitationEnabled,
-      locationResolver = locationResolver,
       eventSink = eventSink
     )
     if (start != end) return visible
