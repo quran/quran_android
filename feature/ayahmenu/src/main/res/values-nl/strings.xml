@@ -21,7 +21,7 @@
   <string name="ayahmenu_bookmarked">In bladwijzers</string>
   <string name="ayahmenu_add_to_favorites">Voeg toe aan Favorieten</string>
   <string name="ayahmenu_remove_from_favorites">Verwijder uit Favorieten</string>
-  <string name="ayahmenu_collections">Collecties</string>
+  <string name="ayahmenu_collections">Verzamelingen</string>
   <string name="ayahmenu_add_note">Voeg notitie toe</string>
   <string name="ayahmenu_notes">Notities</string>
 </resources>
