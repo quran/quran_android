@@ -14,6 +14,7 @@ import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.Bookmark
+import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.RecentPage
@@ -21,18 +22,18 @@ import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.R
-import com.quran.mobile.common.ui.core.R as CoreR
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.ui.util.TypefaceManager
 import com.quran.labs.androidquran.view.JuzView
+import com.quran.mobile.common.ui.core.R as CoreR
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
 @Config(application = Application::class, sdk = [33])
 @RunWith(RobolectricTestRunner::class)
@@ -201,6 +202,8 @@ class BookmarkUIConverterTest {
       PageReadingBookmark(ReadingBookmarkType.TEAL, 42, timestamp, name = "Tafsir study")
     )
     assertThat(renamed.imageContentDescription).isEqualTo("Tafsir study")
+    assertThat(renamed.text).isEqualTo("Tafsir study")
+    assertThat(renamed.metadata).startsWith("Surah Al-Baqarah · Juz' 3 · ")
 
     // a name that is only whitespace is no name at all, so the default still wins
     val blank = factory.fromReadingBookmark(
@@ -208,6 +211,22 @@ class BookmarkUIConverterTest {
       PageReadingBookmark(ReadingBookmarkType.TEAL, 42, timestamp, name = "   ")
     )
     assertThat(blank.imageContentDescription).isEqualTo("Teal")
+  }
+
+  @Test
+  fun `an unplaced bookmark goes by its name or color, and the only one says how to place it`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
+    fun titleAndDetails(name: String?, isOnlyOne: Boolean) = factory.fromReadingBookmark(
+      context, EmptyReadingBookmark(ReadingBookmarkType.TEAL, Instant.DISTANT_PAST, name), isOnlyOne
+    ).let { it.text to it.metadata }
+
+    assertThat(titleAndDetails("Khatmah", isOnlyOne = false)).isEqualTo("Khatmah" to "Not placed yet")
+    assertThat(titleAndDetails(null, isOnlyOne = false)).isEqualTo("Teal" to "Not placed yet")
+    assertThat(titleAndDetails("Khatmah", isOnlyOne = true)).isEqualTo("Khatmah" to "Not placed yet")
+    assertThat(titleAndDetails(null, isOnlyOne = true))
+      .isEqualTo("Not placed yet" to context.getString(R.string.reading_bookmark_tap_to_place))
   }
 
   @Test
@@ -220,18 +239,19 @@ class BookmarkUIConverterTest {
     )
     val fourMinutesAgo = Instant.fromEpochMilliseconds(System.currentTimeMillis() - 4 * 60_000)
     val data = listOf(
-      BookmarkRowData.ReadingBookmarkHeader(2),
+      BookmarkRowData.ReadingBookmarkHeader(2, canAdd = false),
       BookmarkRowData.ReadingBookmarkItem(
-        AyahReadingBookmark(ReadingBookmarkType.TEAL, 4, 6, fourMinutesAgo)
+        AyahReadingBookmark(ReadingBookmarkType.TEAL, 4, 6, fourMinutesAgo), isOnlyOne = false
       ),
       BookmarkRowData.ReadingBookmarkItem(
-        PageReadingBookmark(ReadingBookmarkType.RED, 293, fourMinutesAgo)
+        PageReadingBookmark(ReadingBookmarkType.RED, 293, fourMinutesAgo), isOnlyOne = false
       ),
-      BookmarkRowData.ReadingBookmarkHeader(1),
+      BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true),
       BookmarkRowData.ReadingBookmarkItem(
         PageReadingBookmark(
           ReadingBookmarkType.ORANGE, 50, Instant.fromEpochMilliseconds(System.currentTimeMillis())
-        )
+        ),
+        isOnlyOne = true
       )
     )
 

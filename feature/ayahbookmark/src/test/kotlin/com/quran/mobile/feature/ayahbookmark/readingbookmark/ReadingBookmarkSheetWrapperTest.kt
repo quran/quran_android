@@ -118,7 +118,7 @@ class ReadingBookmarkSheetWrapperTest {
       ReadingBookmarkSheetPresenter.Factory { target, isNested, onAction ->
         ReadingBookmarkSheetPresenter(
           target, isNested, onAction,
-          ReadingBookmarksInUse(FakeReadingBookmarksDao, FakeReadingBookmarkSlotStore(ReadingBookmarkType.TEAL), scope),
+          ReadingBookmarksInUse(FakeReadingBookmarksDao, FakeReadingBookmarkSlotStore(ReadingBookmarkType.TEAL)),
           FakeQuranNaming, QuranInfo(MadaniDataSource()), scope
         )
       }

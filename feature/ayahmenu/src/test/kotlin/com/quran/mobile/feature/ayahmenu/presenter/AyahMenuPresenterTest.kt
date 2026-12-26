@@ -68,7 +68,7 @@ class AyahMenuPresenterTest {
   private val updater = FakeReadingBookmarkUpdater()
   private val recitation = FakeRecitationPresenter()
   private val appScope = AppCoroutineScope()
-  private val inUse = ReadingBookmarksInUse(readingBookmarks, FakeReadingBookmarkSlotStore(), appScope)
+  private val inUse = ReadingBookmarksInUse(readingBookmarks, FakeReadingBookmarkSlotStore())
   private val suggestion = SuggestedReadingBookmark(
     LastJumpLocation(), inUse, ReadingBookmarkSelector(quranInfo), appScope
   )

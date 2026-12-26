@@ -43,8 +43,7 @@ class PageBookmarkWrapperTest {
     override fun provideQuranReadingActivityComponent() = this
     override fun inject(view: PageBookmarkWrapper) {
       val bookmarks = ReadingBookmarksInUse(
-        FakeReadingBookmarksDao(), FakeReadingBookmarkSlotStore(ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE), scope
-      )
+        FakeReadingBookmarksDao(), FakeReadingBookmarkSlotStore(ReadingBookmarkType.TEAL, ReadingBookmarkType.ORANGE))
       val selector = ReadingBookmarkSelector(QuranInfo(FakeQuranDataSource))
       view.presenterFactory = PageBookmarkPresenter.Factory { targets, onShowOthers ->
         PageBookmarkPresenter(

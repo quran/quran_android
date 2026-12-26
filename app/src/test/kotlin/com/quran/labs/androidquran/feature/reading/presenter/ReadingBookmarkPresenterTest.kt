@@ -54,7 +54,7 @@ class ReadingBookmarkPresenterTest {
   private fun presenter(readingBookmarksDao: FakeReadingBookmarksDao, vararg inUse: ReadingBookmarkType) =
     ReadingBookmarkPresenter(
       readingBookmarksDao,
-      ReadingBookmarksInUse(readingBookmarksDao, FakeReadingBookmarkSlotStore(*inUse), appCoroutineScope),
+      ReadingBookmarksInUse(readingBookmarksDao, FakeReadingBookmarkSlotStore(*inUse)),
       quranSettings,
       appCoroutineScope
     )

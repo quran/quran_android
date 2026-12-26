@@ -22,6 +22,7 @@ import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepositoryImpl
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -51,7 +52,8 @@ class ReadingBookmarksInUseTest {
       ReadingBookmarksRepositoryImpl(MobileSyncDatabase(context).database.synced),
       FakeMobileSyncTimestampProvider()
     )
-    inUse = ReadingBookmarksInUse(dao, store, scope)
+    inUse = ReadingBookmarksInUse(dao, store)
+    inUse.bookmarks.launchIn(scope)
   }
 
   @After
@@ -131,7 +133,6 @@ class ReadingBookmarksInUseTest {
     inUse.place(ORANGE, ReadingBookmarkTarget.Page(5))
     inUse.rename(ORANGE, "Khatmah")
     awaitWaiting(ORANGE to null)
-    assertThat(inUse.keptOnRemoval(setOf(ORANGE))).isEqualTo(ORANGE)
 
     inUse.remove(setOf(ORANGE))
 
@@ -156,7 +157,7 @@ class ReadingBookmarksInUseTest {
     awaitWaiting(TEAL to "Memorization", ORANGE to null)
     dao.clearReadingBookmark(ORANGE)
 
-    val restarted = ReadingBookmarksInUse(dao, store, scope)
+    val restarted = ReadingBookmarksInUse(dao, store)
     assertThat(restarted.current().map { it.slot to it.name })
       .containsExactly(TEAL to "Memorization", ORANGE to null).inOrder()
   }

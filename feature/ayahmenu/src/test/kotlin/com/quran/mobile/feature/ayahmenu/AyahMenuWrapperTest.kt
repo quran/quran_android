@@ -47,7 +47,7 @@ class AyahMenuWrapperTest {
   private val provider = object : QuranReadingActivityComponentProvider, QuranReadingActivityComponent, AyahMenuComponent {
     override fun provideQuranReadingActivityComponent() = this
     override fun inject(view: AyahMenuWrapper) {
-      val bookmarks = ReadingBookmarksInUse(FakeReadingBookmarksDao(), FakeReadingBookmarkSlotStore(), scope)
+      val bookmarks = ReadingBookmarksInUse(FakeReadingBookmarksDao(), FakeReadingBookmarkSlotStore())
       view.presenterFactory = AyahMenuPresenter.Factory { sharing, onAction ->
         AyahMenuPresenter(
           sharing, onAction, reading, FakeHighlightsDao(), bookmarks, FakeBookmarksDao(), FakeNotesDao(),

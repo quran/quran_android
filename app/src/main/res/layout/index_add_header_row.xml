@@ -20,11 +20,10 @@
       android:textSize="16sp" />
 
   <ImageButton
-      android:id="@+id/add_collection"
+      android:id="@+id/add"
       android:layout_width="48dp"
       android:layout_height="48dp"
       android:background="?attr/selectableItemBackgroundBorderless"
-      android:contentDescription="@string/ayahbookmark_new_collection"
       android:src="@drawable/ic_new"
       app:tint="@color/accent_color" />
 </LinearLayout>

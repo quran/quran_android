@@ -44,7 +44,7 @@ class PageBookmarkPresenterTest {
   private val readingBookmarks = FakeReadingBookmarksDao()
   private val updater = FakeReadingBookmarkUpdater()
   private val appScope = AppCoroutineScope()
-  private val inUse = ReadingBookmarksInUse(readingBookmarks, FakeReadingBookmarkSlotStore(), appScope)
+  private val inUse = ReadingBookmarksInUse(readingBookmarks, FakeReadingBookmarkSlotStore())
   private val suggestion = SuggestedReadingBookmark(
     LastJumpLocation(), inUse, ReadingBookmarkSelector(QuranInfo(FakeQuranDataSource)), appScope
   )
