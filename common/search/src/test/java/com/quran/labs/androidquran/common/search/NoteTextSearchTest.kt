@@ -89,11 +89,11 @@ class NoteTextSearchTest {
   }
 
   @Test
-  fun `first match starts in the original text after dropped marks and emphasis`() {
+  fun `first match covers the original letters and marks after dropped emphasis`() {
     val text = NoteTextIndex("وَ**صَبْرٌ** وصبر")
-    assertThat(text.firstMatchStart(NoteTextQuery("صبر"))).isEqualTo(4)
-    assertThat(text.firstMatchStart(NoteTextQuery("شكر"))).isNull()
-    assertThat(text.firstMatchStart(NoteTextQuery("ـَ"))).isNull()
+    assertThat(text.firstMatchRange(NoteTextQuery("صبر"))).isEqualTo(4..9)
+    assertThat(text.firstMatchRange(NoteTextQuery("شكر"))).isNull()
+    assertThat(text.firstMatchRange(NoteTextQuery("ـَ"))).isNull()
   }
 
   @Test

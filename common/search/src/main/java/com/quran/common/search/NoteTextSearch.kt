@@ -19,22 +19,21 @@ class NoteTextIndex(private val text: String) {
     }
   }
 
-  /** UTF-16 offset of the first match in the original text, or null if there is none. */
-  fun firstMatchStart(query: NoteTextQuery): Int? =
-    if (query.needle.isEmpty()) null else offsets.getOrNull(folded.indexOf(query.needle))
+  /** The first of [matchRanges], or null if there is none. */
+  fun firstMatchRange(query: NoteTextQuery): IntRange? = matches(query).firstOrNull()
 
   /** Non-overlapping UTF-16 ranges in reading order, including marks on the last matched letter. */
-  fun matchRanges(query: NoteTextQuery): List<IntRange> {
+  fun matchRanges(query: NoteTextQuery): List<IntRange> = matches(query).toList()
+
+  private fun matches(query: NoteTextQuery): Sequence<IntRange> = sequence {
     val needle = query.needle
-    if (needle.isEmpty()) return emptyList()
-    return buildList {
-      var start = folded.indexOf(needle)
-      while (start >= 0) {
-        var end = offsets[start + needle.lastIndex] + 1
-        while (end < text.length && text[end].belongsToPreviousLetter()) end++
-        add(offsets[start] until end)
-        start = folded.indexOf(needle, start + needle.length)
-      }
+    if (needle.isEmpty()) return@sequence
+    var start = folded.indexOf(needle)
+    while (start >= 0) {
+      var end = offsets[start + needle.lastIndex] + 1
+      while (end < text.length && text[end].belongsToPreviousLetter()) end++
+      yield(offsets[start] until end)
+      start = folded.indexOf(needle, start + needle.length)
     }
   }
 }

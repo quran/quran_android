@@ -81,7 +81,7 @@ private fun Modifier.heightInLines(lines: Int, style: TextStyle) = layout { meas
 private fun NotePreview(body: String, query: NoteTextQuery?) {
   val text = remember(body) { plainNoteText(body) }
   val index by remember(text) { lazy { NoteTextIndex(text) } }
-  val match = remember(text, query) { query?.let { index.matchRanges(it).firstOrNull() } }
+  val match = remember(text, query) { query?.let { index.firstMatchRange(it) } }
   val style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content)
   if (query == null || match == null) {
     NotePreviewText(AnnotatedString(text.take(PREVIEW_LENGTH)), style)
