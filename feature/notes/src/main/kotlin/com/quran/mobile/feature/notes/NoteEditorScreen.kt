@@ -188,7 +188,7 @@ private fun NoteHeader(
 }
 
 @Composable
-internal fun NoteVerse(
+private fun NoteVerse(
   text: String,
   typefaceProvider: UthmaniTypefaceProvider,
   maxLines: Int,

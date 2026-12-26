@@ -72,19 +72,11 @@ class QuranDisplayData @Inject constructor(private val quranInfo: QuranInfo): Qu
     return if (sura > 0) getSuraName(context, sura, wantTitle, false) else ""
   }
 
-  override fun getPageSubtitle(context: Context, ayah: SuraAyah): String {
-    val page = quranInfo.validPageForAyah(ayah) ?: return getPageSubtitle(context, 1)
-    // a juz' can start partway through a page
-    val juz = quranInfo.getJuzFromSuraAyah(ayah.sura, ayah.ayah, quranInfo.getJuzForDisplayFromPage(page))
-    return pageSubtitle(context, page, juz)
-  }
-
-  fun getPageSubtitle(context: Context, page: Int): String =
-    pageSubtitle(context, page, quranInfo.getJuzForDisplayFromPage(page))
-
-  private fun pageSubtitle(context: Context, page: Int, juz: Int): String {
+  fun getPageSubtitle(context: Context, page: Int): String {
     val description = context.getString(R.string.page_description)
-    return String.format(description, QuranUtils.getLocalizedNumber(page), QuranUtils.getLocalizedNumber(juz))
+    return String.format(description,
+      QuranUtils.getLocalizedNumber(page),
+      QuranUtils.getLocalizedNumber(quranInfo.getJuzForDisplayFromPage(page)))
   }
 
   fun getJuzDisplayStringForPage(context: Context, page: Int): String {

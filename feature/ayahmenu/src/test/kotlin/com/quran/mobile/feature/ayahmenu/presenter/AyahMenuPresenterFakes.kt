@@ -141,7 +141,6 @@ internal object FakeQuranNaming : QuranNaming {
   override fun getSuraNameWithNumber(context: Context, sura: Int, wantPrefix: Boolean) = unused()
   override fun getSuraAyahString(context: Context, sura: Int, ayah: Int) = "Sura $sura, ayah $ayah"
   override fun getSuraPageString(context: Context, page: Int) = "Page $page"
-  override fun getPageSubtitle(context: Context, ayah: SuraAyah) = unused()
 }
 
 internal class FakeRecitationPresenter : RecitationPresenter {

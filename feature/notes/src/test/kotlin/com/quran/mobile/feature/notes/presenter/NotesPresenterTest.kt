@@ -6,12 +6,10 @@ import app.cash.molecule.launchMolecule
 import app.cash.molecule.moleculeFlow
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.model.QuranText
 import com.quran.data.dao.NotesDao
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
 import com.quran.data.model.note.NoteRange
-import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.labs.test.TestDispatcherRule
 import com.quran.mobile.feature.notes.sheet.FakeNotesDao
 import kotlinx.coroutines.CompletableDeferred
@@ -34,7 +32,6 @@ import kotlin.time.Instant
 class NotesPresenterTest {
   @get:Rule val dispatcher = TestDispatcherRule()
   private val dao = FakeNotesDao()
-  private val arabic = FakeUthmaniSource()
   private val opened = mutableListOf<String>()
   private val shared = mutableListOf<List<Note>>()
   private var share: suspend (List<Note>) -> Unit = { shared += it }
@@ -47,49 +44,21 @@ class NotesPresenterTest {
       assertThat(awaitItem().notes).isNull()
       dao.notes.value = emptyList()
       assertThat(awaitItem().notes).isEmpty()
-      assertThat(arabic.requests).isEmpty()
     }
   }
 
-  @Test fun `without the database the list follows DAO order edits and removals`() = runTest {
+  @Test fun `the list follows DAO order edits and removals`() = runTest {
     val edited = first.copy(body = "Edited", updatedAt = Instant.fromEpochSeconds(3))
     states().test {
       awaitItem()
       dao.notes.value = listOf(second, first)
-      val loaded = awaitItem()
-      assertThat(loaded.notes).containsExactly(second, first).inOrder()
-      assertThat(loaded.arabicText).isEmpty()
+      assertThat(awaitItem().notes).containsExactly(second, first).inOrder()
       dao.notes.value = listOf(edited, second)
       assertThat(awaitItem().notes).containsExactly(edited, second).inOrder()
       dao.notes.value = listOf(second)
       assertThat(awaitItem().notes).containsExactly(second)
       dao.notes.value = emptyList()
       assertThat(awaitItem().notes).isEmpty()
-      assertThat(arabic.requests.toSet()).containsExactly(second.ranges.single(), range)
-    }
-  }
-
-  @Test fun `notes appear before the verses and survive missing or failed reads`() = runTest {
-    val missing = first.copy(id = "c", ranges = listOf(NoteRange(SuraAyah(3, 1), SuraAyah(3, 2))))
-    val notes = listOf(first, missing, second)
-    val result = CompletableDeferred<List<QuranText>>()
-    arabic.read = {
-      when (it) {
-        range -> throw IllegalStateException()
-        missing.ranges.single() -> emptyList()
-        else -> result.await()
-      }
-    }
-    states().test {
-      awaitItem()
-      dao.notes.value = notes
-      val loaded = awaitItem()
-      assertThat(loaded.notes).isEqualTo(notes)
-      assertThat(loaded.arabicText).isEmpty()
-      result.complete(listOf(QuranText(2, 35, " وَقُلْنَا يَا آدَمُ ")))
-      val hydrated = awaitItem()
-      assertThat(hydrated.notes).isEqualTo(notes)
-      assertThat(hydrated.arabicText).containsExactly(second.ranges, "وَقُلْنَا يَا آدَمُ")
     }
   }
 
@@ -107,91 +76,6 @@ class NotesPresenterTest {
       assertThat(awaitItem().notes).containsExactly(first)
     }
     assertThat(reads).isEqualTo(2)
-  }
-
-  @Test fun `the first 20 previews are visible while a later read is suspended`() = runTest {
-    val notes = (22 downTo 1).map {
-      val ayah = SuraAyah(2, it)
-      first.copy(id = it.toString(), ranges = listOf(NoteRange(ayah, ayah)))
-    }
-    val gate = CompletableDeferred<Unit>()
-    arabic.read = { (start, _) ->
-      if (start.ayah == 1) gate.await()
-      listOf(QuranText(start.sura, start.ayah, "verse ${start.ayah}"))
-    }
-    val list = open(*notes.toTypedArray())
-    val initial = list.state.arabicText
-    assertThat(initial).isEqualTo(notes.take(20).associate { it.ranges to "verse ${it.id}" })
-
-    gate.complete(Unit)
-    runCurrent()
-    assertThat(list.state.arabicText).isEqualTo(notes.associate { it.ranges to "verse ${it.id}" })
-    assertThat(initial).hasSize(20)
-  }
-
-  @Test fun `notes starting at the same ayah number only the multi-verse preview in range order`() = runTest {
-    val extra = NoteRange(SuraAyah(1, 7), SuraAyah(1, 7))
-    val multiple = first.copy(ranges = listOf(range, extra))
-    val single = second.copy(ranges = listOf(NoteRange(range.start, range.start)))
-    val verses = listOf(
-      QuranText(1, 7, "وَلَا الضَّالِّينَ"),
-      QuranText(2, 33, " قَالَ يَا آدَمُ "),
-      QuranText(2, 34, "وَإِذْ قُلْنَا"),
-      QuranText(2, 35, "وَقُلْنَا يَا آدَمُ")
-    )
-    arabic.read = { (start, end) -> verses.filter { SuraAyah(it.sura, it.ayah) in start..end } }
-    val list = open(multiple, single)
-    assertThat(list.state.arabicText).containsExactly(
-      multiple.ranges, "قَالَ يَا آدَمُ ٣٣ وَإِذْ قُلْنَا ٣٤ وَقُلْنَا يَا آدَمُ ٣٥ وَلَا الضَّالِّينَ ٧",
-      single.ranges, "قَالَ يَا آدَمُ"
-    )
-  }
-
-  @Test fun `equal ranges share one read across notes and body edits`() = runTest {
-    val other = second.copy(ranges = listOf(range.copy()))
-    arabic.read = { listOf(QuranText(2, 33, "قَالَ يَا آدَمُ")) }
-    val list = open(other, first)
-    val edited = first.copy(body = "Edited", updatedAt = Instant.fromEpochSeconds(3))
-    dao.notes.value = listOf(edited, other)
-    runCurrent()
-    assertThat(list.state.notes).containsExactly(edited, other).inOrder()
-    assertThat(list.state.arabicText).containsExactly(first.ranges, "قَالَ يَا آدَمُ")
-    assertThat(arabic.requests).containsExactly(range)
-  }
-
-  @Test fun `adding a note reads only new ranges and deleting one keeps the remaining text without a read`() = runTest {
-    val firstText = "قَالَ يَا آدَمُ"
-    val secondText = "وَقُلْنَا يَا آدَمُ"
-    val result = CompletableDeferred<List<QuranText>>()
-    arabic.read = { if (it == range) listOf(QuranText(2, 33, firstText)) else result.await() }
-    val list = open(first)
-    assertThat(list.state.arabicText).containsExactly(first.ranges, firstText)
-    assertThat(arabic.requests).containsExactly(range)
-    arabic.requests.clear()
-
-    dao.notes.value = listOf(second, first)
-    runCurrent()
-    assertThat(list.state.notes).containsExactly(second, first).inOrder()
-    assertThat(list.state.arabicText).containsExactly(first.ranges, firstText)
-    result.complete(listOf(QuranText(2, 35, secondText)))
-    runCurrent()
-    assertThat(list.state.arabicText).containsExactly(first.ranges, firstText, second.ranges, secondText)
-    assertThat(arabic.requests).containsExactly(second.ranges.single())
-    arabic.requests.clear()
-
-    dao.notes.value = listOf(second)
-    runCurrent()
-    assertThat(list.state.arabicText).containsExactly(second.ranges, secondText)
-    assertThat(arabic.requests).isEmpty()
-  }
-
-  @Test fun `a full preview skips later ranges`() = runTest {
-    val text = "ب".repeat(600)
-    arabic.read = { listOf(QuranText(2, 33, text), QuranText(2, 34, text)) }
-    val note = first.copy(ranges = listOf(range, NoteRange(SuraAyah(3, 1), SuraAyah(3, 2))))
-    val list = open(note)
-    assertThat(list.state.arabicText[note.ranges]).isEqualTo("$text ٣٣ $text ٣٤".take(1_024))
-    assertThat(arabic.requests).containsExactly(range)
   }
 
   @Test fun `selection follows ids through edits and ends when the last selected note disappears`() = runTest {
@@ -514,7 +398,7 @@ class NotesPresenterTest {
 
   private fun TestScope.presenter(session: NotesSession = NotesSession(dao, backgroundScope)) =
     NotesPresenter(
-      session, arabic,
+      session,
       matchingSuras = { if (it == "Imran") setOf(3) else emptySet() },
       onOpenNote = opened::add,
       onOpenAyah = {},
@@ -549,17 +433,6 @@ class NotesPresenterTest {
     fun send(event: NotesEvent) {
       state.eventSink(event)
       test.runCurrent()
-    }
-  }
-
-  private class FakeUthmaniSource : UthmaniAyahTextSource {
-    val requests = mutableListOf<NoteRange>()
-    var read: suspend (NoteRange) -> List<QuranText> = { emptyList() }
-
-    override suspend fun getUthmaniVerses(start: SuraAyah, end: SuraAyah): List<QuranText> {
-      val range = NoteRange(start, end)
-      requests += range
-      return read(range)
     }
   }
 }

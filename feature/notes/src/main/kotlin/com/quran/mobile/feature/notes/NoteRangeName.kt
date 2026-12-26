@@ -10,23 +10,18 @@ import java.text.NumberFormat
 internal fun QuranNaming.noteRangeName(context: Context, range: NoteRange): String =
   noteRangesName(context, listOf(range))
 
-/** Omit the sura only when the heading already names it for the entire set of ranges. */
-internal fun QuranNaming.noteRangesName(
-  context: Context,
-  ranges: List<NoteRange>,
-  headingSura: Int? = null
-): String {
+/** [short] keeps only the numbers of the ayahs, as in "Surah Al-Baqarah, 255–257". */
+internal fun QuranNaming.noteRangesName(context: Context, ranges: List<NoteRange>, short: Boolean = false): String {
   val numbers = NumberFormat.getIntegerInstance(context.resources.configuration.locales[0])
-  val short = ranges.all { it.start.sura == headingSura && it.end.sura == headingSura }
 
   fun name(start: SuraAyah, end: SuraAyah): String {
     val first = numbers.format(start.ayah)
-    val ayahs = if (start == end) {
-      context.getString(R.string.notes_ayah, first)
-    } else {
-      context.getString(R.string.notes_ayahs, first, numbers.format(end.ayah))
+    val last = numbers.format(end.ayah)
+    val ayahs = when {
+      short -> if (start == end) first else "$first–$last"
+      start == end -> context.getString(R.string.notes_ayah, first)
+      else -> context.getString(R.string.notes_ayahs, first, last)
     }
-    if (short) return ayahs
     val sura = if (start.sura in QuranConstants.FIRST_SURA..QuranConstants.LAST_SURA) {
       getSuraName(context, start.sura)
     } else {

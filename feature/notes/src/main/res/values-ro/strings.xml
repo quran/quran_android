@@ -23,7 +23,6 @@
   <string name="notes_sura_ayahs">%1$s, %2$s</string>
   <string name="notes_cross_sura">%1$s – %2$s</string>
   <string name="notes_range_separator">", "</string>
-  <string name="notes_range_and_date">%1$s · %2$s</string>
   <string name="notes_close">Închide</string>
   <string name="notes_edit">Editează</string>
   <string name="notes_save">Salvează</string>

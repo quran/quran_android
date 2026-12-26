@@ -45,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -57,22 +56,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.quran.common.search.NoteTextQuery
 import com.quran.data.model.note.Note
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesState
 import com.quran.page.common.data.QuranNaming
-import com.quran.page.common.data.UthmaniTypefaceProvider
 import androidx.appcompat.R as AppCompatR
 
 @Composable
-internal fun NotesScreen(
-  state: NotesState,
-  quranNaming: QuranNaming,
-  typefaceProvider: UthmaniTypefaceProvider
-) {
+internal fun NotesScreen(state: NotesState, quranNaming: QuranNaming) {
   Scaffold(
     modifier = Modifier.imePadding(),
     // the home screen handles the other sides
@@ -101,7 +94,7 @@ internal fun NotesScreen(
             enabled = !state.isSelecting,
             onDelete = { state.eventSink(NotesEvent.DeleteNote(note.id)) }
           ) { modifier ->
-            NoteRow(note, state, query, quranNaming, typefaceProvider, modifier)
+            NoteRow(note, state, query, quranNaming, modifier)
           }
           if (index < notes.lastIndex) HorizontalDivider()
         }
@@ -226,14 +219,12 @@ private fun NoteRow(
   state: NotesState,
   query: NoteTextQuery?,
   quranNaming: QuranNaming,
-  typefaceProvider: UthmaniTypefaceProvider,
   modifier: Modifier
 ) {
-  val context = LocalContext.current
   val first = note.ranges.firstOrNull()?.start
   val colors = MaterialTheme.colorScheme
   val isSelected = note.id in state.selectedIds
-  Column(
+  Row(
     modifier = modifier
       .fillMaxWidth()
       .background(if (isSelected) colors.secondaryContainer else colors.background)
@@ -242,46 +233,22 @@ private fun NoteRow(
         onLongClick = { state.eventSink(NotesEvent.LongPress(note.id)) }
       )
       .semantics { if (state.isSelecting) selected = isSelected }
-      .padding(horizontal = 20.dp, vertical = 16.dp),
-    verticalArrangement = Arrangement.spacedBy(6.dp)
+      .padding(start = 20.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp)
   ) {
-    if (first != null) {
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text(
-            text = quranNaming.noteRangesName(context, note.ranges),
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium
-          )
-          Text(
-            text = quranNaming.getPageSubtitle(context, first),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant
-          )
-        }
-        if (state.isSelecting) {
-          Spacer(Modifier.size(48.dp))
-        } else {
-          IconButton(onClick = { state.eventSink(NotesEvent.OpenAyah(first)) }, modifier = Modifier.size(48.dp)) {
-            Icon(
-              imageVector = QuranIcons.MenuBook,
-              contentDescription = stringResource(R.string.notes_go_to_ayah),
-              tint = colors.primary
-            )
-          }
-        }
-      }
-      state.arabicText[note.ranges]?.let {
-        NoteVerse(text = it, typefaceProvider = typefaceProvider, maxLines = 2, modifier = Modifier.fillMaxWidth())
+    NoteSummary(note, quranNaming, Modifier.weight(1f), query)
+    if (first == null || state.isSelecting) {
+      Spacer(Modifier.size(48.dp))
+    } else {
+      IconButton(onClick = { state.eventSink(NotesEvent.OpenAyah(first)) }, modifier = Modifier.size(48.dp)) {
+        Icon(
+          imageVector = QuranIcons.MenuBook,
+          contentDescription = stringResource(R.string.notes_go_to_ayah),
+          tint = colors.primary
+        )
       }
     }
-    FormattedNoteText(note.body, maxLines = 3, query = query)
-    Text(
-      text = noteRelativeDate(note.updatedAt),
-      style = MaterialTheme.typography.bodySmall,
-      color = colors.onSurfaceVariant
-    )
   }
 }
 
