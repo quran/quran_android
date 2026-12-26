@@ -9,17 +9,22 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.SilenceMediaSource
 import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionError
 import com.google.common.truth.Truth.assertThat
 import com.quran.labs.feature.autoquran.R
 import com.quran.labs.feature.autoquran.common.AutoQuranTestFixture
+import com.quran.labs.feature.autoquran.common.BrowsableSurahBuilder
 import com.quran.labs.feature.autoquran.common.searchRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -53,7 +58,11 @@ class QuranPlaybackCallbackTest {
     fixture = AutoQuranTestFixture(context)
     scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     callback = QuranPlaybackCallback(context, fixture.builder, scope)
-    player = ExoPlayer.Builder(context).build()
+    player = ExoPlayer.Builder(context)
+      .setMediaSourceFactory(object : MediaSource.Factory by DefaultMediaSourceFactory(context) {
+        override fun createMediaSource(mediaItem: MediaItem): MediaSource =
+          SilenceMediaSource(300_000_000).apply { updateMediaItem(mediaItem) }
+      }).build()
     session = MediaSession.Builder(context, player).setCallback(callback).build()
     controller = MediaSession.ControllerInfo.createTestOnlyControllerInfo(
       context.packageName, 0, 0, 0, 0, true, Bundle.EMPTY, true
@@ -173,6 +182,115 @@ class QuranPlaybackCallbackTest {
     assertThat(result.startIndex).isEqualTo(1)
     assertThat(result.startPositionMs).isEqualTo(C.TIME_UNSET)
   }
+
+  @Test
+  fun `recent browse IDs round trip and resume while ordinary selections start fresh`() = runTest {
+    fixture.recentQariManager.recordQari(3, 18, 90_000)
+    val recent = fixture.builder.children(BrowsableSurahBuilder.RECENT_ID).single()
+    assertThat(recent.mediaId).isEqualTo("recent_18_3")
+    assertThat(fixture.builder.child(recent.mediaId)?.mediaId).isEqualTo(recent.mediaId)
+
+    val resumed = setItems(listOf(recent))
+    assertThat(resumed.mediaItems).hasSize(114)
+    assertThat(resumed.startIndex).isEqualTo(17)
+    assertThat(resumed.startPositionMs).isEqualTo(90_000)
+    assertThat(resumed.mediaItems[17].mediaId).isEqualTo("sura_18_3")
+
+    val fresh = setItems(listOf(MediaItem.Builder().setMediaId("sura_18_3").build()))
+    assertThat(fresh.startPositionMs).isEqualTo(C.TIME_UNSET)
+    assertThat(setItems(listOf(recent), 0, 0).startPositionMs).isEqualTo(0)
+    assertThat(setItems(listOf(recent), 0, 12_000).startPositionMs).isEqualTo(12_000)
+  }
+
+  @Test
+  fun `resumption skips stale entries and resolves the current download source`() {
+    val audioDirectory = java.nio.file.Files.createTempDirectory("auto-resume").toFile()
+    try {
+      fixture.audioDirectory = audioDirectory
+      val file = java.io.File(audioDirectory, "qari_3/018.mp3").apply {
+        requireNotNull(parentFile).mkdirs()
+        writeText("audio")
+      }
+      fixture.recentQariManager.recordQari(3, 18, 90_000)
+      fixture.recentQariManager.recordQari(99, 18)
+      fixture.recentQariManager.recordQari(4, 18)
+      fixture.recentQariManager.recordQari(1, 115)
+
+      val resumed = resume()
+      assertThat(resumed.startIndex).isEqualTo(17)
+      assertThat(resumed.startPositionMs).isEqualTo(90_000)
+      assertThat(resumed.mediaItems[17].localConfiguration?.uri).isEqualTo(android.net.Uri.fromFile(file))
+      file.delete()
+      assertThat(resume().mediaItems[17].localConfiguration?.uri.toString())
+        .isEqualTo("https://example.com/3/018.mp3")
+    } finally {
+      audioDirectory.deleteRecursively()
+    }
+  }
+
+  @Test
+  fun `only actual completion advances resumption and the last sura never wraps`() {
+    fixture.recentQariManager.recordQari(3, 18, 299_000)
+    assertThat(resume().startPositionMs).isEqualTo(299_000)
+    assertThat(resume().startIndex).isEqualTo(17)
+
+    fixture.recentQariManager.updatePosition(3, 18, 300_000, completed = true)
+    assertThat(resume().startIndex).isEqualTo(18)
+    assertThat(resume().startPositionMs).isEqualTo(0)
+    val replay = setItems(listOf(MediaItem.Builder().setMediaId("recent_18_3").build()))
+    assertThat(replay.startIndex).isEqualTo(17)
+    assertThat(replay.startPositionMs).isEqualTo(0)
+
+    fixture.recentQariManager.recordQari(3, 114, 30_000, completed = true)
+    assertThat(resume().startIndex).isEqualTo(113)
+    assertThat(resume().startPositionMs).isEqualTo(0)
+  }
+
+  @Test
+  fun `metadata resumption returns one item without changing playback or history`() {
+    fixture.recentQariManager.recordQari(3, 18, 90_000)
+    val before = fixture.recentQariManager.getRecentQaris()
+
+    val result = resume(isForPlayback = false)
+
+    assertThat(result.mediaItems.map { it.mediaId }).containsExactly("sura_18_3")
+    assertThat(result.startIndex).isEqualTo(0)
+    assertThat(result.startPositionMs).isEqualTo(90_000)
+    assertThat(player.mediaItemCount).isEqualTo(0)
+    assertThat(player.playWhenReady).isFalse()
+    assertThat(fixture.recentQariManager.getRecentQaris()).isEqualTo(before)
+  }
+
+  @Test
+  fun `resumption with no valid history fails cleanly`() {
+    val error = assertThrows(ExecutionException::class.java) { resume() }
+    assertThat(error.cause).isInstanceOf(UnsupportedOperationException::class.java)
+    fixture.recentQariManager.recordQari(99, 18)
+    val stale = assertThrows(ExecutionException::class.java) { resume() }
+    assertThat(stale.cause).isInstanceOf(UnsupportedOperationException::class.java)
+  }
+
+  @Test
+  fun `play on a new session restores saved playback through Media3`() {
+    fixture.recentQariManager.recordQari(3, 18, 90_000)
+    val controllerFuture = MediaController.Builder(RuntimeEnvironment.getApplication(), session.token).buildAsync()
+    try {
+      awaitMainLooper { controllerFuture.isDone }
+      controllerFuture.get().play()
+      awaitMainLooper { player.isPlaying }
+      player.pause()
+
+      assertThat(player.mediaItemCount).isEqualTo(114)
+      assertThat(player.currentMediaItem?.mediaId).isEqualTo("sura_18_3")
+      assertThat(player.currentPosition).isAtLeast(90_000)
+      assertThat(player.currentPosition).isLessThan(91_000)
+    } finally {
+      MediaController.releaseFuture(controllerFuture)
+    }
+  }
+
+  private fun resume(isForPlayback: Boolean = true): MediaSession.MediaItemsWithStartPosition =
+    callback.onPlaybackResumption(session, controller, isForPlayback).get(5, TimeUnit.SECONDS)
 
   @Test
   fun `unmatched searches fail instead of returning an empty replacement queue`() {

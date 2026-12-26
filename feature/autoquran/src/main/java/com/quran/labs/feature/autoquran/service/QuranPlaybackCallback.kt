@@ -53,13 +53,20 @@ internal open class QuranPlaybackCallback(
 
     return scope.callbackFuture {
       runCatching {
-        val item = surahBuilder.resolveForPlayback(mediaItems.single())
+        val request = mediaItems.single()
+        val item = surahBuilder.resolveForPlayback(request)
           ?: throw NoMatchingRecordingException()
         val items = surahBuilder.expandMediaItem(item.mediaId)
         val index = items.indexOfFirst { it.mediaId == item.mediaId }
         check(index >= 0) { "Resolved recording is missing from the queue" }
-        val positionMs = if (startIndex == C.INDEX_UNSET) C.TIME_UNSET else startPositionMs
-        MediaSession.MediaItemsWithStartPosition(items, index, positionMs)
+        val recent = surahBuilder.recentPlayback(request.mediaId)
+        if (recent != null && (startIndex == C.INDEX_UNSET || startPositionMs == C.TIME_UNSET)) {
+          val positionMs = if (recent.completed) 0 else recent.positionMs.coerceAtLeast(0)
+          resumedItems(items, index, positionMs)
+        } else {
+          val positionMs = if (startIndex == C.INDEX_UNSET) C.TIME_UNSET else startPositionMs
+          MediaSession.MediaItemsWithStartPosition(items, index, positionMs)
+        }
       }.getOrElse { error ->
         if (error is CancellationException) throw error
         reportFailure(mediaSession, controller, error, "onSetMediaItems")
@@ -68,6 +75,32 @@ internal open class QuranPlaybackCallback(
       }
     }
   }
+
+  override fun onPlaybackResumption(
+    mediaSession: MediaSession,
+    controller: MediaSession.ControllerInfo,
+    isForPlayback: Boolean,
+  ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.callbackFuture {
+    val recent = surahBuilder.recentPlayback() ?: throw UnsupportedOperationException()
+    val sura = if (recent.completed) (recent.lastSura + 1).coerceAtMost(114) else recent.lastSura
+    val mediaId = "sura_${sura}_${recent.qariId}"
+    val positionMs = if (recent.completed) 0 else recent.positionMs.coerceAtLeast(0)
+    if (isForPlayback) {
+      resumedItems(surahBuilder.expandMediaItem(mediaId), sura - 1, positionMs)
+    } else {
+      val item = surahBuilder.child(mediaId) ?: throw UnsupportedOperationException()
+      MediaSession.MediaItemsWithStartPosition(listOf(item), 0, positionMs)
+    }
+  }
+
+  private fun resumedItems(items: List<MediaItem>, index: Int, positionMs: Long): MediaSession.MediaItemsWithStartPosition {
+    // Keep the requested position until the recording's actual duration is known.
+    val queue = items.toMutableList()
+    queue[index] = queue[index].buildUpon().setTag(ResumePosition(positionMs)).build()
+    return MediaSession.MediaItemsWithStartPosition(queue, index, positionMs)
+  }
+
+  internal data class ResumePosition(val positionMs: Long)
 
   private fun reportFailure(
     mediaSession: MediaSession,

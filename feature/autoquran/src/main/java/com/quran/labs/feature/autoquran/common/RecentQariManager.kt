@@ -30,12 +30,29 @@ class RecentQariManager @Inject constructor(
     }
   }
 
-  fun recordQari(qariId: Int, sura: Int) {
+  fun recordQari(
+    qariId: Int,
+    sura: Int,
+    positionMs: Long = 0,
+    completed: Boolean = false,
+  ) {
     val current = getRecentQaris().toMutableList()
     current.removeAll { it.qariId == qariId && it.lastSura == sura }
-    current.add(0, RecentQari(qariId, sura, System.currentTimeMillis()))
+    current.add(0, RecentQari(qariId, sura, System.currentTimeMillis(), positionMs, completed))
     val trimmed = current.take(MAX_RECENT)
     prefs.edit { putString(KEY_RECENT_QARIS, adapter.toJson(trimmed)) }
+  }
+
+  fun updatePosition(qariId: Int, sura: Int, positionMs: Long, completed: Boolean) {
+    val current = getRecentQaris()
+    val updated = current.map {
+      if (it.qariId == qariId && it.lastSura == sura) {
+        it.copy(positionMs = positionMs, completed = completed)
+      } else it
+    }
+    if (updated != current) {
+      prefs.edit { putString(KEY_RECENT_QARIS, adapter.toJson(updated)) }
+    }
   }
 
   companion object {
