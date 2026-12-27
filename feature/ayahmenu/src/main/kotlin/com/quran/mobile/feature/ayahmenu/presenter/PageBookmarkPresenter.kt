@@ -37,12 +37,12 @@ class PageBookmarkPresenter(
   fun present(): PageBookmarkState {
     val currentTarget by targets.collectAsState(null)
     val readingBookmarks by readingBookmarksInUse.bookmarks.collectAsState(null)
-    val memory by readingBookmarksInUse.memory.collectAsState()
+    val session by readingBookmarksInUse.session.collectAsState()
 
     val target = currentTarget ?: return PageBookmarkState.Loading
     val loadedBookmarks = readingBookmarks ?: return PageBookmarkState.Loading
-    return remember(target, loadedBookmarks, memory.lastUsed) {
-      val bookmarks = readingBookmarksFor(target, loadedBookmarks, memory.lastUsed)
+    return remember(target, loadedBookmarks, session) {
+      val bookmarks = readingBookmarksFor(target, loadedBookmarks, session)
       val slot = bookmarks.suggested.slot
       PageBookmarkState.Loaded(
         target = target,

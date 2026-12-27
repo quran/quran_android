@@ -10,6 +10,7 @@ import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.isAt
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.SelectionIndicator
+import com.quran.shared.persistence.model.ReadingBookmarkSession
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -48,9 +49,9 @@ data class AyahMenuReadingBookmarks(
 internal fun readingBookmarksFor(
   target: ReadingBookmarkTarget,
   bookmarks: ReadingBookmarks,
-  lastUsed: ReadingBookmarkType?
+  session: ReadingBookmarkSession
 ): AyahMenuReadingBookmarks {
-  val suggested = bookmarks.suggested(target, lastUsed)
+  val suggested = bookmarks.suggested(target, session)
   val others = bookmarks.inUseWith(suggested.slot).filterNot { it.slot == suggested.slot }.toImmutableList()
   return AyahMenuReadingBookmarks(suggested, suggested.isAt(target), others)
 }

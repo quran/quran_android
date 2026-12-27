@@ -14,6 +14,7 @@ import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.isAt
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.shared.persistence.model.ReadingBookmarkSession
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -86,7 +87,7 @@ class ReadingBookmarkPresenter @Inject constructor(
   ) {
     val previous = readingBookmarkFor(slot)
     if (previous?.isAt(target) != true) {
-      val memory = readingBookmarksInUse.memory.value
+      val session = readingBookmarksInUse.session.value
       appCoroutineScope.launch { readingBookmarksInUse.place(slot, target) }
 
       if (isFromToolbar && isOnlyOne(slot) && previous == null) {
@@ -100,7 +101,7 @@ class ReadingBookmarkPresenter @Inject constructor(
       showToast(
         change = ReadingBookmarkChange.Placed(slot, nameFor(slot), target.withoutOtherPage(), previous),
         tip = nextTip(isMove = previous != null, isFromToolbar),
-        memory = memory
+        session = session
       )
     }
   }
@@ -109,15 +110,15 @@ class ReadingBookmarkPresenter @Inject constructor(
     val previous = readingBookmarkFor(slot)
 
     if (previous != null) {
-      val memory = readingBookmarksInUse.memory.value
+      val session = readingBookmarksInUse.session.value
       appCoroutineScope.launch { readingBookmarksInUse.clear(slot) }
       if (!isFromToolbar || !isOnlyOne(slot)) {
-        showToast(ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous), tip = null, memory)
+        showToast(ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous), tip = null, session)
       }
     }
   }
 
-  private fun showToast(change: ReadingBookmarkChange, tip: ReadingBookmarkTip?, memory: ReadingBookmarksInUse.Memory) {
+  private fun showToast(change: ReadingBookmarkChange, tip: ReadingBookmarkTip?, session: ReadingBookmarkSession) {
     toastTimeoutJob?.cancel()
     shownChange = change
     toastTimeoutJob = appCoroutineScope.launch {
@@ -129,12 +130,12 @@ class ReadingBookmarkPresenter @Inject constructor(
       change = change,
       tip = tip,
       isOnlyOne = isOnlyOne(change.slot),
-      onUndo = { undo(change, memory) },
+      onUndo = { undo(change, session) },
       onDismiss = { dismissToast() }
     )
   }
 
-  private fun undo(change: ReadingBookmarkChange, memory: ReadingBookmarksInUse.Memory) {
+  private fun undo(change: ReadingBookmarkChange, session: ReadingBookmarkSession) {
     dismissToast()
     appCoroutineScope.launch {
       val slot = change.slot
@@ -148,7 +149,7 @@ class ReadingBookmarkPresenter @Inject constructor(
       }
 
       if (isStillOurs) {
-        readingBookmarksInUse.undoLastUsed(memory)
+        readingBookmarksInUse.undo(session)
         when (val previous = change.previous) {
           null -> readingBookmarksDao.clearReadingBookmark(slot)
           is PageReadingBookmark -> readingBookmarksDao.setPageReadingBookmark(slot, previous.page)

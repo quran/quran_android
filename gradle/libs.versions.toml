@@ -23,7 +23,7 @@ immutableCollectionsVersion = "0.5.2"
 leakcanaryAndroidVersion = "2.14"
 moshiVersion = "1.15.2"
 okioVersion = "3.19.0"
-quranMobileCoreVersion = "0.3.0-local"
+quranMobileCoreVersion = "0.3.1"
 retrofitVersion = "3.0.0"
 rxandroidVersion = "3.0.2"
 rxjavaVersion = "3.1.12"
@@ -156,6 +156,7 @@ sqldelight-paging3-extensions = { module = "app.cash.sqldelight:androidx-paging3
 sqldelight-primitive-adapters = { module = "app.cash.sqldelight:primitive-adapters", version.ref = "sqldelight" }
 quran-mobile-core = { module = "com.quran:mobile-core", version.ref = "quranMobileCoreVersion" }
 quran-mobile-core-logging = { module = "com.quran:logging", version.ref = "quranMobileCoreVersion" }
+quran-mobile-core-persistence = { module = "com.quran:persistence", version.ref = "quranMobileCoreVersion" }
 quran-mobile-core-syncengine = { module = "com.quran:syncengine", version.ref = "quranMobileCoreVersion" }
 
 # recitation

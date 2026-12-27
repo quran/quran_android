@@ -10,9 +10,11 @@ import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.ReadingBookmarks
+import com.quran.data.model.bookmark.toSyncSlot
 import com.quran.mobile.bookmark.time.MobileSyncTimestampProvider
 import com.quran.shared.persistence.model.Mushaf
 import com.quran.shared.persistence.model.ReadingBookmarkPlace
+import com.quran.shared.persistence.model.ReadingBookmarkSession
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepository
 import com.quran.shared.persistence.util.PlatformDateTime
@@ -62,6 +64,13 @@ class ReadingBookmarksDaoImpl(
   override suspend fun readingBookmarks(): ReadingBookmarks {
     return withContext(Dispatchers.IO) {
       MobileSyncReadingBookmarks(readingBookmarksRepository.getReadingBookmarks(currentMushaf()))
+    }
+  }
+
+  override suspend fun placeOf(target: ReadingBookmarkTarget): ReadingBookmarkPlace {
+    return when (target) {
+      is ReadingBookmarkTarget.Page -> ReadingBookmarkPlace.Page(target.page, currentMushaf())
+      is ReadingBookmarkTarget.Ayah -> target.suraAyah.toPlace()
     }
   }
 
@@ -120,11 +129,7 @@ class ReadingBookmarksDaoImpl(
   ): Boolean {
     val timestamp = timestampProvider.now()
     return withContext(Dispatchers.IO) {
-      val place = when (target) {
-        is ReadingBookmarkTarget.Page -> ReadingBookmarkPlace.Page(target.page, currentMushaf())
-        is ReadingBookmarkTarget.Ayah -> target.suraAyah.toPlace()
-        null -> null
-      }
+      val place = target?.let { placeOf(it) }
       try {
         readingBookmarksRepository.addReadingBookmark(slot.toSyncSlot(), name, place, timestamp)
         true
@@ -183,11 +188,10 @@ data class MobileSyncReadingBookmarks(private val bookmarks: SyncReadingBookmark
   override val enabled = bookmarks.enabled.map { it.toReadingBookmark() }
   override val slotsToAdd = bookmarks.slotsToAdd.map { it.asBookmarkType() }
 
-  override fun suggested(target: ReadingBookmarkTarget, lastUsed: ReadingBookmarkType?): ReadingBookmark {
-    val slot = lastUsed?.toSyncSlot()
+  override fun suggested(target: ReadingBookmarkTarget, session: ReadingBookmarkSession): ReadingBookmark {
     return when (target) {
-      is ReadingBookmarkTarget.Page -> bookmarks.suggested(listOfNotNull(target.page, target.otherPage), slot)
-      is ReadingBookmarkTarget.Ayah -> bookmarks.suggested(target.suraAyah.toPlace(), slot)
+      is ReadingBookmarkTarget.Page -> bookmarks.suggested(listOfNotNull(target.page, target.otherPage), session)
+      is ReadingBookmarkTarget.Ayah -> bookmarks.suggested(target.suraAyah.toPlace(), session)
     }.toReadingBookmark()
   }
 }
@@ -210,10 +214,3 @@ private fun ReadingBookmarkSlot.asBookmarkType(): ReadingBookmarkType {
     ReadingBookmarkSlot.RED -> ReadingBookmarkType.RED
   }
 }
-
-private fun ReadingBookmarkType.toSyncSlot(): ReadingBookmarkSlot =
-  when (this) {
-    ReadingBookmarkType.TEAL -> ReadingBookmarkSlot.TEAL
-    ReadingBookmarkType.ORANGE -> ReadingBookmarkSlot.ORANGE
-    ReadingBookmarkType.RED -> ReadingBookmarkSlot.RED
-  }

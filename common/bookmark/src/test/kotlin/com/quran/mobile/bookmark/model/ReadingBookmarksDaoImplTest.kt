@@ -19,6 +19,7 @@ import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.model.ReadingBookmark as SyncReadingBookmark
 import com.quran.shared.persistence.model.Mushaf
 import com.quran.shared.persistence.model.ReadingBookmarkPlace
+import com.quran.shared.persistence.model.ReadingBookmarkSession
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepository
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepositoryImpl
@@ -189,12 +190,12 @@ class ReadingBookmarksDaoImplTest {
     dao.setPageReadingBookmark(ReadingBookmarkType.RED, 300)
     val bookmarks = dao.readingBookmarks()
 
-    fun suggested(target: ReadingBookmarkTarget, lastUsed: ReadingBookmarkType? = null) =
-      bookmarks.suggested(target, lastUsed).slot
+    fun suggested(target: ReadingBookmarkTarget, session: ReadingBookmarkSession = ReadingBookmarkSession()) =
+      bookmarks.suggested(target, session).slot
     // 2:255 is on page 42
     assertThat(suggested(ReadingBookmarkTarget.Page(42))).isEqualTo(ReadingBookmarkType.TEAL)
     assertThat(suggested(ReadingBookmarkTarget.Ayah(SuraAyah(2, 256)))).isEqualTo(ReadingBookmarkType.TEAL)
-    assertThat(suggested(ReadingBookmarkTarget.Page(299, otherPage = 300), ReadingBookmarkType.TEAL))
+    assertThat(suggested(ReadingBookmarkTarget.Page(299, otherPage = 300), ReadingBookmarkSession(lastUsed = ReadingBookmarkSlot.TEAL)))
       .isEqualTo(ReadingBookmarkType.RED)
   }
 
@@ -206,7 +207,8 @@ class ReadingBookmarksDaoImplTest {
 
     // the ayah bookmark is nearer, but mobile-core can't tell its page
     val target = ReadingBookmarkTarget.Page(45)
-    assertThat(dao.readingBookmarks().suggested(target, null).slot).isEqualTo(ReadingBookmarkType.ORANGE)
+    val session = ReadingBookmarkSession().opened(dao.placeOf(target), slot = null)
+    assertThat(dao.readingBookmarks().suggested(target, session).slot).isEqualTo(ReadingBookmarkType.ORANGE)
   }
 
   @Test

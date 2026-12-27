@@ -106,7 +106,7 @@ class PageBookmarkPresenterTest {
   @Test fun `a bookmark that was just added is offered first`() = runTest {
     suggest(ReadingBookmarkType.ORANGE, pin(ReadingBookmarkType.ORANGE, 42))
     inUse.add(ReadingBookmarkType.TEAL, "Memorization")
-    inUse.onOpen(Page(51))
+    inUse.onOpen(Page(51)).join()
     target.value = ReadingBookmarkTarget.Page(51)
     states().test {
       val bookmarks = awaitLoaded().bookmarks
@@ -116,9 +116,9 @@ class PageBookmarkPresenterTest {
     }
   }
 
-  private fun suggest(slot: ReadingBookmarkType, vararg bookmarks: ReadingBookmark) {
+  private suspend fun suggest(slot: ReadingBookmarkType, vararg bookmarks: ReadingBookmark) {
     readingBookmarks.setReadingBookmarks(*bookmarks)
-    inUse.onOpen(Page(1), slot)
+    inUse.onOpen(Page(1), slot).join()
   }
 
   private fun states() = PageBookmarkPresenter(

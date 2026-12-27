@@ -383,7 +383,7 @@ class AyahMenuPresenterTest {
     val earlier = pin(first, ReadingBookmarkType.TEAL, 1)
     val recent = pin(first, ReadingBookmarkType.RED, 2)
     readingBookmarks.setReadingBookmarks(earlier, recent)
-    inUse.onOpen(Page(1), earlier.slot)
+    inUse.onOpen(Page(1), earlier.slot).join()
     selectFirst()
 
     states().test {
@@ -404,7 +404,7 @@ class AyahMenuPresenterTest {
     val recent = pin(first, ReadingBookmarkType.RED, 2)
     val elsewhere = pin(second, ReadingBookmarkType.ORANGE, 3)
     readingBookmarks.setReadingBookmarks(earlier, recent, elsewhere)
-    inUse.onOpen(Page(1), elsewhere.slot)
+    inUse.onOpen(Page(1), elsewhere.slot).join()
     selectFirst()
 
     states().test {
@@ -423,7 +423,7 @@ class AyahMenuPresenterTest {
   @Test fun `falls back to the shared suggestion when the pin is elsewhere`() = runTest {
     val elsewhere = pin(second, ReadingBookmarkType.RED, 1)
     readingBookmarks.setReadingBookmarks(elsewhere)
-    inUse.onOpen(Page(1), elsewhere.slot)
+    inUse.onOpen(Page(1), elsewhere.slot).join()
     selectFirst()
 
     states().test {
@@ -454,7 +454,7 @@ class AyahMenuPresenterTest {
     val here = pin(first, ReadingBookmarkType.TEAL, 1)
     val elsewhere = pin(SuraAyah(1, 3), ReadingBookmarkType.RED, 2)
     readingBookmarks.setReadingBookmarks(here, elsewhere)
-    inUse.onOpen(Page(1), elsewhere.slot)
+    inUse.onOpen(Page(1), elsewhere.slot).join()
     selectFirst()
 
     states().test {
@@ -473,7 +473,7 @@ class AyahMenuPresenterTest {
     val firstPin = pin(first, ReadingBookmarkType.TEAL, 1)
     val secondPin = pin(second, ReadingBookmarkType.RED, 2)
     readingBookmarks.setReadingBookmarks(firstPin, secondPin)
-    inUse.onOpen(Page(1), secondPin.slot)
+    inUse.onOpen(Page(1), secondPin.slot).join()
     selectFirst()
 
     states().test {

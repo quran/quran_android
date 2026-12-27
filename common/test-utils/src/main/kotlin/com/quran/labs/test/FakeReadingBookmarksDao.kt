@@ -60,6 +60,11 @@ class FakeReadingBookmarksDao(vararg initialBookmarks: ReadingBookmark) : Readin
 
   override suspend fun readingBookmarks(): ReadingBookmarks = bookmarks.value
 
+  override suspend fun placeOf(target: ReadingBookmarkTarget): ReadingBookmarkPlace = when (target) {
+    is ReadingBookmarkTarget.Page -> ReadingBookmarkPlace.Page(target.page, Mushaf.MADANI_1405)
+    is ReadingBookmarkTarget.Ayah -> ReadingBookmarkPlace.Ayah(target.suraAyah.sura, target.suraAyah.ayah)
+  }
+
   override suspend fun setPageReadingBookmark(slot: ReadingBookmarkType, page: Int): Boolean {
     setReadingBookmark(PageReadingBookmark(slot, page, timestamp, nameOf(slot)))
     return true

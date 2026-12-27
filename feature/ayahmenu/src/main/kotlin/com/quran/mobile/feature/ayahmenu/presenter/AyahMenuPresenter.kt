@@ -70,7 +70,7 @@ class AyahMenuPresenter(
     val readingBookmarks = readingBookmarksInUse.bookmarks.collectAsState(null)
     val collections = remember { bookmarksDao.collectionsWithBookmarksFlow() }.collectAsState(null)
     val notes = remember { notesDao.notesFlow() }.collectAsState(null)
-    val memory by readingBookmarksInUse.memory.collectAsState()
+    val session by readingBookmarksInUse.session.collectAsState()
     // recitation is only set up when it's on as the reader opens
     val isRecitationReady = remember { recitationPresenter.isRecitationEnabledFlow().value }
     val isRecitationEnabled by remember { recitationPresenter.isRecitationEnabledFlow() }.collectAsState()
@@ -119,8 +119,8 @@ class AyahMenuPresenter(
       isBookmarked = savedIn.any { !OldPageBookmarksCollection.matches(it.name) },
       isFavorite = savedIn.any { it.isDefault },
       otherCollectionCount = savedIn.count { !it.isDefault },
-      readingBookmarks = remember(start, loadedBookmarks, memory.lastUsed) {
-        readingBookmarksFor(ReadingBookmarkTarget.Ayah(start), loadedBookmarks, memory.lastUsed)
+      readingBookmarks = remember(start, loadedBookmarks, session) {
+        readingBookmarksFor(ReadingBookmarkTarget.Ayah(start), loadedBookmarks, session)
       }
     )
   }
@@ -169,7 +169,7 @@ class AyahMenuPresenter(
       AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark -> {
         if (ayah == null || bookmarks == null) return
         val target = ReadingBookmarkTarget.Ayah(ayah)
-        val suggested = bookmarks.suggested(target, readingBookmarksInUse.memory.value.lastUsed)
+        val suggested = bookmarks.suggested(target, readingBookmarksInUse.session.value)
         if (event == AyahMenuEvent.PlaceReadingBookmark) {
           readingBookmarkUpdater.placeReadingBookmark(suggested.slot, target)
         } else {

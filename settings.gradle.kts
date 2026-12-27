@@ -10,10 +10,6 @@ pluginManagement {
 
 dependencyResolutionManagement {
   repositories {
-    // prototype only: a local build of mobile-core's unreleased 0.3.0
-    maven(File(rootDir, "../maven")) {
-      content { includeGroup("com.quran") }
-    }
     maven("https://quran.github.io/mobile-core-artifacts/maven") {
       content { includeGroup("com.quran") }
     }

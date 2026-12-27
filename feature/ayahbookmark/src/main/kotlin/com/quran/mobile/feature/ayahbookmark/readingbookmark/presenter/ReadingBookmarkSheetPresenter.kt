@@ -50,15 +50,15 @@ class ReadingBookmarkSheetPresenter(
   @Composable
   fun present(): ReadingBookmarkSheetState {
     val readingBookmarks = readingBookmarksInUse.bookmarks.collectAsState(null)
-    val memory = readingBookmarksInUse.memory.collectAsState()
+    val session = readingBookmarksInUse.session.collectAsState()
 
     val isEditing = remember { mutableStateOf(false) }
     val isDismissed = remember { mutableStateOf(false) }
     val draftNames = remember { mutableStateOf<Map<ReadingBookmarkType, String>>(emptyMap()) }
 
-    val slots = remember(readingBookmarks.value, memory.value.lastUsed, draftNames.value, target) {
+    val slots = remember(readingBookmarks.value, session.value, draftNames.value, target) {
       val bookmarks = readingBookmarks.value
-      val suggested = bookmarks?.suggested(target, memory.value.lastUsed)
+      val suggested = bookmarks?.suggested(target, session.value)
       suggested?.let { bookmarks.inUseWith(it.slot) }.orEmpty().map { bookmark ->
         ReadingBookmarkSlotItem(
           slot = bookmark.slot,

@@ -38,12 +38,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -106,8 +103,6 @@ class BookmarkPresenterTest {
         override fun highlightsFlow() = highlights
       }
     )
-    // ReadingBookmarksInUse always observes them, to remember the last one used
-    pins.subscriptionCount.first { it == 1 }
     repeat(2) {
       presenter.bind(view)
       updates.receive()
@@ -115,7 +110,7 @@ class BookmarkPresenterTest {
       presenter.unbind(view)
       testScheduler.runCurrent()
       assertThat(recents.subscriptionCount.value).isEqualTo(0)
-      assertThat(pins.subscriptionCount.value).isEqualTo(1)
+      assertThat(pins.subscriptionCount.value).isEqualTo(0)
       assertThat(highlights.subscriptionCount.value).isEqualTo(0)
     }
     presenter.bind(view)
@@ -163,11 +158,10 @@ class BookmarkPresenterTest {
 
   @Test
   fun `a failed pin observer recovers without stopping updates from recents`() = runTest {
-    val attempts = MutableStateFlow(0)
+    var attempts = 0
     val pins = object : ReadingBookmarksDao by fakeReadingBookmarksDao {
       override fun readingBookmarksFlow() = flow {
-        // the first one is ReadingBookmarksInUse's own
-        if (attempts.updateAndGet { it + 1 } == 2) {
+        if (++attempts == 1) {
           emit(readingBookmarksOf())
           error("observer interrupted")
         }
@@ -175,11 +169,10 @@ class BookmarkPresenterTest {
       }
     }
     val presenter = makeBookmarkPresenter(readingBookmarksDao = pins)
-    attempts.first { it == 1 }
     presenter.bind(view)
     try {
       updates.receive()
-      assertThat(attempts.value).isEqualTo(3)
+      assertThat(attempts).isEqualTo(2)
       fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
       assertThat(updates.receive()).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
       val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))

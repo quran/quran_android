@@ -18,12 +18,10 @@ import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.di.MobileSyncDatabase
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
+import com.quran.shared.persistence.model.ReadingBookmarkSession
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepositoryImpl
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -58,59 +56,56 @@ class ReadingBookmarksInUseTest {
   fun tearDown() = scope.cancel()
 
   @Test
-  fun `the first suggestion after the Quran opens is kept`() = runBlocking<Unit> {
+  fun `the guess is measured from where the Quran opened`() = runBlocking<Unit> {
     dao.setPageReadingBookmark(TEAL, 100)
     dao.setPageReadingBookmark(RED, 200)
-    inUse.onOpen(Page(103))
-    awaitLastUsed(TEAL)
+    inUse.onOpen(Page(103)).join()
+    assertThat(suggestedOn(199)).isEqualTo(TEAL)
 
-    // closer to the place the Quran opened at
-    dao.setPageReadingBookmark(RED, 102)
-    settle()
-    assertThat(inUse.memory.value.lastUsed).isEqualTo(TEAL)
+    // where the Quran opened
+    dao.setPageReadingBookmark(RED, 103)
+    assertThat(suggestedOn(199)).isEqualTo(RED)
 
-    inUse.onOpen(Page(103), RED)
-    assertThat(inUse.memory.value.lastUsed).isEqualTo(RED)
+    inUse.onOpen(Page(103), TEAL).join()
+    assertThat(suggestedOn(199)).isEqualTo(TEAL)
   }
 
   @Test
-  fun `one that was just cleared stays on offer until the reader closes`() = runBlocking<Unit> {
+  fun `one that was just cleared stays on offer until the Quran opens again`() = runBlocking<Unit> {
     dao.setPageReadingBookmark(TEAL, 100)
     dao.setPageReadingBookmark(RED, 200)
-    inUse.onOpen(Page(100), TEAL)
+    inUse.onOpen(Page(100), TEAL).join()
 
     inUse.clear(TEAL)
-    settle()
-    assertThat(inUse.memory.value.lastUsed).isEqualTo(TEAL)
+    assertThat(suggestedOn(100)).isEqualTo(TEAL)
 
-    inUse.onOpen(Page(100))
-    awaitLastUsed(RED)
+    inUse.onOpen(Page(100)).join()
+    assertThat(suggestedOn(100)).isEqualTo(RED)
   }
 
   @Test
-  fun `one that another device cleared is not offered anymore`() = runBlocking<Unit> {
-    dao.setPageReadingBookmark(TEAL, 100)
-    dao.setPageReadingBookmark(RED, 95)
-    inUse.onOpen(Page(100), TEAL)
-    settle()
-
-    dao.clearReadingBookmark(TEAL)
-
-    awaitLastUsed(RED)
-  }
-
-  @Test
-  fun `a new one is offered when the Quran opens, until it is placed`() = runBlocking<Unit> {
+  fun `a new one is offered until it is placed`() = runBlocking<Unit> {
     dao.setPageReadingBookmark(TEAL, 100)
     assertThat(inUse.add(RED, "Memorization")).isTrue()
 
-    inUse.onOpen(Page(100))
-    settle()
-    assertThat(inUse.memory.value.lastUsed).isEqualTo(RED)
+    inUse.onOpen(Page(101)).join()
+    assertThat(suggestedOn(101)).isEqualTo(RED)
 
     inUse.place(RED, ReadingBookmarkTarget.Page(5))
-    withTimeout(TIMEOUT) { inUse.memory.first { it.justAdded == null } }
+    inUse.onOpen(Page(101)).join()
+    assertThat(suggestedOn(101)).isEqualTo(TEAL)
     assertThat(shown()).containsExactly(TEAL to null, RED to "Memorization").inOrder()
+  }
+
+  @Test
+  fun `one that was deleted is not offered anymore`() = runBlocking<Unit> {
+    dao.setPageReadingBookmark(TEAL, 100)
+    dao.setPageReadingBookmark(RED, 200)
+    inUse.onOpen(Page(200), RED).join()
+
+    inUse.delete(setOf(RED))
+
+    assertThat(suggestedOn(200)).isEqualTo(TEAL)
   }
 
   @Test
@@ -119,7 +114,7 @@ class ReadingBookmarksInUseTest {
 
     assertThat(inUse.add(TEAL, "Memorization")).isFalse()
 
-    assertThat(inUse.memory.value.justAdded).isNull()
+    assertThat(inUse.session.value.justAdded).isNull()
     assertThat(shown()).containsExactly(TEAL to null)
   }
 
@@ -158,35 +153,35 @@ class ReadingBookmarksInUseTest {
   }
 
   @Test
-  fun `undo and signing out change what is remembered`() = runBlocking<Unit> {
+  fun `undo goes back to the session before, unless the Quran opened again`() = runBlocking<Unit> {
     dao.setPageReadingBookmark(TEAL, 100)
-    dao.setPageReadingBookmark(RED, 200)
-    inUse.onOpen(Page(100), TEAL)
-    val before = inUse.memory.value
+    inUse.onOpen(Page(100), TEAL).join()
+    val before = inUse.session.value
     inUse.place(RED, ReadingBookmarkTarget.Page(100))
-    assertThat(inUse.memory.value.lastUsed).isEqualTo(RED)
 
-    inUse.undoLastUsed(before)
-    assertThat(inUse.memory.value.lastUsed).isEqualTo(TEAL)
+    inUse.undo(before)
+    assertThat(inUse.session.value).isEqualTo(before)
 
-    inUse.add(ORANGE, "Later")
-    inUse.reset()
-    settle()
-    assertThat(inUse.memory.value).isEqualTo(ReadingBookmarksInUse.Memory())
+    inUse.onOpen(Page(300)).join()
+    val reopened = inUse.session.value
+    inUse.undo(before)
+    assertThat(inUse.session.value).isEqualTo(reopened)
   }
+
+  @Test
+  fun `signing out forgets the session`() = runBlocking<Unit> {
+    inUse.add(ORANGE, "Later")
+    inUse.onOpen(Page(100), TEAL).join()
+
+    inUse.reset()
+
+    assertThat(inUse.session.value).isEqualTo(ReadingBookmarkSession())
+  }
+
+  private suspend fun suggestedOn(page: Int) =
+    dao.readingBookmarks().suggested(ReadingBookmarkTarget.Page(page), inUse.session.value).slot
 
   private suspend fun shown() = dao.readingBookmarks().enabled.map { it.slot to it.name }
 
   private suspend fun bookmark(slot: ReadingBookmarkType) = dao.readingBookmarks().all.single { it.slot == slot }
-
-  private suspend fun awaitLastUsed(slot: ReadingBookmarkType?) {
-    withTimeout(TIMEOUT) { inUse.memory.first { it.lastUsed == slot } }
-  }
-
-  // changes reach the memory on the app's own scope
-  private suspend fun settle() = delay(200)
-
-  private companion object {
-    const val TIMEOUT = 5_000L
-  }
 }
