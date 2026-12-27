@@ -7,6 +7,12 @@ interface ReadingBookmarks {
   /** All three, the empty ones too, as teal, red, orange. */
   val all: List<ReadingBookmark>
 
+  /** Those with a name or a place, or an empty teal when there are none. */
+  val enabled: List<ReadingBookmark>
+
+  /** The colors a new one can take. */
+  val slotsToAdd: List<ReadingBookmarkType>
+
   /** The one to offer at [target]. */
   fun suggested(target: ReadingBookmarkTarget, session: ReadingBookmarkSession): ReadingBookmark
 }

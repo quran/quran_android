@@ -2,13 +2,15 @@ package com.quran.labs.androidquran.presenter.bookmark
 
 import androidx.annotation.VisibleForTesting
 import com.google.android.material.snackbar.BaseTransientBottomBar
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.dao.RecentPagesDao
+import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.bookmark.BookmarkData
-import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
+import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
@@ -31,6 +33,7 @@ import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.observers.DisposableSingleObserver
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -56,9 +59,10 @@ fun interface BookmarkView {
 class BookmarkPresenter @Inject internal constructor(
   private val bookmarksDao: BookmarksDao,
   private val recentPagesDao: RecentPagesDao,
-  private val readingBookmarksDao: ReadingBookmarksDao,
+  private val readingBookmarkTracker: ReadingBookmarkTracker,
   private val highlightsDao: HighlightsDao,
   private val quranSettings: QuranSettings,
+  private val appCoroutineScope: AppCoroutineScope
 ) : Presenter<BookmarkView> {
   var isShowingRecents: Boolean = quranSettings.showRecents
     private set
@@ -72,6 +76,7 @@ class BookmarkPresenter @Inject internal constructor(
     .thenBy { it.id }
 
   private var cachedData: Snapshot? = null
+  private var removedReadingBookmarks: Deferred<List<ReadingBookmark>>? = null
   private var fragment: BookmarkView? = null
 
   private var pendingRemoval: DisposableSingleObserver<Unit>? = null
@@ -121,6 +126,22 @@ class BookmarkPresenter @Inject internal constructor(
     getBookmarks()
   }
 
+  /** Reading bookmarks go right away, since a delay could undo a newer change. Collections wait for the Undo. */
+  fun delete(selectedRows: List<QuranRow>) {
+    val slots = selectedRows.mapNotNullTo(mutableSetOf()) { it.readingBookmarkType }
+    removedReadingBookmarks =
+      if (slots.isEmpty()) null else appCoroutineScope.async { readingBookmarkTracker.delete(slots) }
+    deleteAfterSomeTime(selectedRows.filter { it.isEditableCollection })
+  }
+
+  fun undoDeletion() {
+    cancelDeletion()
+    val removed = removedReadingBookmarks
+    removedReadingBookmarks = null
+    if (removed != null) appCoroutineScope.launch { readingBookmarkTracker.restore(removed.await()) }
+  }
+
+  @VisibleForTesting
   fun deleteAfterSomeTime(selectedRows: List<QuranRow>) {
     if (selectedRows.isEmpty()) {
       return
@@ -161,26 +182,49 @@ class BookmarkPresenter @Inject internal constructor(
     itemsToRemove = emptyList()
   }
 
+  /** Whether [row] is the only reading bookmark. */
+  fun isLastReadingBookmark(row: QuranRow): Boolean =
+    row.isReadingBookmark && readingBookmarks?.enabled.orEmpty().all { it.slot == row.readingBookmarkType }
+
+  /** Whether [row] is the empty reading bookmark that's there from the start. */
+  fun isUnusedReadingBookmark(row: QuranRow): Boolean =
+    row.isReadingBookmark && row.readingBookmarkType in readingBookmarks?.slotsToAdd.orEmpty()
+
+  /** The color for a new bookmark, other than one that was just [refused]. */
+  fun nextReadingBookmark(refused: ReadingBookmarkType? = null): ReadingBookmarkType? =
+    readingBookmarks?.slotsToAdd?.firstOrNull { it != refused }
+
+  fun readingBookmark(slot: ReadingBookmarkType): ReadingBookmark? =
+    readingBookmarks?.all?.firstOrNull { it.slot == slot }
+
+  /** False when it's refused, such as when another device just took [slot]. */
+  suspend fun addReadingBookmark(slot: ReadingBookmarkType, name: String): Boolean =
+    appCoroutineScope.async { readingBookmarkTracker.add(slot, name) }.await()
+
+  fun renameReadingBookmark(slot: ReadingBookmarkType, name: String?) {
+    appCoroutineScope.launch { readingBookmarkTracker.rename(slot, name) }
+  }
+
+  private val readingBookmarks: ReadingBookmarks?
+    get() = cachedData?.readingBookmarks
+
   @VisibleForTesting
   suspend fun removeItems(items: List<QuranRow>) {
     withContext(Dispatchers.IO) {
       val tags = items.filter { it.isEditableCollection }.map { it.collection }
       if (tags.isNotEmpty()) bookmarksDao.removeTags(tags)
-      items.filter { it.isPlacedReadingBookmark }.forEach {
-        readingBookmarksDao.clearReadingBookmark(it.readingBookmarkType)
-      }
     }
   }
 
   internal class Snapshot(
     val data: BookmarkData,
-    val readingBookmarks: List<ReadingBookmark>,
+    val readingBookmarks: ReadingBookmarks,
     val highlights: List<Highlight>
   )
 
   internal suspend fun loadBookmarks(): Snapshot = coroutineScope {
     val recentPages = async(Dispatchers.IO) { recentPagesDao.recentPages() }
-    val readingBookmarks = async { readingBookmarksDao.readingBookmarks().all }
+    val readingBookmarks = async { readingBookmarkTracker.current() }
     val highlights = async(Dispatchers.IO) { highlightsDao.highlights() }
     val data = bookmarksDao.bookmarksWithTags().copy(recentPages = recentPages.await())
     Snapshot(data, readingBookmarks.await(), highlights.await())
@@ -205,20 +249,12 @@ class BookmarkPresenter @Inject internal constructor(
   internal fun rows(snapshot: Snapshot, remove: List<QuranRow> = emptyList()): List<BookmarkRowData> {
     val removedTags = remove.filter { it.isEditableCollection }
       .mapTo(mutableSetOf()) { it.collection.id }
-    val removedSlots = remove.mapNotNull { it.readingBookmarkType }
     val data = snapshot.data
     val tags = data.tags.filterNot { it.id in removedTags }
     val savedCount = data.bookmarks.savedAyahs(tags).size
     val rows = mutableListOf<BookmarkRowData>()
-    val placedReadingBookmarks = snapshot.readingBookmarks
-      .filterNot { it is EmptyReadingBookmark || it.slot in removedSlots }
-    if (placedReadingBookmarks.isNotEmpty()) {
-      rows.add(ReadingBookmarkHeader(placedReadingBookmarks.size))
-      placedReadingBookmarks.forEach { readingBookmark ->
-        rows.add(ReadingBookmarkItem(readingBookmark))
-      }
-    }
-
+    val readingBookmarks = snapshot.readingBookmarks.enabled
+    val slotsToAdd = snapshot.readingBookmarks.slotsToAdd
     val recentPages = data.recentPages
     if (recentPages.isNotEmpty()) {
       val size = if (isShowingRecents) recentPages.size else 1
@@ -228,11 +264,15 @@ class BookmarkPresenter @Inject internal constructor(
       }
     }
 
-    if (rows.isEmpty() && savedCount == 0 && snapshot.highlights.isEmpty() &&
+    val hasReadingBookmarks = slotsToAdd.size < ReadingBookmarkType.entries.size
+    if (rows.isEmpty() && !hasReadingBookmarks && savedCount == 0 && snapshot.highlights.isEmpty() &&
         tags.all { it.isDefault }) {
       return emptyList()
     }
 
+    val isOnlyOne = readingBookmarks.size == 1
+    rows.addAll(0, readingBookmarks.map { ReadingBookmarkItem(it, isOnlyOne) })
+    rows.add(0, ReadingBookmarkHeader(readingBookmarks.size, canAdd = slotsToAdd.isNotEmpty()))
     rows.addAll(getHighlightRowData(snapshot.highlights))
     rows.add(CollectionsHeader)
     rows.add(SavedAyahs(savedCount))
@@ -266,7 +306,7 @@ class BookmarkPresenter @Inject internal constructor(
     this.fragment = fragment
     bookmarksDao.changes.observeChanges("bookmark")
     recentPagesDao.recentPagesFlow().observeChanges("recent page")
-    readingBookmarksDao.readingBookmarksFlow().observeChanges("reading bookmark")
+    readingBookmarkTracker.bookmarks.observeChanges("reading bookmark")
     highlightsDao.highlightsFlow().observeChanges("highlight")
     requestData(false)
   }

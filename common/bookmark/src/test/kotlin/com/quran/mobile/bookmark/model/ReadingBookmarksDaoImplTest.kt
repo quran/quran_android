@@ -168,6 +168,23 @@ class ReadingBookmarksDaoImplTest {
   }
 
   @Test
+  fun `adding is refused when the slot is in use or the page is missing`() = runTest {
+    settings.setPageType("indopak")
+    val page = ReadingBookmarkTarget.Page(611)
+
+    assertThat(dao.addReadingBookmark(ReadingBookmarkType.TEAL, "Nightly", page)).isTrue()
+    assertThat(dao.addReadingBookmark(ReadingBookmarkType.TEAL, "Other", null)).isFalse()
+    // page 1 of the 15-line IndoPak mushaf is its cover
+    assertThat(dao.addReadingBookmark(ReadingBookmarkType.RED, "Other", ReadingBookmarkTarget.Page(1))).isFalse()
+
+    assertThat(dao.readingBookmarks().enabled)
+      .containsExactly(PageReadingBookmark(ReadingBookmarkType.TEAL, 611, timestampProvider.now(), "Nightly"))
+
+    dao.deleteReadingBookmark(ReadingBookmarkType.TEAL)
+    assertThat(dao.readingBookmarks().slotsToAdd).hasSize(3)
+  }
+
+  @Test
   fun `suggestions use the app's pages of the current mushaf`() = runTest {
     dao.setAyahReadingBookmark(ReadingBookmarkType.TEAL, SuraAyah(2, 255))
     dao.setPageReadingBookmark(ReadingBookmarkType.RED, 300)

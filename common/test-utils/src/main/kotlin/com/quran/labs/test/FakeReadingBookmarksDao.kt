@@ -86,6 +86,26 @@ class FakeReadingBookmarksDao(vararg initialBookmarks: ReadingBookmark) : Readin
     }
   )
 
+  override suspend fun addReadingBookmark(
+    slot: ReadingBookmarkType,
+    name: String,
+    target: ReadingBookmarkTarget?
+  ): Boolean {
+    if (slot !in bookmarks.value.slotsToAdd) return false
+    setReadingBookmark(
+      when (target) {
+        is ReadingBookmarkTarget.Page -> PageReadingBookmark(slot, target.page, timestamp, name)
+        is ReadingBookmarkTarget.Ayah ->
+          AyahReadingBookmark(slot, target.suraAyah.sura, target.suraAyah.ayah, timestamp, name)
+        null -> EmptyReadingBookmark(slot, timestamp, name)
+      }
+    )
+    return true
+  }
+
+  override suspend fun deleteReadingBookmark(slot: ReadingBookmarkType) =
+    setReadingBookmark(EmptyReadingBookmark(slot, timestamp))
+
   override suspend fun updateReadingBookmarks(
     ayah: SuraAyah,
     added: List<ReadingBookmark>,

@@ -18,6 +18,12 @@ interface ReadingBookmarksDao {
   suspend fun setAyahReadingBookmark(slot: ReadingBookmarkType, suraAyah: SuraAyah): Boolean
   suspend fun clearReadingBookmark(slot: ReadingBookmarkType): ReadingBookmark
   suspend fun renameReadingBookmark(slot: ReadingBookmarkType, name: String?)
+
+  /** False when [slot] is already in use, or mobile-sync doesn't accept [name] or [target]. */
+  suspend fun addReadingBookmark(slot: ReadingBookmarkType, name: String, target: ReadingBookmarkTarget?): Boolean
+
+  /** Removes the name and the place. */
+  suspend fun deleteReadingBookmark(slot: ReadingBookmarkType)
   suspend fun updateReadingBookmarks(
     ayah: SuraAyah,
     added: List<ReadingBookmark>,

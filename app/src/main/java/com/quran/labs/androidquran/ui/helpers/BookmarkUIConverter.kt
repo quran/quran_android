@@ -14,10 +14,10 @@ class BookmarkUIConverter @Inject constructor(
     return rows.map { rowData ->
       when (rowData) {
         is BookmarkRowData.ReadingBookmarkHeader ->
-          quranRowFactory.fromReadingBookmarkHeader(context, rowData.count)
+          quranRowFactory.fromReadingBookmarkHeader(context, rowData.count, rowData.canAdd)
 
         is BookmarkRowData.ReadingBookmarkItem ->
-          quranRowFactory.fromReadingBookmark(context, rowData.readingBookmark)
+          quranRowFactory.fromReadingBookmark(context, rowData.readingBookmark, rowData.isOnlyOne)
 
         is BookmarkRowData.RecentPageHeader ->
           quranRowFactory.fromRecentPageHeader(context, rowData.count)

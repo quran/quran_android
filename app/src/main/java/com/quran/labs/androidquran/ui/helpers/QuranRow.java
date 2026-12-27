@@ -23,6 +23,7 @@ public class QuranRow {
   public static final int HIGHLIGHTS_HEADER = 9;
   public static final int SAVED_AYAHS = 10;
   public static final int COLLECTIONS_HEADER = 11;
+  public static final int READING_BOOKMARKS_HEADER = 12;
 
   public int sura;
   public int ayah;
@@ -204,7 +205,8 @@ public class QuranRow {
   }
 
   public boolean isHeader() {
-    return rowType == HEADER || rowType == HIGHLIGHTS_HEADER || rowType == COLLECTIONS_HEADER;
+    return rowType == HEADER || rowType == HIGHLIGHTS_HEADER || rowType == COLLECTIONS_HEADER
+        || rowType == READING_BOOKMARKS_HEADER;
   }
 
   public boolean isHighlightsHeader() {
@@ -221,10 +223,6 @@ public class QuranRow {
 
   public boolean isReadingBookmark() {
     return rowType == PAGE_READING_BOOKMARK || rowType == AYAH_READING_BOOKMARK;
-  }
-
-  public boolean isPlacedReadingBookmark() {
-    return isReadingBookmark() && readingBookmarkType != null;
   }
 
   public boolean isHighlightColor() {
