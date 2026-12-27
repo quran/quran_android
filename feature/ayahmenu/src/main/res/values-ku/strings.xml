@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">لێرە دایبنێ: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">بیگوازەرەوە بۆ ئێرە: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">لایببە: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">&#x2067;لە %1$s بیگوازەرەوە بۆ ئێرە&#x2069;</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">&#x2067;زیاترت دەوێت؟ دەست بگرە سەر ئایەتێک بۆ ئەوەی هایلایتی بکەیت یان زیادی بکەیت بۆ کۆکراوەیەک.&#x2069;</string>
   <string name="ayahmenu_other_reading_bookmarks">نیشانەکانی خوێندنەوەی تر</string>
   <string name="ayahmenu_bookmark">نیشانە</string>
   <string name="ayahmenu_bookmarked">نیشانەکراو</string>

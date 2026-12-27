@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">دلته یې کېږدئ: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">دلته ولېږدوئ: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">لرې کړئ: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">له %1$s څخه یې دلته ولېږدوئ</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">نورو ته اړتیا لرئ؟ پر یوه آیت ګوته کېږدئ او لږ یې ونیسئ، بیا یې روښانه کړئ یا ټولګې ته یې زیات کړئ.</string>
   <string name="ayahmenu_other_reading_bookmarks">د لوستلو نورې نښې</string>
   <string name="ayahmenu_bookmark">نښان</string>
   <string name="ayahmenu_bookmarked">نښان شوی</string>

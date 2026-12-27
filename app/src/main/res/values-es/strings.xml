@@ -234,8 +234,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Aún no hay favoritos</string>
   <string name="bookmarks_empty_subtitle">Toca el icono de marcador para guardar una página, o mantén pulsado un versículo para añadirlo a favoritos.</string>
-  <string name="reading_bookmark_movable_education_title">Este es un marcador de lectura movible</string>
-  <string name="reading_bookmark_movable_education_body">Guardar un marcador de lectura reemplaza el anterior. Para guardar varios versículos, mantén pulsado un versículo y añádelo a una colección.</string>
+  <string name="reading_bookmark_movable_education_title">Mueve este marcador a medida que lees</string>
+  <string name="reading_bookmark_movable_education_body">Funciona como un marcapáginas de verdad: si lo pones en otro sitio, se mueve allí.</string>
+  <string name="reading_bookmark_first_move_tip">Como un marcapáginas de verdad, solo puede estar en un sitio. Para guardar más, mantén pulsado un versículo para añadirlo a Favoritos, resaltarlo o añadirlo a una colección.</string>
+  <string name="reading_bookmark_removed">Marcador «%1$s» quitado</string>
+  <string name="reading_bookmark_tap_to_place">Toca el icono de marcador mientras lees</string>
+  <string name="reading_bookmark_saved_at">Marcador de lectura guardado en %1$s</string>
+  <string name="reading_bookmark_removed_from">Marcador de lectura eliminado de %1$s</string>
   <string name="reading_bookmark_moved_from">Movido desde %1$s</string>
   <string name="reading_bookmark_moved_to_title">Marcador «%1$s» movido a %2$s</string>
   <string name="reading_bookmark_placed_title">Marcador «%1$s» colocado en %2$s</string>

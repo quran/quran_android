@@ -274,8 +274,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">ยังไม่มีที่คั่นหน้า</string>
   <string name="bookmarks_empty_subtitle">แตะไอคอนที่คั่นหน้าเพื่อบันทึกหน้า หรือกดค้างที่อายะห์เพื่อคั่นไว้</string>
-  <string name="reading_bookmark_movable_education_title">นี่คือที่คั่นหน้าการอ่านที่สามารถย้ายได้</string>
-  <string name="reading_bookmark_movable_education_body">การบันทึกที่คั่นหน้าการอ่านจะแทนที่อันเก่า หากต้องการบันทึกหลายอายะห์ ให้กดค้างที่อายะห์แล้วเพิ่มลงในคอลเลกชัน</string>
+  <string name="reading_bookmark_movable_education_title">ย้ายที่คั่นหน้านี้ไปยังจุดที่คุณอ่านถึง</string>
+  <string name="reading_bookmark_movable_education_body">ใช้เหมือนที่คั่นหนังสือจริง เมื่อตั้งไว้ที่อื่น ที่คั่นก็จะย้ายไปที่นั่น</string>
+  <string name="reading_bookmark_first_move_tip">เหมือนที่คั่นหนังสือจริง ที่คั่นนี้อยู่ได้เพียงที่เดียว หากต้องการเก็บไว้หลายแห่ง ให้กดค้างที่อายะห์เพื่อเพิ่มในรายการโปรด ไฮไลต์ หรือเพิ่มลงในคอลเลกชัน</string>
+  <string name="reading_bookmark_removed">ลบที่คั่นหน้า “%1$s” แล้ว</string>
+  <string name="reading_bookmark_tap_to_place">แตะไอคอนที่คั่นหน้าขณะอ่าน</string>
+  <string name="reading_bookmark_saved_at">บันทึกที่คั่นการอ่านไว้ที่ %1$s แล้ว</string>
+  <string name="reading_bookmark_removed_from">ลบที่คั่นการอ่านจาก %1$s แล้ว</string>
   <string name="reading_bookmark_moved_from">ย้ายจาก %1$s</string>
   <string name="reading_bookmark_moved_to_title">ย้ายที่คั่นหน้า “%1$s” ไปที่ %2$s แล้ว</string>
   <string name="reading_bookmark_placed_title">ตั้งที่คั่นหน้า “%1$s” ไว้ที่ %2$s แล้ว</string>

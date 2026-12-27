@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Placer %1$s ici</string>
   <string name="ayahmenu_reading_bookmark_move_named">Déplacer %1$s ici</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Supprimer %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Déplacer ici depuis %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Besoin de plus&#160;? Appuyez longuement sur une aya pour la surligner ou l\'ajouter à une collection.</string>
   <string name="ayahmenu_other_reading_bookmarks">Autres signets de lecture</string>
   <string name="ayahmenu_bookmark">Signet</string>
   <string name="ayahmenu_bookmarked">Dans les signets</string>

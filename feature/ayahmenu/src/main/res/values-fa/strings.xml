@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">قرار دادن %1$s در اینجا</string>
   <string name="ayahmenu_reading_bookmark_move_named">انتقال %1$s به اینجا</string>
   <string name="ayahmenu_reading_bookmark_remove_named">حذف %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">انتقال از %1$s به اینجا</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">بیشتر لازم دارید؟ روی یک آیه فشار طولانی دهید تا آن را برجسته کنید یا به یک مجموعه اضافه کنید.</string>
   <string name="ayahmenu_other_reading_bookmarks">سایر نشانک‌های مطالعه</string>
   <string name="ayahmenu_bookmark">نشانک</string>
   <string name="ayahmenu_bookmarked">نشانک‌گذاری‌شده</string>

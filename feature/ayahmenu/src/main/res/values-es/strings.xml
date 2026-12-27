@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Poner %1$s aquí</string>
   <string name="ayahmenu_reading_bookmark_move_named">Mover %1$s aquí</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Eliminar %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Mover aquí desde %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">¿Necesitas más? Mantén pulsado un versículo para resaltarlo o añadirlo a una colección.</string>
   <string name="ayahmenu_other_reading_bookmarks">Otros marcadores de lectura</string>
   <string name="ayahmenu_bookmark">Marcador</string>
   <string name="ayahmenu_bookmarked">Con marcador</string>

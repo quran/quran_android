@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Buraya koy: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Buraya taşı: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Kaldır: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">%1$s konumundan buraya taşı</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Daha fazlası mı gerekiyor? Vurgulamak veya bir koleksiyona eklemek için bir âyete uzun basın.</string>
   <string name="ayahmenu_other_reading_bookmarks">Diğer okuma yer imleri</string>
   <string name="ayahmenu_bookmark">Yer imi</string>
   <string name="ayahmenu_bookmarked">Yer imi eklendi</string>

@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">%1$s hier setzen</string>
   <string name="ayahmenu_reading_bookmark_move_named">%1$s hierher verschieben</string>
   <string name="ayahmenu_reading_bookmark_remove_named">%1$s entfernen</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Von %1$s hierher verschieben</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Brauchst du mehr? Halte einen Vers gedrückt, um ihn hervorzuheben oder einer Sammlung hinzuzufügen.</string>
   <string name="ayahmenu_other_reading_bookmarks">Andere Lesezeichen</string>
   <string name="ayahmenu_bookmark">Lesezeichen</string>
   <string name="ayahmenu_bookmarked">Mit Lesezeichen</string>

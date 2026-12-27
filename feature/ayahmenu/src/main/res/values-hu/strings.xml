@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Ide helyezés: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Áthelyezés ide: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Eltávolítás: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Áthelyezés ide innen: %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Többre van szükséged? Tartsd lenyomva az áját, hogy kiemeld vagy egy gyűjteményhez add.</string>
   <string name="ayahmenu_other_reading_bookmarks">További olvasójelzők</string>
   <string name="ayahmenu_bookmark">Könyvjelző</string>
   <string name="ayahmenu_bookmarked">Könyvjelzőzve</string>
