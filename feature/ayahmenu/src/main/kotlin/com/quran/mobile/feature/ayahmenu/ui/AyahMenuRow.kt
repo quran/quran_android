@@ -44,8 +44,8 @@ internal fun AyahMenuRow(
   ) {
     Text(
       text = label,
-      style = MaterialTheme.typography.labelLarge,
-      modifier = Modifier.weight(1f)
+      style = MaterialTheme.typography.titleMedium,
+      modifier = Modifier.weight(1f).padding(vertical = 6.dp)
     )
     trailing()
   }
