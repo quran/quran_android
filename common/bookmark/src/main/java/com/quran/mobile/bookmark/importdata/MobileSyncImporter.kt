@@ -110,7 +110,14 @@ fun MobileSyncImportData.toPersistenceImportData(appContext: Context): Persisten
         lastUpdated = readingSession.timestampMillis.toPlatformDateTime()
       )
     },
-    readingBookmarks = readingBookmarks.map { it.toImportReadingBookmark() }
+    readingBookmarks = readingBookmarks.map { bookmark ->
+      ImportReadingBookmark(
+        slot = bookmark.slot,
+        place = bookmark.place,
+        lastUpdated = bookmark.timestampMillis.toPlatformDateTime(),
+        name = bookmark.name
+      )
+    }
   )
 }
 
@@ -121,25 +128,6 @@ private const val FAVORITES_COLLECTION_NAME = "Favorites"
  * reserves (the highlight collections among them). Names compare trimmed and case-insensitive.
  */
 private const val SYSTEM_COLLECTION_NAME_PREFIX = "system:"
-
-private fun MobileSyncImportReadingBookmark.toImportReadingBookmark(): ImportReadingBookmark {
-  return when (this) {
-    is MobileSyncImportReadingBookmark.Ayah -> ImportReadingBookmark.Ayah(
-      slot = slot,
-      sura = sura,
-      ayah = ayah,
-      lastUpdated = timestampMillis.toPlatformDateTime(),
-      name = name
-    )
-    is MobileSyncImportReadingBookmark.Page -> ImportReadingBookmark.Page(
-      slot = slot,
-      page = page,
-      mushaf = mushaf,
-      lastUpdated = timestampMillis.toPlatformDateTime(),
-      name = name
-    )
-  }
-}
 
 fun PersistenceImportResult.toMobileSyncImportResult(): MobileSyncImportResult {
   return MobileSyncImportResult(

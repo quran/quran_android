@@ -4,9 +4,9 @@ import com.quran.mobile.feature.sync.state.HeldItemRowState.Edit
 import com.quran.mobile.feature.sync.state.HeldItemRowState.Title
 import com.quran.mobile.feature.sync.state.HeldItemRowState.Waiting
 import com.quran.shared.persistence.model.Collection
-import com.quran.shared.persistence.model.EmptyReadingBookmark
 import com.quran.shared.persistence.model.Note
 import com.quran.shared.persistence.model.NoteRange
+import com.quran.shared.persistence.model.ReadingBookmark
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.util.toPlatform
 import com.quran.shared.pipeline.HeldReason
@@ -111,7 +111,7 @@ class HeldItemRowsTest {
 
   @Test fun `reading bookmarks retain names and fall back to their slot when unnamed`() {
     for ((name, expectedName) in listOf("My bookmark" to "My bookmark", "" to null, null to null)) {
-      val bookmark = EmptyReadingBookmark(ReadingBookmarkSlot.ORANGE, name, updatedAt, "bookmark")
+      val bookmark = ReadingBookmark("bookmark", ReadingBookmarkSlot.ORANGE, name, place = null, updatedAt)
       val lookup = HeldItemLookup(readingBookmarks = listOf(bookmark))
       val item = held(SyncResourceType.READING_BOOKMARK, bookmark.id)
 
@@ -133,7 +133,7 @@ class HeldItemRowsTest {
 
   @Test fun `edit is offered only for reasons that renaming can fix`() {
     val collection = Collection("system:test", updatedAt, "collection")
-    val bookmark = EmptyReadingBookmark(ReadingBookmarkSlot.TEAL, null, updatedAt, "bookmark")
+    val bookmark = ReadingBookmark("bookmark", ReadingBookmarkSlot.TEAL, null, place = null, updatedAt)
     val lookup = HeldItemLookup(collections = listOf(collection), readingBookmarks = listOf(bookmark))
     val collectionReasons = setOf(
       HeldReason.TOO_SHORT, HeldReason.TOO_LONG, HeldReason.RESERVED_NAME,

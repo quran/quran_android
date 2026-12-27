@@ -252,7 +252,7 @@ class QuranSyncActivity : FragmentActivity() {
   }
 
   private suspend fun currentReadingBookmarks() = syncManager.quranDataService
-    .readingBookmarks(pageMapper.mushafFor(pageMapper.currentPageType())).first()
+    .readingBookmarks(pageMapper.mushafFor(pageMapper.currentPageType())).first().all
 
   override fun onSaveInstanceState(outState: Bundle) {
     outState.putBoolean("refreshProfileOnResume", refreshProfileOnResume)

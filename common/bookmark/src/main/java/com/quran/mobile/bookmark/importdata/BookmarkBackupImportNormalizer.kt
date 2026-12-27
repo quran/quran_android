@@ -11,6 +11,7 @@ import com.quran.data.model.collection.OldPageBookmarksCollection
 import com.quran.mobile.bookmark.model.ReadingBookmarkPageMapper
 import com.quran.mobile.bookmark.time.MobileSyncTimestampProvider
 import com.quran.mobile.bookmark.time.legacyTimestampMillis
+import com.quran.shared.persistence.model.ReadingBookmarkPlace
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import dev.zacsweers.metro.Inject
 
@@ -117,10 +118,9 @@ class BookmarkBackupImportNormalizer(
           if (sura == null || ayah == null || !isValidSuraAyah(sura, ayah)) {
             null
           } else {
-            MobileSyncImportReadingBookmark.Ayah(
+            MobileSyncImportReadingBookmark(
               slot = readingBookmark.slot.asBookmarkSlot(),
-              sura = sura,
-              ayah = ayah,
+              place = ReadingBookmarkPlace.Ayah(sura, ayah),
               timestampMillis = readingBookmark.timestamp.toEpochMilliseconds(),
               name = readingBookmark.name
             )
@@ -132,10 +132,9 @@ class BookmarkBackupImportNormalizer(
           if (page == null) {
             null
           } else {
-            MobileSyncImportReadingBookmark.Page(
+            MobileSyncImportReadingBookmark(
               slot = readingBookmark.slot.asBookmarkSlot(),
-              page = page,
-              mushaf = pageMapper.sourceMushafFor(pageType),
+              place = ReadingBookmarkPlace.Page(page, pageMapper.sourceMushafFor(pageType)),
               timestampMillis = readingBookmark.timestamp.toEpochMilliseconds(),
               name = readingBookmark.name
             )

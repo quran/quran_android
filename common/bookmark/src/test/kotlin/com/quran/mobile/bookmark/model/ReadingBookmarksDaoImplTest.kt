@@ -15,10 +15,9 @@ import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.test.FakeSettings
 import com.quran.mobile.bookmark.di.MobileSyncDatabase
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
-import com.quran.shared.persistence.model.AyahReadingBookmark as SyncAyahReadingBookmark
-import com.quran.shared.persistence.model.PageReadingBookmark as SyncPageReadingBookmark
 import com.quran.shared.persistence.model.ReadingBookmark as SyncReadingBookmark
 import com.quran.shared.persistence.model.Mushaf
+import com.quran.shared.persistence.model.ReadingBookmarkPlace
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepository
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepositoryImpl
@@ -84,8 +83,7 @@ class ReadingBookmarksDaoImplTest {
     assertThat(bookmark.page).isEqualTo(42)
     assertThat(bookmark.timestamp).isEqualTo(timestampProvider.now())
     assertThat(dao.isPageReadingBookmark(ReadingBookmarkType.ORANGE, 42)).isTrue()
-    val syncBookmark = repository.getReadingBookmarks(Mushaf.MADANI_1405).single() as SyncPageReadingBookmark
-    assertThat(syncBookmark.page to syncBookmark.mushaf).isEqualTo(42 to Mushaf.MADANI_1405)
+    assertThat(storedPlace(Mushaf.MADANI_1405)).isEqualTo(ReadingBookmarkPlace.Page(42, Mushaf.MADANI_1405))
   }
 
   @Test
@@ -116,13 +114,11 @@ class ReadingBookmarksDaoImplTest {
     dao.setAyahReadingBookmark(ReadingBookmarkType.ORANGE, SuraAyah(2, 255))
     dao.setPageReadingBookmark(ReadingBookmarkType.RED, 43)
 
-    val syncBookmarks = repository.getReadingBookmarks(Mushaf.MADANI_1405)
-    assertThat((syncBookmarks.single { it.slot == ReadingBookmarkSlot.TEAL } as SyncPageReadingBookmark).page)
-      .isEqualTo(42)
-    assertThat((syncBookmarks.single { it.slot == ReadingBookmarkSlot.ORANGE } as SyncAyahReadingBookmark).ayah)
-      .isEqualTo(255)
-    assertThat((syncBookmarks.single { it.slot == ReadingBookmarkSlot.RED } as SyncPageReadingBookmark).page)
-      .isEqualTo(43)
+    assertThat(repository.getReadingBookmarks(Mushaf.MADANI_1405).all.map { it.slot to it.place }).containsExactly(
+      ReadingBookmarkSlot.TEAL to ReadingBookmarkPlace.Page(42, Mushaf.MADANI_1405),
+      ReadingBookmarkSlot.ORANGE to ReadingBookmarkPlace.Ayah(2, 255),
+      ReadingBookmarkSlot.RED to ReadingBookmarkPlace.Page(43, Mushaf.MADANI_1405)
+    )
 
     dao.setPageReadingBookmark(ReadingBookmarkType.ORANGE, 50)
 
@@ -232,8 +228,7 @@ class ReadingBookmarksDaoImplTest {
     val isSet = dao.setPageReadingBookmark(ReadingBookmarkType.ORANGE, 611)
 
     assertThat(isSet).isTrue()
-    val syncBookmark = repository.getReadingBookmarks(Mushaf.INDOPAK_15_LINES).single() as SyncPageReadingBookmark
-    assertThat(syncBookmark.page to syncBookmark.mushaf).isEqualTo(611 to Mushaf.INDOPAK_15_LINES)
+    assertThat(storedPlace(Mushaf.INDOPAK_15_LINES)).isEqualTo(ReadingBookmarkPlace.Page(611, Mushaf.INDOPAK_15_LINES))
     assertThat((dao.readingBookmarks().single() as PageReadingBookmark).page).isEqualTo(611)
     assertThat(dao.isPageReadingBookmark(ReadingBookmarkType.ORANGE, 611)).isTrue()
   }
@@ -281,8 +276,7 @@ class ReadingBookmarksDaoImplTest {
 
     dao.setPageReadingBookmark(ReadingBookmarkType.ORANGE, SHEMERLY_PAGE)
 
-    val syncBookmark = repository.getReadingBookmarks(Mushaf.SHEMERLY).single() as SyncPageReadingBookmark
-    assertThat(syncBookmark.page to syncBookmark.mushaf).isEqualTo(SHEMERLY_PAGE to Mushaf.SHEMERLY)
+    assertThat(storedPlace(Mushaf.SHEMERLY)).isEqualTo(ReadingBookmarkPlace.Page(SHEMERLY_PAGE, Mushaf.SHEMERLY))
     assertThat((dao.readingBookmarks().single() as PageReadingBookmark).page).isEqualTo(SHEMERLY_PAGE)
     assertThat(dao.isPageReadingBookmark(ReadingBookmarkType.ORANGE, SHEMERLY_PAGE)).isTrue()
   }
@@ -294,7 +288,7 @@ class ReadingBookmarksDaoImplTest {
 
     val bookmark = dao.readingBookmarks().single() as PageReadingBookmark
 
-    val shemerlyPage = (repository.getReadingBookmarks(Mushaf.SHEMERLY).single() as SyncPageReadingBookmark).page
+    val shemerlyPage = (storedPlace(Mushaf.SHEMERLY) as ReadingBookmarkPlace.Page).page
     // pages differ between the two, so equal pages would mean nothing was mapped
     assertThat(shemerlyPage).isNotEqualTo(MADANI_PAGE)
     assertThat(bookmark.page).isEqualTo(shemerlyPage)
@@ -322,8 +316,7 @@ class ReadingBookmarksDaoImplTest {
 
     dao.setPageReadingBookmark(ReadingBookmarkType.ORANGE, 42)
 
-    val syncBookmark = repository.getReadingBookmarks(Mushaf.WARSH).single() as SyncPageReadingBookmark
-    assertThat(syncBookmark.page to syncBookmark.mushaf).isEqualTo(42 to Mushaf.WARSH)
+    assertThat(storedPlace(Mushaf.WARSH)).isEqualTo(ReadingBookmarkPlace.Page(42, Mushaf.WARSH))
     assertThat((dao.readingBookmarks().single() as PageReadingBookmark).page).isEqualTo(42)
     assertThat(dao.isPageReadingBookmark(ReadingBookmarkType.ORANGE, 42)).isTrue()
   }
@@ -356,8 +349,7 @@ class ReadingBookmarksDaoImplTest {
 
     dao.setPageReadingBookmark(ReadingBookmarkType.ORANGE, 42)
 
-    val syncBookmark = repository.getReadingBookmarks(Mushaf.MADANI_1405).single() as SyncPageReadingBookmark
-    assertThat(syncBookmark.page to syncBookmark.mushaf).isEqualTo(42 to Mushaf.MADANI_1405)
+    assertThat(storedPlace(Mushaf.MADANI_1405)).isEqualTo(ReadingBookmarkPlace.Page(42, Mushaf.MADANI_1405))
     assertThat((dao.readingBookmarks().single() as PageReadingBookmark).page).isEqualTo(42)
   }
 
@@ -386,7 +378,7 @@ class ReadingBookmarksDaoImplTest {
 
   /** mobile-sync's 15-line IndoPak page for [MADANI_PAGE] of the 1405 mushaf. */
   private suspend fun indoPakPageForMadaniPage(): Int {
-    val indoPakPage = (repository.getReadingBookmarks(Mushaf.INDOPAK_15_LINES).single() as SyncPageReadingBookmark).page
+    val indoPakPage = (storedPlace(Mushaf.INDOPAK_15_LINES) as ReadingBookmarkPlace.Page).page
     // pages differ between the two, so equal pages would mean nothing was mapped
     assertThat(indoPakPage).isNotEqualTo(MADANI_PAGE)
     return indoPakPage
@@ -417,6 +409,9 @@ class ReadingBookmarksDaoImplTest {
       return repository.renameReadingBookmark(slot, name, mushaf, timestamp)
     }
   }
+
+  private suspend fun storedPlace(mushaf: Mushaf): ReadingBookmarkPlace? =
+    repository.getReadingBookmarks(mushaf).all.single { it.place != null }.place
 
   /**
    * The pins that are actually pointing somewhere. Every slot that has ever been touched keeps a

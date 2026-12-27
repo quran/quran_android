@@ -17,6 +17,7 @@ import com.quran.mobile.bookmark.model.ReadingBookmarkPageMapper
 import com.quran.mobile.bookmark.model.TestPageProvider
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
 import com.quran.shared.persistence.model.Mushaf
+import com.quran.shared.persistence.model.ReadingBookmarkPlace
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -168,8 +169,7 @@ class BookmarkBackupImportNormalizerTest {
       )
     )
 
-    assertThat(importData.readingBookmarks.map { it as MobileSyncImportReadingBookmark.Ayah }
-      .associate { it.slot to it.ayah }).containsExactly(
+    assertThat(importData.readingBookmarks.associate { it.slot to (it.place as ReadingBookmarkPlace.Ayah).ayah }).containsExactly(
       ReadingBookmarkSlot.TEAL, 1,
       ReadingBookmarkSlot.ORANGE, 2,
       ReadingBookmarkSlot.RED, 3
@@ -199,8 +199,8 @@ class BookmarkBackupImportNormalizerTest {
     assertThat(importData.bookmarks).isEmpty()
     assertThat(importData.readingSessions.single().sura).isEqualTo(shemerlyBounds[0])
     assertThat(importData.readingSessions.single().ayah).isEqualTo(shemerlyBounds[1])
-    val page = importData.readingBookmarks.single() as MobileSyncImportReadingBookmark.Page
-    assertThat(page.page to page.mushaf).isEqualTo(SHEMERLY_PAGE to Mushaf.SHEMERLY)
+    val page = importData.readingBookmarks.single()
+    assertThat(page.place).isEqualTo(ReadingBookmarkPlace.Page(SHEMERLY_PAGE, Mushaf.SHEMERLY))
     assertThat(page.name).isEqualTo("Nightly reading")
   }
 
@@ -221,8 +221,8 @@ class BookmarkBackupImportNormalizerTest {
       )
     )
 
-    val page = importData.readingBookmarks.single() as MobileSyncImportReadingBookmark.Page
-    assertThat(page.page to page.mushaf).isEqualTo(SHEMERLY_PAGE to Mushaf.SHEMERLY)
+    val page = importData.readingBookmarks.single()
+    assertThat(page.place).isEqualTo(ReadingBookmarkPlace.Page(SHEMERLY_PAGE, Mushaf.SHEMERLY))
   }
 
   @Test
@@ -232,8 +232,8 @@ class BookmarkBackupImportNormalizerTest {
     val madaniBounds = QuranInfo(MadaniDataSource()).getPageBounds(UNKNOWN_PAGE_TYPE_PAGE)
     assertThat(importData.readingSessions.single().sura to importData.readingSessions.single().ayah)
       .isEqualTo(madaniBounds[0] to madaniBounds[1])
-    val page = importData.readingBookmarks.single() as MobileSyncImportReadingBookmark.Page
-    assertThat(page.page to page.mushaf).isEqualTo(UNKNOWN_PAGE_TYPE_PAGE to Mushaf.MADANI_1405)
+    val page = importData.readingBookmarks.single()
+    assertThat(page.place).isEqualTo(ReadingBookmarkPlace.Page(UNKNOWN_PAGE_TYPE_PAGE, Mushaf.MADANI_1405))
   }
 
   @Test
@@ -249,8 +249,8 @@ class BookmarkBackupImportNormalizerTest {
     val warshBounds = QuranInfo(WarshDataSource()).getPageBounds(UNKNOWN_PAGE_TYPE_PAGE)
     assertThat(importData.readingSessions.single().sura to importData.readingSessions.single().ayah)
       .isEqualTo(warshBounds[0] to warshBounds[1])
-    val page = importData.readingBookmarks.single() as MobileSyncImportReadingBookmark.Page
-    assertThat(page.page to page.mushaf).isEqualTo(UNKNOWN_PAGE_TYPE_PAGE to Mushaf.WARSH)
+    val page = importData.readingBookmarks.single()
+    assertThat(page.place).isEqualTo(ReadingBookmarkPlace.Page(UNKNOWN_PAGE_TYPE_PAGE, Mushaf.WARSH))
   }
 
   /** A backup of a page type no build has, with a recent page and a page reading bookmark on it. */
