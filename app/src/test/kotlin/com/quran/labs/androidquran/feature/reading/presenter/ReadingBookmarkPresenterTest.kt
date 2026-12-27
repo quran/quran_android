@@ -143,7 +143,7 @@ class ReadingBookmarkPresenterTest {
   }
 
   @Test
-  fun `the first ever placement gets the education toast, later ones do not`() = runTest {
+  fun `the first placement and the first move each get a tip, later moves do not`() = runTest {
     val readingBookmarksDao = FakeReadingBookmarksDao()
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
@@ -154,8 +154,37 @@ class ReadingBookmarkPresenterTest {
     waitForRealDispatch()
     testDispatcher.scheduler.advanceUntilIdle()
     presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43))
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(44))
 
-    assertThat(screen.isEducation).containsExactly(true, false).inOrder()
+    assertThat(screen.tips)
+      .containsExactly(ReadingBookmarkTip.FirstPlacement, ReadingBookmarkTip.FirstMove, null)
+      .inOrder()
+  }
+
+  @Test
+  fun `the only bookmark shows a message from the toolbar just when it moves`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao()
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    assertThat(screen.changes).isEmpty()
+
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43), isFromToolbar = true)
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+    waitForRealDispatch()
+
+    assertThat(screen.changes.single().previous).isEqualTo(pageBookmark(42))
+    assertThat(screen.tips).containsExactly(ReadingBookmarkTip.FirstMove)
+    assertThat(readingBookmarksDao.placed()).isEmpty()
   }
 
   @Test
@@ -346,7 +375,7 @@ class ReadingBookmarkPresenterTest {
   @Test
   fun `a pin named while unplaced still reports its name when first placed`() = runTest {
     val readingBookmarksDao = FakeReadingBookmarksDao(
-      EmptyReadingBookmark(ReadingBookmarkType.RED, Instant.fromEpochSeconds(1), "Memorizing")
+      named(ReadingBookmarkType.RED, "Memorizing")
     )
     val screen = RecordingScreen()
     val presenter = presenter(readingBookmarksDao)
@@ -362,30 +391,7 @@ class ReadingBookmarkPresenterTest {
   }
 
   @Test
-  fun `the only bookmark shows a message from the toolbar just when it moves`() = runTest {
-    val readingBookmarksDao = FakeReadingBookmarksDao()
-    val screen = RecordingScreen()
-    val presenter = presenter(readingBookmarksDao)
-
-    presenter.bind(screen)
-    testDispatcher.scheduler.advanceUntilIdle()
-    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
-    waitForRealDispatch()
-    testDispatcher.scheduler.advanceUntilIdle()
-    assertThat(screen.changes).isEmpty()
-
-    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43), isFromToolbar = true)
-    waitForRealDispatch()
-    testDispatcher.scheduler.advanceUntilIdle()
-    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
-    waitForRealDispatch()
-
-    assertThat(screen.changes.single().previous).isEqualTo(pageBookmark(42))
-    assertThat(readingBookmarksDao.placed()).isEmpty()
-  }
-
-  @Test
-  fun `the toolbar names the bookmark when there are several`() = runTest {
+  fun `the toolbar names the bookmark when there are several, without explaining the first placement`() = runTest {
     val screen = RecordingScreen()
     val presenter =
       presenter(FakeReadingBookmarksDao(named(ReadingBookmarkType.TEAL), named(ReadingBookmarkType.ORANGE)))
@@ -395,6 +401,21 @@ class ReadingBookmarkPresenterTest {
     presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
 
     assertThat(screen.changes.single().slot).isEqualTo(ReadingBookmarkType.TEAL)
+    assertThat(screen.tips).containsExactly(null)
+    assertThat(screen.isOnlyOne).containsExactly(false)
+  }
+
+  @Test
+  fun `the first placement is not explained after the first move was`() = runTest {
+    val screen = RecordingScreen()
+    val presenter = presenter(FakeReadingBookmarksDao(pageBookmark(10), named(ReadingBookmarkType.TEAL)))
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
+    presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
+
+    assertThat(screen.tips).containsExactly(ReadingBookmarkTip.FirstMove, null).inOrder()
   }
 
   @Test
@@ -482,19 +503,22 @@ class ReadingBookmarkPresenterTest {
 
   private class RecordingScreen : ReadingBookmarkPresenter.Screen {
     val changes = mutableListOf<ReadingBookmarkChange>()
-    val isEducation = mutableListOf<Boolean>()
+    val tips = mutableListOf<ReadingBookmarkTip?>()
+    val isOnlyOne = mutableListOf<Boolean>()
     val undoActions = mutableListOf<() -> Unit>()
     val dismissActions = mutableListOf<() -> Unit>()
     var dismissCount = 0
 
     override fun showReadingBookmarkChangedToast(
       change: ReadingBookmarkChange,
-      isEducation: Boolean,
+      tip: ReadingBookmarkTip?,
+      isOnlyOne: Boolean,
       onUndo: () -> Unit,
       onDismiss: () -> Unit
     ) {
       changes += change
-      this.isEducation += isEducation
+      tips += tip
+      this.isOnlyOne += isOnlyOne
       undoActions += onUndo
       dismissActions += onDismiss
     }

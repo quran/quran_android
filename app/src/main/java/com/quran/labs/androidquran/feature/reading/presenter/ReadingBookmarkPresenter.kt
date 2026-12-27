@@ -67,6 +67,16 @@ class ReadingBookmarkPresenter @Inject constructor(
   private fun isOnlyOne(slot: ReadingBookmarkType, session: ReadingBookmarkSession): Boolean =
     readingBookmarks?.inUseWith(slot, session)?.size == 1
 
+  private fun nextTip(isMove: Boolean, isFromToolbar: Boolean): ReadingBookmarkTip? = when {
+    isMove -> {
+      // covers what the first placement would say
+      quranSettings.markMovableBookmarkEducationSeen()
+      ReadingBookmarkTip.FirstMove.takeIf { quranSettings.markReadingBookmarkMoveTipSeen() }
+    }
+    isFromToolbar -> null
+    else -> ReadingBookmarkTip.FirstPlacement.takeIf { quranSettings.markMovableBookmarkEducationSeen() }
+  }
+
   private fun nameFor(slot: ReadingBookmarkType): String? =
     readingBookmarks?.all?.firstOrNull { it.slot == slot }?.name
 
@@ -90,7 +100,7 @@ class ReadingBookmarkPresenter @Inject constructor(
       // undo applies only to the page that was saved, not the one beside it
       showToast(
         change = ReadingBookmarkChange.Placed(slot, nameFor(slot), target.withoutOtherPage(), previous),
-        isEducation = quranSettings.markMovableBookmarkEducationSeen(),
+        tip = nextTip(isMove = previous != null, isFromToolbar),
         session = session
       )
     }
@@ -103,26 +113,23 @@ class ReadingBookmarkPresenter @Inject constructor(
       val session = readingBookmarkTracker.session.value
       appCoroutineScope.launch { readingBookmarkTracker.clear(slot) }
       if (!isFromToolbar || !isOnlyOne(slot, session)) {
-        showToast(
-          change = ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous),
-          isEducation = false,
-          session = session
-        )
+        showToast(ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous), tip = null, session)
       }
     }
   }
 
-  private fun showToast(change: ReadingBookmarkChange, isEducation: Boolean, session: ReadingBookmarkSession) {
+  private fun showToast(change: ReadingBookmarkChange, tip: ReadingBookmarkTip?, session: ReadingBookmarkSession) {
     toastTimeoutJob?.cancel()
     shownChange = change
     toastTimeoutJob = appCoroutineScope.launch {
-      delay(if (isEducation) educationTimeout else changeTimeout)
+      delay(if (tip != null) educationTimeout else changeTimeout)
       withContext(Dispatchers.Main) { dismissToast() }
     }
 
     screen?.showReadingBookmarkChangedToast(
       change = change,
-      isEducation = isEducation,
+      tip = tip,
+      isOnlyOne = isOnlyOne(change.slot, session),
       onUndo = { undo(change, session) },
       onDismiss = { dismissToast() }
     )
@@ -168,7 +175,8 @@ class ReadingBookmarkPresenter @Inject constructor(
   interface Screen {
     fun showReadingBookmarkChangedToast(
       change: ReadingBookmarkChange,
-      isEducation: Boolean,
+      tip: ReadingBookmarkTip?,
+      isOnlyOne: Boolean,
       onUndo: () -> Unit,
       onDismiss: () -> Unit
     )
@@ -180,6 +188,9 @@ class ReadingBookmarkPresenter @Inject constructor(
     val changeTimeout = 5.seconds
   }
 }
+
+/** Shown once each, with the message for the change that earned it. */
+enum class ReadingBookmarkTip { FirstPlacement, FirstMove }
 
 sealed interface ReadingBookmarkChange {
   val slot: ReadingBookmarkType
