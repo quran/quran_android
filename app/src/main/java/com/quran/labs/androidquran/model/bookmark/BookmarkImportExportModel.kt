@@ -118,7 +118,7 @@ class BookmarkImportExportModel @Inject internal constructor(
               )
             },
           recentPages = recentPagesDao.recentPages(),
-          readingBookmarks = readingBookmarksDao.readingBookmarks()
+          readingBookmarks = readingBookmarksDao.readingBookmarks().all
             .mapNotNull { bookmark ->
               BackupReadingBookmark.fromReadingBookmark(bookmark) { sura, ayah ->
                 pageMapper.suraAyahToPage(sura, ayah, pageType)

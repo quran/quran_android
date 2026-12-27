@@ -1,18 +1,16 @@
 package com.quran.mobile.feature.ayahmenu.state
 
 import androidx.compose.runtime.Immutable
-import com.quran.data.core.suggestedBookmarkFor
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
-import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.isAt
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.SelectionIndicator
+import com.quran.shared.persistence.model.ReadingBookmarkSession
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import kotlin.time.Instant
 
 @Immutable
 sealed interface AyahMenuState {
@@ -44,15 +42,11 @@ data class AyahMenuReadingBookmarks(
 
 internal fun readingBookmarksFor(
   target: ReadingBookmarkTarget,
-  bookmarks: List<ReadingBookmark>,
-  suggestedType: ReadingBookmarkType
+  bookmarks: ReadingBookmarks,
+  session: ReadingBookmarkSession
 ): AyahMenuReadingBookmarks {
-  val suggested = suggestedBookmarkFor(target, bookmarks, suggestedType)
-  val placed = bookmarks.filterNot { it is EmptyReadingBookmark }.associateBy { it.slot }
-  val others = ReadingBookmarkType.entries
-    .filterNot { it == suggested.slot }
-    .map { placed[it] ?: EmptyReadingBookmark(it, Instant.DISTANT_PAST) }
-    .toImmutableList()
+  val suggested = bookmarks.suggested(target, session)
+  val others = bookmarks.all.filterNot { it.slot == suggested.slot }.toImmutableList()
   return AyahMenuReadingBookmarks(suggested, suggested.isAt(target), others)
 }
 

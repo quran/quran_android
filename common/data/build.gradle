@@ -15,6 +15,9 @@ dependencies {
   // required whenever we include the compiler plugin
   implementation libs.compose.runtime
 
+  // the reading bookmark rules
+  api libs.quran.mobile.core.persistence
+
   implementation libs.moshi
   ksp(libs.moshi.codegen)
 }

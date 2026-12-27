@@ -3,7 +3,7 @@ package com.quran.labs.androidquran.ui.helpers
 import android.content.Context
 import android.content.Intent
 import com.quran.data.core.QuranInfo
-import com.quran.data.core.SuggestedReadingBookmark
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.di.ActivityScope
 import com.quran.data.model.JumpLocation
 import com.quran.data.model.Page
@@ -18,14 +18,14 @@ import dev.zacsweers.metro.Provider
 class QuranNavigator @Inject constructor(
   @ActivityContext private val context: Context,
   private val quranInfo: QuranInfo,
-  private val suggestedReadingBookmark: SuggestedReadingBookmark
+  private val readingBookmarkTracker: ReadingBookmarkTracker
 ) {
   class Factory @Inject constructor(
     private val quranInfo: QuranInfo,
-    private val suggestedReadingBookmark: Provider<SuggestedReadingBookmark>
+    private val readingBookmarkTracker: Provider<ReadingBookmarkTracker>
   ) {
     fun create(context: Context): QuranNavigator =
-      QuranNavigator(context, quranInfo, suggestedReadingBookmark())
+      QuranNavigator(context, quranInfo, readingBookmarkTracker())
   }
 
   @JvmOverloads
@@ -36,10 +36,10 @@ class QuranNavigator @Inject constructor(
     intentFlags: Int = 0
   ) {
     val intent = intentFor(location, showTranslation).addFlags(intentFlags)
-    suggestedReadingBookmark.onJump(location, bookmarkType)
     if (context is PagerActivity) {
       context.onNewIntent(intent)
     } else {
+      readingBookmarkTracker.onOpen(location, bookmarkType)
       context.startActivity(intent)
     }
   }

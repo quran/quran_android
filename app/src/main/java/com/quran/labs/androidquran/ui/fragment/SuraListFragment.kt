@@ -82,7 +82,7 @@ class SuraListFragment : Fragment(), QuranTouchListener {
     viewLifecycleOwner.lifecycleScope.launch {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         readingBookmarksDao.readingBookmarksFlow()
-          .collect { updateReadingBookmarks(it) }
+          .collect { updateReadingBookmarks(it.all) }
       }
     }
 
@@ -178,9 +178,7 @@ class SuraListFragment : Fragment(), QuranTouchListener {
   private fun placedReadingBookmarks(
     readingBookmarks: List<ReadingBookmark>
   ): List<ReadingBookmark> {
-    return readingBookmarks
-      .filterNot { readingBookmark -> readingBookmark is EmptyReadingBookmark }
-      .sortedBy { readingBookmark -> readingBookmark.slot }
+    return readingBookmarks.filterNot { readingBookmark -> readingBookmark is EmptyReadingBookmark }
   }
 
   private fun updateSuraList() {

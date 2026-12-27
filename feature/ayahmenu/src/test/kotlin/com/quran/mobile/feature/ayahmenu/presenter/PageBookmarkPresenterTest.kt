@@ -5,10 +5,7 @@ import app.cash.molecule.moleculeFlow
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.quran.data.core.LastJumpLocation
-import com.quran.data.core.QuranInfo
-import com.quran.data.core.ReadingBookmarkSelector
-import com.quran.data.core.SuggestedReadingBookmark
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.Page
 import com.quran.data.model.bookmark.AyahReadingBookmark
@@ -16,13 +13,13 @@ import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkEvent
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkState
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
@@ -38,9 +35,7 @@ class PageBookmarkPresenterTest {
   private val readingBookmarks = FakeReadingBookmarksDao()
   private val updater = FakeReadingBookmarkUpdater()
   private val appScope = AppCoroutineScope()
-  private val suggestion = SuggestedReadingBookmark(
-    LastJumpLocation(), readingBookmarks, ReadingBookmarkSelector(QuranInfo(FakeQuranDataSource)), appScope
-  )
+  private val tracker = ReadingBookmarkTracker(readingBookmarks, appScope)
   private val shownTargets = mutableListOf<ReadingBookmarkTarget.Page>()
 
   @After fun tearDown() {
@@ -109,13 +104,12 @@ class PageBookmarkPresenterTest {
   }
 
   private suspend fun suggest(slot: ReadingBookmarkType, vararg bookmarks: ReadingBookmark) {
-    readingBookmarks.bookmarks.value = bookmarks.toList()
-    suggestion.onJump(Page(1), slot)
-    suggestion.bookmarkType.first { it == slot }
+    readingBookmarks.setReadingBookmarks(*bookmarks)
+    tracker.onOpen(Page(1), slot).join()
   }
 
   private fun states() = PageBookmarkPresenter(
-    target.filterNotNull(), { shownTargets += it }, readingBookmarks, suggestion, updater, FakeQuranNaming
+    target.filterNotNull(), { shownTargets += it }, tracker, updater, FakeQuranNaming
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }

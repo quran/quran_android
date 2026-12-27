@@ -125,7 +125,7 @@ class AyahTrackerPresenter @Inject constructor(
       .launchIn(scope)
 
     readingBookmarksDao.readingBookmarksFlow()
-      .onEach { readingBookmarks -> onReadingBookmarksChanged(readingBookmarks) }
+      .onEach { readingBookmarks -> onReadingBookmarksChanged(readingBookmarks.all) }
       .launchIn(scope)
 
     val translations = items.filter { it is AyahTranslationTrackerItem || it is AyahSplitConsolidationTrackerItem }
@@ -149,7 +149,7 @@ class AyahTrackerPresenter @Inject constructor(
       readingBookmarksDao.readingBookmarksFlow(),
       pageNotes
     ) { bookmarks, tags, highlights, readingBookmarks, notes ->
-      ayahIndicators(bookmarks, tags, highlights, readingBookmarks, notes, pageAyat)
+      ayahIndicators(bookmarks, tags, highlights, readingBookmarks.all, notes, pageAyat)
     }.onEach { indicators -> translations.forEach { it.onAyahIndicators(indicators) } }
       .launchIn(scope)
   }

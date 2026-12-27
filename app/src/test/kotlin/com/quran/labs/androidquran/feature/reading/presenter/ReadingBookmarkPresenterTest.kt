@@ -2,6 +2,7 @@ package com.quran.labs.androidquran.feature.reading.presenter
 
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
@@ -10,8 +11,8 @@ import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.base.TestApplication
-import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.labs.test.FakeReadingBookmarksDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -50,7 +51,12 @@ class ReadingBookmarkPresenterTest {
   }
 
   private fun presenter(readingBookmarksDao: FakeReadingBookmarksDao) =
-    ReadingBookmarkPresenter(readingBookmarksDao, quranSettings, appCoroutineScope)
+    ReadingBookmarkPresenter(
+      readingBookmarksDao,
+      ReadingBookmarkTracker(readingBookmarksDao, appCoroutineScope),
+      quranSettings,
+      appCoroutineScope
+    )
 
   private fun pageBookmark(page: Int, slot: ReadingBookmarkType = ReadingBookmarkType.ORANGE) =
     PageReadingBookmark(slot, page, Instant.fromEpochSeconds(1))
@@ -77,7 +83,7 @@ class ReadingBookmarkPresenterTest {
     presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42))
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(pageBookmark(42, ReadingBookmarkType.TEAL))
   }
 
@@ -95,7 +101,7 @@ class ReadingBookmarkPresenterTest {
     )
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(ayahBookmark(4, 6, ReadingBookmarkType.RED))
   }
 
@@ -111,7 +117,7 @@ class ReadingBookmarkPresenterTest {
     waitForRealDispatch()
 
     assertThat(screen.changes).isEmpty()
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(pageBookmark(42, ReadingBookmarkType.ORANGE))
   }
 
@@ -160,7 +166,7 @@ class ReadingBookmarkPresenterTest {
     presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE)
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).isEmpty()
+    assertThat(readingBookmarksDao.placed()).isEmpty()
     assertThat(screen.changes.single())
       .isEqualTo(
         ReadingBookmarkChange.Cleared(
@@ -199,7 +205,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(pageBookmark(10, ReadingBookmarkType.TEAL))
     assertThat(screen.dismissCount).isEqualTo(1)
   }
@@ -218,7 +224,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).isEmpty()
+    assertThat(readingBookmarksDao.placed()).isEmpty()
   }
 
   @Test
@@ -235,7 +241,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks())
+    assertThat(readingBookmarksDao.placed())
       .containsExactly(ayahBookmark(4, 6, ReadingBookmarkType.ORANGE))
   }
 
@@ -258,7 +264,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(newerBookmark)
+    assertThat(readingBookmarksDao.placed()).containsExactly(newerBookmark)
   }
 
   @Test
@@ -296,7 +302,7 @@ class ReadingBookmarkPresenterTest {
     screen.undoActions.last().invoke()
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(newerBookmark)
+    assertThat(readingBookmarksDao.placed()).containsExactly(newerBookmark)
   }
 
   @Test
@@ -313,7 +319,7 @@ class ReadingBookmarkPresenterTest {
     presenter.placeReadingBookmark(ReadingBookmarkType.RED, ReadingBookmarkTarget.Page(43))
     waitForRealDispatch()
 
-    assertThat(readingBookmarksDao.readingBookmarks()).containsExactly(
+    assertThat(readingBookmarksDao.placed()).containsExactly(
       pageBookmark(42, ReadingBookmarkType.TEAL),
       pageBookmark(43, ReadingBookmarkType.RED)
     )
