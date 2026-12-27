@@ -50,14 +50,16 @@ class ReadingBookmarkSheetPresenter(
   @Composable
   fun present(): ReadingBookmarkSheetState {
     val readingBookmarks = readingBookmarkTracker.bookmarks.collectAsState(null)
-    val stored = readingBookmarks.value?.all.orEmpty()
+    val session = readingBookmarkTracker.session.collectAsState()
 
     val isEditing = remember { mutableStateOf(false) }
     val isDismissed = remember { mutableStateOf(false) }
     val draftNames = remember { mutableStateOf<Map<ReadingBookmarkType, String>>(emptyMap()) }
 
-    val slots = remember(stored, draftNames.value, target) {
-      stored.map { bookmark ->
+    val slots = remember(readingBookmarks.value, session.value, draftNames.value, target) {
+      val bookmarks = readingBookmarks.value
+      val suggested = bookmarks?.suggested(target, session.value)
+      suggested?.let { bookmarks.inUseWith(it.slot, session.value) }.orEmpty().map { bookmark ->
         ReadingBookmarkSlotItem(
           slot = bookmark.slot,
           name = bookmark.name,
@@ -73,7 +75,7 @@ class ReadingBookmarkSheetPresenter(
       draftNames.value = emptyMap()
       drafts.forEach { (slot, draft) ->
         val name = draft.trim().ifBlank { null }
-        if (name != stored.firstOrNull { it.slot == slot }?.name) {
+        if (name != readingBookmarks.value?.all?.firstOrNull { it.slot == slot }?.name) {
           appCoroutineScope.launch { readingBookmarkTracker.rename(slot, name) }
         }
       }

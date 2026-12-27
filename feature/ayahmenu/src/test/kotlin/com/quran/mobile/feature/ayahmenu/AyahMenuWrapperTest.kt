@@ -21,6 +21,7 @@ import com.quran.mobile.feature.ayahmenu.presenter.FakeBookmarksDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeHighlightsDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeNotesDao
 import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranDataSource
+import com.quran.mobile.feature.ayahmenu.presenter.FakeQuranNaming
 import com.quran.mobile.feature.ayahmenu.presenter.FakeReadingBookmarkUpdater
 import com.quran.mobile.feature.ayahmenu.presenter.FakeRecitationPresenter
 import com.quran.reading.common.ReadingEventPresenter
@@ -46,7 +47,7 @@ class AyahMenuWrapperTest {
       view.presenterFactory = AyahMenuPresenter.Factory { sharing, onAction ->
         AyahMenuPresenter(
           sharing, onAction, reading, FakeHighlightsDao(), bookmarks, FakeBookmarksDao(), FakeNotesDao(),
-          FakeReadingBookmarkUpdater(), FakeRecitationPresenter(), quranInfo, scope
+          FakeReadingBookmarkUpdater(), FakeRecitationPresenter(), FakeQuranNaming, quranInfo, scope
         )
       }
     }

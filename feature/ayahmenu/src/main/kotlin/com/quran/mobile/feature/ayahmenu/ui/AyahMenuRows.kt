@@ -97,6 +97,14 @@ internal fun AyahMenuReadingBookmarkRows(
         tint = MaterialTheme.colorScheme.onSurfaceVariant
       )
     }
+    if (bookmarks.areAllInUse) {
+      Text(
+        text = stringResource(R.string.ayahmenu_reading_bookmarks_need_more),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 44.dp, end = 8.dp, top = 2.dp, bottom = 8.dp)
+      )
+    }
   }
 }
 
@@ -218,6 +226,7 @@ internal fun AyahMenuBookmarkRow(
 internal fun AyahMenuReadingBookmarkRow(
   bookmarks: AyahMenuReadingBookmarks,
   ayah: SuraAyah,
+  locationResolver: (Context, ReadingBookmark) -> String?,
   onPlace: () -> Unit,
   onClear: () -> Unit,
   onShowOthers: () -> Unit,
@@ -227,19 +236,25 @@ internal fun AyahMenuReadingBookmarkRow(
   val isHere = bookmarks.isSuggestedHere
   // isolated, so a name in another script keeps its own order
   val name = "\u2068${ReadingBookmarkSlots.displayName(suggested.slot, suggested.name)}\u2069"
+  val context = LocalContext.current
+  val location = remember(context, suggested) { locationResolver(context, suggested) }
+  val isOnlyOne = bookmarks.isOnlyOne
   val action = when {
-    isHere -> R.string.ayahmenu_reading_bookmark_remove_named
-    suggested is EmptyReadingBookmark -> R.string.ayahmenu_reading_bookmark_set_named
-    else -> R.string.ayahmenu_reading_bookmark_move_named
+    isHere && isOnlyOne -> stringResource(R.string.ayahmenu_reading_bookmark_clear)
+    isHere -> stringResource(R.string.ayahmenu_reading_bookmark_remove_named, name)
+    suggested is EmptyReadingBookmark && isOnlyOne -> stringResource(R.string.ayahmenu_reading_bookmark_set)
+    suggested is EmptyReadingBookmark -> stringResource(R.string.ayahmenu_reading_bookmark_set_named, name)
+    isOnlyOne -> stringResource(R.string.ayahmenu_reading_bookmark_move_from, "\u2068$location\u2069")
+    else -> stringResource(R.string.ayahmenu_reading_bookmark_move_named, name)
   }
   SplitRow(
     isFilled = isHere,
     tint = colorResource(ReadingBookmarkSlots[suggested.slot].colorResourceId),
     title = stringResource(R.string.ayahmenu_reading_bookmark),
-    action = stringResource(action, name),
+    action = action,
     onClick = if (isHere) onClear else onPlace,
     buttonDescription = stringResource(R.string.ayahmenu_other_reading_bookmarks),
-    onButtonClick = onShowOthers,
+    onButtonClick = onShowOthers.takeUnless { isOnlyOne },
     modifier = modifier
   ) {
     bookmarks.others.forEach { bookmark ->
@@ -257,7 +272,7 @@ internal fun AyahMenuReadingBookmarkRow(
 private fun ribbon(isFilled: Boolean): ImageVector =
   if (isFilled) QuranIcons.Bookmark else QuranIcons.BookmarkBorder
 
-/** A row that acts in one tap, with a round button at its end for the other choices. */
+/** A row that acts in one tap, with a round button at its end for any other choices. */
 @Composable
 private fun SplitRow(
   isFilled: Boolean,
@@ -266,7 +281,7 @@ private fun SplitRow(
   action: String,
   onClick: () -> Unit,
   buttonDescription: String,
-  onButtonClick: () -> Unit,
+  onButtonClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
   button: @Composable RowScope.() -> Unit
 ) {
@@ -290,7 +305,7 @@ private fun SplitRow(
         }
       }
     }
-    Row(
+    if (onButtonClick != null) Row(
       horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier
@@ -385,6 +400,7 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
         AyahMenuReadingBookmarkRow(
           bookmarks = AyahMenuReadingBookmarks(suggested, isHere, others),
           ayah = SuraAyah(2, 255),
+          locationResolver = { _, _ -> "Al-Baqarah, Ayah 255" },
           onPlace = {},
           onClear = {},
           onShowOthers = {}

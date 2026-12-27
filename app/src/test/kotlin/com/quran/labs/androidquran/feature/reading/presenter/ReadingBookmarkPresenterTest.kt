@@ -67,6 +67,9 @@ class ReadingBookmarkPresenterTest {
     slot: ReadingBookmarkType = ReadingBookmarkType.ORANGE
   ) = AyahReadingBookmark(slot, sura, ayah, Instant.fromEpochSeconds(1))
 
+  private fun named(slot: ReadingBookmarkType, name: String = "Name") =
+    EmptyReadingBookmark(slot, Instant.fromEpochSeconds(1), name)
+
   // writes run on appCoroutineScope, which is backed by the real Dispatchers.IO rather than the
   // test's virtual-time dispatcher, so it isn't advanced by testDispatcher.scheduler - give it a
   // moment to actually complete instead
@@ -356,6 +359,125 @@ class ReadingBookmarkPresenterTest {
     assertThat(change.name).isEqualTo("Memorizing")
     // the pin had nowhere to move from, so the toast has no "moved from" line to show
     assertThat(change.previous).isNull()
+  }
+
+  @Test
+  fun `the only bookmark shows a message from the toolbar just when it moves`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao()
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    assertThat(screen.changes).isEmpty()
+
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(43), isFromToolbar = true)
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+    waitForRealDispatch()
+
+    assertThat(screen.changes.single().previous).isEqualTo(pageBookmark(42))
+    assertThat(readingBookmarksDao.placed()).isEmpty()
+  }
+
+  @Test
+  fun `the toolbar names the bookmark when there are several`() = runTest {
+    val screen = RecordingScreen()
+    val presenter =
+      presenter(FakeReadingBookmarksDao(named(ReadingBookmarkType.TEAL), named(ReadingBookmarkType.ORANGE)))
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.TEAL, ReadingBookmarkTarget.Page(42), isFromToolbar = true)
+
+    assertThat(screen.changes.single().slot).isEqualTo(ReadingBookmarkType.TEAL)
+  }
+
+  @Test
+  fun `undo still works after tapping the toolbar button again`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao(pageBookmark(5))
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+    fun settle() {
+      waitForRealDispatch()
+      testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(100), isFromToolbar = true)
+    settle()
+    presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+    settle()
+    assertThat(screen.dismissCount).isEqualTo(0)
+
+    screen.undoActions.single().invoke()
+    settle()
+    assertThat(readingBookmarksDao.placed()).containsExactly(pageBookmark(5))
+  }
+
+  @Test
+  fun `an undo that no longer applies goes away with a silent placement`() = runTest {
+    val screen = RecordingScreen()
+    val presenter = presenter(FakeReadingBookmarksDao(pageBookmark(5)))
+    fun tap(page: Int) {
+      val isHere = (presenter.readingBookmarkFor(ReadingBookmarkType.ORANGE) as? PageReadingBookmark)?.page == page
+      if (isHere) {
+        presenter.clearReadingBookmark(ReadingBookmarkType.ORANGE, isFromToolbar = true)
+      } else {
+        presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(page), isFromToolbar = true)
+      }
+      waitForRealDispatch()
+      testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    tap(100)
+    tap(100)
+    tap(100)
+    assertThat(screen.dismissCount).isEqualTo(0)
+
+    tap(100)
+    tap(101)
+    assertThat(screen.dismissCount).isEqualTo(1)
+  }
+
+  @Test
+  fun `clearing the second of two bookmarks can still be undone`() = runTest {
+    val readingBookmarksDao =
+      FakeReadingBookmarksDao(pageBookmark(100, ReadingBookmarkType.TEAL), pageBookmark(101, ReadingBookmarkType.RED))
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    for (slot in listOf(ReadingBookmarkType.TEAL, ReadingBookmarkType.RED)) {
+      presenter.clearReadingBookmark(slot, isFromToolbar = true)
+      waitForRealDispatch()
+      testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    assertThat(screen.changes.map { it.slot })
+      .containsExactly(ReadingBookmarkType.TEAL, ReadingBookmarkType.RED).inOrder()
+  }
+
+  @Test
+  fun `leaving the reader takes the message away`() = runTest {
+    val screen = RecordingScreen()
+    val presenter = presenter(FakeReadingBookmarksDao(pageBookmark(10)))
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+    presenter.placeReadingBookmark(ReadingBookmarkType.ORANGE, ReadingBookmarkTarget.Page(42))
+    assertThat(screen.dismissCount).isEqualTo(0)
+
+    presenter.unbind(screen)
+
+    assertThat(screen.dismissCount).isEqualTo(1)
   }
 
   private class RecordingScreen : ReadingBookmarkPresenter.Screen {
