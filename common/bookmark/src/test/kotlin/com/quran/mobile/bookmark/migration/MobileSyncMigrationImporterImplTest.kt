@@ -17,9 +17,8 @@ import com.quran.mobile.bookmark.importdata.MobileSyncImporterImpl
 import com.quran.mobile.bookmark.model.BookmarksDaoImpl
 import com.quran.mobile.bookmark.model.RepositoryBackedTestBookmarkCollectionsState
 import com.quran.mobile.bookmark.time.FakeMobileSyncTimestampProvider
-import com.quran.shared.persistence.model.AyahReadingBookmark
 import com.quran.shared.persistence.model.Mushaf
-import com.quran.shared.persistence.model.PageReadingBookmark
+import com.quran.shared.persistence.model.ReadingBookmarkPlace
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.repository.bookmark.repository.BookmarksRepositoryImpl
 import com.quran.shared.persistence.repository.collection.repository.CollectionsRepositoryImpl
@@ -188,16 +187,14 @@ class MobileSyncImporterImplTest {
     val result = importer.importData(
       MobileSyncImportData(
         readingBookmarks = listOf(
-          MobileSyncImportReadingBookmark.Page(
+          MobileSyncImportReadingBookmark(
             slot = ReadingBookmarkSlot.TEAL,
-            page = 42,
-            mushaf = Mushaf.INDOPAK_15_LINES,
+            place = ReadingBookmarkPlace.Page(42, Mushaf.INDOPAK_15_LINES),
             timestampMillis = 1_700_000_000_000L
           ),
-          MobileSyncImportReadingBookmark.Ayah(
+          MobileSyncImportReadingBookmark(
             slot = ReadingBookmarkSlot.ORANGE,
-            sura = 2,
-            ayah = 255,
+            place = ReadingBookmarkPlace.Ayah(2, 255),
             timestampMillis = 1_700_000_001_000L,
             name = "Nightly reading"
           )
@@ -206,17 +203,16 @@ class MobileSyncImporterImplTest {
     )
 
     assertThat(result.readingBookmarkImported).isEqualTo(2)
-    val bookmarks = repository.getReadingBookmarks(Mushaf.MADANI_1405)
+    val bookmarks = repository.getReadingBookmarks(Mushaf.MADANI_1405).all
     // the page keeps the mushaf it was imported in
     val page = repository.getReadingBookmarks(Mushaf.INDOPAK_15_LINES)
-      .single { it.slot == ReadingBookmarkSlot.TEAL } as PageReadingBookmark
+      .all.single { it.slot == ReadingBookmarkSlot.TEAL }
     assertThat(page.id).isEqualTo(existing.id)
-    assertThat(page.page).isEqualTo(42)
-    assertThat(page.mushaf).isEqualTo(Mushaf.INDOPAK_15_LINES)
+    assertThat(page.place).isEqualTo(ReadingBookmarkPlace.Page(42, Mushaf.INDOPAK_15_LINES))
     assertThat(page.name).isNull()
     assertThat(page.lastUpdated.toEpochMilliseconds()).isEqualTo(1_700_000_000_000L)
-    val ayah = bookmarks.single { it.slot == ReadingBookmarkSlot.ORANGE } as AyahReadingBookmark
-    assertThat(ayah.sura to ayah.ayah).isEqualTo(2 to 255)
+    val ayah = bookmarks.single { it.slot == ReadingBookmarkSlot.ORANGE }
+    assertThat(ayah.place).isEqualTo(ReadingBookmarkPlace.Ayah(2, 255))
     assertThat(ayah.name).isEqualTo("Nightly reading")
     assertThat(ayah.lastUpdated.toEpochMilliseconds()).isEqualTo(1_700_000_001_000L)
     assertThat(bookmarks.single { it.slot == ReadingBookmarkSlot.RED }).isEqualTo(omitted)

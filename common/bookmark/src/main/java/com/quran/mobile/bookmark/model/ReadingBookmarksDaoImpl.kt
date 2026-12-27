@@ -10,6 +10,7 @@ import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.mobile.bookmark.time.MobileSyncTimestampProvider
 import com.quran.shared.persistence.model.Mushaf
+import com.quran.shared.persistence.model.ReadingBookmarkPlace
 import com.quran.shared.persistence.model.ReadingBookmarkSlot
 import com.quran.shared.persistence.repository.readingbookmark.repository.ReadingBookmarksRepository
 import com.quran.shared.persistence.util.PlatformDateTime
@@ -23,10 +24,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import com.quran.shared.persistence.model.AyahReadingBookmark as SyncAyahReadingBookmark
-import com.quran.shared.persistence.model.EmptyReadingBookmark as SyncEmptyReadingBookmark
-import com.quran.shared.persistence.model.PageReadingBookmark as SyncPageReadingBookmark
 import com.quran.shared.persistence.model.ReadingBookmark as SyncReadingBookmark
+import com.quran.shared.persistence.model.ReadingBookmarks as SyncReadingBookmarks
 
 /**
  * Reading bookmark DAO backed by mobile-sync persistence.
@@ -52,7 +51,7 @@ class ReadingBookmarksDaoImpl(
     return pageMapper.pageTypeFlow()
       .flatMapLatest { pageType ->
         readingBookmarksRepository.getReadingBookmarksFlow(pageMapper.mushafFor(pageType))
-          .map { bookmarks -> bookmarks.map { toReadingBookmark(it) } }
+          .map { it.saved() }
       }
       .distinctUntilChanged()
       .flowOn(Dispatchers.IO)
@@ -60,8 +59,7 @@ class ReadingBookmarksDaoImpl(
 
   override suspend fun readingBookmarks(): List<ReadingBookmark> {
     return withContext(Dispatchers.IO) {
-      readingBookmarksRepository.getReadingBookmarks(currentMushaf())
-        .map { toReadingBookmark(it) }
+      readingBookmarksRepository.getReadingBookmarks(currentMushaf()).saved()
     }
   }
 
@@ -121,9 +119,8 @@ class ReadingBookmarksDaoImpl(
 
   /** Whether [slot] is on [page] of [mushaf], compared in the pages [readingBookmarks] shows. */
   private suspend fun isPageReadingBookmark(slot: ReadingBookmarkType, page: Int, mushaf: Mushaf): Boolean {
-    val syncSlot = slot.toSyncSlot()
-    return readingBookmarksRepository.getReadingBookmarks(mushaf)
-      .any { it.slot == syncSlot && it is SyncPageReadingBookmark && it.page == page }
+    val bookmark = readingBookmarksRepository.getReadingBookmarks(mushaf).all.single { it.slot == slot.toSyncSlot() }
+    return (bookmark.place as? ReadingBookmarkPlace.Page)?.page == page
   }
 
   override suspend fun togglePageReadingBookmark(slot: ReadingBookmarkType, page: Int): Boolean {
@@ -139,28 +136,18 @@ class ReadingBookmarksDaoImpl(
     }
   }
 
+  /** mobile-sync lists the colors that were never saved too, without an ID. */
+  private fun SyncReadingBookmarks.saved(): List<ReadingBookmark> =
+    all.filter { it.id.isNotEmpty() }.map { toReadingBookmark(it) }
+
   private fun toReadingBookmark(bookmark: SyncReadingBookmark): ReadingBookmark {
-    return when (bookmark) {
-      is SyncAyahReadingBookmark -> {
-        AyahReadingBookmark(
-          slot = bookmark.slot.asBookmarkType(),
-          sura = bookmark.sura,
-          ayah = bookmark.ayah,
-          timestamp = bookmark.lastUpdated,
-          name = bookmark.name
-        )
-      }
-      is SyncPageReadingBookmark -> PageReadingBookmark(
-        slot = bookmark.slot.asBookmarkType(),
-        page = bookmark.page,
-        timestamp = bookmark.lastUpdated,
-        name = bookmark.name
-      )
-      is SyncEmptyReadingBookmark -> EmptyReadingBookmark(
-        slot = bookmark.slot.asBookmarkType(),
-        timestamp = bookmark.lastUpdated,
-        name = bookmark.name
-      )
+    val slot = bookmark.slot.asBookmarkType()
+    return when (val place = bookmark.place) {
+      is ReadingBookmarkPlace.Ayah ->
+        AyahReadingBookmark(slot, place.sura, place.ayah, bookmark.lastUpdated, bookmark.name)
+      is ReadingBookmarkPlace.Page ->
+        PageReadingBookmark(slot, place.page, bookmark.lastUpdated, bookmark.name)
+      null -> EmptyReadingBookmark(slot, bookmark.lastUpdated, bookmark.name)
     }
   }
 
