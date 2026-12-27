@@ -174,7 +174,7 @@ class SelectedTabTest {
       BookmarkRowData.CollectionsHeader,
       BookmarkRowData.CollectionItem(Tag("1", "Review"), 0)
     ))
-    val add = rows[0].findViewById<ImageButton>(R.id.add_collection)
+    val add = rows[0].findViewById<ImageButton>(R.id.add)
     assertThat(add.contentDescription.toString()).isEqualTo("New collection")
 
     assertThat(rows[1].performLongClick()).isTrue()

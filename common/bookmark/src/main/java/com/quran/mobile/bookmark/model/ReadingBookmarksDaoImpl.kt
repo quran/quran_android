@@ -122,6 +122,31 @@ class ReadingBookmarksDaoImpl(
     }
   }
 
+  override suspend fun addReadingBookmark(
+    slot: ReadingBookmarkType,
+    name: String,
+    target: ReadingBookmarkTarget?
+  ): Boolean {
+    val timestamp = timestampProvider.now()
+    return withContext(Dispatchers.IO) {
+      val place = target?.let { placeOf(it) }
+      try {
+        readingBookmarksRepository.addReadingBookmark(slot.toSyncSlot(), name, place, timestamp)
+        true
+      } catch (_: IllegalArgumentException) {
+        // a ReadingBookmarkInUseException, or a name or a page that mobile-sync doesn't accept
+        false
+      }
+    }
+  }
+
+  override suspend fun deleteReadingBookmark(slot: ReadingBookmarkType) {
+    val timestamp = timestampProvider.now()
+    withContext(Dispatchers.IO) {
+      readingBookmarksRepository.deleteReadingBookmark(slot.toSyncSlot(), timestamp)
+    }
+  }
+
   override suspend fun updateReadingBookmarks(
     ayah: SuraAyah,
     added: List<ReadingBookmark>,
@@ -160,6 +185,8 @@ class ReadingBookmarksDaoImpl(
 /** mobile-sync's reading bookmarks, in the app's types. */
 data class MobileSyncReadingBookmarks(private val bookmarks: SyncReadingBookmarks) : ReadingBookmarks {
   override val all = bookmarks.all.map { it.toReadingBookmark() }
+  override val enabled = bookmarks.enabled.map { it.toReadingBookmark() }
+  override val slotsToAdd = bookmarks.slotsToAdd.map { it.asBookmarkType() }
 
   override fun suggested(target: ReadingBookmarkTarget, session: ReadingBookmarkSession): ReadingBookmark {
     return when (target) {

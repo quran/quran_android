@@ -6,7 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.quran.data.core.QuranInfo
-import com.quran.data.dao.ReadingBookmarksDao
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.EmptyReadingBookmark
@@ -32,7 +32,7 @@ class ReadingBookmarkSheetPresenter(
   @Assisted private val target: ReadingBookmarkTarget,
   @Assisted private val isNested: Boolean,
   @Assisted private val onAction: (ReadingBookmarkAction) -> Unit,
-  private val readingBookmarksDao: ReadingBookmarksDao,
+  private val readingBookmarkTracker: ReadingBookmarkTracker,
   private val quranNaming: QuranNaming,
   private val quranInfo: QuranInfo,
   private val appCoroutineScope: AppCoroutineScope
@@ -49,7 +49,7 @@ class ReadingBookmarkSheetPresenter(
 
   @Composable
   fun present(): ReadingBookmarkSheetState {
-    val readingBookmarks = readingBookmarksDao.readingBookmarksFlow().collectAsState(null)
+    val readingBookmarks = readingBookmarkTracker.bookmarks.collectAsState(null)
     val stored = readingBookmarks.value?.all.orEmpty()
 
     val isEditing = remember { mutableStateOf(false) }
@@ -74,7 +74,7 @@ class ReadingBookmarkSheetPresenter(
       drafts.forEach { (slot, draft) ->
         val name = draft.trim().ifBlank { null }
         if (name != stored.firstOrNull { it.slot == slot }?.name) {
-          appCoroutineScope.launch { readingBookmarksDao.renameReadingBookmark(slot, name) }
+          appCoroutineScope.launch { readingBookmarkTracker.rename(slot, name) }
         }
       }
     }

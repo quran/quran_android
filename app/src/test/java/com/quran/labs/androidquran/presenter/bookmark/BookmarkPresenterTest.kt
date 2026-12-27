@@ -2,9 +2,11 @@ package com.quran.labs.androidquran.presenter.bookmark
 
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.dao.RecentPagesDao
+import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.AyahReadingBookmark
 import com.quran.data.model.bookmark.Bookmark
@@ -31,13 +33,18 @@ import com.quran.labs.test.readingBookmarksOf
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import io.reactivex.rxjava3.schedulers.TestScheduler
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -61,6 +68,7 @@ class BookmarkPresenterTest {
   private lateinit var fakeBookmarksDao: FakeBookmarksDao
   private lateinit var fakeRecentPagesDao: FakeRecentPagesDao
   private lateinit var fakeReadingBookmarksDao: FakeReadingBookmarksDao
+  private val appCoroutineScope = AppCoroutineScope()
   private lateinit var fakeHighlightsDao: FakeHighlightsDao
 
   @Before
@@ -75,6 +83,7 @@ class BookmarkPresenterTest {
 
   @After
   fun teardown() {
+    appCoroutineScope.cancel()
     QuranSettings.setInstance(null)
   }
 
@@ -115,7 +124,7 @@ class BookmarkPresenterTest {
       val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
       fakeReadingBookmarksDao.setReadingBookmark(pin)
       pins.emit(readingBookmarksOf(pin))
-      assertThat(updates.receive()).contains(BookmarkRowData.ReadingBookmarkItem(pin))
+      assertThat(updates.receive()).contains(item(pin))
 
       fakeHighlightsDao.setHighlights(HIGHLIGHTS)
       highlights.emit(HIGHLIGHTS)
@@ -126,9 +135,7 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `a delayed pin notification cannot bring a deletion back after the undo window`() = runTest {
-    val timer = TestScheduler()
-    RxJavaPlugins.setComputationSchedulerHandler { timer }
+  fun `a late pin notification cannot bring a deletion back`() = runTest {
     val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
     fakeReadingBookmarksDao.setReadingBookmark(pin)
     val pins = object : ReadingBookmarksDao by fakeReadingBookmarksDao {
@@ -137,13 +144,11 @@ class BookmarkPresenterTest {
     val presenter = makeBookmarkPresenter(readingBookmarksDao = pins)
     presenter.bind(view)
     try {
-      val row = BookmarkRowData.ReadingBookmarkItem(pin)
+      val row = item(pin)
       assertThat(updates.receive()).contains(row)
-      presenter.deleteAfterSomeTime(listOf(readingBookmarkRow(pin.slot)))
-      assertThat(updates.receive()).doesNotContain(row)
-      timer.advanceTimeBy(BookmarkPresenter.DELAY_DELETION_DURATION_IN_MS.toLong(), TimeUnit.MILLISECONDS)
-      assertThat(fakeReadingBookmarksDao.placed()).isEmpty()
-      assertThat(updates.receive()).doesNotContain(row)
+      presenter.delete(listOf(readingBookmarkRow(pin.slot)))
+      awaitStored()
+      while (updates.tryReceive().isSuccess) Unit
       presenter.requestData(false)
       assertThat(updates.receive()).doesNotContain(row)
     } finally {
@@ -172,7 +177,7 @@ class BookmarkPresenterTest {
       assertThat(updates.receive()).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
       val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
       fakeReadingBookmarksDao.setReadingBookmark(pin)
-      assertThat(updates.receive()).contains(BookmarkRowData.ReadingBookmarkItem(pin))
+      assertThat(updates.receive()).contains(item(pin))
     } finally {
       presenter.unbind(view)
     }
@@ -194,10 +199,11 @@ class BookmarkPresenterTest {
     try {
       started.await()
       fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
-      assertThat(updates.receive()).contains(BookmarkRowData.RecentPage(RECENT_PAGES.first()))
+      val newer = BookmarkRowData.RecentPage(RECENT_PAGES.first())
+      while (newer !in updates.receive()) Unit
       release.complete(Unit)
       testScheduler.runCurrent()
-      assertThat(updates.tryReceive().isFailure).isTrue()
+      generateSequence { updates.tryReceive().getOrNull() }.forEach { assertThat(it).contains(newer) }
     } finally {
       release.complete(Unit)
       presenter.unbind(view)
@@ -211,7 +217,9 @@ class BookmarkPresenterTest {
 
     val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.take(3)).containsExactly(
+    assertThat(result.take(5)).containsExactly(
+      BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true),
+      item(unplaced(ReadingBookmarkType.TEAL)),
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
       BookmarkRowData.RecentPage(RECENT_PAGES[1])
@@ -252,8 +260,8 @@ class BookmarkPresenterTest {
     val result = rows(makeBookmarkPresenter())
 
     assertThat(result.take(5)).containsExactly(
-      BookmarkRowData.ReadingBookmarkHeader(1),
-      BookmarkRowData.ReadingBookmarkItem(readingBookmark),
+      BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true),
+      item(readingBookmark),
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
       BookmarkRowData.RecentPage(RECENT_PAGES[1])
@@ -275,77 +283,114 @@ class BookmarkPresenterTest {
     val result = rows(makeBookmarkPresenter())
 
     assertThat(result.take(4)).containsExactly(
-      BookmarkRowData.ReadingBookmarkHeader(2),
-      BookmarkRowData.ReadingBookmarkItem(teal),
-      BookmarkRowData.ReadingBookmarkItem(red),
+      BookmarkRowData.ReadingBookmarkHeader(2, canAdd = true),
+      item(teal, isOnlyOne = false),
+      item(red, isOnlyOne = false),
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size)
     ).inOrder()
   }
 
   @Test
-  fun `omits the reading bookmarks section when no pin is placed`() {
-    fakeReadingBookmarksDao = FakeReadingBookmarksDao(
-      EmptyReadingBookmark(ReadingBookmarkType.TEAL, Instant.fromEpochSeconds(500))
-    )
+  fun `added reading bookmarks are listed before they are placed, up to all three`() {
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
+    val teal = unplaced(ReadingBookmarkType.TEAL, "Memorization")
+    val orange = unplaced(ReadingBookmarkType.ORANGE, "Khatmah")
+    val red = unplaced(ReadingBookmarkType.RED, "Review")
+    fakeReadingBookmarksDao = FakeReadingBookmarksDao(teal, orange, red)
 
-    val result = rows(makeBookmarkPresenter())
-
-    assertThat(result.first()).isEqualTo(BookmarkRowData.RecentPageHeader(RECENT_PAGES.size))
-  }
-
-  @Test
-  fun `deleting a reading bookmark drops it and the section count while the undo window is open`() {
-    val teal = PageReadingBookmark(ReadingBookmarkType.TEAL, 77, Instant.fromEpochSeconds(300))
-    val red = AyahReadingBookmark(ReadingBookmarkType.RED, 2, 255, Instant.fromEpochSeconds(400))
-    fakeReadingBookmarksDao = FakeReadingBookmarksDao(teal, red)
-    fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
-    val presenter = makeBookmarkPresenter()
-    val current = runBlocking { presenter.loadBookmarks() }
-
-    val preview = presenter.rows(
-      current, listOf(readingBookmarkRow(ReadingBookmarkType.TEAL))
-    )
-
-    assertThat(preview.take(3)).containsExactly(
-      BookmarkRowData.ReadingBookmarkHeader(1),
-      BookmarkRowData.ReadingBookmarkItem(red),
-      BookmarkRowData.RecentPageHeader(RECENT_PAGES.size)
+    assertThat(rows(makeBookmarkPresenter()).take(4)).containsExactly(
+      BookmarkRowData.ReadingBookmarkHeader(3, canAdd = false),
+      item(teal, isOnlyOne = false),
+      item(red, isOnlyOne = false),
+      item(orange, isOnlyOne = false)
     ).inOrder()
   }
 
   @Test
-  fun `deleting the last reading bookmark takes its section header with it`() {
-    val teal = PageReadingBookmark(ReadingBookmarkType.TEAL, 77, Instant.fromEpochSeconds(300))
-    fakeReadingBookmarksDao = FakeReadingBookmarksDao(teal)
-    fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
-    val presenter = makeBookmarkPresenter()
-    val current = runBlocking { presenter.loadBookmarks() }
-
-    val preview = presenter.rows(
-      current, listOf(readingBookmarkRow(ReadingBookmarkType.TEAL))
-    )
-
-    assertThat(preview.filterIsInstance<BookmarkRowData.ReadingBookmarkHeader>()).isEmpty()
-    assertThat(preview.filterIsInstance<BookmarkRowData.ReadingBookmarkItem>()).isEmpty()
-    assertThat(preview.first()).isEqualTo(BookmarkRowData.RecentPageHeader(RECENT_PAGES.size))
-  }
-
-  @Test
-  fun `removing a reading bookmark clears only its slot`() {
-    val teal = PageReadingBookmark(ReadingBookmarkType.TEAL, 77, Instant.fromEpochSeconds(300))
-    val red = AyahReadingBookmark(ReadingBookmarkType.RED, 2, 255, Instant.fromEpochSeconds(400))
+  fun `removing a reading bookmark takes it off the list at once, and undo puts it back`() = runTest {
+    val teal = PageReadingBookmark(ReadingBookmarkType.TEAL, 77, FAKE_TIME, "Hifz")
+    val red = AyahReadingBookmark(ReadingBookmarkType.RED, 2, 255, FAKE_TIME)
     fakeReadingBookmarksDao = FakeReadingBookmarksDao(teal, red)
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
     val presenter = makeBookmarkPresenter()
+    presenter.bind(view)
+    try {
+      awaitRows { item(teal, isOnlyOne = false) in it }
+      presenter.delete(listOf(readingBookmarkRow(teal.slot)))
+      awaitRows { it.take(2) == listOf(BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true), item(red)) }
+      awaitStored(red)
 
-    runBlocking {
-      presenter.removeItems(listOf(readingBookmarkRow(ReadingBookmarkType.TEAL)))
+      presenter.undoDeletion()
+      awaitRows { item(teal, isOnlyOne = false) in it }
+      awaitStored(teal, red)
+    } finally {
+      presenter.unbind(view)
     }
+  }
 
-    assertThat(fakeReadingBookmarksDao.placed()).containsExactly(red)
-    assertThat(fakeBookmarksDao.currentBookmarks().map { it.id })
-      .containsExactly("bookmark-42", "bookmark-2")
+  @Test
+  fun `removing the last reading bookmark too, name and all, leaves an empty one`() = runTest {
+    val named = PageReadingBookmark(ReadingBookmarkType.ORANGE, 50, FAKE_TIME, "Khatmah")
+    fakeReadingBookmarksDao = FakeReadingBookmarksDao(PageReadingBookmark(ReadingBookmarkType.TEAL, 77, FAKE_TIME), named)
+    fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
+    val presenter = makeBookmarkPresenter()
+    presenter.bind(view)
+    try {
+      awaitRows { BookmarkRowData.ReadingBookmarkHeader(2, canAdd = true) in it }
+      presenter.delete(listOf(readingBookmarkRow(ReadingBookmarkType.TEAL)))
+      awaitRows { item(named) in it }
+      val last = readingBookmarkRow(ReadingBookmarkType.ORANGE)
+      assertThat(presenter.isLastReadingBookmark(last)).isTrue()
+      assertThat(presenter.isUnusedReadingBookmark(last)).isFalse()
+      presenter.delete(listOf(last))
+      awaitRows { item(EmptyReadingBookmark(ReadingBookmarkType.TEAL, FAKE_TIME)) in it }
+      assertThat(presenter.isUnusedReadingBookmark(readingBookmarkRow(ReadingBookmarkType.TEAL))).isTrue()
+
+      presenter.undoDeletion()
+      awaitRows { item(named) in it }
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
+  fun `a reading bookmark placed right after removing it stays, even after undo`() = runTest {
+    val timer = TestScheduler()
+    RxJavaPlugins.setComputationSchedulerHandler { timer }
+    val old = PageReadingBookmark(ReadingBookmarkType.ORANGE, 50, FAKE_TIME)
+    fakeReadingBookmarksDao = FakeReadingBookmarksDao(old)
+    val presenter = makeBookmarkPresenter()
+    presenter.bind(view)
+    awaitRows { item(old) in it }
+    presenter.delete(listOf(readingBookmarkRow(old.slot)))
+    awaitStored()
+    presenter.unbind(view)
+
+    fakeReadingBookmarksDao.setPageReadingBookmark(old.slot, 100)
+    timer.advanceTimeBy(1, TimeUnit.MINUTES)
+    presenter.undoDeletion()
+    runBlocking { delay(100) }
+    awaitStored(old.copy(page = 100))
+  }
+
+  @Test
+  fun `a refused color is not offered again right away`() = runTest {
+    fakeReadingBookmarksDao = FakeReadingBookmarksDao(unplaced(ReadingBookmarkType.RED, "Review"))
+    val presenter = makeBookmarkPresenter()
+    presenter.bind(view)
+    try {
+      updates.receive()
+      assertThat(presenter.nextReadingBookmark()).isEqualTo(ReadingBookmarkType.TEAL)
+      assertThat(presenter.nextReadingBookmark(refused = ReadingBookmarkType.TEAL)).isEqualTo(ReadingBookmarkType.ORANGE)
+    } finally {
+      presenter.unbind(view)
+    }
+  }
+
+  @Test
+  fun `the only bookmark keeps the tab from looking empty when it has a name`() {
+    val named = unplaced(ReadingBookmarkType.ORANGE, "Khatmah")
+    fakeReadingBookmarksDao = FakeReadingBookmarksDao(named)
+    assertThat(rows(makeBookmarkPresenter())).contains(item(named))
   }
 
   @Test
@@ -356,7 +401,7 @@ class BookmarkPresenterTest {
 
     val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.take(9)).containsExactly(
+    assertThat(result.afterReadingBookmarks().take(9)).containsExactly(
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
       BookmarkRowData.RecentPage(RECENT_PAGES[1]),
@@ -375,7 +420,7 @@ class BookmarkPresenterTest {
 
     val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.first())
+    assertThat(result.afterReadingBookmarks().first())
       .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = true))
     assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
   }
@@ -389,7 +434,7 @@ class BookmarkPresenterTest {
     presenter.toggleHighlightsCollapsed()
     val result = rows(presenter)
 
-    assertThat(result.first())
+    assertThat(result.afterReadingBookmarks().first())
       .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = false))
     assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).hasSize(5)
   }
@@ -403,7 +448,7 @@ class BookmarkPresenterTest {
     presenter.toggleHighlightsCollapsed()
     val result = rows(presenter)
 
-    assertThat(result.first())
+    assertThat(result.afterReadingBookmarks().first())
       .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = true))
     assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
   }
@@ -437,7 +482,7 @@ class BookmarkPresenterTest {
       BookmarkRowData.CollectionItem(TAGS[1], 1),
       BookmarkRowData.CollectionItem(TAGS[0], 1)
     )
-    assertThat(presenter.rows(presenter.loadBookmarks())).isEqualTo(expected)
+    assertThat(presenter.rows(presenter.loadBookmarks()).afterReadingBookmarks()).isEqualTo(expected)
   }
 
   @Test
@@ -463,7 +508,7 @@ class BookmarkPresenterTest {
     val presenter = makeBookmarkPresenter()
     val data = presenter.loadBookmarks()
 
-    assertThat(presenter.rows(data)).containsExactly(
+    assertThat(presenter.rows(data).afterReadingBookmarks()).containsExactly(
       BookmarkRowData.HighlightsHeader(true),
       BookmarkRowData.CollectionsHeader,
       BookmarkRowData.SavedAyahs(0),
@@ -560,14 +605,39 @@ class BookmarkPresenterTest {
     return BookmarkPresenter(
       fakeBookmarksDao,
       recentPagesDao,
-      readingBookmarksDao,
+      ReadingBookmarkTracker(readingBookmarksDao, appCoroutineScope),
       highlightsDao,
-      quranSettings
+      quranSettings,
+      appCoroutineScope
     )
   }
 
   private fun rows(presenter: BookmarkPresenter): List<BookmarkRowData> = runBlocking {
     presenter.rows(presenter.loadBookmarks())
+  }
+
+  private fun item(bookmark: ReadingBookmark, isOnlyOne: Boolean = true) =
+    BookmarkRowData.ReadingBookmarkItem(bookmark, isOnlyOne)
+
+  private fun List<BookmarkRowData>.afterReadingBookmarks() = dropWhile {
+    it is BookmarkRowData.ReadingBookmarkHeader || it is BookmarkRowData.ReadingBookmarkItem
+  }
+
+  private fun unplaced(slot: ReadingBookmarkType, name: String? = null) =
+    EmptyReadingBookmark(slot, Instant.DISTANT_PAST, name)
+
+  private suspend fun awaitRows(condition: (List<BookmarkRowData>) -> Boolean) {
+    while (!condition(updates.receive())) Unit
+  }
+
+  // removals run on the app's own scope, outside the test's clock
+  private suspend fun awaitStored(vararg expected: ReadingBookmark) {
+    withContext(Dispatchers.Default) {
+      withTimeoutOrNull(5_000) {
+        while (fakeReadingBookmarksDao.placed().toSet() != expected.toSet()) delay(10)
+      }
+    }
+    assertThat(fakeReadingBookmarksDao.placed()).containsExactlyElementsIn(expected)
   }
 
   private fun collectionRow(tag: Tag): QuranRow =
@@ -582,6 +652,8 @@ class BookmarkPresenterTest {
       .build()
 
   private companion object {
+    // what the fake stores for every change
+    private val FAKE_TIME = Instant.fromEpochSeconds(1)
     private val TAGS = listOf(
       Tag("tag-1", "Review"),
       Tag("tag-2", "Important")

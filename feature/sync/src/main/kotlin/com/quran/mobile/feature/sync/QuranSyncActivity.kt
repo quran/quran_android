@@ -27,7 +27,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
 import com.quran.data.core.QuranConstants
 import com.quran.data.core.QuranInfo
-import com.quran.data.dao.ReadingBookmarksDao
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.bookmark.model.ReadingBookmarkPageMapper
 import com.quran.mobile.di.QuranApplicationComponentProvider
@@ -67,7 +67,7 @@ class QuranSyncActivity : FragmentActivity() {
   lateinit var noteEditorNavigator: NoteEditorNavigator
 
   @Inject
-  lateinit var readingBookmarksDao: ReadingBookmarksDao
+  lateinit var readingBookmarkTracker: ReadingBookmarkTracker
 
   @Inject
   lateinit var pageMapper: ReadingBookmarkPageMapper
@@ -169,7 +169,7 @@ class QuranSyncActivity : FragmentActivity() {
               bookmark = bookmark,
               onRename = { name ->
                 check(currentReadingBookmarks().any { it.id == bookmark.id })
-                readingBookmarksDao.renameReadingBookmark(bookmark.slot.type, name)
+                readingBookmarkTracker.rename(bookmark.slot.type, name)
               },
               onDismiss = { readingBookmarkToRename = null }
             )

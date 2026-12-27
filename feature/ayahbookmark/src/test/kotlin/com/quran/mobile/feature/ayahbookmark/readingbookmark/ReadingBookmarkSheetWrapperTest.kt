@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.core.ReadingBookmarkUpdater
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
@@ -114,7 +115,7 @@ class ReadingBookmarkSheetWrapperTest {
       ReadingBookmarkSheetPresenter.Factory { target, isNested, onAction ->
         ReadingBookmarkSheetPresenter(
           target, isNested, onAction,
-          FakeReadingBookmarksDao(), FakeQuranNaming, QuranInfo(MadaniDataSource()), scope
+          ReadingBookmarkTracker(FakeReadingBookmarksDao(), scope), FakeQuranNaming, QuranInfo(MadaniDataSource()), scope
         )
       }
   }

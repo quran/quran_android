@@ -12,10 +12,14 @@ import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -29,6 +33,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.snackbar.Snackbar
+import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
 import com.quran.data.model.bookmark.Tag
@@ -46,7 +51,11 @@ import com.quran.labs.androidquran.ui.helpers.QuranListAdapter
 import com.quran.labs.androidquran.ui.helpers.QuranListAdapter.QuranTouchListener
 import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.ui.helpers.SingleViewAdapter
+import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
+import com.quran.mobile.feature.ayahbookmark.readingbookmark.ui.ReadingBookmarkNameDialog
 import com.quran.mobile.feature.sync.QuranSyncManager
+import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.readingBookmarkLocation
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -58,6 +67,8 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private var emptyStateAdapter: SingleViewAdapter? = null
   private var oldPageBookmarksAdapter: SingleViewAdapter? = null
   private var oldPageBookmarks: Tag? = null
+  private var snackbar: Snackbar? = null
+  private var nameDialog: NameDialog? by mutableStateOf(null)
 
   @Inject
   lateinit var bookmarkPresenter: BookmarkPresenter
@@ -73,6 +84,9 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
 
   @Inject
   lateinit var syncManager: QuranSyncManager
+
+  @Inject
+  lateinit var quranNaming: QuranNaming
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -154,6 +168,18 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     this.emptyStateAdapter = emptyStateAdapter
     recyclerView.setAdapter(ConcatAdapter(migrationNotice, oldPageBookmarksAdapter, bookmarksAdapter, emptyStateAdapter))
 
+    nameDialog = savedInstanceState?.getString(STATE_NAMED_BOOKMARK)?.let {
+      NameDialog(
+        slot = ReadingBookmarkType.valueOf(it),
+        isNew = savedInstanceState.getBoolean(STATE_IS_NEW_BOOKMARK),
+        isNameRequired = savedInstanceState.getBoolean(STATE_IS_NAME_REQUIRED)
+      )
+    }
+    view.findViewById<ComposeView>(R.id.reading_bookmark_dialog).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent { nameDialog?.let { ReadingBookmarkName(it) } }
+    }
+
     ViewCompat.setOnApplyWindowInsetsListener(
       recyclerView
     ) { v: View, insets: WindowInsetsCompat ->
@@ -192,6 +218,49 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     return view
   }
 
+  @Composable
+  private fun ReadingBookmarkName(dialog: NameDialog) {
+    QuranTheme {
+      ReadingBookmarkNameDialog(
+        slot = dialog.slot,
+        name = if (dialog.isNew) null else bookmarkPresenter.readingBookmark(dialog.slot)?.name,
+        isNew = dialog.isNew,
+        isNameRequired = dialog.isNameRequired,
+        onConfirm = { name ->
+          if (dialog.isNew) {
+            // it may take the place of a removed one
+            snackbar?.dismiss()
+            addReadingBookmark(dialog.slot, name.orEmpty())
+          } else {
+            nameDialog = null
+            bookmarkPresenter.renameReadingBookmark(dialog.slot, name)
+          }
+        },
+        onDismiss = { nameDialog = null }
+      )
+    }
+  }
+
+  private fun addReadingBookmark(slot: ReadingBookmarkType, name: String) {
+    viewLifecycleOwner.lifecycleScope.launch {
+      if (bookmarkPresenter.addReadingBookmark(slot, name)) {
+        nameDialog = null
+      } else if (nameDialog != null) {
+        // another device just took the color, so the dialog keeps the name and takes the next color
+        nameDialog = NameDialog(bookmarkPresenter.nextReadingBookmark(refused = slot) ?: slot, isNew = true)
+      }
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    nameDialog?.let {
+      outState.putString(STATE_NAMED_BOOKMARK, it.slot.name)
+      outState.putBoolean(STATE_IS_NEW_BOOKMARK, it.isNew)
+      outState.putBoolean(STATE_IS_NAME_REQUIRED, it.isNameRequired)
+    }
+  }
+
   override fun onStart() {
     super.onStart()
     bookmarkPresenter.bind(this)
@@ -211,6 +280,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     bookmarksAdapter = null
     emptyStateAdapter = null
     oldPageBookmarksAdapter = null
+    snackbar = null
     super.onDestroyView()
   }
 
@@ -280,6 +350,12 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     }
   }
 
+  override fun onAddReadingBookmarkClick() {
+    if (bookmarksContextualModePresenter.isInActionMode()) return
+    val slot = bookmarkPresenter.nextReadingBookmark() ?: return
+    nameDialog = NameDialog(slot, isNew = true)
+  }
+
   override fun onClick(row: QuranRow, position: Int) {
     if (bookmarksContextualModePresenter.isInActionMode()) {
       toggleSelection(row, position)
@@ -298,14 +374,14 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
       row.rowType == QuranRow.COLLECTION ->
         startActivity(BookmarkListActivity.collectionIntent(requireContext(), row.collection.id, row.text))
 
-      !row.isHeader -> (activity as? QuranActivity)?.jumpTo(row)
+      !row.isHeader && row.page != 0 -> (activity as? QuranActivity)?.jumpTo(row)
     }
   }
 
   override fun onLongClick(row: QuranRow, position: Int): Boolean = toggleSelection(row, position)
 
   private fun toggleSelection(row: QuranRow, position: Int): Boolean {
-    if (!row.isEditableCollection && !row.isPlacedReadingBookmark) return false
+    if (!row.isEditableCollection && !row.isReadingBookmark) return false
     val adapter = bookmarksAdapter ?: return false
     adapter.setItemChecked(position, !adapter.isItemChecked(position))
     if (adapter.getCheckedItems().isEmpty()) {
@@ -317,14 +393,19 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   }
 
   private val mOnUndoClickListener: View.OnClickListener = View.OnClickListener {
-    bookmarkPresenter.cancelDeletion()
+    bookmarkPresenter.undoDeletion()
     bookmarkPresenter.requestData(true)
   }
 
   fun prepareContextualMenu(menu: Menu) {
     val selected = bookmarksAdapter?.getCheckedItems().orEmpty()
-    menu.findItem(R.id.cab_edit_tag).isVisible = selected.singleOrNull()?.isEditableCollection == true
-    menu.findItem(R.id.cab_delete).isVisible = selected.isNotEmpty()
+    val only = selected.singleOrNull()
+    menu.findItem(R.id.cab_edit_tag).apply {
+      isVisible = only != null
+      setTitle(if (only?.isReadingBookmark == true) AyahBookmarkR.string.readingbookmark_rename else R.string.edit_tag)
+    }
+    val isNothingToDelete = only != null && bookmarkPresenter.isUnusedReadingBookmark(only)
+    menu.findItem(R.id.cab_delete).isVisible = selected.isNotEmpty() && !isNothingToDelete
   }
 
   fun onContextualActionClicked(itemId: Int): Boolean {
@@ -333,29 +414,38 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     if (currentActivity is QuranActivity && bookmarksAdapter != null) {
       when (itemId) {
         R.id.cab_delete -> {
-          val selected: List<QuranRow> = bookmarksAdapter.getCheckedItems()
-          val size = selected.size
+          val selected = bookmarksAdapter.getCheckedItems().filterNot(bookmarkPresenter::isUnusedReadingBookmark)
+          val message = deletedMessage(selected)
           val res = resources
-          bookmarkPresenter.deleteAfterSomeTime(selected)
+          bookmarkPresenter.delete(selected)
           val recyclerView = recyclerView
           if (recyclerView != null) {
             val snackbar = Snackbar.make(
               recyclerView,
-              res.getQuantityString(R.plurals.bookmark_tag_deleted, size, size),
+              message,
               BookmarkPresenter.DELAY_DELETION_DURATION_IN_MS
             )
+            snackbar.setTextMaxLines(4)
             snackbar.setAction(R.string.undo, mOnUndoClickListener)
             snackbar.setTextColor(res.getColor(R.color.default_text))
             snackbar.getView()
               .setBackgroundColor(res.getColor(R.color.snackbar_background_color))
             snackbar.show()
+            this.snackbar = snackbar
           }
           return true
         }
 
         R.id.cab_edit_tag -> {
-          val tag = bookmarksAdapter.getCheckedItems().singleOrNull()?.collection ?: return false
-          currentActivity.editTag(tag.id, tag.name)
+          val row = bookmarksAdapter.getCheckedItems().singleOrNull() ?: return false
+          if (row.isReadingBookmark) {
+            // naming the unused one is the same as adding one
+            val isNew = bookmarkPresenter.isUnusedReadingBookmark(row)
+            nameDialog = NameDialog(row.readingBookmarkType, isNew, isNameRequired = row.page == 0)
+          } else {
+            val tag = row.collection ?: return false
+            currentActivity.editTag(tag.id, tag.name)
+          }
           return true
         }
       }
@@ -363,11 +453,34 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     return false
   }
 
+  private fun deletedMessage(rows: List<QuranRow>): String {
+    val row = rows.singleOrNull()?.takeIf { it.isReadingBookmark }
+      ?: return resources.getQuantityString(R.plurals.bookmark_tag_deleted, rows.size, rows.size)
+    val location = bookmarkPresenter.readingBookmark(row.readingBookmarkType)
+      ?.takeIf { bookmarkPresenter.isLastReadingBookmark(row) }
+      ?.let { quranNaming.readingBookmarkLocation(requireContext(), it) }
+    return if (location != null) {
+      getString(R.string.reading_bookmark_removed_from, location)
+    } else {
+      getString(R.string.reading_bookmark_removed, row.imageContentDescription)
+    }
+  }
+
   fun onCloseContextualActionMenu() {
     bookmarksAdapter?.uncheckAll()
   }
 
+  private class NameDialog(
+    val slot: ReadingBookmarkType,
+    val isNew: Boolean,
+    val isNameRequired: Boolean = isNew
+  )
+
   companion object {
+    private const val STATE_NAMED_BOOKMARK = "named_reading_bookmark"
+    private const val STATE_IS_NEW_BOOKMARK = "is_new_reading_bookmark"
+    private const val STATE_IS_NAME_REQUIRED = "is_reading_bookmark_name_required"
+
     fun newInstance(): BookmarksFragment {
       return BookmarksFragment()
     }
