@@ -57,8 +57,7 @@ class PageBookmarkPresenterTest {
       val onPage = awaitLoaded().bookmarks
       assertThat(onPage.suggested.slot).isEqualTo(ReadingBookmarkType.ORANGE)
       assertThat(onPage.isSuggestedHere).isTrue()
-      assertThat(onPage.others.map { it.slot })
-        .containsExactly(ReadingBookmarkType.TEAL, ReadingBookmarkType.RED).inOrder()
+      assertThat(onPage.others.map { it.slot }).containsExactly(ReadingBookmarkType.TEAL)
 
       target.value = ReadingBookmarkTarget.Page(51)
       val elsewhere = awaitLoaded().bookmarks
@@ -98,9 +97,37 @@ class PageBookmarkPresenterTest {
       val onPage = awaitLoaded()
       onPage.eventSink(PageBookmarkEvent.Clear)
       assertThat(updater.clears).containsExactly(ReadingBookmarkType.ORANGE)
+      assertThat(updater.fromToolbar).containsExactly(true, true)
       onPage.eventSink(PageBookmarkEvent.ShowOthers)
       assertThat(shownTargets).containsExactly(ReadingBookmarkTarget.Page(50))
     }
+  }
+
+  @Test fun `a bookmark that was just added is offered first`() = runTest {
+    suggest(ReadingBookmarkType.ORANGE, pin(ReadingBookmarkType.ORANGE, 42))
+    tracker.add(ReadingBookmarkType.TEAL, "Memorization")
+    tracker.onOpen(Page(51)).join()
+    target.value = ReadingBookmarkTarget.Page(51)
+    states().test {
+      val bookmarks = awaitLoaded().bookmarks
+      assertThat(bookmarks.suggested.name).isEqualTo("Memorization")
+      assertThat(bookmarks.others.map { it.slot }).containsExactly(ReadingBookmarkType.ORANGE)
+      assertThat(bookmarks.areAllInUse).isFalse()
+    }
+  }
+
+  @Test fun `one that was just cleared still counts on another page`() = runTest {
+    suggest(ReadingBookmarkType.TEAL, pin(ReadingBookmarkType.TEAL, 100), pin(ReadingBookmarkType.RED, 101))
+    tracker.clear(ReadingBookmarkType.TEAL)
+    target.value = ReadingBookmarkTarget.Page(101)
+    states().test {
+      val bookmarks = awaitLoaded().bookmarks
+      assertThat(bookmarks.suggested.slot).isEqualTo(ReadingBookmarkType.RED)
+      assertThat(bookmarks.others.map { it.slot }).containsExactly(ReadingBookmarkType.TEAL)
+    }
+
+    tracker.onOpen(Page(101)).join()
+    states().test { assertThat(awaitLoaded().bookmarks.isOnlyOne).isTrue() }
   }
 
   private suspend fun suggest(slot: ReadingBookmarkType, vararg bookmarks: ReadingBookmark) {

@@ -40,6 +40,7 @@ class ReadingBookmarkPresenter @Inject constructor(
   private var currentJob: Job? = null
   private var readingBookmarks: ReadingBookmarks? = null
   private var toastTimeoutJob: Job? = null
+  private var shownChange: ReadingBookmarkChange? = null
   private var screen: Screen? = null
 
   fun bind(screen: Screen) {
@@ -52,9 +53,8 @@ class ReadingBookmarkPresenter @Inject constructor(
 
   fun unbind(screen: Screen) {
     if (this.screen === screen) {
+      dismissToast()
       this.screen = null
-      toastTimeoutJob?.cancel()
-      toastTimeoutJob = null
       currentJob?.cancel()
       currentJob = null
     }
@@ -63,41 +63,58 @@ class ReadingBookmarkPresenter @Inject constructor(
   fun readingBookmarkFor(slot: ReadingBookmarkType): ReadingBookmark? =
     readingBookmarks?.all?.firstOrNull { it.slot == slot && it !is EmptyReadingBookmark }
 
+  /** Takes the [session] from before a change, since the change updates it. */
+  private fun isOnlyOne(slot: ReadingBookmarkType, session: ReadingBookmarkSession): Boolean =
+    readingBookmarks?.inUseWith(slot, session)?.size == 1
+
   private fun nameFor(slot: ReadingBookmarkType): String? =
     readingBookmarks?.all?.firstOrNull { it.slot == slot }?.name
 
-  override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget) {
+  override fun placeReadingBookmark(
+    slot: ReadingBookmarkType,
+    target: ReadingBookmarkTarget,
+    isFromToolbar: Boolean
+  ) {
     val previous = readingBookmarkFor(slot)
     if (previous?.isAt(target) != true) {
       val session = readingBookmarkTracker.session.value
       appCoroutineScope.launch { readingBookmarkTracker.place(slot, target) }
 
+      if (isFromToolbar && isOnlyOne(slot, session) && previous == null) {
+        // an Undo for another place wouldn't apply anymore
+        val shownTarget = (shownChange as? ReadingBookmarkChange.Placed)?.target
+        if (shownTarget != target.withoutOtherPage()) dismissToast()
+        return
+      }
+
       // undo applies only to the page that was saved, not the one beside it
-      val placedAt = if (target is ReadingBookmarkTarget.Page) target.copy(otherPage = null) else target
       showToast(
-        change = ReadingBookmarkChange.Placed(slot, nameFor(slot), placedAt, previous),
+        change = ReadingBookmarkChange.Placed(slot, nameFor(slot), target.withoutOtherPage(), previous),
         isEducation = quranSettings.markMovableBookmarkEducationSeen(),
         session = session
       )
     }
   }
 
-  override fun clearReadingBookmark(slot: ReadingBookmarkType) {
+  override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     val previous = readingBookmarkFor(slot)
 
     if (previous != null) {
       val session = readingBookmarkTracker.session.value
       appCoroutineScope.launch { readingBookmarkTracker.clear(slot) }
-      showToast(
-        change = ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous),
-        isEducation = false,
-        session = session
-      )
+      if (!isFromToolbar || !isOnlyOne(slot, session)) {
+        showToast(
+          change = ReadingBookmarkChange.Cleared(slot, nameFor(slot), previous),
+          isEducation = false,
+          session = session
+        )
+      }
     }
   }
 
   private fun showToast(change: ReadingBookmarkChange, isEducation: Boolean, session: ReadingBookmarkSession) {
     toastTimeoutJob?.cancel()
+    shownChange = change
     toastTimeoutJob = appCoroutineScope.launch {
       delay(if (isEducation) educationTimeout else changeTimeout)
       withContext(Dispatchers.Main) { dismissToast() }
@@ -119,7 +136,8 @@ class ReadingBookmarkPresenter @Inject constructor(
         .firstOrNull { it.slot == slot && it !is EmptyReadingBookmark }
 
       val isStillOurs = when (change) {
-        is ReadingBookmarkChange.Placed -> current?.isAt(change.target) == true
+        // tapping the toolbar button again clears it without a message of its own
+        is ReadingBookmarkChange.Placed -> current == null || current.isAt(change.target)
         is ReadingBookmarkChange.Cleared -> current == null
       }
 
@@ -137,9 +155,13 @@ class ReadingBookmarkPresenter @Inject constructor(
     }
   }
 
+  private fun ReadingBookmarkTarget.withoutOtherPage() =
+    if (this is ReadingBookmarkTarget.Page) copy(otherPage = null) else this
+
   private fun dismissToast() {
     toastTimeoutJob?.cancel()
     toastTimeoutJob = null
+    shownChange = null
     screen?.dismissReadingBookmarkChangedToast()
   }
 

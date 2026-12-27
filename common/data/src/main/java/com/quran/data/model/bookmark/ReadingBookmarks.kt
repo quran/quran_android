@@ -15,4 +15,8 @@ interface ReadingBookmarks {
 
   /** The one to offer at [target]. */
   fun suggested(target: ReadingBookmarkTarget, session: ReadingBookmarkSession): ReadingBookmark
+
+  /** Those in use, with [slot] and the last one used, which may have just been cleared. */
+  fun inUseWith(slot: ReadingBookmarkType, session: ReadingBookmarkSession): List<ReadingBookmark> =
+    all.filter { it.slot == slot || it.slot.toSyncSlot() == session.lastUsed || it.slot !in slotsToAdd }
 }

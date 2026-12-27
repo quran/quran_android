@@ -67,6 +67,7 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
           AyahMenuReadingBookmarkRow(
             bookmarks = bookmarks,
             ayah = state.start,
+            locationResolver = state.locationResolver,
             onPlace = { state.eventSink(AyahMenuEvent.PlaceReadingBookmark) },
             onClear = { state.eventSink(AyahMenuEvent.ClearReadingBookmark) },
             onShowOthers = { state.eventSink(AyahMenuEvent.ShowOtherReadingBookmarks) }

@@ -222,7 +222,8 @@ class AyahMenuRowsTest {
   @Test
   fun `the reading bookmark row sets, moves or removes the suggested one by name`() {
     val unused = EmptyReadingBookmark(ReadingBookmarkType.ORANGE, timestamp)
-    val bookmarks = mutableStateOf(AyahMenuReadingBookmarks(unused, isSuggestedHere = false, persistentListOf()))
+    val other = EmptyReadingBookmark(ReadingBookmarkType.TEAL, timestamp)
+    val bookmarks = mutableStateOf(AyahMenuReadingBookmarks(unused, isSuggestedHere = false, persistentListOf(other)))
     showReadingBookmarkRow(bookmarks)
     val row = compose.onNodeWithText("Reading bookmark")
 
@@ -238,6 +239,47 @@ class AyahMenuRowsTest {
         AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark
       ).inOrder()
     }
+  }
+
+  @Test
+  fun `the only reading bookmark says where it moves from instead of its name`() {
+    val unused = EmptyReadingBookmark(ReadingBookmarkType.ORANGE, timestamp)
+    val bookmarks = mutableStateOf(AyahMenuReadingBookmarks(unused, isSuggestedHere = false, persistentListOf()))
+    showReadingBookmarkRow(bookmarks)
+    val row = compose.onNodeWithText("Reading bookmark")
+
+    row.assertTextEquals("Reading bookmark", "Set here")
+    compose.onNodeWithContentDescription("Other reading bookmarks").assertDoesNotExist()
+
+    compose.runOnIdle { bookmarks.value = bookmarks.value.copy(suggested = placed) }
+    row.assertTextEquals("Reading bookmark", "Move here from \u2068$location\u2069").performClick()
+
+    compose.runOnIdle { bookmarks.value = bookmarks.value.copy(isSuggestedHere = true) }
+    row.assertTextEquals("Reading bookmark", "Clear").performClick()
+    compose.runOnIdle {
+      assertThat(events)
+        .containsExactly(AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark).inOrder()
+    }
+  }
+
+  @Test
+  fun `the card explains how to keep more once all three are in use`() {
+    val bookmarks = mutableStateOf(
+      AyahMenuReadingBookmarks(
+        placed, isSuggestedHere = false, persistentListOf(EmptyReadingBookmark(ReadingBookmarkType.TEAL, timestamp))
+      )
+    )
+    compose.setContent { CardRows(bookmarks.value) }
+    compose.onNodeWithText("Need more?", substring = true).assertDoesNotExist()
+
+    compose.runOnIdle {
+      bookmarks.value = bookmarks.value.copy(
+        others = persistentListOf(
+          EmptyReadingBookmark(ReadingBookmarkType.TEAL, timestamp), EmptyReadingBookmark(ReadingBookmarkType.RED, timestamp)
+        )
+      )
+    }
+    compose.onNodeWithText("Need more?", substring = true).assertExists()
   }
 
   @Test
@@ -259,6 +301,7 @@ class AyahMenuRowsTest {
         AyahMenuReadingBookmarkRow(
           bookmarks = bookmarks.value,
           ayah = SuraAyah(1, 1),
+          locationResolver = { _, _ -> location },
           onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
           onClear = { events += AyahMenuEvent.ClearReadingBookmark },
           onShowOthers = { events += AyahMenuEvent.ShowOtherReadingBookmarks }
@@ -271,16 +314,21 @@ class AyahMenuRowsTest {
     compose.setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
         Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
-          AyahMenuReadingBookmarkRows(
-            bookmarks = AyahMenuReadingBookmarks(suggested, isHere, persistentListOf()),
-            hereLabel = R.string.ayahmenu_reading_bookmark_on_this_page,
-            locationResolver = { _, _ -> location },
-            onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
-            onClear = { events += AyahMenuEvent.ClearReadingBookmark },
-            onShowOthers = { events += AyahMenuEvent.ShowOtherReadingBookmarks }
-          )
+          CardRows(AyahMenuReadingBookmarks(suggested, isHere, persistentListOf()))
         }
       }
     }
+  }
+
+  @Composable
+  private fun CardRows(bookmarks: AyahMenuReadingBookmarks) {
+    AyahMenuReadingBookmarkRows(
+      bookmarks = bookmarks,
+      hereLabel = R.string.ayahmenu_reading_bookmark_on_this_page,
+      locationResolver = { _, _ -> location },
+      onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
+      onClear = { events += AyahMenuEvent.ClearReadingBookmark },
+      onShowOthers = { events += AyahMenuEvent.ShowOtherReadingBookmarks }
+    )
   }
 }

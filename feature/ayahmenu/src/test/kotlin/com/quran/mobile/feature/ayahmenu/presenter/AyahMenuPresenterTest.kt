@@ -391,7 +391,7 @@ class AyahMenuPresenterTest {
       val bookmarks = checkNotNull(visible.readingBookmarks)
       assertThat(bookmarks.suggested).isEqualTo(earlier)
       assertThat(bookmarks.isSuggestedHere).isTrue()
-      assertThat(bookmarks.others).containsExactly(recent, emptyPin(ReadingBookmarkType.ORANGE)).inOrder()
+      assertThat(bookmarks.others).containsExactly(recent)
 
       visible.eventSink(AyahMenuEvent.ClearReadingBookmark)
       assertThat(updater.clears).containsExactly(earlier.slot)
@@ -431,9 +431,7 @@ class AyahMenuPresenterTest {
       val bookmarks = checkNotNull(visible.readingBookmarks)
       assertThat(bookmarks.suggested).isEqualTo(elsewhere)
       assertThat(bookmarks.isSuggestedHere).isFalse()
-      assertThat(bookmarks.others).containsExactly(
-        emptyPin(ReadingBookmarkType.TEAL), emptyPin(ReadingBookmarkType.ORANGE)
-      ).inOrder()
+      assertThat(bookmarks.isOnlyOne).isTrue()
 
       visible.eventSink(AyahMenuEvent.ClearReadingBookmark)
       assertThat(updater.clears).isEmpty()
@@ -464,6 +462,7 @@ class AyahMenuPresenterTest {
       selection.onAyahSelection(secondSelection)
       sink(AyahMenuEvent.PlaceReadingBookmark)
       assertThat(updater.placements).containsExactly(elsewhere.slot to ReadingBookmarkTarget.Ayah(second))
+      assertThat(updater.fromToolbar).containsExactly(false)
       assertThat(selection.currentAyahSelection()).isEqualTo(AyahSelection.None)
       runCurrent()
       assertThat(expectMostRecentItem()).isEqualTo(AyahMenuState.Hidden)
@@ -581,7 +580,7 @@ class AyahMenuPresenterTest {
 
   private fun states(isSharingEnabled: Boolean = true) = AyahMenuPresenter(
     isSharingEnabled, { actions += it }, selection, highlights, tracker, collections, notes,
-    updater, recitation, quranInfo, appScope
+    updater, recitation, FakeQuranNaming, quranInfo, appScope
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }

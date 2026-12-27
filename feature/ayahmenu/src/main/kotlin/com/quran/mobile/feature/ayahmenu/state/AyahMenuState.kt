@@ -1,9 +1,11 @@
 package com.quran.mobile.feature.ayahmenu.state
 
+import android.content.Context
 import androidx.compose.runtime.Immutable
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
+import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.isAt
 import com.quran.data.model.highlight.HighlightColor
@@ -29,6 +31,7 @@ sealed interface AyahMenuState {
     val noteCount: Int = 0,
     val isSharingEnabled: Boolean = true,
     val isRecitationEnabled: Boolean = false,
+    val locationResolver: (Context, ReadingBookmark) -> String? = { _, _ -> null },
     val eventSink: (AyahMenuEvent) -> Unit = {}
   ) : AyahMenuState
 }
@@ -38,7 +41,10 @@ data class AyahMenuReadingBookmarks(
   val suggested: ReadingBookmark,
   val isSuggestedHere: Boolean,
   val others: ImmutableList<ReadingBookmark>
-)
+) {
+  val isOnlyOne: Boolean get() = others.isEmpty()
+  val areAllInUse: Boolean get() = others.size + 1 == ReadingBookmarkType.entries.size
+}
 
 internal fun readingBookmarksFor(
   target: ReadingBookmarkTarget,
@@ -46,7 +52,7 @@ internal fun readingBookmarksFor(
   session: ReadingBookmarkSession
 ): AyahMenuReadingBookmarks {
   val suggested = bookmarks.suggested(target, session)
-  val others = bookmarks.all.filterNot { it.slot == suggested.slot }.toImmutableList()
+  val others = bookmarks.inUseWith(suggested.slot, session).filterNot { it.slot == suggested.slot }.toImmutableList()
   return AyahMenuReadingBookmarks(suggested, suggested.isAt(target), others)
 }
 

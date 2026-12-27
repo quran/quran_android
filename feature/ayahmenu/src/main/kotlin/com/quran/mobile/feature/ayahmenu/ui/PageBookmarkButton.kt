@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.common.ui.core.icons.BookmarkIcon
 import com.quran.labs.androidquran.common.ui.core.icons.BookmarkOutlineIcon
@@ -60,10 +62,26 @@ private fun LoadedButton(state: PageBookmarkState.Loaded, label: String, modifie
     name
   }
 
+  val action = when {
+    !state.bookmarks.isOnlyOne -> null
+    isHere -> stringResource(R.string.ayahmenu_reading_bookmark_clear)
+    bookmark is EmptyReadingBookmark -> stringResource(R.string.ayahmenu_reading_bookmark_set)
+    else -> stringResource(R.string.ayahmenu_reading_bookmark_move)
+  }
+
   Box(modifier = modifier) {
     IconButton(
-      onClick = { isOpen = true },
-      modifier = Modifier.semantics { stateDescription = description }
+      onClick = {
+        when {
+          !state.bookmarks.isOnlyOne -> isOpen = true
+          isHere -> state.eventSink(PageBookmarkEvent.Clear)
+          else -> state.eventSink(PageBookmarkEvent.Place)
+        }
+      },
+      modifier = Modifier.semantics {
+        stateDescription = description
+        onClick(label = action, action = null)
+      }
     ) {
       Icon(
         imageVector = if (isHere) BookmarkIcon else BookmarkOutlineIcon,

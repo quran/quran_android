@@ -27,6 +27,8 @@ import com.quran.mobile.feature.ayahmenu.AyahMenuAction
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuEvent
 import com.quran.mobile.feature.ayahmenu.state.AyahMenuState
 import com.quran.mobile.feature.ayahmenu.state.readingBookmarksFor
+import com.quran.page.common.data.QuranNaming
+import com.quran.page.common.data.readingBookmarkLocation
 import com.quran.reading.common.ReadingEventPresenter
 import com.quran.recitation.presenter.RecitationPresenter
 import dev.zacsweers.metro.Assisted
@@ -49,6 +51,7 @@ class AyahMenuPresenter(
   private val notesDao: NotesDao,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val recitationPresenter: RecitationPresenter,
+  quranNaming: QuranNaming,
   private val quranInfo: QuranInfo,
   private val appCoroutineScope: AppCoroutineScope
 ) {
@@ -58,6 +61,7 @@ class AyahMenuPresenter(
   }
 
   private val writes = Mutex()
+  private val locationResolver = quranNaming::readingBookmarkLocation
 
   @Composable
   fun present(): AyahMenuState {
@@ -111,6 +115,7 @@ class AyahMenuPresenter(
         .map { it.readingCollection }
     }
     return visible.copy(
+      locationResolver = locationResolver,
       isBookmarked = savedIn.any { !OldPageBookmarksCollection.matches(it.name) },
       isFavorite = savedIn.any { it.isDefault },
       otherCollectionCount = savedIn.count { !it.isDefault },

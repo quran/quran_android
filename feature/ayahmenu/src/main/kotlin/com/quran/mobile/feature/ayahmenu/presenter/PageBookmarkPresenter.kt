@@ -50,8 +50,8 @@ class PageBookmarkPresenter(
         locationResolver = quranNaming::readingBookmarkLocation,
         eventSink = { event ->
           when (event) {
-            PageBookmarkEvent.Place -> readingBookmarkUpdater.placeReadingBookmark(slot, target)
-            PageBookmarkEvent.Clear -> readingBookmarkUpdater.clearReadingBookmark(slot)
+            PageBookmarkEvent.Place -> readingBookmarkUpdater.placeReadingBookmark(slot, target, isFromToolbar = true)
+            PageBookmarkEvent.Clear -> readingBookmarkUpdater.clearReadingBookmark(slot, isFromToolbar = true)
             PageBookmarkEvent.ShowOthers -> onShowOthers(target)
           }
         }
