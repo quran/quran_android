@@ -263,8 +263,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">暂无收藏</string>
   <string name="bookmarks_empty_subtitle">点击书签图标可保存页面，或长按经文将其加入收藏。</string>
-  <string name="reading_bookmark_movable_education_title">这是一个可移动的阅读书签</string>
-  <string name="reading_bookmark_movable_education_body">保存阅读书签会替换旧的书签。要保存多节经文，请长按经文并将其添加到收藏集。</string>
+  <string name="reading_bookmark_movable_education_title">随着阅读进度移动此书签</string>
+  <string name="reading_bookmark_movable_education_body">它就像真正的书签：放到别处，它就会移到那里。</string>
+  <string name="reading_bookmark_first_move_tip">就像真正的书签一样，它只能放在一个位置。如需保留更多，请长按经文，将其添加到收藏、设为高亮或加入收藏集。</string>
+  <string name="reading_bookmark_removed">已移除书签“%1$s”</string>
+  <string name="reading_bookmark_tap_to_place">阅读时点击书签图标</string>
+  <string name="reading_bookmark_saved_at">阅读书签已保存至%1$s</string>
+  <string name="reading_bookmark_removed_from">已移除%1$s的阅读书签</string>
   <string name="reading_bookmark_moved_from">已从%1$s移动</string>
   <string name="reading_bookmark_moved_to_title">已将书签“%1$s”移至%2$s</string>
   <string name="reading_bookmark_placed_title">已将书签“%1$s”设在%2$s</string>

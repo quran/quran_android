@@ -286,8 +286,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Әлі бетбелгілер жоқ</string>
   <string name="bookmarks_empty_subtitle">Бетті сақтау үшін бетбелгі белгішесін түртіңіз немесе аятты бетбелгіге қосу үшін оны басып тұрыңыз.</string>
-  <string name="reading_bookmark_movable_education_title">Бұл жылжымалы оқу бетбелгісі</string>
-  <string name="reading_bookmark_movable_education_body">Оқу бетбелгісін сақтау ескісін алмастырады. Бірнеше аятты сақтау үшін аятты басып тұрып, оны жинаққа қосыңыз.</string>
+  <string name="reading_bookmark_movable_education_title">Оқыған сайын бұл бетбелгіні жылжытып отырыңыз</string>
+  <string name="reading_bookmark_movable_education_body">Ол нағыз кітап бетбелгісіндей: басқа жерге қойсаңыз, сол жерге жылжиды.</string>
+  <string name="reading_bookmark_first_move_tip">Нағыз кітап бетбелгісіндей, ол тек бір жерде бола алады. Көбірек сақтау үшін аятты басып тұрып, оны таңдаулыларға қосыңыз, бөлектеңіз немесе жинаққа қосыңыз.</string>
+  <string name="reading_bookmark_removed">«%1$s» бетбелгісі жойылды</string>
+  <string name="reading_bookmark_tap_to_place">Оқу кезінде бетбелгі белгішесін түртіңіз</string>
+  <string name="reading_bookmark_saved_at">Оқу бетбелгісі %1$s жерінде сақталды</string>
+  <string name="reading_bookmark_removed_from">%1$s жеріндегі оқу бетбелгісі жойылды</string>
   <string name="reading_bookmark_moved_from">%1$s дегеннен жылжытылды</string>
   <string name="reading_bookmark_moved_to_title">«%1$s» бетбелгісі мына жерге жылжытылды: %2$s</string>
   <string name="reading_bookmark_placed_title">«%1$s» бетбелгісі мына жерге қойылды: %2$s</string>

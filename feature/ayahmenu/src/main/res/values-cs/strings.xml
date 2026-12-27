@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Nastavit zde: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Přesunout sem: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Odebrat: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Přesunout sem z: %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Potřebujete víc? Podržte prst na verši a zvýrazněte ho nebo přidejte do kolekce.</string>
   <string name="ayahmenu_other_reading_bookmarks">Další záložky čtení</string>
   <string name="ayahmenu_bookmark">Záložka</string>
   <string name="ayahmenu_bookmarked">V záložkách</string>

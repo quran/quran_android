@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Nastavi sem: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Premakni sem: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Odstrani: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Premakni sem z mesta: %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Potrebujete več? Pridržite prst na ajetu, da ga poudarite ali dodate v zbirko.</string>
   <string name="ayahmenu_other_reading_bookmarks">Druge bralne zaznamke</string>
   <string name="ayahmenu_bookmark">Zaznamek</string>
   <string name="ayahmenu_bookmarked">Med zaznamki</string>

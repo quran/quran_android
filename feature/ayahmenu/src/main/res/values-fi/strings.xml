@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Aseta tähän: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Siirrä tähän: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Poista: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Siirrä tähän kohdasta %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Tarvitsetko lisää? Pidä jaetta painettuna, niin voit korostaa sen tai lisätä sen kokoelmaan.</string>
   <string name="ayahmenu_other_reading_bookmarks">Muut lukumerkit</string>
   <string name="ayahmenu_bookmark">Kirjanmerkki</string>
   <string name="ayahmenu_bookmarked">Kirjanmerkeissä</string>

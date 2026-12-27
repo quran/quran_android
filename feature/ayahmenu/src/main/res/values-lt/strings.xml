@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Nustatyti čia: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Perkelti čia: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Pašalinti: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Perkelti čia iš: %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Reikia daugiau? Paspauskite ir palaikykite ajatą, kad jį paryškintumėte arba pridėtumėte prie rinkinio.</string>
   <string name="ayahmenu_other_reading_bookmarks">Kitos skaitymo žymos</string>
   <string name="ayahmenu_bookmark">Žymė</string>
   <string name="ayahmenu_bookmarked">Pažymėta</string>

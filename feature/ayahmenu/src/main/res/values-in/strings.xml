@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Letakkan %1$s di sini</string>
   <string name="ayahmenu_reading_bookmark_move_named">Pindahkan %1$s ke sini</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Hapus %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Pindahkan ke sini dari %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Butuh lebih banyak? Tekan lama sebuah ayat untuk menyorotnya atau menambahkannya ke koleksi.</string>
   <string name="ayahmenu_other_reading_bookmarks">Penanda bacaan lainnya</string>
   <string name="ayahmenu_bookmark">Penanda</string>
   <string name="ayahmenu_bookmarked">Ditandai</string>

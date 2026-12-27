@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">%1$s hier plaatsen</string>
   <string name="ayahmenu_reading_bookmark_move_named">%1$s hierheen verplaatsen</string>
   <string name="ayahmenu_reading_bookmark_remove_named">%1$s verwijderen</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Van %1$s hierheen verplaatsen</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Meer nodig? Houd een ayah ingedrukt om die te markeren of aan een verzameling toe te voegen.</string>
   <string name="ayahmenu_other_reading_bookmarks">Andere leesbladwijzers</string>
   <string name="ayahmenu_bookmark">Bladwijzer</string>
   <string name="ayahmenu_bookmarked">In bladwijzers</string>

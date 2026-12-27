@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Vendose këtu: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Zhvendose këtu: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Hiq: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Zhvendose këtu nga %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Të duhen më shumë? Shtyp gjatë mbi një ajet për ta theksuar ose për ta shtuar në një koleksion.</string>
   <string name="ayahmenu_other_reading_bookmarks">Shënues të tjerë leximi</string>
   <string name="ayahmenu_bookmark">Libërshënues</string>
   <string name="ayahmenu_bookmarked">Në libërshënues</string>

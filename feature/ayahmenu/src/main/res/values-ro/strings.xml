@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Setează aici: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Mută aici: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Elimină: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">Mută aici de la %1$s</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Ai nevoie de mai multe? Apasă lung pe un verset pentru a-l evidenția sau a-l adăuga într-o colecție.</string>
   <string name="ayahmenu_other_reading_bookmarks">Alte semne de carte de lectură</string>
   <string name="ayahmenu_bookmark">Marcaj</string>
   <string name="ayahmenu_bookmarked">Cu marcaj</string>

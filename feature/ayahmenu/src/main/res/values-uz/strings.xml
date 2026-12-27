@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Shu yerga qo‘yish: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Bu yerga ko‘chirish: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Oʻchirish: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">%1$s joyidan bu yerga ko‘chirish</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Koʻproq kerakmi? Oyatni ajratib koʻrsatish yoki toʻplamga qoʻshish uchun uni bosib turing.</string>
   <string name="ayahmenu_other_reading_bookmarks">Boshqa oʻqish xatchoʻplari</string>
   <string name="ayahmenu_bookmark">Xatchoʻp</string>
   <string name="ayahmenu_bookmarked">Xatchoʻp qoʻyilgan</string>

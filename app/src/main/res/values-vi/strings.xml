@@ -309,8 +309,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Chưa có dấu trang nào</string>
   <string name="bookmarks_empty_subtitle">Nhấn vào biểu tượng dấu trang để lưu một trang, hoặc nhấn giữ một Ayah để đánh dấu.</string>
-  <string name="reading_bookmark_movable_education_title">Đây là dấu trang đọc có thể di chuyển</string>
-  <string name="reading_bookmark_movable_education_body">Lưu dấu trang đọc sẽ thay thế dấu cũ. Để lưu nhiều Ayah, nhấn giữ một Ayah và thêm vào bộ sưu tập.</string>
+  <string name="reading_bookmark_movable_education_title">Di chuyển dấu trang này khi bạn đọc tiếp</string>
+  <string name="reading_bookmark_movable_education_body">Nó giống như một dấu trang thật: đặt ở chỗ khác thì nó chuyển đến đó.</string>
+  <string name="reading_bookmark_first_move_tip">Giống như dấu trang thật, dấu này chỉ có thể ở một chỗ. Để lưu thêm, hãy nhấn giữ một Ayah để thêm vào Yêu thích, tô sáng hoặc thêm vào bộ sưu tập.</string>
+  <string name="reading_bookmark_removed">Đã xóa dấu trang “%1$s”</string>
+  <string name="reading_bookmark_tap_to_place">Nhấn vào biểu tượng dấu trang khi đang đọc</string>
+  <string name="reading_bookmark_saved_at">Dấu trang đọc đã được lưu tại %1$s</string>
+  <string name="reading_bookmark_removed_from">Dấu trang đọc tại %1$s đã được xóa</string>
   <string name="reading_bookmark_moved_from">Đã di chuyển từ %1$s</string>
   <string name="reading_bookmark_moved_to_title">Đã di chuyển dấu trang “%1$s” đến %2$s</string>
   <string name="reading_bookmark_placed_title">Đã đặt dấu trang “%1$s” tại %2$s</string>

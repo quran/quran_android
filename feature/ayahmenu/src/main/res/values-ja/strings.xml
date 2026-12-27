@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">「%1$s」をここに設定</string>
   <string name="ayahmenu_reading_bookmark_move_named">「%1$s」をここに移動</string>
   <string name="ayahmenu_reading_bookmark_remove_named">「%1$s」を削除</string>
+  <string name="ayahmenu_reading_bookmark_move_from">%1$sからここに移動</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">もっと必要ですか？アーヤを長押しすると、ハイライトしたりコレクションに追加したりできます。</string>
   <string name="ayahmenu_other_reading_bookmarks">その他の読書ブックマーク</string>
   <string name="ayahmenu_bookmark">ブックマーク</string>
   <string name="ayahmenu_bookmarked">ブックマーク済み</string>

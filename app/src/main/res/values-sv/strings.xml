@@ -286,8 +286,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Inga bokmärken än</string>
   <string name="bookmarks_empty_subtitle">Tryck på bokmärkesikonen för att spara en sida, eller tryck länge på en ayah för att bokmärka den.</string>
-  <string name="reading_bookmark_movable_education_title">Detta är ett flyttbart läsbokmärke</string>
-  <string name="reading_bookmark_movable_education_body">Att spara ett läsbokmärke ersätter det gamla. För att spara flera ayahs, tryck länge på en ayah och lägg till den i en samling.</string>
+  <string name="reading_bookmark_movable_education_title">Flytta bokmärket allteftersom du läser</string>
+  <string name="reading_bookmark_movable_education_body">Det fungerar som ett riktigt bokmärke: placera det någon annanstans så flyttas det dit.</string>
+  <string name="reading_bookmark_first_move_tip">Precis som ett riktigt bokmärke kan det bara vara på ett ställe. För att spara fler, tryck länge på en ayah för att lägga till den i Favoriter, markera den eller lägga till den i en samling.</string>
+  <string name="reading_bookmark_removed">Bokmärket ”%1$s” borttaget</string>
+  <string name="reading_bookmark_tap_to_place">Tryck på bokmärkesikonen medan du läser</string>
+  <string name="reading_bookmark_saved_at">Läsbokmärket sparat på %1$s</string>
+  <string name="reading_bookmark_removed_from">Läsbokmärket borttaget från %1$s</string>
   <string name="reading_bookmark_moved_from">Flyttat från %1$s</string>
   <string name="reading_bookmark_moved_to_title">Bokmärket ”%1$s” flyttat till %2$s</string>
   <string name="reading_bookmark_placed_title">Bokmärket ”%1$s” placerat på %2$s</string>

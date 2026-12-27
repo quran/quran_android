@@ -286,8 +286,13 @@
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Ende nuk ka libërshënues</string>
   <string name="bookmarks_empty_subtitle">Prek ikonën e libërshënuesit për të ruajtur një faqe, ose shtyp gjatë mbi një ajet për ta shënuar.</string>
-  <string name="reading_bookmark_movable_education_title">Ky është një libërshënues leximi i lëvizshëm</string>
-  <string name="reading_bookmark_movable_education_body">Ruajtja e një libërshënuesi leximi zëvendëson të vjetrin. Për të ruajtur disa ajete, shtyp gjatë mbi një ajet dhe shtoje në një koleksion.</string>
+  <string name="reading_bookmark_movable_education_title">Zhvendose këtë libërshënues ndërsa lexon</string>
+  <string name="reading_bookmark_movable_education_body">Punon si një libërshënues i vërtetë: vendose diku tjetër dhe zhvendoset atje.</string>
+  <string name="reading_bookmark_first_move_tip">Si një libërshënues i vërtetë, mund të jetë vetëm në një vend. Për të mbajtur më shumë, shtyp gjatë mbi një ajet për ta shtuar te Të preferuarat, për ta theksuar ose për ta shtuar në një koleksion.</string>
+  <string name="reading_bookmark_removed">Libërshënuesi “%1$s” u hoq</string>
+  <string name="reading_bookmark_tap_to_place">Prek ikonën e libërshënuesit gjatë leximit</string>
+  <string name="reading_bookmark_saved_at">Shënuesi i leximit u ruajt: %1$s</string>
+  <string name="reading_bookmark_removed_from">Shënuesi i leximit u hoq: %1$s</string>
   <string name="reading_bookmark_moved_from">Zhvendosur nga %1$s</string>
   <string name="reading_bookmark_moved_to_title">Libërshënuesi “%1$s” u zhvendos te %2$s</string>
   <string name="reading_bookmark_placed_title">Libërshënuesi “%1$s” u vendos te %2$s</string>

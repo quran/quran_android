@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Осында қою: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Осында жылжыту: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Жою: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">%1$s дегеннен осында жылжыту</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Көбірек керек пе? Аятты бөлектеу немесе жинаққа қосу үшін оны басып тұрыңыз.</string>
   <string name="ayahmenu_other_reading_bookmarks">Басқа оқу бетбелгілері</string>
   <string name="ayahmenu_bookmark">Бетбелгі</string>
   <string name="ayahmenu_bookmarked">Бетбелгі қойылған</string>

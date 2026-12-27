@@ -16,6 +16,8 @@
   <string name="ayahmenu_reading_bookmark_set_named">Bura qoy: %1$s</string>
   <string name="ayahmenu_reading_bookmark_move_named">Bura köçür: %1$s</string>
   <string name="ayahmenu_reading_bookmark_remove_named">Sil: %1$s</string>
+  <string name="ayahmenu_reading_bookmark_move_from">%1$s yerindən bura köçür</string>
+  <string name="ayahmenu_reading_bookmarks_need_more">Daha çox lazımdır? Ayəni vurğulamaq və ya kolleksiyaya əlavə etmək üçün ona uzun basın.</string>
   <string name="ayahmenu_other_reading_bookmarks">Digər oxu əlfəcinləri</string>
   <string name="ayahmenu_bookmark">Əlfəcin</string>
   <string name="ayahmenu_bookmarked">Əlfəcinlərdə</string>
