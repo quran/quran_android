@@ -18,17 +18,15 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.QuranInfo
 import com.quran.data.core.ReadingBookmarkUpdater
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.mobile.feature.ayahbookmark.readingbookmark.presenter.ReadingBookmarkSheetPresenter
 import com.quran.page.common.data.QuranNaming
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.flowOf
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -116,7 +114,7 @@ class ReadingBookmarkSheetWrapperTest {
       ReadingBookmarkSheetPresenter.Factory { target, isNested, onAction ->
         ReadingBookmarkSheetPresenter(
           target, isNested, onAction,
-          FakeReadingBookmarksDao, FakeQuranNaming, QuranInfo(MadaniDataSource()), scope
+          FakeReadingBookmarksDao(), FakeQuranNaming, QuranInfo(MadaniDataSource()), scope
         )
       }
   }
@@ -136,22 +134,6 @@ private class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   override fun clearReadingBookmark(slot: ReadingBookmarkType) {
     actions += ReadingBookmarkAction.Clear(slot)
   }
-}
-
-private object FakeReadingBookmarksDao : ReadingBookmarksDao {
-  override fun readingBookmarksFlow() = flowOf(emptyList<ReadingBookmark>())
-  override suspend fun readingBookmarks() = unused()
-  override suspend fun setPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
-  override suspend fun setAyahReadingBookmark(slot: ReadingBookmarkType, suraAyah: SuraAyah) = unused()
-  override suspend fun clearReadingBookmark(slot: ReadingBookmarkType) = unused()
-  override suspend fun renameReadingBookmark(slot: ReadingBookmarkType, name: String?) = unused()
-  override suspend fun isPageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
-  override suspend fun togglePageReadingBookmark(slot: ReadingBookmarkType, page: Int) = unused()
-  override suspend fun updateReadingBookmarks(
-    ayah: SuraAyah,
-    added: List<ReadingBookmark>,
-    removed: List<ReadingBookmark>
-  ) = unused()
 }
 
 private object FakeQuranNaming : QuranNaming {

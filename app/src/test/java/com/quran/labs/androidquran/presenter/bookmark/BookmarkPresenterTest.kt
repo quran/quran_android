@@ -12,6 +12,7 @@ import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkType
+import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.RecentPage
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.Highlight
@@ -20,12 +21,13 @@ import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.fakes.FakeBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeHighlightsDao
-import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeRecentPagesDao
 import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.labs.test.RxSchedulerRule
 import com.quran.labs.test.TestDispatcherRule
+import com.quran.labs.test.readingBookmarksOf
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import io.reactivex.rxjava3.schedulers.TestScheduler
 import kotlinx.coroutines.CompletableDeferred
@@ -79,7 +81,7 @@ class BookmarkPresenterTest {
   @Test
   fun `first notifications after rebind refresh recents pins and highlights independently`() = runTest {
     val recents = MutableSharedFlow<List<RecentPage>>()
-    val pins = MutableSharedFlow<List<ReadingBookmark>>()
+    val pins = MutableSharedFlow<ReadingBookmarks>()
     val highlights = MutableSharedFlow<List<Highlight>>()
     val presenter = makeBookmarkPresenter(
       recentPagesDao = object : RecentPagesDao by fakeRecentPagesDao {
@@ -112,7 +114,7 @@ class BookmarkPresenterTest {
 
       val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
       fakeReadingBookmarksDao.setReadingBookmark(pin)
-      pins.emit(listOf(pin))
+      pins.emit(readingBookmarksOf(pin))
       assertThat(updates.receive()).contains(BookmarkRowData.ReadingBookmarkItem(pin))
 
       fakeHighlightsDao.setHighlights(HIGHLIGHTS)
@@ -130,7 +132,7 @@ class BookmarkPresenterTest {
     val pin = PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(200))
     fakeReadingBookmarksDao.setReadingBookmark(pin)
     val pins = object : ReadingBookmarksDao by fakeReadingBookmarksDao {
-      override fun readingBookmarksFlow() = flowOf(listOf(pin))
+      override fun readingBookmarksFlow() = flowOf(readingBookmarksOf(pin))
     }
     val presenter = makeBookmarkPresenter(readingBookmarksDao = pins)
     presenter.bind(view)
@@ -140,7 +142,7 @@ class BookmarkPresenterTest {
       presenter.deleteAfterSomeTime(listOf(readingBookmarkRow(pin.slot)))
       assertThat(updates.receive()).doesNotContain(row)
       timer.advanceTimeBy(BookmarkPresenter.DELAY_DELETION_DURATION_IN_MS.toLong(), TimeUnit.MILLISECONDS)
-      assertThat(fakeReadingBookmarksDao.readingBookmarks()).isEmpty()
+      assertThat(fakeReadingBookmarksDao.placed()).isEmpty()
       assertThat(updates.receive()).doesNotContain(row)
       presenter.requestData(false)
       assertThat(updates.receive()).doesNotContain(row)
@@ -155,7 +157,7 @@ class BookmarkPresenterTest {
     val pins = object : ReadingBookmarksDao by fakeReadingBookmarksDao {
       override fun readingBookmarksFlow() = flow {
         if (++attempts == 1) {
-          emit(emptyList<ReadingBookmark>())
+          emit(readingBookmarksOf())
           error("observer interrupted")
         }
         emitAll(fakeReadingBookmarksDao.readingBookmarksFlow())
@@ -341,7 +343,7 @@ class BookmarkPresenterTest {
       presenter.removeItems(listOf(readingBookmarkRow(ReadingBookmarkType.TEAL)))
     }
 
-    assertThat(runBlocking { fakeReadingBookmarksDao.readingBookmarks() }).containsExactly(red)
+    assertThat(fakeReadingBookmarksDao.placed()).containsExactly(red)
     assertThat(fakeBookmarksDao.currentBookmarks().map { it.id })
       .containsExactly("bookmark-42", "bookmark-2")
   }

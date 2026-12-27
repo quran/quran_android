@@ -29,13 +29,13 @@ import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.fakes.FakeBookmarksDao
 import com.quran.labs.androidquran.fakes.FakeHighlightsDao
 import com.quran.labs.androidquran.fakes.FakeQuranFileUtils
-import com.quran.labs.androidquran.fakes.FakeReadingBookmarksDao
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType
 import com.quran.labs.androidquran.ui.helpers.HighlightTypes
 import com.quran.labs.androidquran.ui.translation.TranslationView
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.view.AyahNumberView
+import com.quran.labs.test.FakeReadingBookmarksDao
 import com.quran.mobile.translation.verse.QuranAyahInfo
 import com.quran.reading.common.ReadingEventPresenter
 import com.quran.recitation.events.RecitationEventPresenter

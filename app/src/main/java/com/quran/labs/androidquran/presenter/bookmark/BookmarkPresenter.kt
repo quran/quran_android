@@ -180,7 +180,7 @@ class BookmarkPresenter @Inject internal constructor(
 
   internal suspend fun loadBookmarks(): Snapshot = coroutineScope {
     val recentPages = async(Dispatchers.IO) { recentPagesDao.recentPages() }
-    val readingBookmarks = async { readingBookmarksDao.readingBookmarks() }
+    val readingBookmarks = async { readingBookmarksDao.readingBookmarks().all }
     val highlights = async(Dispatchers.IO) { highlightsDao.highlights() }
     val data = bookmarksDao.bookmarksWithTags().copy(recentPages = recentPages.await())
     Snapshot(data, readingBookmarks.await(), highlights.await())
@@ -212,7 +212,6 @@ class BookmarkPresenter @Inject internal constructor(
     val rows = mutableListOf<BookmarkRowData>()
     val placedReadingBookmarks = snapshot.readingBookmarks
       .filterNot { it is EmptyReadingBookmark || it.slot in removedSlots }
-      .sortedBy { readingBookmark -> readingBookmark.slot }
     if (placedReadingBookmarks.isNotEmpty()) {
       rows.add(ReadingBookmarkHeader(placedReadingBookmarks.size))
       placedReadingBookmarks.forEach { readingBookmark ->

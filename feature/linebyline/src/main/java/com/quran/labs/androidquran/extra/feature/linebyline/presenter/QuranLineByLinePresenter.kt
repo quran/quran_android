@@ -402,12 +402,12 @@ class QuranLineByLinePresenter @Inject constructor(
     return readingBookmarksDao.readingBookmarksFlow()
       .map { readingBookmarks ->
         val ayahBounds = pageDetailsFetcher.await().ayahBounds
-        readingBookmarks
+        readingBookmarks.all
           .filterIsInstance<AyahReadingBookmark>()
           .groupBy({ it.asSuraAyah() }, { it.slot })
           .map { (suraAyah, slots) ->
             ReadingBookmarkAyah(
-              slots.sorted().toImmutableList(),
+              slots.toImmutableList(),
               ayahBounds.filter { it.sura == suraAyah.sura && it.ayah == suraAyah.ayah }
             )
           }

@@ -4,9 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.core.ReadingBookmarkUpdater
-import com.quran.data.core.SuggestedReadingBookmark
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkEvent
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkState
@@ -22,8 +21,7 @@ import kotlinx.coroutines.flow.Flow
 class PageBookmarkPresenter(
   @Assisted private val targets: Flow<ReadingBookmarkTarget.Page>,
   @Assisted private val onShowOthers: (ReadingBookmarkTarget.Page) -> Unit,
-  private val readingBookmarksDao: ReadingBookmarksDao,
-  private val suggestedReadingBookmark: SuggestedReadingBookmark,
+  private val readingBookmarkTracker: ReadingBookmarkTracker,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val quranNaming: QuranNaming
 ) {
@@ -38,13 +36,13 @@ class PageBookmarkPresenter(
   @Composable
   fun present(): PageBookmarkState {
     val currentTarget by targets.collectAsState(null)
-    val readingBookmarks by remember { readingBookmarksDao.readingBookmarksFlow() }.collectAsState(null)
-    val suggestedType by suggestedReadingBookmark.bookmarkType.collectAsState()
+    val readingBookmarks by readingBookmarkTracker.bookmarks.collectAsState(null)
+    val session by readingBookmarkTracker.session.collectAsState()
 
     val target = currentTarget ?: return PageBookmarkState.Loading
     val loadedBookmarks = readingBookmarks ?: return PageBookmarkState.Loading
-    return remember(target, loadedBookmarks, suggestedType) {
-      val bookmarks = readingBookmarksFor(target, loadedBookmarks, suggestedType)
+    return remember(target, loadedBookmarks, session) {
+      val bookmarks = readingBookmarksFor(target, loadedBookmarks, session)
       val slot = bookmarks.suggested.slot
       PageBookmarkState.Loaded(
         target = target,

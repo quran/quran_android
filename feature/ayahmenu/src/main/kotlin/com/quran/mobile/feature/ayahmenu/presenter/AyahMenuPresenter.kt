@@ -5,17 +5,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.quran.data.core.QuranInfo
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.core.ReadingBookmarkUpdater
-import com.quran.data.core.SuggestedReadingBookmark
-import com.quran.data.core.suggestedBookmarkFor
 import com.quran.data.dao.BookmarksDao
 import com.quran.data.dao.HighlightsDao
 import com.quran.data.dao.NotesDao
-import com.quran.data.dao.ReadingBookmarksDao
 import com.quran.data.di.AppCoroutineScope
 import com.quran.data.model.SuraAyah
-import com.quran.data.model.bookmark.ReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
+import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.isAt
 import com.quran.data.model.collection.OldPageBookmarksCollection
 import com.quran.data.model.collection.ReadingCollectionBookmarks
@@ -46,10 +44,9 @@ class AyahMenuPresenter(
   @Assisted private val onAction: (AyahMenuAction) -> Unit,
   private val readingEventPresenter: ReadingEventPresenter,
   private val highlightsDao: HighlightsDao,
-  private val readingBookmarksDao: ReadingBookmarksDao,
+  private val readingBookmarkTracker: ReadingBookmarkTracker,
   private val bookmarksDao: BookmarksDao,
   private val notesDao: NotesDao,
-  private val suggestedReadingBookmark: SuggestedReadingBookmark,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val recitationPresenter: RecitationPresenter,
   private val quranInfo: QuranInfo,
@@ -66,10 +63,10 @@ class AyahMenuPresenter(
   fun present(): AyahMenuState {
     val selection by readingEventPresenter.ayahSelectionFlow.collectAsState()
     val highlights = remember { highlightsDao.highlightsFlow() }.collectAsState(null)
-    val readingBookmarks = remember { readingBookmarksDao.readingBookmarksFlow() }.collectAsState(null)
+    val readingBookmarks = readingBookmarkTracker.bookmarks.collectAsState(null)
     val collections = remember { bookmarksDao.collectionsWithBookmarksFlow() }.collectAsState(null)
     val notes = remember { notesDao.notesFlow() }.collectAsState(null)
-    val suggestedType by suggestedReadingBookmark.bookmarkType.collectAsState()
+    val session by readingBookmarkTracker.session.collectAsState()
     // recitation is only set up when it's on as the reader opens
     val isRecitationReady = remember { recitationPresenter.isRecitationEnabledFlow().value }
     val isRecitationEnabled by remember { recitationPresenter.isRecitationEnabledFlow() }.collectAsState()
@@ -117,15 +114,15 @@ class AyahMenuPresenter(
       isBookmarked = savedIn.any { !OldPageBookmarksCollection.matches(it.name) },
       isFavorite = savedIn.any { it.isDefault },
       otherCollectionCount = savedIn.count { !it.isDefault },
-      readingBookmarks = remember(start, loadedBookmarks, suggestedType) {
-        readingBookmarksFor(ReadingBookmarkTarget.Ayah(start), loadedBookmarks, suggestedType)
+      readingBookmarks = remember(start, loadedBookmarks, session) {
+        readingBookmarksFor(ReadingBookmarkTarget.Ayah(start), loadedBookmarks, session)
       }
     )
   }
 
   private fun handleEvent(
     event: AyahMenuEvent,
-    bookmarks: List<ReadingBookmark>?,
+    bookmarks: ReadingBookmarks?,
     collections: List<ReadingCollectionBookmarks>?
   ) {
     val selection = readingEventPresenter.currentAyahSelection()
@@ -167,7 +164,7 @@ class AyahMenuPresenter(
       AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ClearReadingBookmark -> {
         if (ayah == null || bookmarks == null) return
         val target = ReadingBookmarkTarget.Ayah(ayah)
-        val suggested = suggestedBookmarkFor(target, bookmarks, suggestedReadingBookmark.bookmarkType.value)
+        val suggested = bookmarks.suggested(target, readingBookmarkTracker.session.value)
         if (event == AyahMenuEvent.PlaceReadingBookmark) {
           readingBookmarkUpdater.placeReadingBookmark(suggested.slot, target)
         } else {

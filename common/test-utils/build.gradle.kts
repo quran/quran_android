@@ -8,6 +8,10 @@ dependencies {
   // Access to real domain models for test factories
   api(project(":common:data"))
 
+  // mobile-core's reading bookmark rules
+  implementation(project(":common:bookmark")) { withoutSignIn() }
+  implementation(libs.quran.mobile.core) { withoutSignIn() }
+
   // Coroutines test support
   api(libs.kotlinx.coroutines.core)
   api(libs.kotlinx.coroutines.test)
@@ -24,3 +28,6 @@ dependencies {
   // Android test support
   api(libs.robolectric)
 }
+
+/** Its manifest needs redirect placeholders in every module whose tests use this one. */
+fun ModuleDependency.withoutSignIn() = exclude(group = "com.quran", module = "auth")

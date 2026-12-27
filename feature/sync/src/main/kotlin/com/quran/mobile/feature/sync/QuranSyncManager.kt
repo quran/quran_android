@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.core.app.LocaleManagerCompat
 import androidx.core.content.edit
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.dao.Settings
 import com.quran.data.di.AppScope
 import com.quran.mobile.di.qualifier.ApplicationContext
@@ -17,6 +18,7 @@ import com.quran.shared.pipeline.di.AppGraph
 import com.quran.shared.pipeline.di.SharedDependencyGraph
 import com.quran.shared.pipeline.storage.createMobileSyncStorage
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Provider
 import dev.zacsweers.metro.SingleIn
 import io.ktor.http.URLBuilder
 import kotlinx.coroutines.CancellationException
@@ -62,7 +64,9 @@ import java.util.UUID
 @Inject
 class QuranSyncManager(
   @param:ApplicationContext private val context: Context,
-  settings: Settings
+  settings: Settings,
+  // the bookmarks come from here, so it can only be asked for later
+  private val readingBookmarkTracker: Provider<ReadingBookmarkTracker>
 ) {
   private val config = QuranSyncConfig(context)
   private val authActionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -257,6 +261,7 @@ class QuranSyncManager(
 
       try {
         readingSessionWrites.serialized { graph.quranDataService.logout() }
+        readingBookmarkTracker().reset()
       } catch (e: Exception) {
         graph.authService.clearError()
         throw e
