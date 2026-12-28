@@ -243,7 +243,7 @@ class AyahMenuPresenterTest {
     }
   }
 
-  @Test fun `an ayah saved in any collection is bookmarked, unless only its page was`() = runTest {
+  @Test fun `only the default collection makes an ayah a favorite, and the others are counted`() = runTest {
     val favorites = collection("default", first, isDefault = true)
     val study = collection("Study", first)
     val oldPages = collection("Old Page Bookmarks", first)
@@ -251,14 +251,14 @@ class AyahMenuPresenterTest {
     selectFirst()
 
     states().test {
-      assertThat(awaitVisible().savedState()).isEqualTo(listOf(false, false, 0))
+      assertThat(awaitVisible().savedState()).isEqualTo(false to 0)
       val expected = listOf(
-        listOf(favorites) to listOf(true, true, 0),
-        listOf(study) to listOf(true, false, 1),
-        listOf(favorites, study) to listOf(true, true, 1),
-        listOf(oldPages) to listOf(false, false, 1),
-        listOf(favorites, oldPages) to listOf(true, true, 1),
-        listOf(study, oldPages) to listOf(true, false, 2)
+        listOf(favorites) to (true to 0),
+        listOf(study) to (false to 1),
+        listOf(favorites, study) to (true to 1),
+        listOf(oldPages) to (false to 1),
+        listOf(favorites, oldPages) to (true to 1),
+        listOf(study, oldPages) to (false to 2)
       )
       for ((saved, state) in expected) {
         collections.collections.value = saved
@@ -312,7 +312,7 @@ class AyahMenuPresenterTest {
       )
 
       selectFirst()
-      assertThat(awaitVisible().savedState()).isEqualTo(listOf(true, false, 1))
+      assertThat(awaitVisible().savedState()).isEqualTo(false to 1)
     }
   }
 
@@ -585,7 +585,7 @@ class AyahMenuPresenterTest {
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }
 
-  private fun AyahMenuState.Visible.savedState() = listOf(isBookmarked, isFavorite, otherCollectionCount)
+  private fun AyahMenuState.Visible.savedState() = isFavorite to otherCollectionCount
 
   private fun selectFirst() = selection.onAyahSelection(firstSelection)
 

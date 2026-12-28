@@ -53,16 +53,6 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
           isNoneSelected = state.highlight == null && !state.hasMixedHighlights
         )
         MenuDivider()
-        state.otherCollectionCount?.let { count ->
-          AyahMenuBookmarkRow(
-            isBookmarked = state.isBookmarked,
-            isFavorite = state.isFavorite,
-            otherCollectionCount = count,
-            onAdd = { state.eventSink(AyahMenuEvent.AddToFavorites) },
-            onRemove = { state.eventSink(AyahMenuEvent.RemoveFromFavorites) },
-            onShowCollections = { state.eventSink(AyahMenuEvent.ShowCollections) }
-          )
-        }
         state.readingBookmarks?.let { bookmarks ->
           AyahMenuReadingBookmarkRow(
             bookmarks = bookmarks,
@@ -73,7 +63,16 @@ internal fun AyahMenu(state: AyahMenuState.Visible, modifier: Modifier = Modifie
             onShowOthers = { state.eventSink(AyahMenuEvent.ShowOtherReadingBookmarks) }
           )
         }
-        if (state.otherCollectionCount != null || state.readingBookmarks != null) MenuDivider()
+        state.otherCollectionCount?.let { count ->
+          AyahMenuFavoritesRow(
+            isFavorite = state.isFavorite,
+            otherCollectionCount = count,
+            onAdd = { state.eventSink(AyahMenuEvent.AddToFavorites) },
+            onRemove = { state.eventSink(AyahMenuEvent.RemoveFromFavorites) },
+            onShowCollections = { state.eventSink(AyahMenuEvent.ShowCollections) }
+          )
+        }
+        if (state.readingBookmarks != null || state.otherCollectionCount != null) MenuDivider()
         AyahMenuNotesRow(
           count = state.noteCount,
           onAdd = { state.eventSink(AyahMenuEvent.AddNote) },
@@ -110,7 +109,6 @@ private fun AyahMenuPreview() {
             EmptyReadingBookmark(ReadingBookmarkType.RED, Instant.DISTANT_PAST)
           )
         ),
-        isBookmarked = true,
         isFavorite = true,
         otherCollectionCount = 2,
         noteCount = 1

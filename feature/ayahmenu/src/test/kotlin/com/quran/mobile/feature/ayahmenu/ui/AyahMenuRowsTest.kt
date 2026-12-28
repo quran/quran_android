@@ -129,11 +129,11 @@ class AyahMenuRowsTest {
     val count = mutableIntStateOf(0)
     compose.setContent {
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        BookmarkRow(isBookmarked = count.intValue > 0, isFavorite = false, count = count.intValue)
+        FavoritesRow(isFavorite = false, count = count.intValue)
       }
     }
     val tag = compose.onNodeWithContentDescription("المجموعات").getUnclippedBoundsInRoot()
-    val label = compose.onNodeWithText("إشارة مرجعية").getUnclippedBoundsInRoot()
+    val label = compose.onNodeWithText("أضف إلى المفضلة").getUnclippedBoundsInRoot()
     assertThat(tag.right <= label.left).isTrue()
 
     compose.runOnIdle { count.intValue = 3 }
@@ -143,36 +143,31 @@ class AyahMenuRowsTest {
   }
 
   @Test
-  fun `the bookmark row says whether the ayah is saved and what a tap does to Favorites`() {
-    val isBookmarked = mutableStateOf(false)
+  fun `the Favorites row says what a tap does, whatever other collections have the ayah`() {
     val isFavorite = mutableStateOf(false)
-    compose.setContent { BookmarkRow(isBookmarked.value, isFavorite.value, count = 0) }
+    compose.setContent { FavoritesRow(isFavorite.value, count = 2) }
 
-    compose.onNodeWithText("Bookmark").assertTextEquals("Bookmark", "Add to Favorites").performClick()
-
-    compose.runOnIdle { isBookmarked.value = true }
-    compose.onNodeWithText("Bookmarked").assertTextEquals("Bookmarked", "Add to Favorites").performClick()
+    compose.onNodeWithText("Add to Favorites").assertTextEquals("Add to Favorites").performClick()
 
     compose.runOnIdle { isFavorite.value = true }
-    compose.onNodeWithText("Bookmarked").assertTextEquals("Bookmarked", "Remove from Favorites").performClick()
+    compose.onNodeWithText("Remove from Favorites").assertTextEquals("Remove from Favorites").performClick()
     compose.runOnIdle {
-      assertThat(events).containsExactly(
-        AyahMenuEvent.AddToFavorites, AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites
-      ).inOrder()
+      assertThat(events)
+        .containsExactly(AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites).inOrder()
     }
   }
 
   @Test
-  fun `a press does nothing if the ayah is saved before the finger lifts`() {
-    val isSaved = mutableStateOf(false)
-    compose.setContent { BookmarkRow(isBookmarked = isSaved.value, isFavorite = isSaved.value, count = 0) }
+  fun `a press does nothing if the ayah becomes a favorite before the finger lifts`() {
+    val isFavorite = mutableStateOf(false)
+    compose.setContent { FavoritesRow(isFavorite.value, count = 0) }
 
     compose.onRoot().performTouchInput { down(centerLeft + Offset(40f, 0f)) }
-    compose.runOnIdle { isSaved.value = true }
+    compose.runOnIdle { isFavorite.value = true }
     compose.onRoot().performTouchInput { up() }
     compose.runOnIdle { assertThat(events).isEmpty() }
 
-    compose.onNodeWithText("Bookmarked").performClick()
+    compose.onNodeWithText("Remove from Favorites").performClick()
     compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.RemoveFromFavorites) }
   }
 
@@ -182,15 +177,14 @@ class AyahMenuRowsTest {
     compose.setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
         Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
-          BookmarkRow(isBookmarked = true, isFavorite = true, count = 12)
+          FavoritesRow(isFavorite = true, count = 12)
         }
       }
     }
 
-    val label = compose.onNodeWithText("Bookmarked").getUnclippedBoundsInRoot()
+    val label = compose.onNodeWithText("Remove from Favorites", useUnmergedTree = true).getUnclippedBoundsInRoot()
     val tag = compose.onNodeWithContentDescription("Collections, 12").getUnclippedBoundsInRoot()
-    val action = compose.onNodeWithText("Remove from Favorites", useUnmergedTree = true).getUnclippedBoundsInRoot()
-    assertThat((action.bottom - action.top).value).isAtLeast(2 * 32f)
+    assertThat((label.bottom - label.top).value).isAtLeast(2 * 32f)
     assertThat(tag.right.value).isAtMost(312f)
     assertThat(label.right <= tag.left).isTrue()
   }
@@ -199,7 +193,7 @@ class AyahMenuRowsTest {
   fun `the tag has a full size touch target`() {
     compose.setContent {
       Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
-        BookmarkRow(isBookmarked = false, isFavorite = false, count = 0)
+        FavoritesRow(isFavorite = false, count = 0)
       }
     }
     compose.onNodeWithContentDescription("Collections")
@@ -208,9 +202,8 @@ class AyahMenuRowsTest {
   }
 
   @Composable
-  private fun BookmarkRow(isBookmarked: Boolean, isFavorite: Boolean, count: Int) {
-    AyahMenuBookmarkRow(
-      isBookmarked = isBookmarked,
+  private fun FavoritesRow(isFavorite: Boolean, count: Int) {
+    AyahMenuFavoritesRow(
       isFavorite = isFavorite,
       otherCollectionCount = count,
       onAdd = { events += AyahMenuEvent.AddToFavorites },

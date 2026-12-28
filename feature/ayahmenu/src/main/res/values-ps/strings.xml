@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">له %1$s څخه یې دلته ولېږدوئ</string>
   <string name="ayahmenu_reading_bookmarks_need_more">نورو ته اړتیا لرئ؟ پر یوه آیت ګوته کېږدئ او لږ یې ونیسئ، بیا یې روښانه کړئ یا ټولګې ته یې زیات کړئ.</string>
   <string name="ayahmenu_other_reading_bookmarks">د لوستلو نورې نښې</string>
-  <string name="ayahmenu_bookmark">نښان</string>
-  <string name="ayahmenu_bookmarked">نښان شوی</string>
   <string name="ayahmenu_add_to_favorites">خوښو ته زیاتول</string>
   <string name="ayahmenu_remove_from_favorites">له خوښو لرې کول</string>
   <string name="ayahmenu_collections">ټولګې</string>

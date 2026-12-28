@@ -62,10 +62,10 @@ class AyahMenuTest {
 
   @Test
   @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `one ayah shows its bookmark, then a reading bookmark, then notes`() {
+  fun `one ayah shows a reading bookmark, then Favorites, then notes`() {
     showSingleAyah()
 
-    val tops = listOf("Bookmark", "Reading bookmark", "Add note")
+    val tops = listOf("Reading bookmark", "Add to Favorites", "Add note")
       .map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
     assertThat(tops).isInStrictOrder()
     assertThat(menuHeight()).isWithin(1f).of(299f)
@@ -79,7 +79,7 @@ class AyahMenuTest {
       state.value = state.value.copy(end = SuraAyah(2, 35), otherCollectionCount = null, readingBookmarks = null)
     }
 
-    compose.onNodeWithText("Bookmark").assertDoesNotExist()
+    compose.onNodeWithText("Add to Favorites").assertDoesNotExist()
     compose.onNodeWithText("Reading bookmark").assertDoesNotExist()
     compose.onNodeWithContentDescription("Collections").assertDoesNotExist()
     compose.onNodeWithContentDescription("Other reading bookmarks").assertDoesNotExist()
@@ -88,19 +88,19 @@ class AyahMenuTest {
   }
 
   @Test
-  fun `each part of the bookmark and reading bookmark rows sends its own event`() {
+  fun `each part of the reading bookmark and Favorites rows sends its own event`() {
     showSingleAyah()
 
-    compose.onNodeWithText("Bookmark").performClick()
-    compose.onNodeWithContentDescription("Collections").performClick()
     compose.onNodeWithText("Reading bookmark").performClick()
     compose.onNodeWithContentDescription("Other reading bookmarks").performClick()
-    compose.runOnIdle { state.value = state.value.copy(isBookmarked = true, isFavorite = true) }
-    compose.onNodeWithText("Bookmarked").performClick()
+    compose.onNodeWithText("Add to Favorites").performClick()
+    compose.onNodeWithContentDescription("Collections").performClick()
+    compose.runOnIdle { state.value = state.value.copy(isFavorite = true) }
+    compose.onNodeWithText("Remove from Favorites").performClick()
     compose.runOnIdle {
       assertThat(events).containsExactly(
-        AyahMenuEvent.AddToFavorites, AyahMenuEvent.ShowCollections, AyahMenuEvent.PlaceReadingBookmark,
-        AyahMenuEvent.ShowOtherReadingBookmarks, AyahMenuEvent.RemoveFromFavorites
+        AyahMenuEvent.PlaceReadingBookmark, AyahMenuEvent.ShowOtherReadingBookmarks, AyahMenuEvent.AddToFavorites,
+        AyahMenuEvent.ShowCollections, AyahMenuEvent.RemoveFromFavorites
       ).inOrder()
     }
   }

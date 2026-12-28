@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">%1$s yerindən bura köçür</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Daha çox lazımdır? Ayəni vurğulamaq və ya kolleksiyaya əlavə etmək üçün ona uzun basın.</string>
   <string name="ayahmenu_other_reading_bookmarks">Digər oxu əlfəcinləri</string>
-  <string name="ayahmenu_bookmark">Əlfəcin</string>
-  <string name="ayahmenu_bookmarked">Əlfəcinlərdə</string>
   <string name="ayahmenu_add_to_favorites">Sevimlilərə əlavə edin</string>
   <string name="ayahmenu_remove_from_favorites">Sevimlilərdən silin</string>
   <string name="ayahmenu_collections">Kolleksiyalar</string>

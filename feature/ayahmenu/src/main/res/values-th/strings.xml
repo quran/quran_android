@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">ย้ายมาที่นี่จาก %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">ต้องการมากกว่านี้ไหม กดค้างที่อายะห์เพื่อไฮไลต์หรือเพิ่มลงในคอลเลกชัน</string>
   <string name="ayahmenu_other_reading_bookmarks">ที่คั่นการอ่านอื่น ๆ</string>
-  <string name="ayahmenu_bookmark">บุ๊กมาร์ก</string>
-  <string name="ayahmenu_bookmarked">บุ๊กมาร์กแล้ว</string>
   <string name="ayahmenu_add_to_favorites">เพิ่มในรายการโปรด</string>
   <string name="ayahmenu_remove_from_favorites">นำออกจากรายการโปรด</string>
   <string name="ayahmenu_collections">คอลเลกชัน</string>
