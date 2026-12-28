@@ -291,6 +291,7 @@
   <string name="collections_description">บันทึกอายะห์ตามหัวข้อ เช่น ดุอาอ์</string>
   <string name="highlights">ไฮไลต์</string>
   <string name="saved_ayahs">อายะห์ที่บันทึกไว้</string>
+  <string name="saved_ayahs_all">ทั้งหมด</string>
   <string name="highlights_empty">ยังไม่มีอายะห์ที่ไฮไลต์ด้วยสีนี้</string>
   <string name="collection_empty">ยังไม่มีที่คั่นหน้าในคอลเลกชันนี้</string>
   <plurals name="removed_highlights">

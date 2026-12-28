@@ -335,6 +335,7 @@
   <string name="collections_description">Oyatlarni mavzu boʻyicha saqlang, masalan, duolar.</string>
   <string name="highlights">Ajratilganlar</string>
   <string name="saved_ayahs">Saqlangan oyatlar</string>
+  <string name="saved_ayahs_all">Barchasi</string>
   <string name="highlights_empty">Hozircha bu rang bilan ajratilgan oyatlar yoʻq.</string>
   <string name="collection_empty">Hozircha bu toʻplamda xatchoʻplar yoʻq.</string>
   <plurals name="removed_highlights">

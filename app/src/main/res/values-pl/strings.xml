@@ -310,6 +310,7 @@
   <string name="collections_description">Zapisuj ajaty według tematu, np. dua.</string>
   <string name="highlights">Podświetlenia</string>
   <string name="saved_ayahs">Zapisane ajaty</string>
+  <string name="saved_ayahs_all">Wszystkie</string>
   <string name="highlights_empty">Nie masz jeszcze ajatów podświetlonych tym kolorem.</string>
   <string name="collection_empty">Nie masz jeszcze zakładek w tej kolekcji.</string>
   <plurals name="removed_highlights">

@@ -295,6 +295,7 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="collections_description">Salve ayahs por tema, como súplicas.</string>
   <string name="highlights">Destaques</string>
   <string name="saved_ayahs">Ayahs salvas</string>
+  <string name="saved_ayahs_all">Todas</string>
   <string name="highlights_empty">Ainda não há ayahs em destaque nesta cor.</string>
   <string name="collection_empty">Ainda não há marcadores nesta coleção.</string>
   <plurals name="removed_highlights">

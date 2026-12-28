@@ -381,6 +381,7 @@
   <string name="collections_description">Speichere Verse nach Thema, z. B. Duas.</string>
   <string name="highlights">Hervorhebungen</string>
   <string name="saved_ayahs">Gespeicherte Verse</string>
+  <string name="saved_ayahs_all">Alle</string>
   <string name="highlights_empty">Noch keine Verse in dieser Farbe hervorgehoben.</string>
   <string name="collection_empty">Noch keine Lesezeichen in dieser Sammlung.</string>
   <plurals name="removed_highlights">

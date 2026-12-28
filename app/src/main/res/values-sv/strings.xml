@@ -303,6 +303,7 @@
   <string name="collections_description">Spara ayahs efter tema, till exempel dua.</string>
   <string name="highlights">Markeringar</string>
   <string name="saved_ayahs">Sparade ayahs</string>
+  <string name="saved_ayahs_all">Alla</string>
   <string name="highlights_empty">Inga ayahs markerade med den här färgen än.</string>
   <string name="collection_empty">Inga bokmärken i den här samlingen än.</string>
   <plurals name="removed_highlights">

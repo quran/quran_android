@@ -291,6 +291,7 @@
   <string name="collections_description">احفظ الآيات حسب الموضوع، كالأدعية.</string>
   <string name="highlights">التمييزات</string>
   <string name="saved_ayahs">الآيات المحفوظة</string>
+  <string name="saved_ayahs_all">الكل</string>
   <string name="highlights_empty">لا توجد آيات مميّزة بهذا اللون بعد.</string>
   <string name="collection_empty">لا توجد مرجعيات في هذه المجموعة بعد.</string>
   <plurals name="removed_highlights">

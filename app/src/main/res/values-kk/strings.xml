@@ -303,6 +303,7 @@
   <string name="collections_description">Аяттарды тақырып бойынша сақтаңыз, мысалы, дұғалар.</string>
   <string name="highlights">Бөлектеулер</string>
   <string name="saved_ayahs">Сақталған аяттар</string>
+  <string name="saved_ayahs_all">Барлығы</string>
   <string name="highlights_empty">Бұл түспен бөлектелген аяттар әлі жоқ.</string>
   <string name="collection_empty">Бұл жинақта әлі бетбелгілер жоқ.</string>
   <plurals name="removed_highlights">
