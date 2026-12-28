@@ -258,6 +258,7 @@
   <string name="collections_description">ئايەتلەرنى تېما بويىچە ساقلاڭ، مەسىلەن دۇئالار.</string>
   <string name="highlights">گەۋدىلەندۈرۈشلەر</string>
   <string name="saved_ayahs">ساقلانغان ئايەتلەر</string>
+  <string name="saved_ayahs_all">ھەممىسى</string>
   <string name="highlights_empty">تېخى بۇ رەڭدە گەۋدىلەندۈرۈلگەن ئايەت يوق.</string>
   <string name="collection_empty">بۇ توپلامدا تېخى خەتكۈچ يوق.</string>
   <plurals name="removed_highlights">

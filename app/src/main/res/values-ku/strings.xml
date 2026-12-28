@@ -284,6 +284,7 @@
   <string name="collections_description">&#x2067;ئایەتەکان بەپێی بابەت هەڵبگرە، وەک دوعاکان.&#x2069;</string>
   <string name="highlights">هایلایتەکان</string>
   <string name="saved_ayahs">ئایەتە هەڵگیراوەکان</string>
+  <string name="saved_ayahs_all">هەموو</string>
   <string name="highlights_empty">هێشتا هیچ ئایەتێک بەم ڕەنگە هایلایت نەکراوە.</string>
   <string name="collection_empty">هێشتا هیچ نیشانەیەک لەم کۆکراوەیەدا نییە.</string>
   <plurals name="removed_highlights">

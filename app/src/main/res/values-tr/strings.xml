@@ -295,6 +295,7 @@
   <string name="collections_description">Âyetleri konuya göre kaydedin, örneğin dualar.</string>
   <string name="highlights">Vurgular</string>
   <string name="saved_ayahs">Kaydedilen âyetler</string>
+  <string name="saved_ayahs_all">Tümü</string>
   <string name="highlights_empty">Henüz bu renkle vurgulanmış âyet yok.</string>
   <string name="collection_empty">Bu koleksiyonda henüz işaret yok.</string>
   <plurals name="removed_highlights">

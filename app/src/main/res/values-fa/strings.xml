@@ -265,6 +265,7 @@
   <string name="collections_description">آیات را بر اساس موضوع ذخیره کنید، مانند دعاها.</string>
   <string name="highlights">برجسته‌سازی‌ها</string>
   <string name="saved_ayahs">آیات ذخیره‌شده</string>
+  <string name="saved_ayahs_all">همه</string>
   <string name="highlights_empty">هنوز آیه‌ای با این رنگ برجسته نشده است.</string>
   <string name="collection_empty">هنوز نشانکی در این مجموعه وجود ندارد.</string>
   <plurals name="removed_highlights">

@@ -307,6 +307,7 @@
   <string name="collections_description">Ments el ájákat téma szerint, például duákat.</string>
   <string name="highlights">Kiemelések</string>
   <string name="saved_ayahs">Mentett áják</string>
+  <string name="saved_ayahs_all">Összes</string>
   <string name="highlights_empty">Még nincs ezzel a színnel kiemelt ája.</string>
   <string name="collection_empty">Még nincs könyvjelző ebben a gyűjteményben.</string>
   <plurals name="removed_highlights">

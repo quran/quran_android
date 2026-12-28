@@ -63,6 +63,7 @@
   <string name="collections_description">Salva gli ayah per tema, come le dua.</string>
   <string name="highlights">Evidenziazioni</string>
   <string name="saved_ayahs">Ayah salvati</string>
+  <string name="saved_ayahs_all">Tutti</string>
   <string name="highlights_empty">Ancora nessun ayah evidenziato con questo colore.</string>
   <string name="collection_empty">Ancora nessun segnalibro in questa raccolta.</string>
   <plurals name="removed_highlights">

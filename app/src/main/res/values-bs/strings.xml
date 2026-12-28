@@ -315,6 +315,7 @@
   <string name="collections_description">Sačuvajte ajete po temi, npr. dove.</string>
   <string name="highlights">Isticanja</string>
   <string name="saved_ayahs">Sačuvani ajeti</string>
+  <string name="saved_ayahs_all">Svi</string>
   <string name="highlights_empty">Još nema ajeta istaknutih ovom bojom.</string>
   <string name="collection_empty">Još nema bilješki u ovoj kolekciji.</string>
   <plurals name="removed_highlights">

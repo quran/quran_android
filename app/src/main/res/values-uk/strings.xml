@@ -306,6 +306,7 @@
   <string name="collections_description">Зберігайте аяти за темами, наприклад дуа.</string>
   <string name="highlights">Виділення</string>
   <string name="saved_ayahs">Збережені аяти</string>
+  <string name="saved_ayahs_all">Усі</string>
   <string name="highlights_empty">Поки немає аятів, виділених цим кольором.</string>
   <string name="collection_empty">У цій колекції поки немає закладок.</string>
   <plurals name="removed_highlights">

@@ -281,6 +281,7 @@
   <string name="collections_description">Enregistrez des ayas par thème, comme les douas.</string>
   <string name="highlights">Surlignages</string>
   <string name="saved_ayahs">Ayas enregistrées</string>
+  <string name="saved_ayahs_all">Toutes</string>
   <string name="highlights_empty">Aucune aya surlignée dans cette couleur pour le moment.</string>
   <string name="collection_empty">Aucun favori dans cette collection pour le moment.</string>
   <plurals name="removed_highlights">

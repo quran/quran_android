@@ -270,6 +270,7 @@
   <string name="collections_description">Simpan ayat mengikut tema, seperti doa.</string>
   <string name="highlights">Sorotan</string>
   <string name="saved_ayahs">Ayat yang disimpan</string>
+  <string name="saved_ayahs_all">Semua</string>
   <string name="highlights_empty">Belum ada ayat yang disorot dengan warna ini.</string>
   <string name="collection_empty">Belum ada penanda dalam koleksi ini.</string>
   <plurals name="removed_highlights">

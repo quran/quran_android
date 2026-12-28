@@ -353,6 +353,7 @@
   <string name="collections_description">Сохраняйте аяты по темам, например дуа.</string>
   <string name="highlights">Выделения</string>
   <string name="saved_ayahs">Сохранённые аяты</string>
+  <string name="saved_ayahs_all">Все</string>
   <string name="highlights_empty">Пока нет аятов, выделенных этим цветом.</string>
   <string name="collection_empty">В этой коллекции пока нет закладок.</string>
   <plurals name="removed_highlights">

@@ -404,6 +404,7 @@
   <string name="collections_description">Bewaar ayahs op thema, zoals dua\'s.</string>
   <string name="highlights">Markeringen</string>
   <string name="saved_ayahs">Opgeslagen ayahs</string>
+  <string name="saved_ayahs_all">Alle</string>
   <string name="highlights_empty">Nog geen ayahs met deze kleur gemarkeerd.</string>
   <string name="collection_empty">Nog geen bladwijzers in deze verzameling.</string>
   <plurals name="removed_highlights">
