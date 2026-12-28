@@ -328,8 +328,6 @@
   <string name="saved_ayahs">Ayah đã lưu</string>
   <string name="highlights_empty">Chưa có ayah nào được tô sáng bằng màu này.</string>
   <string name="collection_empty">Chưa có dấu trang nào trong bộ sưu tập này.</string>
-  <string name="expand_collection">Mở rộng</string>
-  <string name="collapse_collection">Thu gọn</string>
   <plurals name="removed_highlights">
     <item quantity="other">Đã xóa %d phần tô sáng</item>
   </plurals>

@@ -17,7 +17,7 @@
       android:layout_height="wrap_content"
       android:layout_gravity="center_vertical"
       android:scaleType="center"
-      tools:src="@drawable/highlight_color_swatch"
+      tools:src="@drawable/ic_star_24"
       android:contentDescription="@null" />
 
   <TextView
@@ -30,7 +30,7 @@
       android:maxLines="1"
       android:textAlignment="viewStart"
       android:textAppearance="@style/TitleText"
-      tools:text="Blue" />
+      tools:text="Favorites" />
 
   <TextView
       android:id="@+id/pageNumber"

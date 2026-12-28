@@ -253,8 +253,6 @@
   <string name="saved_ayahs">Versículos guardados</string>
   <string name="highlights_empty">Aún no hay versículos resaltados con este color.</string>
   <string name="collection_empty">Aún no hay favoritos en esta colección.</string>
-  <string name="expand_collection">Expandir</string>
-  <string name="collapse_collection">Contraer</string>
   <plurals name="removed_highlights">
     <item quantity="one">Se ha quitado un resaltado</item>
     <item quantity="many">Se han quitado %d resaltados</item>

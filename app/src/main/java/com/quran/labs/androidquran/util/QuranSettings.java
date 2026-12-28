@@ -254,14 +254,6 @@ public class QuranSettings implements PageThemeSettings {
     prefs.edit().putBoolean(Constants.PREF_SHOW_RECENTS, minimizeRecents).apply();
   }
 
-  public boolean isHighlightsCollapsed(boolean defaultValue) {
-    return prefs.getBoolean(Constants.PREF_HIGHLIGHTS_COLLAPSED, defaultValue);
-  }
-
-  public void setHighlightsCollapsed(boolean isCollapsed) {
-    prefs.edit().putBoolean(Constants.PREF_HIGHLIGHTS_COLLAPSED, isCollapsed).apply();
-  }
-
   public boolean isQuranSplitWithTranslation() {
     return prefs.getBoolean(Constants.PREF_SPLIT_PAGE_AND_TRANSLATION, false);
   }

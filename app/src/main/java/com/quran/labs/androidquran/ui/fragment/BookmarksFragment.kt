@@ -37,6 +37,7 @@ import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.labs.androidquran.QuranApplication
 import com.quran.labs.androidquran.R
 import com.quran.data.model.bookmark.Tag
+import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
@@ -358,6 +359,12 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     nameDialog = NameDialog(slot, isNew = true)
   }
 
+  override fun onHighlightColorClick(color: HighlightColor) {
+    if (!bookmarksContextualModePresenter.isInActionMode()) {
+      startActivity(BookmarkListActivity.highlightsIntent(requireContext(), color))
+    }
+  }
+
   override fun onClick(row: QuranRow, position: Int) {
     if (bookmarksContextualModePresenter.isInActionMode()) {
       toggleSelection(row, position)
@@ -365,11 +372,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     }
 
     when {
-      row.isHighlightsHeader -> bookmarkPresenter.toggleHighlightsCollapsed()
-
-      row.isHighlightColor ->
-        startActivity(BookmarkListActivity.highlightsIntent(requireContext(), row.highlightColor))
-
       row.rowType == QuranRow.SAVED_AYAHS ->
         startActivity(BookmarkListActivity.savedAyahsIntent(requireContext()))
 

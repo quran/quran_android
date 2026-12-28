@@ -13,12 +13,10 @@ import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.Highlight
-import com.quran.data.model.highlight.HighlightColor
-import com.quran.labs.androidquran.common.ui.core.HighlightColors
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.CollectionItem
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.CollectionsHeader
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.HighlightColorItem
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.Highlights
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.HighlightsHeader
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.ReadingBookmarkHeader
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.ReadingBookmarkItem
@@ -67,8 +65,6 @@ class BookmarkPresenter @Inject internal constructor(
   var isShowingRecents: Boolean = quranSettings.showRecents
     private set
 
-  private var isHighlightsCollapsed: Boolean = quranSettings.isHighlightsCollapsed(true)
-
   private val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
   private val order = compareByDescending<Tag> { it.isDefault }
     .thenByDescending { it.isOldPageBookmarks() }
@@ -96,12 +92,6 @@ class BookmarkPresenter @Inject internal constructor(
   fun toggleShowRecents() {
     isShowingRecents = !isShowingRecents
     quranSettings.showRecents = isShowingRecents
-    requestData(false)
-  }
-
-  fun toggleHighlightsCollapsed() {
-    isHighlightsCollapsed = !isHighlightsCollapsed
-    quranSettings.setHighlightsCollapsed(isHighlightsCollapsed)
     requestData(false)
   }
 
@@ -273,7 +263,8 @@ class BookmarkPresenter @Inject internal constructor(
     val isOnlyOne = readingBookmarks.size == 1
     rows.addAll(0, readingBookmarks.map { ReadingBookmarkItem(it, isOnlyOne) })
     rows.add(0, ReadingBookmarkHeader(readingBookmarks.size, canAdd = slotsToAdd.isNotEmpty()))
-    rows.addAll(getHighlightRowData(snapshot.highlights))
+    rows.add(HighlightsHeader)
+    rows.add(Highlights(snapshot.highlights.groupingBy { it.color }.eachCount()))
     rows.add(CollectionsHeader)
     rows.add(SavedAyahs(savedCount))
     val counts = data.bookmarks.asSequence()
@@ -283,21 +274,6 @@ class BookmarkPresenter @Inject internal constructor(
       .eachCount()
     tags.sortedWith(order).mapTo(rows) { tag -> CollectionItem(tag, counts[tag.id] ?: 0) }
     return rows
-  }
-
-  private fun getHighlightRowData(highlights: List<Highlight>): List<BookmarkRowData> {
-    val isCollapsed = quranSettings.isHighlightsCollapsed(highlights.isEmpty())
-    isHighlightsCollapsed = isCollapsed
-    return buildList {
-      add(HighlightsHeader(isCollapsed))
-      if (!isCollapsed) {
-        val countsByColor: Map<HighlightColor, Int> =
-          highlights.groupingBy { highlight -> highlight.color }.eachCount()
-        HighlightColors.sorted.forEach { spec ->
-          add(HighlightColorItem(spec.highlightColor, countsByColor[spec.highlightColor] ?: 0))
-        }
-      }
-    }
   }
 
   override fun bind(fragment: BookmarkView) {

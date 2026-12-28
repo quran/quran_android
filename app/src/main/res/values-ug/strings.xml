@@ -260,8 +260,6 @@
   <string name="saved_ayahs">ساقلانغان ئايەتلەر</string>
   <string name="highlights_empty">تېخى بۇ رەڭدە گەۋدىلەندۈرۈلگەن ئايەت يوق.</string>
   <string name="collection_empty">بۇ توپلامدا تېخى خەتكۈچ يوق.</string>
-  <string name="expand_collection">يېيىش</string>
-  <string name="collapse_collection">يىغىش</string>
   <plurals name="removed_highlights">
     <item quantity="one">بىر گەۋدىلەندۈرۈش ئۆچۈرۈلدى</item>
     <item quantity="other">%d گەۋدىلەندۈرۈش ئۆچۈرۈلدى</item>

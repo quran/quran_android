@@ -317,8 +317,6 @@
   <string name="saved_ayahs">Spremljeni ajeti</string>
   <string name="highlights_empty">Još nema ajeta istaknutih ovom bojom.</string>
   <string name="collection_empty">Još nema bilješki u ovoj zbirci.</string>
-  <string name="expand_collection">Proširi</string>
-  <string name="collapse_collection">Sažmi</string>
   <plurals name="removed_highlights">
     <item quantity="one">Uklonjeno %d isticanje</item>
     <item quantity="few">Uklonjena %d isticanja</item>

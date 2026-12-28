@@ -4,8 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.view.ContextThemeWrapper
+import androidx.core.view.children
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
@@ -61,7 +62,7 @@ class BookmarkUIConverterTest {
     )
     val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
     val adapter = QuranListAdapter(context, recyclerView, rows, true)
-    val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+    val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0)) as QuranListAdapter.HeaderHolder
     val original = holder.title.typeface
     val uthmani = TypefaceManager.getUthmaniTypeface(context)
 
@@ -136,35 +137,53 @@ class BookmarkUIConverterTest {
   }
 
   @Test
-  fun `empty collection rows stay bright when reusing an empty color row`() {
+  fun `collection rows have their own icons and show empty counts`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val info = QuranInfo(MadaniDataSource())
     val converter = BookmarkUIConverter(QuranRowFactory(info, QuranDisplayData(info)), info)
     val rows = converter.convertToUIResult(context, listOf(
-      BookmarkRowData.HighlightColorItem(HighlightColor.BLUE, 0),
       BookmarkRowData.SavedAyahs(0),
       BookmarkRowData.CollectionItem(Tag("1", "Favorites", isDefault = true), 0),
       BookmarkRowData.CollectionItem(Tag("2", "Review"), 0),
       BookmarkRowData.CollectionItem(Tag("3", "Old Page Bookmarks"), 0)
     ))
-    assertThat(rows.drop(1).map { it.imageResource }).containsExactly(
+    assertThat(rows.map { it.imageResource }).containsExactly(
       R.drawable.ic_bookmark_filled_24, R.drawable.ic_star_24,
       R.drawable.ic_local_offer_24, R.drawable.ic_menu_book_24
     ).inOrder()
     val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
     val adapter = QuranListAdapter(context, recyclerView, rows.toTypedArray(), true)
     val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
-    adapter.onBindViewHolder(holder, 0)
-    assertThat(holder.title.alpha).isLessThan(1f)
-    for (position in 1..4) {
+    for (position in rows.indices) {
       adapter.onBindViewHolder(holder, position)
       assertThat(rows[position].imageFilterColorResource).isEqualTo(R.color.unhighlighted_bookmark_color)
-      assertThat(holder.title.alpha).isEqualTo(1f)
-      val count = holder.itemView.findViewById<TextView>(R.id.pageNumber)
-      assertThat(count.alpha).isEqualTo(1f)
-      assertThat(count.text.toString()).isEqualTo("0")
-      assertThat(holder.itemView.findViewById<ImageView>(R.id.rowIcon).alpha).isEqualTo(1f)
+      assertThat(holder.itemView.findViewById<TextView>(R.id.pageNumber).text.toString()).isEqualTo("0")
     }
+  }
+
+  @Test
+  fun `the highlights row counts every color and fades the empty ones, also when reused`() {
+    val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.QuranToolBarDayNight)
+    val info = QuranInfo(MadaniDataSource())
+    val converter = BookmarkUIConverter(QuranRowFactory(info, QuranDisplayData(info)), info)
+    val rows = converter.convertToUIResult(context, listOf(
+      BookmarkRowData.Highlights(mapOf(HighlightColor.GREEN to 3, HighlightColor.PURPLE to 12)),
+      BookmarkRowData.Highlights(mapOf(HighlightColor.YELLOW to 1))
+    ))
+    val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+    val adapter = QuranListAdapter(context, recyclerView, rows.toTypedArray(), true)
+    val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+    fun swatches(position: Int): List<TextView> {
+      adapter.onBindViewHolder(holder, position)
+      return (holder.itemView as ViewGroup).children.map { it as TextView }.toList()
+    }
+
+    val several = swatches(0)
+    assertThat(several.map { it.contentDescription })
+      .containsExactly("Yellow, 0", "Green, 3", "Blue, 0", "Pink, 0", "Purple, 12").inOrder()
+    assertThat(several.map { it.text.toString() }).containsExactly("0", "3", "0", "0", "12").inOrder()
+    assertThat(several.map { it.alpha < 1f }).containsExactly(true, false, true, true, false).inOrder()
+    assertThat(swatches(1).map { it.alpha < 1f }).containsExactly(false, true, true, true, true).inOrder()
   }
 
   @Test
@@ -301,12 +320,9 @@ class BookmarkUIConverterTest {
     val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
     val highlight =
       Highlight(SuraAyah(2, 255), HighlightColor.PINK, Instant.parse("2023-11-14T22:13:20Z"))
-    val colorRow = factory.fromHighlightColor(context, HighlightColor.PINK, 2)
     val withText = factory.fromHighlight(context, highlight, "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ")
     val withoutText = factory.fromHighlight(context, highlight, null)
 
-    assertThat(colorRow.text).isEqualTo("Pink")
-    assertThat(colorRow.imageFilterColorResource).isEqualTo(R.color.highlight_list_pink)
     assertThat(withText.imageFilterColorResource).isEqualTo(R.color.highlight_list_pink)
     assertThat(withText.text).isEqualTo("ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ...")
     assertThat(withText.metadata).isEqualTo("Surah Al-Baqarah - Ayah 255, Juz' 3")

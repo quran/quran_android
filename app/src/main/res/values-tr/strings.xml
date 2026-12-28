@@ -297,8 +297,6 @@
   <string name="saved_ayahs">Kaydedilen âyetler</string>
   <string name="highlights_empty">Henüz bu renkle vurgulanmış âyet yok.</string>
   <string name="collection_empty">Bu koleksiyonda henüz işaret yok.</string>
-  <string name="expand_collection">Genişlet</string>
-  <string name="collapse_collection">Daralt</string>
   <plurals name="removed_highlights">
     <item quantity="one">Bir vurgu kaldırıldı</item>
     <item quantity="other">%d vurgu kaldırıldı</item>

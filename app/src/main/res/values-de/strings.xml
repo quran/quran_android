@@ -383,8 +383,6 @@
   <string name="saved_ayahs">Gespeicherte Verse</string>
   <string name="highlights_empty">Noch keine Verse in dieser Farbe hervorgehoben.</string>
   <string name="collection_empty">Noch keine Lesezeichen in dieser Sammlung.</string>
-  <string name="expand_collection">Ausklappen</string>
-  <string name="collapse_collection">Einklappen</string>
   <plurals name="removed_highlights">
     <item quantity="one">Eine Hervorhebung entfernt</item>
     <item quantity="other">%d Hervorhebungen entfernt</item>

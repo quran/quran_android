@@ -2,6 +2,7 @@ package com.quran.labs.androidquran.ui.helpers
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.PorterDuff
 import android.graphics.Rect
 import android.util.SparseBooleanArray
@@ -17,10 +18,14 @@ import androidx.core.util.set
 import androidx.core.util.size
 import androidx.core.util.valueIterator
 import androidx.core.view.ViewCompat
+import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.quran.data.model.bookmark.Tag
+import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
+import com.quran.labs.androidquran.common.ui.core.HighlightColorSpec
+import com.quran.labs.androidquran.common.ui.core.HighlightColors
 import com.quran.labs.androidquran.common.ui.core.displayTime
 import com.quran.labs.androidquran.ui.QuranActivity
 import com.quran.labs.androidquran.ui.util.TypefaceManager
@@ -36,7 +41,7 @@ class QuranListAdapter(
   private val recyclerView: RecyclerView,
   private var elements: Array<QuranRow>,
   private val isEditable: Boolean
-) : RecyclerView.Adapter<QuranListAdapter.HeaderHolder>(),
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>(),
   View.OnClickListener, View.OnLongClickListener {
 
   private val inflater = LayoutInflater.from(context)
@@ -51,7 +56,7 @@ class QuranListAdapter(
   /** A tap on any row's time changes this for all of them. */
   private var isShowingExactTimes = false
 
-  override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HeaderHolder {
+  override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
     return when (viewType) {
       VIEW_TYPE_HEADER ->
         NumberedHolder(inflater.inflate(R.layout.index_header_row, parent, false))
@@ -64,16 +69,20 @@ class QuranListAdapter(
           inflater.inflate(R.layout.index_counted_row, parent, false)
         )
 
+      VIEW_TYPE_HIGHLIGHTS ->
+        HighlightsHolder(inflater.inflate(R.layout.index_highlights_row, parent, false) as ViewGroup)
+
       else -> ViewHolder(inflater.inflate(R.layout.index_sura_row, parent, false))
     }
   }
 
-  override fun onBindViewHolder(holder: HeaderHolder, position: Int) {
+  override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
     when (getItemViewType(position)) {
       VIEW_TYPE_HEADER -> bindHeader(holder as NumberedHolder, position)
       VIEW_TYPE_ADD_HEADER -> bindAddHeader(holder as AddHeaderHolder, position)
       VIEW_TYPE_COUNTED_ROW -> bindCountedRow(holder as CountedRowHolder, position)
-      else -> bindRow(holder, position)
+      VIEW_TYPE_HIGHLIGHTS -> bindHighlights(holder as HighlightsHolder, position)
+      else -> bindRow(holder as ViewHolder, position)
     }
   }
 
@@ -83,9 +92,10 @@ class QuranListAdapter(
 
   override fun getItemViewType(position: Int): Int {
     return when (elements[position].rowType) {
-      QuranRow.HEADER, QuranRow.HIGHLIGHTS_HEADER -> VIEW_TYPE_HEADER
+      QuranRow.HEADER -> VIEW_TYPE_HEADER
       QuranRow.COLLECTIONS_HEADER, QuranRow.READING_BOOKMARKS_HEADER -> VIEW_TYPE_ADD_HEADER
-      QuranRow.HIGHLIGHT_COLOR, QuranRow.SAVED_AYAHS, QuranRow.COLLECTION -> VIEW_TYPE_COUNTED_ROW
+      QuranRow.SAVED_AYAHS, QuranRow.COLLECTION -> VIEW_TYPE_COUNTED_ROW
+      QuranRow.HIGHLIGHTS -> VIEW_TYPE_HIGHLIGHTS
       else -> VIEW_TYPE_ROW
     }
   }
@@ -175,8 +185,7 @@ class QuranListAdapter(
 
   private fun getQuranRow(position: Int): QuranRow = elements[position]
 
-  private fun bindRow(vh: HeaderHolder, position: Int) {
-    val holder = vh as ViewHolder
+  private fun bindRow(holder: ViewHolder, position: Int) {
     val item = elements[position]
     holder.title.typeface = if (item.isUthmaniText) {
       TypefaceManager.getUthmaniTypeface(context)
@@ -233,20 +242,6 @@ class QuranListAdapter(
   private fun bindHeader(holder: NumberedHolder, pos: Int) {
     val item = elements[pos]
     holder.title.text = item.text
-    if (item.isHeader) {
-      val icon = when {
-        !item.isHighlightsHeader -> 0
-        item.isCollapsed -> R.drawable.ic_expand_more_24
-        else -> R.drawable.ic_expand_less_24
-      }
-      holder.title.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
-      holder.title.contentDescription = if (item.isHighlightsHeader) {
-        val action = if (item.isCollapsed) R.string.expand_collection else R.string.collapse_collection
-        "${item.text}, ${context.getString(action)}"
-      } else {
-        null
-      }
-    }
     val trailingNumber = item.itemCount ?: item.page
     if (trailingNumber == 0) {
       holder.pageNumber.visibility = View.GONE
@@ -274,27 +269,32 @@ class QuranListAdapter(
     val item = elements[pos]
     holder.title.text = item.text
 
-    val count = item.itemCount ?: 0
     holder.pageNumber.visibility = View.VISIBLE
-    holder.pageNumber.text = QuranUtils.getLocalizedNumber(count)
+    holder.pageNumber.text = QuranUtils.getLocalizedNumber(item.itemCount ?: 0)
 
     holder.icon.setImageResource(item.imageResource)
     holder.icon.setColorFilter(
       ContextCompat.getColor(context, item.imageFilterColorResource), PorterDuff.Mode.SRC_ATOP
     )
 
-    val alpha = if (item.isHighlightColor && count == 0) emptyColorAlpha else 1f
-    holder.icon.alpha = alpha
-    holder.title.alpha = alpha
-    holder.pageNumber.alpha = alpha
-
     holder.setChecked(isItemChecked(pos))
     holder.setEnabled(isEnabled(pos))
   }
 
+  private fun bindHighlights(holder: HighlightsHolder, pos: Int) {
+    val counts = elements[pos].highlightCounts
+    holder.swatches.forEach { (spec, swatch) ->
+      val count = counts[spec.highlightColor] ?: 0
+      val number = QuranUtils.getLocalizedNumber(count)
+      swatch.text = number
+      swatch.contentDescription = "${context.getString(spec.nameResourceId)}, $number"
+      swatch.alpha = if (count == 0) emptyColorAlpha else 1f
+    }
+  }
+
   private fun isEnabled(position: Int): Boolean {
     val row = elements[position]
-    return !isEditable || !row.isHeader || row.isHighlightsHeader
+    return !isEditable || !row.isHeader
   }
 
   open inner class HeaderHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -367,11 +367,23 @@ class QuranListAdapter(
     val icon: ImageView = itemView.findViewById(R.id.rowIcon)
   }
 
+  private inner class HighlightsHolder(row: ViewGroup) : RecyclerView.ViewHolder(row) {
+    val swatches: List<Pair<HighlightColorSpec, TextView>> = HighlightColors.sorted.map { spec ->
+      val swatch = inflater.inflate(R.layout.index_highlight_color, row, false) as TextView
+      val color = ContextCompat.getColor(context, HighlightTypes.listColor(spec.highlightColor))
+      TextViewCompat.setCompoundDrawableTintList(swatch, ColorStateList.valueOf(color))
+      swatch.setOnClickListener { touchListener?.onHighlightColorClick(spec.highlightColor) }
+      row.addView(swatch)
+      spec to swatch
+    }
+  }
+
   interface QuranTouchListener {
     fun onClick(row: QuranRow, position: Int)
     fun onLongClick(row: QuranRow, position: Int): Boolean
     fun onAddCollectionClick() = Unit
     fun onAddReadingBookmarkClick() = Unit
+    fun onHighlightColorClick(color: HighlightColor) = Unit
   }
 
   private companion object {
@@ -379,5 +391,6 @@ class QuranListAdapter(
     private const val VIEW_TYPE_ROW = 1
     private const val VIEW_TYPE_COUNTED_ROW = 2
     private const val VIEW_TYPE_ADD_HEADER = 3
+    private const val VIEW_TYPE_HIGHLIGHTS = 4
   }
 }

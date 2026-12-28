@@ -32,7 +32,7 @@ class JuzListFragmentTest {
 
         val list = fragment.requireView().findViewById<RecyclerView>(R.id.recycler_view)
         val adapter = list.adapter as QuranListAdapter
-        val holder = adapter.onCreateViewHolder(list, adapter.getItemViewType(1))
+        val holder = adapter.onCreateViewHolder(list, adapter.getItemViewType(1)) as QuranListAdapter.HeaderHolder
         adapter.onBindViewHolder(holder, 1)
         assertThat(holder.title.text.toString()).isEqualTo("${prefixes.first()}...")
         assertThat(holder.title.typeface)

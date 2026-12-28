@@ -395,8 +395,6 @@
   <string name="saved_ayahs">Saved ayahs</string>
   <string name="highlights_empty">No highlighted ayahs in this color yet.</string>
   <string name="collection_empty">No bookmarks in this collection yet.</string>
-  <string name="expand_collection">Expand</string>
-  <string name="collapse_collection">Collapse</string>
   <plurals name="removed_highlights">
     <item quantity="one">Removed one highlight</item>
     <item quantity="other">Removed %d highlights</item>

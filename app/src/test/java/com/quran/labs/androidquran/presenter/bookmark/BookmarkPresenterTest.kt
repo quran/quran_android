@@ -128,7 +128,7 @@ class BookmarkPresenterTest {
 
       fakeHighlightsDao.setHighlights(HIGHLIGHTS)
       highlights.emit(HIGHLIGHTS)
-      assertThat(updates.receive()).contains(BookmarkRowData.HighlightColorItem(HighlightColor.BLUE, 2))
+      assertThat(updates.receive()).contains(HIGHLIGHT_COUNTS)
     } finally {
       presenter.unbind(view)
     }
@@ -394,63 +394,20 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `renders highlights after recent pages, with every color and its count`() {
+  fun `renders highlights after recent pages, with a count for each color in use`() {
     fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
     fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
     fakeHighlightsDao.setHighlights(HIGHLIGHTS)
 
     val result = rows(makeBookmarkPresenter())
 
-    assertThat(result.afterReadingBookmarks().take(9)).containsExactly(
+    assertThat(result.afterReadingBookmarks().take(5)).containsExactly(
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
       BookmarkRowData.RecentPage(RECENT_PAGES[1]),
-      BookmarkRowData.HighlightsHeader(isCollapsed = false),
-      BookmarkRowData.HighlightColorItem(HighlightColor.YELLOW, 0),
-      BookmarkRowData.HighlightColorItem(HighlightColor.GREEN, 1),
-      BookmarkRowData.HighlightColorItem(HighlightColor.BLUE, 2),
-      BookmarkRowData.HighlightColorItem(HighlightColor.PINK, 0),
-      BookmarkRowData.HighlightColorItem(HighlightColor.PURPLE, 0)
+      BookmarkRowData.HighlightsHeader,
+      HIGHLIGHT_COUNTS
     ).inOrder()
-  }
-
-  @Test
-  fun `highlights section is there but collapsed when there are no highlights`() {
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-
-    val result = rows(makeBookmarkPresenter())
-
-    assertThat(result.afterReadingBookmarks().first())
-      .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = true))
-    assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
-  }
-
-  @Test
-  fun `an expanded highlights section stays expanded with no highlights left`() {
-    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
-    val presenter = makeBookmarkPresenter()
-    rows(presenter)
-
-    presenter.toggleHighlightsCollapsed()
-    val result = rows(presenter)
-
-    assertThat(result.afterReadingBookmarks().first())
-      .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = false))
-    assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).hasSize(5)
-  }
-
-  @Test
-  fun `a collapsed highlights section hides its colors`() {
-    fakeHighlightsDao.setHighlights(HIGHLIGHTS)
-    val presenter = makeBookmarkPresenter()
-    rows(presenter)
-
-    presenter.toggleHighlightsCollapsed()
-    val result = rows(presenter)
-
-    assertThat(result.afterReadingBookmarks().first())
-      .isEqualTo(BookmarkRowData.HighlightsHeader(isCollapsed = true))
-    assertThat(result.filterIsInstance<BookmarkRowData.HighlightColorItem>()).isEmpty()
   }
 
   @Test
@@ -472,7 +429,8 @@ class BookmarkPresenterTest {
     val presenter = makeBookmarkPresenter()
 
     val expected = listOf(
-      BookmarkRowData.HighlightsHeader(true),
+      BookmarkRowData.HighlightsHeader,
+      BookmarkRowData.Highlights(emptyMap()),
       BookmarkRowData.CollectionsHeader,
       BookmarkRowData.SavedAyahs(3),
       BookmarkRowData.CollectionItem(favorites, 2),
@@ -509,7 +467,8 @@ class BookmarkPresenterTest {
     val data = presenter.loadBookmarks()
 
     assertThat(presenter.rows(data).afterReadingBookmarks()).containsExactly(
-      BookmarkRowData.HighlightsHeader(true),
+      BookmarkRowData.HighlightsHeader,
+      BookmarkRowData.Highlights(emptyMap()),
       BookmarkRowData.CollectionsHeader,
       BookmarkRowData.SavedAyahs(0),
       BookmarkRowData.CollectionItem(favorites, 0),
@@ -673,5 +632,7 @@ class BookmarkPresenterTest {
       Highlight(SuraAyah(3, 93), HighlightColor.BLUE, Instant.fromEpochSeconds(200)),
       Highlight(SuraAyah(50, 44), HighlightColor.GREEN, Instant.fromEpochSeconds(100))
     )
+    private val HIGHLIGHT_COUNTS =
+      BookmarkRowData.Highlights(mapOf(HighlightColor.BLUE to 2, HighlightColor.GREEN to 1))
   }
 }

@@ -3,10 +3,12 @@ package com.quran.labs.androidquran.ui
 import android.os.Looper
 import android.view.View
 import android.view.View.MeasureSpec
+import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
 import com.google.common.truth.Truth.assertThat
@@ -122,7 +124,7 @@ class SelectedTabTest {
     select(bookmarks)
     val fragment = get().supportFragmentManager.fragments.filterIsInstance<BookmarksFragment>().single()
     val data = listOf(
-      BookmarkRowData.HighlightColorItem(HighlightColor.BLUE, 1),
+      BookmarkRowData.Highlights(mapOf(HighlightColor.BLUE to 1)),
       BookmarkRowData.CollectionsHeader,
       BookmarkRowData.SavedAyahs(1),
       BookmarkRowData.CollectionItem(Tag("favorites", "Favorites", isSystem = true, isDefault = true), 1),
@@ -135,7 +137,8 @@ class SelectedTabTest {
     val activity = shadowOf(get())
     rows[1].performClick()
     assertThat(activity.nextStartedActivity).isNull()
-    rows[0].performClick()
+    val blue = (rows[0] as ViewGroup).children.first { it.contentDescription == "Blue, 1" }
+    blue.performClick()
     assertThat(activity.nextStartedActivity.getStringExtra("highlightColor")).isEqualTo("BLUE")
     rows[2].performClick()
     val saved = activity.nextStartedActivity
@@ -153,6 +156,7 @@ class SelectedTabTest {
     }
     assertThat(rows[4].performLongClick()).isTrue()
     rows[6].performClick()
+    blue.performClick()
     assertThat(activity.nextStartedActivity).isNull()
     val menu = PopupMenu(get(), pager).menu
     get().menuInflater.inflate(R.menu.bookmark_contextual_menu, menu)

@@ -305,8 +305,6 @@
   <string name="saved_ayahs">Сақталған аяттар</string>
   <string name="highlights_empty">Бұл түспен бөлектелген аяттар әлі жоқ.</string>
   <string name="collection_empty">Бұл жинақта әлі бетбелгілер жоқ.</string>
-  <string name="expand_collection">Жаю</string>
-  <string name="collapse_collection">Жию</string>
   <plurals name="removed_highlights">
     <item quantity="one">Бір бөлектеу жойылды</item>
     <item quantity="other">%d бөлектеу жойылды</item>

@@ -14,7 +14,6 @@ import com.quran.data.model.highlight.Highlight
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
-import com.quran.labs.androidquran.common.ui.core.HighlightColors
 import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.dao.bookmark.AyahMark
 import com.quran.labs.androidquran.data.QuranDisplayData
@@ -194,23 +193,17 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  fun fromHighlightsHeader(context: Context, isCollapsed: Boolean): QuranRow {
-    // no count on this one: each color carries its own, and the five colors never change
+  fun fromHighlightsHeader(context: Context): QuranRow {
     return QuranRow.Builder()
       .withText(context.getString(R.string.highlights))
-      .withType(QuranRow.HIGHLIGHTS_HEADER)
-      .withCollapsedState(isCollapsed)
+      .withType(QuranRow.HEADER)
       .build()
   }
 
-  fun fromHighlightColor(context: Context, color: HighlightColor, count: Int): QuranRow {
+  fun fromHighlights(counts: Map<HighlightColor, Int>): QuranRow {
     return QuranRow.Builder()
-      .withType(QuranRow.HIGHLIGHT_COLOR)
-      .withText(context.getString(HighlightColors[color].nameResourceId))
-      .withHighlightColor(color)
-      .withImageResource(R.drawable.highlight_color_swatch)
-      .withImageOverlayColorResource(listColorFor(color))
-      .withItemCount(count)
+      .withType(QuranRow.HIGHLIGHTS)
+      .withHighlightCounts(counts)
       .build()
   }
 
@@ -265,18 +258,7 @@ class QuranRowFactory @Inject constructor(
     return when (mark) {
       AyahMark.Bookmark -> R.color.ayah_bookmark_color
       AyahMark.Unhighlighted -> R.color.unhighlighted_bookmark_color
-      is AyahMark.Highlighted -> listColorFor(mark.color)
-    }
-  }
-
-  @ColorRes
-  private fun listColorFor(highlightColor: HighlightColor): Int {
-    return when (highlightColor) {
-      HighlightColor.YELLOW -> R.color.highlight_list_yellow
-      HighlightColor.GREEN -> R.color.highlight_list_green
-      HighlightColor.BLUE -> R.color.highlight_list_blue
-      HighlightColor.PINK -> R.color.highlight_list_pink
-      HighlightColor.PURPLE -> R.color.highlight_list_purple
+      is AyahMark.Highlighted -> HighlightTypes.listColor(mark.color)
     }
   }
 }

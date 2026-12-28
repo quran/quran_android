@@ -355,8 +355,6 @@
   <string name="saved_ayahs">Сохранённые аяты</string>
   <string name="highlights_empty">Пока нет аятов, выделенных этим цветом.</string>
   <string name="collection_empty">В этой коллекции пока нет закладок.</string>
-  <string name="expand_collection">Развернуть</string>
-  <string name="collapse_collection">Свернуть</string>
   <plurals name="removed_highlights">
     <item quantity="one">Удалено %d выделение</item>
     <item quantity="few">Удалено %d выделения</item>

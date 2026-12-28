@@ -272,8 +272,6 @@
   <string name="saved_ayahs">Ayat yang disimpan</string>
   <string name="highlights_empty">Belum ada ayat yang disorot dengan warna ini.</string>
   <string name="collection_empty">Belum ada penanda dalam koleksi ini.</string>
-  <string name="expand_collection">Kembangkan</string>
-  <string name="collapse_collection">Kecilkan</string>
   <plurals name="removed_highlights">
     <item quantity="other">%d sorotan telah dipadam</item>
   </plurals>
