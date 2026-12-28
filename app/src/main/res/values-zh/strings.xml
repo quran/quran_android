@@ -260,9 +260,6 @@
   <string name="bookmark_migration_done">你的收藏已恢复</string>
   <string name="bookmark_migration_still_failing">仍无法加载你的收藏</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">暂无收藏</string>
-  <string name="bookmarks_empty_subtitle">点击书签图标可保存页面，或长按经文将其加入收藏。</string>
   <string name="reading_bookmark_movable_education_title">随着阅读进度移动此书签</string>
   <string name="reading_bookmark_movable_education_body">它就像真正的书签：放到别处，它就会移到那里。</string>
   <string name="reading_bookmark_first_move_tip">就像真正的书签一样，它只能放在一个位置。如需保留更多，请长按经文，将其添加到收藏、设为高亮或加入收藏集。</string>

@@ -14,7 +14,7 @@ class BookmarkUIConverter @Inject constructor(
     return rows.map { rowData ->
       when (rowData) {
         is BookmarkRowData.ReadingBookmarkHeader ->
-          quranRowFactory.fromReadingBookmarkHeader(context, rowData.count, rowData.canAdd)
+          quranRowFactory.fromReadingBookmarksHeader(context, rowData.canAdd, rowData.isInUse)
 
         is BookmarkRowData.ReadingBookmarkItem ->
           quranRowFactory.fromReadingBookmark(context, rowData.readingBookmark, rowData.isOnlyOne)
@@ -31,14 +31,14 @@ class BookmarkUIConverter @Inject constructor(
           quranRowFactory.fromCurrentPage(context, page, rowData.recentPage.timestamp)
         }
 
-        BookmarkRowData.HighlightsHeader ->
-          quranRowFactory.fromHighlightsHeader(context)
+        is BookmarkRowData.HighlightsHeader ->
+          quranRowFactory.fromHighlightsHeader(context, rowData.isInUse)
 
         is BookmarkRowData.Highlights ->
           quranRowFactory.fromHighlights(rowData.counts)
 
-        BookmarkRowData.CollectionsHeader ->
-          quranRowFactory.fromCollectionsHeader(context)
+        is BookmarkRowData.CollectionsHeader ->
+          quranRowFactory.fromCollectionsHeader(context, rowData.isInUse)
 
         is BookmarkRowData.SavedAyahs ->
           quranRowFactory.fromSavedAyahs(context, rowData.count)

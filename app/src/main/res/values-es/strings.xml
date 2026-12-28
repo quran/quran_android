@@ -231,9 +231,6 @@
   <string name="bookmark_migration_done">Tus favoritos están de vuelta</string>
   <string name="bookmark_migration_still_failing">Aún no se pudieron cargar tus favoritos</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Aún no hay favoritos</string>
-  <string name="bookmarks_empty_subtitle">Toca el icono de marcador para guardar una página, o mantén pulsado un versículo para añadirlo a Favoritos.</string>
   <string name="reading_bookmark_movable_education_title">Mueve este marcador a medida que lees</string>
   <string name="reading_bookmark_movable_education_body">Funciona como un marcapáginas de verdad: si lo pones en otro sitio, se mueve allí.</string>
   <string name="reading_bookmark_first_move_tip">Como un marcapáginas de verdad, solo puede estar en un sitio. Para guardar más, mantén pulsado un versículo para añadirlo a Favoritos, resaltarlo o añadirlo a una colección.</string>

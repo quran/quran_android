@@ -35,19 +35,28 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  fun fromCollectionsHeader(context: Context): QuranRow {
+  fun fromCollectionsHeader(context: Context, isInUse: Boolean): QuranRow {
     return QuranRow.Builder()
       .withText(context.getString(AyahBookmarkR.string.ayahbookmark_collections_header))
+      .withMetadata(if (isInUse) null else context.getString(R.string.collections_description))
       .withType(QuranRow.COLLECTIONS_HEADER)
       .build()
   }
 
-  fun fromReadingBookmarkHeader(context: Context, count: Int, canAdd: Boolean = false): QuranRow {
+  fun fromReadingBookmarksHeader(context: Context, canAdd: Boolean, isInUse: Boolean): QuranRow {
+    return QuranRow.Builder()
+      .withText(context.getString(R.string.reading_bookmarks))
+      .withMetadata(if (isInUse) null else context.getString(R.string.reading_bookmarks_description))
+      .withType(if (canAdd) QuranRow.READING_BOOKMARKS_HEADER else QuranRow.HEADER)
+      .build()
+  }
+
+  fun fromReadingBookmarkHeader(context: Context, count: Int): QuranRow {
     return QuranRow.Builder()
       .withText(
         context.resources.getQuantityString(R.plurals.plural_reading_bookmarks, count)
       )
-      .withType(if (canAdd) QuranRow.READING_BOOKMARKS_HEADER else QuranRow.HEADER)
+      .withType(QuranRow.HEADER)
       .build()
   }
 
@@ -193,10 +202,11 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  fun fromHighlightsHeader(context: Context): QuranRow {
+  fun fromHighlightsHeader(context: Context, isInUse: Boolean): QuranRow {
     return QuranRow.Builder()
       .withText(context.getString(R.string.highlights))
-      .withType(QuranRow.HEADER)
+      .withMetadata(if (isInUse) null else context.getString(R.string.highlights_description))
+      .withType(QuranRow.HIGHLIGHTS_HEADER)
       .build()
   }
 

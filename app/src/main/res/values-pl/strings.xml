@@ -290,9 +290,6 @@
   <string name="bookmark_migration_done">Zakładki wróciły</string>
   <string name="bookmark_migration_still_failing">Nadal nie udało się wczytać zakładek</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Brak zakładek</string>
-  <string name="bookmarks_empty_subtitle">Dotknij ikony zakładki, aby zapisać stronę, lub przytrzymaj ajat, aby dodać go do Ulubionych.</string>
   <string name="reading_bookmark_movable_education_title">Przenoś tę zakładkę w miarę czytania</string>
   <string name="reading_bookmark_movable_education_body">Działa jak prawdziwa zakładka: ustaw ją w innym miejscu, a tam się przeniesie.</string>
   <string name="reading_bookmark_first_move_tip">Tak jak prawdziwa zakładka, ta może być tylko w jednym miejscu. Aby zachować więcej, przytrzymaj ajat, żeby dodać go do Ulubionych, podświetlić lub dodać do kolekcji.</string>

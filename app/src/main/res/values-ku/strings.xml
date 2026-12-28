@@ -264,9 +264,6 @@
   <string name="bookmark_migration_done">نیشانەکانت گەڕانەوە</string>
   <string name="bookmark_migration_still_failing">هێشتا نەتوانرا نیشانەکانت بار بکرێن</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">هێشتا هیچ نیشانەیەک نییە</string>
-  <string name="bookmarks_empty_subtitle">دەستنیشانی وێنۆچکەی نیشانە بکە بۆ هەڵگرتنی پەڕەیەک، یان دەست بگرە سەر ئایەتێک بۆ ئەوەی زیادی بکەیت بۆ دڵخوازەکان.</string>
   <string name="reading_bookmark_movable_education_title">&#x2067;لەگەڵ خوێندنەوەدا ئەم نیشانەیە بگوازەرەوە&#x2069;</string>
   <string name="reading_bookmark_movable_education_body">&#x2067;وەک نیشانەی ڕاستەقینەی کتێب کار دەکات: ئەگەر لە شوێنێکی تر دایبنێیت، دەگوازرێتەوە بۆ ئەوێ.&#x2069;</string>
   <string name="reading_bookmark_first_move_tip">&#x2067;وەک نیشانەی ڕاستەقینەی کتێب، تەنها دەتوانێت لە یەک شوێن بێت. بۆ هەڵگرتنی زیاتر، دەست بگرە سەر ئایەتێک بۆ ئەوەی زیادی بکەیت بۆ دڵخوازەکان، هایلایتی بکەیت، یان زیادی بکەیت بۆ کۆکراوەیەک.&#x2069;</string>

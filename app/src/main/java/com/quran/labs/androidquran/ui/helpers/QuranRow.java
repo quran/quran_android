@@ -23,6 +23,7 @@ public class QuranRow {
   public static final int AYAH_READING_BOOKMARK = 6;
   public static final int HIGHLIGHTS = 7;
   public static final int HIGHLIGHTED_AYAH = 8;
+  public static final int HIGHLIGHTS_HEADER = 9;
   public static final int SAVED_AYAHS = 10;
   public static final int COLLECTIONS_HEADER = 11;
   public static final int READING_BOOKMARKS_HEADER = 12;
@@ -207,7 +208,8 @@ public class QuranRow {
   }
 
   public boolean isHeader() {
-    return rowType == HEADER || rowType == COLLECTIONS_HEADER || rowType == READING_BOOKMARKS_HEADER;
+    return rowType == HEADER || rowType == HIGHLIGHTS_HEADER || rowType == COLLECTIONS_HEADER
+        || rowType == READING_BOOKMARKS_HEADER;
   }
 
   public boolean isEditableCollection() {

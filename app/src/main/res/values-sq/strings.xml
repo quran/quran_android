@@ -283,9 +283,6 @@
   <string name="bookmark_migration_done">Libërshënuesit u rikthyen</string>
   <string name="bookmark_migration_still_failing">Libërshënuesit ende nuk u ngarkuan dot</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Ende nuk ka libërshënues</string>
-  <string name="bookmarks_empty_subtitle">Prek ikonën e libërshënuesit për të ruajtur një faqe, ose shtyp gjatë mbi një ajet për ta shtuar te Të preferuarat.</string>
   <string name="reading_bookmark_movable_education_title">Zhvendose këtë libërshënues ndërsa lexon</string>
   <string name="reading_bookmark_movable_education_body">Punon si një libërshënues i vërtetë: vendose diku tjetër dhe zhvendoset atje.</string>
   <string name="reading_bookmark_first_move_tip">Si një libërshënues i vërtetë, mund të jetë vetëm në një vend. Për të mbajtur më shumë, shtyp gjatë mbi një ajet për ta shtuar te Të preferuarat, për ta theksuar ose për ta shtuar në një koleksion.</string>

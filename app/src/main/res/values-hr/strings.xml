@@ -295,9 +295,6 @@
   <string name="bookmark_migration_done">Vaše bilješke su vraćene</string>
   <string name="bookmark_migration_still_failing">I dalje nije moguće učitati vaše bilješke</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Još nema oznaka</string>
-  <string name="bookmarks_empty_subtitle">Dodirnite ikonu oznake da spremite stranicu, ili dugo pritisnite ajet da ga dodate u Favorite.</string>
   <string name="reading_bookmark_movable_education_title">Premještajte ovaj marker dok čitate</string>
   <string name="reading_bookmark_movable_education_body">Radi kao pravi straničnik: kad ga postavite na drugo mjesto, premjesti se tamo.</string>
   <string name="reading_bookmark_first_move_tip">Kao pravi straničnik, može biti samo na jednom mjestu. Da biste sačuvali više, dugo pritisnite ajet da ga dodate u Favorite, istaknete ili dodate u zbirku.</string>

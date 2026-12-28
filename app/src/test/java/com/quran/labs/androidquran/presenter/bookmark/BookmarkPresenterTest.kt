@@ -218,7 +218,7 @@ class BookmarkPresenterTest {
     val result = rows(makeBookmarkPresenter())
 
     assertThat(result.take(5)).containsExactly(
-      BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true),
+      BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = false),
       item(unplaced(ReadingBookmarkType.TEAL)),
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
@@ -260,7 +260,7 @@ class BookmarkPresenterTest {
     val result = rows(makeBookmarkPresenter())
 
     assertThat(result.take(5)).containsExactly(
-      BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true),
+      BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = true),
       item(readingBookmark),
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
@@ -283,7 +283,7 @@ class BookmarkPresenterTest {
     val result = rows(makeBookmarkPresenter())
 
     assertThat(result.take(4)).containsExactly(
-      BookmarkRowData.ReadingBookmarkHeader(2, canAdd = true),
+      BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = true),
       item(teal, isOnlyOne = false),
       item(red, isOnlyOne = false),
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size)
@@ -299,7 +299,7 @@ class BookmarkPresenterTest {
     fakeReadingBookmarksDao = FakeReadingBookmarksDao(teal, orange, red)
 
     assertThat(rows(makeBookmarkPresenter()).take(4)).containsExactly(
-      BookmarkRowData.ReadingBookmarkHeader(3, canAdd = false),
+      BookmarkRowData.ReadingBookmarkHeader(canAdd = false, isInUse = true),
       item(teal, isOnlyOne = false),
       item(red, isOnlyOne = false),
       item(orange, isOnlyOne = false)
@@ -316,7 +316,7 @@ class BookmarkPresenterTest {
     try {
       awaitRows { item(teal, isOnlyOne = false) in it }
       presenter.delete(listOf(readingBookmarkRow(teal.slot)))
-      awaitRows { it.take(2) == listOf(BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true), item(red)) }
+      awaitRows { it.take(2) == listOf(BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = true), item(red)) }
       awaitStored(red)
 
       presenter.undoDeletion()
@@ -335,7 +335,7 @@ class BookmarkPresenterTest {
     val presenter = makeBookmarkPresenter()
     presenter.bind(view)
     try {
-      awaitRows { BookmarkRowData.ReadingBookmarkHeader(2, canAdd = true) in it }
+      awaitRows { BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = true) in it }
       presenter.delete(listOf(readingBookmarkRow(ReadingBookmarkType.TEAL)))
       awaitRows { item(named) in it }
       val last = readingBookmarkRow(ReadingBookmarkType.ORANGE)
@@ -387,10 +387,12 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `the only bookmark keeps the tab from looking empty when it has a name`() {
+  fun `the only bookmark is listed and in use when it has a name`() {
     val named = unplaced(ReadingBookmarkType.ORANGE, "Khatmah")
     fakeReadingBookmarksDao = FakeReadingBookmarksDao(named)
-    assertThat(rows(makeBookmarkPresenter())).contains(item(named))
+    assertThat(rows(makeBookmarkPresenter()).take(2)).containsExactly(
+      BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = true), item(named)
+    ).inOrder()
   }
 
   @Test
@@ -405,16 +407,47 @@ class BookmarkPresenterTest {
       BookmarkRowData.RecentPageHeader(RECENT_PAGES.size),
       BookmarkRowData.RecentPage(RECENT_PAGES[0]),
       BookmarkRowData.RecentPage(RECENT_PAGES[1]),
-      BookmarkRowData.HighlightsHeader,
+      BookmarkRowData.HighlightsHeader(isInUse = true),
       HIGHLIGHT_COUNTS
     ).inOrder()
   }
 
   @Test
-  fun `an empty tab has no rows at all, so its empty state can show`() {
-    val result = rows(makeBookmarkPresenter())
+  fun `a new user sees all three sections, none of them in use`() = runTest {
+    val favorites = fakeBookmarksDao.tags().single()
 
-    assertThat(result).isEmpty()
+    assertThat(rows(makeBookmarkPresenter())).containsExactly(
+      BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = false),
+      item(unplaced(ReadingBookmarkType.TEAL)),
+      BookmarkRowData.HighlightsHeader(isInUse = false),
+      BookmarkRowData.Highlights(emptyMap()),
+      BookmarkRowData.CollectionsHeader(isInUse = false),
+      BookmarkRowData.SavedAyahs(0),
+      BookmarkRowData.CollectionItem(favorites, 0)
+    ).inOrder()
+  }
+
+  @Test
+  fun `each section is in use on its own`() {
+    fun sectionsInUse() = rows(makeBookmarkPresenter()).mapNotNull {
+      when (it) {
+        is BookmarkRowData.ReadingBookmarkHeader -> it.isInUse
+        is BookmarkRowData.HighlightsHeader -> it.isInUse
+        is BookmarkRowData.CollectionsHeader -> it.isInUse
+        else -> null
+      }
+    }
+    fakeRecentPagesDao.setRecentPages(RECENT_PAGES)
+    assertThat(sectionsInUse()).containsExactly(false, false, false).inOrder()
+
+    fakeHighlightsDao.setHighlights(HIGHLIGHTS)
+    assertThat(sectionsInUse()).containsExactly(false, true, false).inOrder()
+
+    fakeBookmarksDao.setBookmarks(AYAH_BOOKMARKS)
+    assertThat(sectionsInUse()).containsExactly(false, true, true).inOrder()
+
+    fakeReadingBookmarksDao.setReadingBookmark(PageReadingBookmark(ReadingBookmarkType.TEAL, 5, FAKE_TIME))
+    assertThat(sectionsInUse()).containsExactly(true, true, true).inOrder()
   }
 
   @Test
@@ -429,9 +462,9 @@ class BookmarkPresenterTest {
     val presenter = makeBookmarkPresenter()
 
     val expected = listOf(
-      BookmarkRowData.HighlightsHeader,
+      BookmarkRowData.HighlightsHeader(isInUse = false),
       BookmarkRowData.Highlights(emptyMap()),
-      BookmarkRowData.CollectionsHeader,
+      BookmarkRowData.CollectionsHeader(isInUse = true),
       BookmarkRowData.SavedAyahs(3),
       BookmarkRowData.CollectionItem(favorites, 2),
       BookmarkRowData.CollectionItem(OLD_PAGE_BOOKMARKS, 2),
@@ -448,7 +481,7 @@ class BookmarkPresenterTest {
     val presenter = makeBookmarkPresenter()
     presenter.bind(view)
     try {
-      assertThat(updates.receive()).isEmpty()
+      updates.receive()
 
       val id = fakeBookmarksDao.addTag("Review")
 
@@ -459,7 +492,7 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `an empty user collection keeps the tab visible until it is deleted`() = runTest {
+  fun `an empty user collection puts collections in use until it is deleted`() = runTest {
     val favorites = fakeBookmarksDao.tags().single()
     val tag = TAGS.first()
     fakeBookmarksDao.setTags(listOf(tag))
@@ -467,14 +500,27 @@ class BookmarkPresenterTest {
     val data = presenter.loadBookmarks()
 
     assertThat(presenter.rows(data).afterReadingBookmarks()).containsExactly(
-      BookmarkRowData.HighlightsHeader,
+      BookmarkRowData.HighlightsHeader(isInUse = false),
       BookmarkRowData.Highlights(emptyMap()),
-      BookmarkRowData.CollectionsHeader,
+      BookmarkRowData.CollectionsHeader(isInUse = true),
       BookmarkRowData.SavedAyahs(0),
       BookmarkRowData.CollectionItem(favorites, 0),
       BookmarkRowData.CollectionItem(tag, 0)
     ).inOrder()
-    assertThat(presenter.rows(data, listOf(collectionRow(tag)))).isEmpty()
+    assertThat(presenter.rows(data, listOf(collectionRow(tag))))
+      .contains(BookmarkRowData.CollectionsHeader(isInUse = false))
+  }
+
+  @Test
+  fun `collections the app made do not put collections in use`() = runTest {
+    fakeBookmarksDao.setTags(listOf(OLD_PAGE_BOOKMARKS, Tag("green", "Green", isReadOnly = true)))
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 1), setOf(OLD_PAGE_BOOKMARKS.id))
+
+    assertThat(rows(makeBookmarkPresenter())).containsAtLeast(
+      BookmarkRowData.CollectionsHeader(isInUse = false),
+      BookmarkRowData.SavedAyahs(0),
+      BookmarkRowData.CollectionItem(OLD_PAGE_BOOKMARKS, 1)
+    ).inOrder()
   }
 
   @Test

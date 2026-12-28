@@ -65,7 +65,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private var bookmarksSwipeRefresh: SwipeRefreshLayout? = null
   private var recyclerView: RecyclerView? = null
   private var bookmarksAdapter: QuranListAdapter? = null
-  private var emptyStateAdapter: SingleViewAdapter? = null
   private var oldPageBookmarksAdapter: SingleViewAdapter? = null
   private var oldPageBookmarks: Tag? = null
   private var snackbar: Snackbar? = null
@@ -155,19 +154,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     bookmarksAdapter.setQuranTouchListener(this)
     this.bookmarksAdapter = bookmarksAdapter
 
-    val emptyStateAdapter = SingleViewAdapter { parent ->
-      ComposeView(parent.context).apply {
-        layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, MATCH_PARENT)
-        setContent {
-          QuranTheme {
-            BookmarksEmptyState()
-          }
-        }
-      }
-    }
-    emptyStateAdapter.isShown = false
-    this.emptyStateAdapter = emptyStateAdapter
-    recyclerView.setAdapter(ConcatAdapter(migrationNotice, oldPageBookmarksAdapter, bookmarksAdapter, emptyStateAdapter))
+    recyclerView.setAdapter(ConcatAdapter(migrationNotice, oldPageBookmarksAdapter, bookmarksAdapter))
 
     nameDialog = savedInstanceState?.getString(STATE_NAMED_BOOKMARK)?.let {
       NameDialog(
@@ -200,12 +187,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     viewLifecycleOwner.lifecycleScope.launch {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         launch {
-          legacyBookmarksMigrator.failure.collect { failure ->
-            if (migrationNotice.isShown != (failure != null)) {
-              migrationNotice.isShown = failure != null
-              emptyStateAdapter.isShown = failure == null && bookmarksAdapter.itemCount == 0
-            }
-          }
+          legacyBookmarksMigrator.failure.collect { migrationNotice.isShown = it != null }
         }
         combine(
           syncManager.canTriggerSyncFlow,
@@ -280,7 +262,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     bookmarksSwipeRefresh = null
     recyclerView = null
     bookmarksAdapter = null
-    emptyStateAdapter = null
     oldPageBookmarksAdapter = null
     snackbar = null
     super.onDestroyView()
@@ -330,7 +311,6 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     oldPageBookmarks = bookmarkPresenter.oldPageBookmarksToExplain(rows)
     oldPageBookmarksAdapter?.isShown = oldPageBookmarks != null
     adapter.setElements(bookmarkUIConverter.convertToUIResult(requireContext(), rows).toTypedArray())
-    emptyStateAdapter?.isShown = rows.isEmpty() && legacyBookmarksMigrator.failure.value == null
   }
 
   private fun openOldPageBookmarks() {

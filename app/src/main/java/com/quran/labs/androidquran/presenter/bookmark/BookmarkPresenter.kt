@@ -255,17 +255,13 @@ class BookmarkPresenter @Inject internal constructor(
     }
 
     val hasReadingBookmarks = slotsToAdd.size < ReadingBookmarkType.entries.size
-    if (rows.isEmpty() && !hasReadingBookmarks && savedCount == 0 && snapshot.highlights.isEmpty() &&
-        tags.all { it.isDefault }) {
-      return emptyList()
-    }
-
     val isOnlyOne = readingBookmarks.size == 1
     rows.addAll(0, readingBookmarks.map { ReadingBookmarkItem(it, isOnlyOne) })
-    rows.add(0, ReadingBookmarkHeader(readingBookmarks.size, canAdd = slotsToAdd.isNotEmpty()))
-    rows.add(HighlightsHeader)
+    rows.add(0, ReadingBookmarkHeader(canAdd = slotsToAdd.isNotEmpty(), isInUse = hasReadingBookmarks))
+    rows.add(HighlightsHeader(isInUse = snapshot.highlights.isNotEmpty()))
     rows.add(Highlights(snapshot.highlights.groupingBy { it.color }.eachCount()))
-    rows.add(CollectionsHeader)
+    val hasOwnCollections = tags.any { !it.isDefault && !it.isReadOnly && !it.isOldPageBookmarks() }
+    rows.add(CollectionsHeader(isInUse = savedCount > 0 || hasOwnCollections))
     rows.add(SavedAyahs(savedCount))
     val counts = data.bookmarks.asSequence()
       .filterNot { it.isPageBookmark() }
