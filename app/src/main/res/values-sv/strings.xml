@@ -305,8 +305,6 @@
   <string name="saved_ayahs">Sparade ayahs</string>
   <string name="highlights_empty">Inga ayahs markerade med den här färgen än.</string>
   <string name="collection_empty">Inga bokmärken i den här samlingen än.</string>
-  <string name="expand_collection">Fäll ut</string>
-  <string name="collapse_collection">Fäll ihop</string>
   <plurals name="removed_highlights">
     <item quantity="one">En markering borttagen</item>
     <item quantity="other">%d markeringar borttagna</item>

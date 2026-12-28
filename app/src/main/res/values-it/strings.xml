@@ -65,8 +65,6 @@
   <string name="saved_ayahs">Ayah salvati</string>
   <string name="highlights_empty">Ancora nessun ayah evidenziato con questo colore.</string>
   <string name="collection_empty">Ancora nessun segnalibro in questa raccolta.</string>
-  <string name="expand_collection">Espandi</string>
-  <string name="collapse_collection">Comprimi</string>
   <plurals name="removed_highlights">
     <item quantity="one">Rimossa un\'evidenziazione</item>
     <item quantity="many">Rimosse %d evidenziazioni</item>

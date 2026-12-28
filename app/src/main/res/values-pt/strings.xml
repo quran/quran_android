@@ -297,8 +297,6 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="saved_ayahs">Ayahs salvas</string>
   <string name="highlights_empty">Ainda não há ayahs em destaque nesta cor.</string>
   <string name="collection_empty">Ainda não há marcadores nesta coleção.</string>
-  <string name="expand_collection">Expandir</string>
-  <string name="collapse_collection">Recolher</string>
   <plurals name="removed_highlights">
     <item quantity="one">%d destaque removido</item>
     <item quantity="many">%d destaques removidos</item>

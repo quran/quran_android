@@ -406,8 +406,6 @@
   <string name="saved_ayahs">Opgeslagen ayahs</string>
   <string name="highlights_empty">Nog geen ayahs met deze kleur gemarkeerd.</string>
   <string name="collection_empty">Nog geen bladwijzers in deze verzameling.</string>
-  <string name="expand_collection">Uitklappen</string>
-  <string name="collapse_collection">Inklappen</string>
   <plurals name="removed_highlights">
     <item quantity="one">Eén markering verwijderd</item>
     <item quantity="other">%d markeringen verwijderd</item>

@@ -309,8 +309,6 @@
   <string name="saved_ayahs">Mentett áják</string>
   <string name="highlights_empty">Még nincs ezzel a színnel kiemelt ája.</string>
   <string name="collection_empty">Még nincs könyvjelző ebben a gyűjteményben.</string>
-  <string name="expand_collection">Kibontás</string>
-  <string name="collapse_collection">Összecsukás</string>
   <plurals name="removed_highlights">
     <item quantity="one">Egy kiemelés eltávolítva</item>
     <item quantity="other">%d kiemelés eltávolítva</item>

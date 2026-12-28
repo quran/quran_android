@@ -1,5 +1,6 @@
 package com.quran.labs.androidquran.ui.helpers
 
+import androidx.annotation.ColorRes
 import com.quran.data.model.bookmark.ReadingBookmarkType
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.highlight.HighlightType
@@ -33,6 +34,17 @@ object HighlightTypes {
   val highlights: Collection<HighlightType> = HIGHLIGHTS.values
 
   operator fun get(highlightColor: HighlightColor): HighlightType = HIGHLIGHTS.getValue(highlightColor)
+
+  @ColorRes
+  fun listColor(highlightColor: HighlightColor): Int {
+    return when (highlightColor) {
+      HighlightColor.YELLOW -> R.color.highlight_list_yellow
+      HighlightColor.GREEN -> R.color.highlight_list_green
+      HighlightColor.BLUE -> R.color.highlight_list_blue
+      HighlightColor.PINK -> R.color.highlight_list_pink
+      HighlightColor.PURPLE -> R.color.highlight_list_purple
+    }
+  }
 
   private val FIRST_READING_BOOKMARK_ID = FIRST_HIGHLIGHT_ID + HIGHLIGHTS.size
 

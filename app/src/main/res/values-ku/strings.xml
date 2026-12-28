@@ -286,8 +286,6 @@
   <string name="saved_ayahs">ئایەتە هەڵگیراوەکان</string>
   <string name="highlights_empty">هێشتا هیچ ئایەتێک بەم ڕەنگە هایلایت نەکراوە.</string>
   <string name="collection_empty">هێشتا هیچ نیشانەیەک لەم کۆکراوەیەدا نییە.</string>
-  <string name="expand_collection">فراوانکردن</string>
-  <string name="collapse_collection">بچووککردنەوە</string>
   <plurals name="removed_highlights">
     <item quantity="one">یەک هایلایت لابرا</item>
     <item quantity="other">%d هایلایت لابرا</item>

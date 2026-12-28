@@ -293,8 +293,6 @@
   <string name="saved_ayahs">อายะห์ที่บันทึกไว้</string>
   <string name="highlights_empty">ยังไม่มีอายะห์ที่ไฮไลต์ด้วยสีนี้</string>
   <string name="collection_empty">ยังไม่มีที่คั่นหน้าในคอลเลกชันนี้</string>
-  <string name="expand_collection">ขยาย</string>
-  <string name="collapse_collection">ยุบ</string>
   <plurals name="removed_highlights">
     <item quantity="other">ลบไฮไลต์แล้ว %d รายการ</item>
   </plurals>

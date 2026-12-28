@@ -293,8 +293,6 @@
   <string name="saved_ayahs">الآيات المحفوظة</string>
   <string name="highlights_empty">لا توجد آيات مميّزة بهذا اللون بعد.</string>
   <string name="collection_empty">لا توجد مرجعيات في هذه المجموعة بعد.</string>
-  <string name="expand_collection">توسيع</string>
-  <string name="collapse_collection">طي</string>
   <plurals name="removed_highlights">
     <item quantity="zero">لم تتم إزالة أي تمييز</item>
     <item quantity="one">تمت إزالة تمييز واحد</item>

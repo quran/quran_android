@@ -267,8 +267,6 @@
   <string name="saved_ayahs">آیات ذخیره‌شده</string>
   <string name="highlights_empty">هنوز آیه‌ای با این رنگ برجسته نشده است.</string>
   <string name="collection_empty">هنوز نشانکی در این مجموعه وجود ندارد.</string>
-  <string name="expand_collection">گسترش دادن</string>
-  <string name="collapse_collection">جمع کردن</string>
   <plurals name="removed_highlights">
     <item quantity="one">%d برجسته‌سازی حذف شد</item>
     <item quantity="other">%d برجسته‌سازی حذف شد</item>

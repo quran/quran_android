@@ -65,7 +65,6 @@ object Constants {
   const val PREF_USE_VOLUME_KEY_NAV = "volumeKeyNavigation"
   const val PREF_SORT_BOOKMARKS = "sortBookmarks"
   const val PREF_SHOW_RECENTS = "showRecents"
-  const val PREF_HIGHLIGHTS_COLLAPSED = "highlightsCollapsed"
   const val PREF_DUAL_PAGE_ENABLED = "useDualPageMode"
   const val PREF_VERSION = "version"
   const val PREF_DEFAULT_IMAGES_DIR = "defaultImagesDir"

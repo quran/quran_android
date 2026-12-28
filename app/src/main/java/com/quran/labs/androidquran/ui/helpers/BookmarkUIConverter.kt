@@ -31,11 +31,11 @@ class BookmarkUIConverter @Inject constructor(
           quranRowFactory.fromCurrentPage(context, page, rowData.recentPage.timestamp)
         }
 
-        is BookmarkRowData.HighlightsHeader ->
-          quranRowFactory.fromHighlightsHeader(context, rowData.isCollapsed)
+        BookmarkRowData.HighlightsHeader ->
+          quranRowFactory.fromHighlightsHeader(context)
 
-        is BookmarkRowData.HighlightColorItem ->
-          quranRowFactory.fromHighlightColor(context, rowData.color, rowData.count)
+        is BookmarkRowData.Highlights ->
+          quranRowFactory.fromHighlights(rowData.counts)
 
         BookmarkRowData.CollectionsHeader ->
           quranRowFactory.fromCollectionsHeader(context)

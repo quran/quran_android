@@ -308,8 +308,6 @@
   <string name="saved_ayahs">Збережені аяти</string>
   <string name="highlights_empty">Поки немає аятів, виділених цим кольором.</string>
   <string name="collection_empty">У цій колекції поки немає закладок.</string>
-  <string name="expand_collection">Розгорнути</string>
-  <string name="collapse_collection">Згорнути</string>
   <plurals name="removed_highlights">
     <item quantity="one">Видалено %d виділення</item>
     <item quantity="few">Видалено %d виділення</item>

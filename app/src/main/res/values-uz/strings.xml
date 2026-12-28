@@ -337,8 +337,6 @@
   <string name="saved_ayahs">Saqlangan oyatlar</string>
   <string name="highlights_empty">Hozircha bu rang bilan ajratilgan oyatlar yoʻq.</string>
   <string name="collection_empty">Hozircha bu toʻplamda xatchoʻplar yoʻq.</string>
-  <string name="expand_collection">Yoyish</string>
-  <string name="collapse_collection">Yigʻish</string>
   <plurals name="removed_highlights">
     <item quantity="one">Bitta ajratish olib tashlandi</item>
     <item quantity="other">%d ta ajratish olib tashlandi</item>
