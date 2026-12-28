@@ -353,7 +353,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     }
 
     when {
-      row.rowType == QuranRow.SAVED_AYAHS ->
+      row.rowType == QuranRow.ALL_SAVED_AYAHS ->
         startActivity(BookmarkListActivity.savedAyahsIntent(requireContext()))
 
       row.rowType == QuranRow.COLLECTION ->

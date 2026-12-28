@@ -39,7 +39,7 @@ class BookmarkListPresenterTest {
   )
 
   @Test
-  fun `saved ayahs need a collection other than Old Page Bookmarks`() = runTest {
+  fun `saved ayahs come from every collection, old page bookmarks included, but not from highlights`() = runTest {
     val old = Tag("old", OldPageBookmarksCollection.NAME)
     val study = Tag("study", "Study")
     bookmarksDao.setTags(listOf(old, study))
@@ -48,17 +48,16 @@ class BookmarkListPresenterTest {
     highlightsDao.setHighlight(SuraAyah(2, 7), HighlightColor.BLUE)
 
     presenter.rows(BookmarkListMode.SavedAyahs, BookmarkSortOrder.SORT_LOCATION).test {
-      val row = awaitItem().single() as BookmarkListRowData.BookmarkItem
+      val (page, row) = awaitItem().map { it as BookmarkListRowData.BookmarkItem }
+      assertThat(page.bookmark.ayah).isEqualTo(1)
+      assertThat(page.bookmark.tags).containsExactly(old.id)
       assertThat(row.bookmark.ayah).isEqualTo(6)
       assertThat(row.bookmark.tags).containsExactly(old.id, study.id)
       assertThat(row.mark).isEqualTo(AyahMark.Unhighlighted)
 
       highlightsDao.setHighlight(SuraAyah(2, 6), HighlightColor.GREEN)
-      assertThat(awaitItem().single())
-        .isEqualTo(row.copy(mark = AyahMark.Highlighted(HighlightColor.GREEN)))
-
-      bookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 6), setOf(old.id))
-      assertThat(awaitItem()).isEmpty()
+      assertThat(awaitItem())
+        .containsExactly(page, row.copy(mark = AyahMark.Highlighted(HighlightColor.GREEN))).inOrder()
     }
     assertThat(presenter.collectionLabels().first()).containsExactly(old.id, old, study.id, study)
   }

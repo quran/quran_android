@@ -95,10 +95,10 @@ class QuranListAdapter(
   override fun getItemViewType(position: Int): Int {
     return when (elements[position].rowType) {
       QuranRow.HEADER -> VIEW_TYPE_HEADER
-      QuranRow.READING_BOOKMARKS_HEADER, QuranRow.HIGHLIGHTS_HEADER, QuranRow.COLLECTIONS_HEADER ->
+      QuranRow.READING_BOOKMARKS_HEADER, QuranRow.HIGHLIGHTS_HEADER, QuranRow.SAVED_AYAHS_HEADER ->
         VIEW_TYPE_SECTION_HEADER
 
-      QuranRow.SAVED_AYAHS, QuranRow.COLLECTION -> VIEW_TYPE_COUNTED_ROW
+      QuranRow.ALL_SAVED_AYAHS, QuranRow.COLLECTION -> VIEW_TYPE_COUNTED_ROW
       QuranRow.HIGHLIGHTS -> VIEW_TYPE_HIGHLIGHTS
       else -> VIEW_TYPE_ROW
     }
@@ -260,16 +260,16 @@ class QuranListAdapter(
 
   private fun bindSectionHeader(holder: SectionHeaderHolder, pos: Int) {
     val item = elements[pos]
-    val isCollections = item.rowType == QuranRow.COLLECTIONS_HEADER
+    val isSavedAyahs = item.rowType == QuranRow.SAVED_AYAHS_HEADER
     holder.title.text = item.text
     holder.description.text = item.metadata
     holder.description.isVisible = item.metadata != null
     holder.add.isVisible = item.rowType != QuranRow.HIGHLIGHTS_HEADER
     holder.add.contentDescription = context.getString(
-      if (isCollections) AyahBookmarkR.string.ayahbookmark_new_collection else AyahBookmarkR.string.readingbookmark_new
+      if (isSavedAyahs) AyahBookmarkR.string.ayahbookmark_new_collection else AyahBookmarkR.string.readingbookmark_new
     )
     holder.add.setOnClickListener {
-      if (isCollections) touchListener?.onAddCollectionClick() else touchListener?.onAddReadingBookmarkClick()
+      if (isSavedAyahs) touchListener?.onAddCollectionClick() else touchListener?.onAddReadingBookmarkClick()
     }
   }
 
@@ -284,6 +284,11 @@ class QuranListAdapter(
     holder.icon.setColorFilter(
       ContextCompat.getColor(context, item.imageFilterColorResource), PorterDuff.Mode.SRC_ATOP
     )
+    holder.itemView.foreground = if (item.rowType == QuranRow.ALL_SAVED_AYAHS) {
+      ContextCompat.getDrawable(context, R.drawable.row_divider)
+    } else {
+      null
+    }
 
     holder.setChecked(isItemChecked(pos))
     holder.setEnabled(isEnabled(pos))

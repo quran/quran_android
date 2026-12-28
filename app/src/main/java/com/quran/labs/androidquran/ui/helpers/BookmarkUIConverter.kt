@@ -37,11 +37,11 @@ class BookmarkUIConverter @Inject constructor(
         is BookmarkRowData.Highlights ->
           quranRowFactory.fromHighlights(rowData.counts)
 
-        is BookmarkRowData.CollectionsHeader ->
-          quranRowFactory.fromCollectionsHeader(context, rowData.isInUse)
+        is BookmarkRowData.SavedAyahsHeader ->
+          quranRowFactory.fromSavedAyahsHeader(context, rowData.isInUse)
 
-        is BookmarkRowData.SavedAyahs ->
-          quranRowFactory.fromSavedAyahs(context, rowData.count)
+        is BookmarkRowData.AllSavedAyahs ->
+          quranRowFactory.fromAllSavedAyahs(context, rowData.count)
 
         is BookmarkRowData.CollectionItem ->
           quranRowFactory.fromCollection(context, rowData.tag, rowData.count)

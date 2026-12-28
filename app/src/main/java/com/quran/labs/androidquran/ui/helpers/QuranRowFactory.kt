@@ -37,11 +37,11 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  fun fromCollectionsHeader(context: Context, isInUse: Boolean): QuranRow {
+  fun fromSavedAyahsHeader(context: Context, isInUse: Boolean): QuranRow {
     return QuranRow.Builder()
-      .withText(context.getString(AyahBookmarkR.string.ayahbookmark_collections_header))
+      .withText(context.getString(R.string.saved_ayahs))
       .withMetadata(if (isInUse) null else context.getString(R.string.collections_description))
-      .withType(QuranRow.COLLECTIONS_HEADER)
+      .withType(QuranRow.SAVED_AYAHS_HEADER)
       .build()
   }
 
@@ -178,11 +178,11 @@ class QuranRowFactory @Inject constructor(
     return builder.build()
   }
 
-  fun fromSavedAyahs(context: Context, count: Int): QuranRow {
+  fun fromAllSavedAyahs(context: Context, count: Int): QuranRow {
     return QuranRow.Builder()
-      .withType(QuranRow.SAVED_AYAHS)
-      .withText(context.getString(R.string.saved_ayahs))
-      .withImageResource(R.drawable.ic_bookmark_filled_24)
+      .withType(QuranRow.ALL_SAVED_AYAHS)
+      .withText(context.getString(R.string.saved_ayahs_all))
+      .withImageResource(R.drawable.ic_bookmarks_24)
       .withImageOverlayColorResource(R.color.unhighlighted_bookmark_color)
       .withItemCount(count)
       .build()

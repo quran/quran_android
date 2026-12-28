@@ -14,14 +14,14 @@ import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.Highlight
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.AllSavedAyahs
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.CollectionItem
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.CollectionsHeader
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.Highlights
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.HighlightsHeader
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.ReadingBookmarkHeader
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.ReadingBookmarkItem
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.RecentPageHeader
-import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.SavedAyahs
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData.SavedAyahsHeader
 import com.quran.labs.androidquran.presenter.Presenter
 import com.quran.labs.androidquran.ui.helpers.QuranRow
 import com.quran.labs.androidquran.util.QuranSettings
@@ -241,7 +241,6 @@ class BookmarkPresenter @Inject internal constructor(
       .mapTo(mutableSetOf()) { it.collection.id }
     val data = snapshot.data
     val tags = data.tags.filterNot { it.id in removedTags }
-    val savedCount = data.bookmarks.savedAyahs(tags).size
     val rows = mutableListOf<BookmarkRowData>()
     val readingBookmarks = snapshot.readingBookmarks.enabled
     val slotsToAdd = snapshot.readingBookmarks.slotsToAdd
@@ -260,14 +259,19 @@ class BookmarkPresenter @Inject internal constructor(
     rows.add(0, ReadingBookmarkHeader(canAdd = slotsToAdd.isNotEmpty(), isInUse = hasReadingBookmarks))
     rows.add(HighlightsHeader(isInUse = snapshot.highlights.isNotEmpty()))
     rows.add(Highlights(snapshot.highlights.groupingBy { it.color }.eachCount()))
-    val hasOwnCollections = tags.any { !it.isDefault && !it.isReadOnly && !it.isOldPageBookmarks() }
-    rows.add(CollectionsHeader(isInUse = savedCount > 0 || hasOwnCollections))
-    rows.add(SavedAyahs(savedCount))
     val counts = data.bookmarks.asSequence()
       .filterNot { it.isPageBookmark() }
       .flatMap { it.tags }
       .groupingBy { it }
       .eachCount()
+    val isInUse = tags.any {
+      !it.isOldPageBookmarks() && (it.id in counts || (!it.isDefault && !it.isReadOnly))
+    }
+    rows.add(SavedAyahsHeader(isInUse))
+    // with only one collection in use, it would open the same ayahs as that collection
+    if (tags.count { it.id in counts } > 1) {
+      rows.add(AllSavedAyahs(data.bookmarks.savedAyahs(tags).size))
+    }
     tags.sortedWith(order).mapTo(rows) { tag -> CollectionItem(tag, counts[tag.id] ?: 0) }
     return rows
   }

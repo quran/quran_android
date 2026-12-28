@@ -421,8 +421,7 @@ class BookmarkPresenterTest {
       item(unplaced(ReadingBookmarkType.TEAL)),
       BookmarkRowData.HighlightsHeader(isInUse = false),
       BookmarkRowData.Highlights(emptyMap()),
-      BookmarkRowData.CollectionsHeader(isInUse = false),
-      BookmarkRowData.SavedAyahs(0),
+      BookmarkRowData.SavedAyahsHeader(isInUse = false),
       BookmarkRowData.CollectionItem(favorites, 0)
     ).inOrder()
   }
@@ -433,7 +432,7 @@ class BookmarkPresenterTest {
       when (it) {
         is BookmarkRowData.ReadingBookmarkHeader -> it.isInUse
         is BookmarkRowData.HighlightsHeader -> it.isInUse
-        is BookmarkRowData.CollectionsHeader -> it.isInUse
+        is BookmarkRowData.SavedAyahsHeader -> it.isInUse
         else -> null
       }
     }
@@ -451,7 +450,7 @@ class BookmarkPresenterTest {
   }
 
   @Test
-  fun `collections follow saved ayahs, favorites and old pages in name order`() = runTest {
+  fun `collections follow all saved ayahs, favorites and old pages in name order`() = runTest {
     val favorites = fakeBookmarksDao.tags().single()
     val alpha = Tag("alpha", "alpha")
     val readOnly = Tag("blue", "Blue", isReadOnly = true)
@@ -464,8 +463,8 @@ class BookmarkPresenterTest {
     val expected = listOf(
       BookmarkRowData.HighlightsHeader(isInUse = false),
       BookmarkRowData.Highlights(emptyMap()),
-      BookmarkRowData.CollectionsHeader(isInUse = true),
-      BookmarkRowData.SavedAyahs(3),
+      BookmarkRowData.SavedAyahsHeader(isInUse = true),
+      BookmarkRowData.AllSavedAyahs(4),
       BookmarkRowData.CollectionItem(favorites, 2),
       BookmarkRowData.CollectionItem(OLD_PAGE_BOOKMARKS, 2),
       BookmarkRowData.CollectionItem(alpha, 1),
@@ -474,6 +473,22 @@ class BookmarkPresenterTest {
       BookmarkRowData.CollectionItem(TAGS[0], 1)
     )
     assertThat(presenter.rows(presenter.loadBookmarks()).afterReadingBookmarks()).isEqualTo(expected)
+  }
+
+  @Test
+  fun `all saved ayahs are listed only while two collections have some`() = runTest {
+    val review = TAGS.first()
+    fakeBookmarksDao.setTags(TAGS + OLD_PAGE_BOOKMARKS)
+    val presenter = makeBookmarkPresenter()
+    suspend fun all(remove: List<QuranRow> = emptyList()) =
+      presenter.rows(presenter.loadBookmarks(), remove).filterIsInstance<BookmarkRowData.AllSavedAyahs>()
+
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 1), setOf(review.id))
+    assertThat(all()).isEmpty()
+
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 2), setOf(OLD_PAGE_BOOKMARKS.id))
+    assertThat(all()).containsExactly(BookmarkRowData.AllSavedAyahs(2))
+    assertThat(all(remove = listOf(collectionRow(OLD_PAGE_BOOKMARKS)))).isEmpty()
   }
 
   @Test
@@ -502,23 +517,21 @@ class BookmarkPresenterTest {
     assertThat(presenter.rows(data).afterReadingBookmarks()).containsExactly(
       BookmarkRowData.HighlightsHeader(isInUse = false),
       BookmarkRowData.Highlights(emptyMap()),
-      BookmarkRowData.CollectionsHeader(isInUse = true),
-      BookmarkRowData.SavedAyahs(0),
+      BookmarkRowData.SavedAyahsHeader(isInUse = true),
       BookmarkRowData.CollectionItem(favorites, 0),
       BookmarkRowData.CollectionItem(tag, 0)
     ).inOrder()
     assertThat(presenter.rows(data, listOf(collectionRow(tag))))
-      .contains(BookmarkRowData.CollectionsHeader(isInUse = false))
+      .contains(BookmarkRowData.SavedAyahsHeader(isInUse = false))
   }
 
   @Test
-  fun `collections the app made do not put collections in use`() = runTest {
+  fun `collections the app made do not put saved ayahs in use`() = runTest {
     fakeBookmarksDao.setTags(listOf(OLD_PAGE_BOOKMARKS, Tag("green", "Green", isReadOnly = true)))
     fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(2, 1), setOf(OLD_PAGE_BOOKMARKS.id))
 
     assertThat(rows(makeBookmarkPresenter())).containsAtLeast(
-      BookmarkRowData.CollectionsHeader(isInUse = false),
-      BookmarkRowData.SavedAyahs(0),
+      BookmarkRowData.SavedAyahsHeader(isInUse = false),
       BookmarkRowData.CollectionItem(OLD_PAGE_BOOKMARKS, 1)
     ).inOrder()
   }
@@ -533,14 +546,15 @@ class BookmarkPresenterTest {
     fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 1), setOf(review.id, important.id))
     fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 2), setOf(review.id, kept.id))
     fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 3), setOf(important.id, OLD_PAGE_BOOKMARKS.id))
+    fakeBookmarksDao.replaceAyahBookmarkCollections(SuraAyah(1, 4), setOf("fake-default"))
     val presenter = makeBookmarkPresenter()
     presenter.bind(view)
     try {
       val original = updates.receive()
-      assertThat(original).contains(BookmarkRowData.SavedAyahs(3))
+      assertThat(original).contains(BookmarkRowData.AllSavedAyahs(4))
       presenter.deleteAfterSomeTime(TAGS.map(::collectionRow))
       val preview = updates.receive()
-      assertThat(preview).contains(BookmarkRowData.SavedAyahs(1))
+      assertThat(preview).contains(BookmarkRowData.AllSavedAyahs(3))
       assertThat(preview.filterIsInstance<BookmarkRowData.CollectionItem>().map { it.tag.id })
         .containsExactly("fake-default", OLD_PAGE_BOOKMARKS.id, kept.id).inOrder()
 
@@ -574,7 +588,6 @@ class BookmarkPresenterTest {
     val presenter = makeBookmarkPresenter()
     val data = presenter.loadBookmarks()
     val rows = presenter.rows(data)
-    assertThat(rows).contains(BookmarkRowData.SavedAyahs(0))
     assertThat(presenter.oldPageBookmarksToExplain(rows)).isNull()
 
     quranSettings.offerOldPageBookmarksCard()

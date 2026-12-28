@@ -392,6 +392,8 @@
   <string name="collections_description">Save ayahs by theme, like Duas.</string>
   <string name="highlights">Highlights</string>
   <string name="saved_ayahs">Saved ayahs</string>
+  <!-- the first row under saved_ayahs: every saved ayah, from all collections -->
+  <string name="saved_ayahs_all">All</string>
   <string name="highlights_empty">No highlighted ayahs in this color yet.</string>
   <string name="collection_empty">No bookmarks in this collection yet.</string>
   <plurals name="removed_highlights">
