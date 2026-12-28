@@ -21,6 +21,7 @@ import com.quran.labs.androidquran.dao.bookmark.AyahMark
 import com.quran.labs.androidquran.data.QuranDisplayData
 import com.quran.labs.androidquran.util.QuranUtils
 import dev.zacsweers.metro.Inject
+import kotlin.time.Instant
 import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
 
 class QuranRowFactory @Inject constructor(
@@ -52,10 +53,11 @@ class QuranRowFactory @Inject constructor(
       .build()
   }
 
-  fun fromCurrentPage(context: Context, page: Int): QuranRow {
+  fun fromCurrentPage(context: Context, page: Int, timestamp: Instant): QuranRow {
+    val juz = quranDisplayData.getJuzDisplayStringForPage(context, page)
     return QuranRow.Builder()
       .withText(quranDisplayData.getAllSuraNamesForPageString(context, page))
-      .withMetadata(quranDisplayData.getPageSubtitle(context, page))
+      .withMetadata(withRelativeDate(context, juz, timestamp.toEpochMilliseconds()))
       .withSura(quranDisplayData.safelyGetSuraOnPage(page))
       .withPage(page)
       .withImageResource(R.drawable.bookmark_currentpage)
