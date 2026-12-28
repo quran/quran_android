@@ -71,6 +71,7 @@ import com.quran.data.model.note.NoteRange
 import com.quran.data.source.ArabicShareTextSource
 import com.quran.data.source.UthmaniAyahTextSource
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.labs.androidquran.common.ui.core.displayTime
 import com.quran.mobile.feature.notes.presenter.rememberNoteEditorPresenter
 import com.quran.mobile.feature.notes.sheet.PreviewQuranNaming
 import com.quran.mobile.feature.notes.state.NoteEditorResult
@@ -136,6 +137,14 @@ class NoteEditorScreenTest {
       assertThat(data.updated).isEqualTo(data.note.id to "$body **now**  ")
       assertThat(result).isEqualTo(NoteEditorResult.Closed)
     }
+  }
+
+  @Test fun `a tap on the edited time shows the exact one`() {
+    show(reading)
+    compose.onNodeWithText("Edited 2 hours ago").performClick()
+    val exact = displayTime(compose.activity, data.note.updatedAt, isExact = true)
+    compose.onNodeWithText("Edited $exact").assertIsDisplayed().performClick()
+    compose.onNodeWithText("Edited 2 hours ago").assertIsDisplayed()
   }
 
   @Test fun `reading follows the latest text ranges and date until Edit`() {

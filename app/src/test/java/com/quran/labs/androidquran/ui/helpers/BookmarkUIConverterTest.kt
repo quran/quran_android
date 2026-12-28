@@ -32,7 +32,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 @Config(application = Application::class, sdk = [33])
@@ -79,19 +78,18 @@ class BookmarkUIConverterTest {
   }
 
   @Test
-  fun `list pages show relative dates and widget bookmarks omit them`() {
+  fun `bookmarks and highlights carry their time apart from the details the widget shows`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
     val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
-    val addedAt = Instant.fromEpochMilliseconds(System.currentTimeMillis()) - 5.minutes
+    val addedAt = Instant.parse("2023-11-14T22:13:20Z")
     val bookmark = Bookmark("1", 2, 255, 42, addedAt.epochSeconds)
     val highlight = Highlight(SuraAyah(2, 255), HighlightColor.BLUE, addedAt)
 
-    assertThat(factory.fromBookmark(context, bookmark, showRelativeDate = true).metadata)
-      .endsWith(" · 5 minutes ago")
-    assertThat(factory.fromHighlight(context, highlight, null).metadata)
-      .endsWith(" · 5 minutes ago")
-    assertThat(factory.fromBookmark(context, bookmark).metadata).doesNotContain("ago")
+    for (row in listOf(factory.fromBookmark(context, bookmark), factory.fromHighlight(context, highlight, null))) {
+      assertThat(row.time).isEqualTo(addedAt)
+      assertThat(row.metadata).isEqualTo("Page 42, Juz' 3")
+    }
   }
 
   @Test
@@ -203,7 +201,7 @@ class BookmarkUIConverterTest {
     )
     assertThat(renamed.imageContentDescription).isEqualTo("Tafsir study")
     assertThat(renamed.text).isEqualTo("Tafsir study")
-    assertThat(renamed.metadata).startsWith("Surah Al-Baqarah · Juz' 3 · ")
+    assertThat(renamed.metadata).isEqualTo("Surah Al-Baqarah · Juz' 3")
 
     // a name that is only whitespace is no name at all, so the default still wins
     val blank = factory.fromReadingBookmark(
@@ -237,31 +235,29 @@ class BookmarkUIConverterTest {
       QuranRowFactory(quranInfo, QuranDisplayData(quranInfo)),
       quranInfo
     )
-    val fourMinutesAgo = Instant.fromEpochMilliseconds(System.currentTimeMillis() - 4 * 60_000)
+    val placedAt = Instant.parse("2023-11-14T22:13:20Z")
     val data = listOf(
       BookmarkRowData.ReadingBookmarkHeader(2, canAdd = false),
       BookmarkRowData.ReadingBookmarkItem(
-        AyahReadingBookmark(ReadingBookmarkType.TEAL, 4, 6, fourMinutesAgo), isOnlyOne = false
+        AyahReadingBookmark(ReadingBookmarkType.TEAL, 4, 6, placedAt), isOnlyOne = false
       ),
       BookmarkRowData.ReadingBookmarkItem(
-        PageReadingBookmark(ReadingBookmarkType.RED, 293, fourMinutesAgo), isOnlyOne = false
+        PageReadingBookmark(ReadingBookmarkType.RED, 293, placedAt), isOnlyOne = false
       ),
       BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true),
       BookmarkRowData.ReadingBookmarkItem(
-        PageReadingBookmark(
-          ReadingBookmarkType.ORANGE, 50, Instant.fromEpochMilliseconds(System.currentTimeMillis())
-        ),
-        isOnlyOne = true
+        PageReadingBookmark(ReadingBookmarkType.ORANGE, 50, placedAt), isOnlyOne = true
       )
     )
 
-    val (header, teal, red, singleHeader, justPlaced) = converter.convertToUIResult(context, data)
+    val (header, teal, red, singleHeader) = converter.convertToUIResult(context, data)
 
     assertThat(header.text).isEqualTo("Reading Bookmarks")
     assertThat(singleHeader.text).isEqualTo("Reading Bookmark")
 
     assertThat(teal.text).isEqualTo("Surah An-Nisāʾ - Ayah 6")
-    assertThat(teal.metadata).isEqualTo("Juz' 4 · 4 minutes ago")
+    assertThat(teal.metadata).isEqualTo("Juz' 4")
+    assertThat(teal.time).isEqualTo(placedAt)
     assertThat(teal.page).isEqualTo(77)
     assertThat(teal.imageResource).isEqualTo(R.drawable.ic_bookmark_filled_24)
     assertThat(teal.imageFilterColorResource).isEqualTo(CoreR.color.reading_bookmark_teal)
@@ -269,13 +265,10 @@ class BookmarkUIConverterTest {
     assertThat(teal.imageContentDescription).isEqualTo("Teal")
 
     assertThat(red.text).isEqualTo("Surah Al-Isrāʾ, Al-Kahf")
-    assertThat(red.metadata).isEqualTo("Juz' 15 · 4 minutes ago")
+    assertThat(red.metadata).isEqualTo("Juz' 15")
     assertThat(red.page).isEqualTo(293)
     assertThat(red.imageFilterColorResource).isEqualTo(CoreR.color.reading_bookmark_red)
     assertThat(red.imageContentDescription).isEqualTo("Red")
-
-    // rather than "0 minutes ago"
-    assertThat(justPlaced.metadata).isEqualTo("Juz' 3 · 1 minute ago")
   }
 
   @Test
@@ -283,7 +276,7 @@ class BookmarkUIConverterTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
     val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
-    val timestamp = Instant.fromEpochMilliseconds(System.currentTimeMillis()) - 5.minutes
+    val timestamp = Instant.parse("2023-11-14T22:13:20Z")
     val pageBookmark = factory.fromBookmark(context, Bookmark("page", null, null, 293))
     val recentPage = BookmarkUIConverter(factory, quranInfo)
       .convertToUIResult(context, listOf(BookmarkRowData.RecentPage(RecentPage(293, timestamp)))).single()
@@ -291,7 +284,8 @@ class BookmarkUIConverterTest {
 
     assertThat(pageBookmark.text).isEqualTo("Surah Al-Isrāʾ, Al-Kahf")
     assertThat(recentPage.text).isEqualTo(pageBookmark.text)
-    assertThat(recentPage.metadata).isEqualTo("Juz' 15 · 5 minutes ago")
+    assertThat(recentPage.metadata).isEqualTo("Juz' 15")
+    assertThat(recentPage.time).isEqualTo(timestamp)
     assertThat(recentPage.page).isEqualTo(293)
     assertThat(pageBookmark.metadata).isEqualTo("Page 293, Juz' 15")
     assertThat(pageBookmark.page).isEqualTo(293)
@@ -315,9 +309,9 @@ class BookmarkUIConverterTest {
     assertThat(colorRow.imageFilterColorResource).isEqualTo(R.color.highlight_list_pink)
     assertThat(withText.imageFilterColorResource).isEqualTo(R.color.highlight_list_pink)
     assertThat(withText.text).isEqualTo("ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ...")
-    assertThat(withText.metadata).startsWith("Surah Al-Baqarah - Ayah 255, Juz' 3 · ")
+    assertThat(withText.metadata).isEqualTo("Surah Al-Baqarah - Ayah 255, Juz' 3")
     assertThat(withoutText.text).isEqualTo("Surah Al-Baqarah - Ayah 255")
-    assertThat(withoutText.metadata).startsWith("Page 42, Juz' 3 · ")
+    assertThat(withoutText.metadata).isEqualTo("Page 42, Juz' 3")
   }
 
   @Test

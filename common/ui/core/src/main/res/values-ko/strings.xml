@@ -20,4 +20,6 @@
   <string name="reading_bookmark_orange">주황</string>
   <string name="reading_bookmark_red">빨강</string>
   <string name="reading_bookmark_accessibility">읽기 책갈피: %1$s</string>
+  <string name="show_exact_times">정확한 시간 표시</string>
+  <string name="show_relative_times">상대 시간 표시</string>
 </resources>

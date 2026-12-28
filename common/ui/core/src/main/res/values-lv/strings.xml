@@ -24,4 +24,6 @@
   <string name="reading_bookmark_orange">Oranža</string>
   <string name="reading_bookmark_red">Sarkana</string>
   <string name="reading_bookmark_accessibility">Lasīšanas grāmatzīme: %1$s</string>
+  <string name="show_exact_times">Rādīt precīzus laikus</string>
+  <string name="show_relative_times">Rādīt relatīvus laikus</string>
 </resources>

@@ -119,6 +119,21 @@ class SuraListFragment : Fragment(), QuranTouchListener {
     }
   }
 
+  override fun onStop() {
+    showRelativeTimes()
+    super.onStop()
+  }
+
+  // The pager calls this when the selected tab changes.
+  override fun setMenuVisibility(menuVisible: Boolean) {
+    super.setMenuVisibility(menuVisible)
+    if (::recyclerView.isInitialized) showRelativeTimes()
+  }
+
+  private fun showRelativeTimes() {
+    (recyclerView.adapter as QuranListAdapter).showRelativeTimes()
+  }
+
   private fun updateScrollBarPositionHoneycomb() {
     recyclerView.verticalScrollbarPosition = View.SCROLLBAR_POSITION_LEFT
   }

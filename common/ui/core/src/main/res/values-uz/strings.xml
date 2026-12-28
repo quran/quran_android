@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">Toʻq sariq</string>
   <string name="reading_bookmark_red">Qizil</string>
   <string name="reading_bookmark_accessibility">Oʻqish xatchoʻpi: %1$s</string>
+  <string name="show_exact_times">Aniq vaqtni ko‘rsatish</string>
+  <string name="show_relative_times">Nisbiy vaqtni ko‘rsatish</string>
 </resources>

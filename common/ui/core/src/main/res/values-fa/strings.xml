@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">نارنجی</string>
   <string name="reading_bookmark_red">قرمز</string>
   <string name="reading_bookmark_accessibility">نشانک مطالعه: %1$s</string>
+  <string name="show_exact_times">نمایش زمان دقیق</string>
+  <string name="show_relative_times">نمایش زمان نسبی</string>
 </resources>

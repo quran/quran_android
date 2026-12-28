@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">Turuncu</string>
   <string name="reading_bookmark_red">Kırmızı</string>
   <string name="reading_bookmark_accessibility">Okuma yer imi: %1$s</string>
+  <string name="show_exact_times">Kesin saatleri göster</string>
+  <string name="show_relative_times">Göreli saatleri göster</string>
 </resources>

@@ -1,9 +1,12 @@
 package com.quran.labs.androidquran.ui.helpers
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PorterDuff
+import android.graphics.Rect
 import android.util.SparseBooleanArray
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -12,15 +15,20 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.util.set
 import androidx.core.util.size
+import androidx.core.util.valueIterator
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.quran.data.model.bookmark.Tag
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
+import com.quran.labs.androidquran.common.ui.core.displayTime
 import com.quran.labs.androidquran.ui.QuranActivity
 import com.quran.labs.androidquran.ui.util.TypefaceManager
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.view.JuzView
 import com.quran.labs.androidquran.view.TagsViewGroup
+import com.quran.labs.androidquran.view.TimeTextView
+import com.quran.mobile.common.ui.core.R as CoreR
 import com.quran.mobile.feature.ayahbookmark.R as AyahBookmarkR
 
 class QuranListAdapter(
@@ -33,11 +41,15 @@ class QuranListAdapter(
 
   private val inflater = LayoutInflater.from(context)
   private val checkedState = SparseBooleanArray()
+  private val touchedPoint = Rect()
   private val emptyColorAlpha =
     ResourcesCompat.getFloat(context.resources, R.dimen.empty_highlight_alpha)
   private var tagMap: Map<String, Tag> = emptyMap()
 
   private var touchListener: QuranTouchListener? = null
+
+  /** A tap on any row's time changes this for all of them. */
+  private var isShowingExactTimes = false
 
   override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HeaderHolder {
     return when (viewType) {
@@ -81,6 +93,12 @@ class QuranListAdapter(
   override fun onClick(v: View) {
     val position = adapterPosition(v)
     if (position != RecyclerView.NO_POSITION) {
+      val isSelecting = checkedState.valueIterator().asSequence().any { it }
+      if (takeTimePress(v) && !isSelecting) {
+        showTimes(isExact = !isShowingExactTimes)
+        return
+      }
+
       val element = elements[position]
       if (touchListener == null) {
         (context as QuranActivity).jumpTo(element)
@@ -94,11 +112,17 @@ class QuranListAdapter(
     touchListener?.let { listener ->
       val position = adapterPosition(v)
       if (position != RecyclerView.NO_POSITION) {
-        return listener.onLongClick(elements[position], position)
+        val isHandled = listener.onLongClick(elements[position], position)
+        // otherwise a click follows
+        if (isHandled) takeTimePress(v)
+        return isHandled
       }
     }
     return false
   }
+
+  private fun takeTimePress(v: View): Boolean =
+    (recyclerView.findContainingViewHolder(v) as? ViewHolder)?.takeTimePress() == true
 
   // the position in this adapter, which can sit behind a header in a ConcatAdapter
   private fun adapterPosition(v: View): Int =
@@ -108,6 +132,15 @@ class QuranListAdapter(
     this.elements = elements
     this.tagMap = tagMap
     notifyDataSetChanged()
+  }
+
+  /** Also brings times such as "5 minutes ago" up to date. */
+  fun showRelativeTimes() = showTimes(isExact = false)
+
+  private fun showTimes(isExact: Boolean) {
+    isShowingExactTimes = isExact
+    // a payload skips the fade between the two
+    notifyItemRangeChanged(0, itemCount, Unit)
   }
 
   fun isItemChecked(position: Int): Boolean = checkedState[position]
@@ -155,7 +188,8 @@ class QuranListAdapter(
     with(holder) {
       number.text = QuranUtils.getLocalizedNumber(item.sura)
       metadata.visibility = View.VISIBLE
-      metadata.text = item.metadata
+      metadata.setText(item.metadata, item.time?.let { displayTime(context, it, isShowingExactTimes) })
+      setTimesAction(item.time != null)
       tags.visibility = View.GONE
       image.contentDescription = item.imageContentDescription
 
@@ -290,10 +324,43 @@ class QuranListAdapter(
 
   private inner class ViewHolder(itemView: View) : NumberedHolder(itemView) {
     val defaultTitleTypeface = title.typeface
-    val metadata: TextView = itemView.findViewById(R.id.metadata)
+    val metadata: TimeTextView = itemView.findViewById(R.id.metadata)
     val number: TextView = itemView.findViewById(R.id.suraNumber)
     val image: ImageView = itemView.findViewById(R.id.rowIcon)
     val tags: TagsViewGroup = itemView.findViewById(R.id.tags)
+
+    private var isTimePressed = false
+    private var timesActionId = View.NO_ID
+
+    init {
+      @SuppressLint("ClickableViewAccessibility") // see setTimesAction
+      itemView.setOnTouchListener { _, event ->
+        when (event.actionMasked) {
+          MotionEvent.ACTION_DOWN -> isTimePressed = isOnTime(event)
+          MotionEvent.ACTION_CANCEL -> isTimePressed = false
+        }
+        false
+      }
+    }
+
+    fun takeTimePress(): Boolean = isTimePressed.also { isTimePressed = false }
+
+    private fun isOnTime(event: MotionEvent): Boolean {
+      touchedPoint.set(event.x.toInt(), event.y.toInt(), 0, 0)
+      (itemView as ViewGroup).offsetRectIntoDescendantCoords(metadata, touchedPoint)
+      return metadata.isOnTime(touchedPoint.left.toFloat(), touchedPoint.top.toFloat())
+    }
+
+    fun setTimesAction(hasTime: Boolean) {
+      ViewCompat.removeAccessibilityAction(itemView, timesActionId)
+      if (hasTime) {
+        val label = if (isShowingExactTimes) CoreR.string.show_relative_times else CoreR.string.show_exact_times
+        timesActionId = ViewCompat.addAccessibilityAction(itemView, context.getString(label)) { _, _ ->
+          showTimes(isExact = !isShowingExactTimes)
+          true
+        }
+      }
+    }
   }
 
   private inner class CountedRowHolder(itemView: View) : NumberedHolder(itemView) {

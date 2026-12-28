@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.notes
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -10,10 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -35,13 +39,19 @@ private const val PREVIEW_LINES = 2
 private const val PREVIEW_LENGTH = 512
 private const val CHARS_BEFORE_MATCH = 15
 
-/** A note in a list, always the same height however long the note is. */
+/**
+ * A note in a list, always the same height however long the note is.
+ * The row needs a [timesActionLabel] action of its own, since [onTimeClick] is only for touch.
+ */
 @Composable
 internal fun NoteSummary(
   note: Note,
   quranNaming: QuranNaming,
   modifier: Modifier = Modifier,
-  query: NoteTextQuery? = null
+  query: NoteTextQuery? = null,
+  isTimeExact: Boolean = false,
+  onTimeClick: (() -> Unit)? = null,
+  onTimeLongClick: (() -> Unit)? = null
 ) {
   val context = LocalContext.current
   val fullTitle = quranNaming.noteRangesName(context, note.ranges)
@@ -60,13 +70,32 @@ internal fun NoteSummary(
       overflow = TextOverflow.Ellipsis
     )
     NotePreview(note.body, query)
-    Text(
-      text = noteRelativeDate(note.updatedAt),
-      modifier = Modifier.heightInLines(1, typography.bodySmall),
-      style = typography.bodySmall,
-      color = colors.onSurfaceVariant,
-      maxLines = 1
-    )
+    val time = noteTime(note.updatedAt, isTimeExact)
+    val timeClick = if (onTimeClick == null) {
+      Modifier
+    } else {
+      Modifier
+        .clearAndSetSemantics { text = AnnotatedString(time) }
+        .focusProperties { canFocus = false }
+        .combinedClickable(
+          interactionSource = null,
+          indication = null,
+          onLongClick = onTimeLongClick,
+          onClick = onTimeClick
+        )
+    }
+    SmallTouchTarget {
+      Text(
+        text = time,
+        // an exact time can need a second line with large text
+        modifier = timeClick
+          .dottedLine(colors.onSurfaceVariant)
+          .then(if (isTimeExact) Modifier else Modifier.heightInLines(1, typography.bodySmall)),
+        style = typography.bodySmall,
+        color = colors.onSurfaceVariant,
+        maxLines = if (isTimeExact) 2 else 1
+      )
+    }
   }
 }
 

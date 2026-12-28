@@ -18,4 +18,6 @@
     <item quantity="one">%d नोट</item>
     <item quantity="other">%d नोट</item>
   </plurals>
+  <string name="show_exact_times">सटीक समय दिखाएँ</string>
+  <string name="show_relative_times">सापेक्ष समय दिखाएँ</string>
 </resources>

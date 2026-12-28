@@ -22,4 +22,6 @@
   <string name="reading_bookmark_orange">Πορτοκαλί</string>
   <string name="reading_bookmark_red">Κόκκινο</string>
   <string name="reading_bookmark_accessibility">Σελιδοδείκτης ανάγνωσης: %1$s</string>
+  <string name="show_exact_times">Εμφάνιση ακριβούς ώρας</string>
+  <string name="show_relative_times">Εμφάνιση σχετικής ώρας</string>
 </resources>

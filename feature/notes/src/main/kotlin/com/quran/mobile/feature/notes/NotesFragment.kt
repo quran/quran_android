@@ -168,7 +168,7 @@ class NotesFragment : Fragment() {
       if (!isCurrentTab) focusManager.clearFocus()
     }
     BackHandler(enabled = isCurrentTab && state.canGoBack) { state.eventSink(NotesEvent.Back) }
-    NotesScreen(state, quranNaming)
+    NotesScreen(state, quranNaming, isCurrentTab)
   }
 
   private suspend fun share(notes: List<Note>) {

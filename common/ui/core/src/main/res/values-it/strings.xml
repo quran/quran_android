@@ -29,4 +29,6 @@
   <string name="reading_bookmark_orange">Arancione</string>
   <string name="reading_bookmark_red">Rosso</string>
   <string name="reading_bookmark_accessibility">Segnalibro di lettura: %1$s</string>
+  <string name="show_exact_times">Mostra orari esatti</string>
+  <string name="show_relative_times">Mostra orari relativi</string>
 </resources>

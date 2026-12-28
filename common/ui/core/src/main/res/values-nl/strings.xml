@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">Oranje</string>
   <string name="reading_bookmark_red">Rood</string>
   <string name="reading_bookmark_accessibility">Leesbladwijzer: %1$s</string>
+  <string name="show_exact_times">Exacte tijden tonen</string>
+  <string name="show_relative_times">Relatieve tijden tonen</string>
 </resources>

@@ -223,7 +223,7 @@ class BookmarkListActivity : AppCompatActivity(),
       when (row) {
         is BookmarkListRowData.SuraHeader -> quranRowFactory.fromSuraHeader(this, row.sura)
         is BookmarkListRowData.BookmarkItem ->
-          quranRowFactory.fromBookmark(this, row.bookmark, row.mark, showRelativeDate = true)
+          quranRowFactory.fromBookmark(this, row.bookmark, row.mark)
 
         is BookmarkListRowData.HighlightItem ->
           quranRowFactory.fromHighlight(this, row.highlight, row.ayahText)
@@ -259,6 +259,7 @@ class BookmarkListActivity : AppCompatActivity(),
     bookmarkListPresenter.flushPendingRemovals()
     undoSnackbar?.dismiss()
     undoSnackbar = null
+    adapter?.showRelativeTimes()
     super.onStop()
   }
 

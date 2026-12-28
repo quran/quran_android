@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">Orange</string>
   <string name="reading_bookmark_red">Rot</string>
   <string name="reading_bookmark_accessibility">Lesezeichen: %1$s</string>
+  <string name="show_exact_times">Genaue Zeiten anzeigen</string>
+  <string name="show_relative_times">Relative Zeiten anzeigen</string>
 </resources>

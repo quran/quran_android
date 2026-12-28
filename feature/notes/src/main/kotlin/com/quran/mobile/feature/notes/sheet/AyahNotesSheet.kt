@@ -24,13 +24,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -40,7 +43,9 @@ import com.quran.mobile.feature.notes.NoteSummary
 import com.quran.mobile.feature.notes.R
 import com.quran.mobile.feature.notes.SwipeToDeleteNote
 import com.quran.mobile.feature.notes.noteRangeName
+import com.quran.mobile.feature.notes.rememberExactTimes
 import com.quran.mobile.feature.notes.rememberNotesListState
+import com.quran.mobile.feature.notes.timesActionLabel
 import com.quran.page.common.data.QuranNaming
 
 @Composable
@@ -49,6 +54,12 @@ internal fun AyahNotesSheet(
   quranNaming: QuranNaming,
   modifier: Modifier = Modifier
 ) {
+  var isTimeExact by rememberExactTimes()
+  val toggleTimes = { isTimeExact = !isTimeExact }
+  val timesAction = CustomAccessibilityAction(timesActionLabel(isTimeExact)) {
+    toggleTimes()
+    true
+  }
   Column(modifier = modifier.fillMaxWidth()) {
     Box(
       modifier = Modifier
@@ -83,7 +94,10 @@ internal fun AyahNotesSheet(
       }
 
       itemsIndexed(state.notes, key = { _, note -> note.id }) { index, note ->
-        SwipeToDeleteNote(onDelete = { state.eventSink(AyahNotesEvent.DeleteNote(note.id)) }) { rowModifier ->
+        SwipeToDeleteNote(
+          onDelete = { state.eventSink(AyahNotesEvent.DeleteNote(note.id)) },
+          otherActions = listOf(timesAction)
+        ) { rowModifier ->
           NoteSummary(
             note = note,
             quranNaming = quranNaming,
@@ -91,7 +105,9 @@ internal fun AyahNotesSheet(
               .fillMaxWidth()
               .background(MaterialTheme.colorScheme.surface)
               .clickable { state.eventSink(AyahNotesEvent.OpenNote(note.id)) }
-              .padding(horizontal = 22.dp, vertical = 12.dp)
+              .padding(horizontal = 22.dp, vertical = 12.dp),
+            isTimeExact = isTimeExact,
+            onTimeClick = toggleTimes
           )
         }
         if (index < state.notes.lastIndex) HorizontalDivider(modifier = Modifier.padding(horizontal = 18.dp))

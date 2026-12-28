@@ -3,9 +3,11 @@ package com.quran.labs.androidquran.ui
 import android.content.Intent
 import android.os.Looper
 import android.text.format.DateUtils
+import android.view.View
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager.widget.ViewPager
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.bookmark.EmptyReadingBookmark
 import com.quran.data.model.bookmark.PageReadingBookmark
@@ -14,9 +16,11 @@ import com.quran.data.model.bookmark.RecentPage
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.ShortcutsActivity
 import com.quran.labs.androidquran.base.TestApplication
+import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.fakes.FakeRecentPagesDao
 import com.quran.labs.androidquran.feature.reading.model.LatestPageTracker
 import com.quran.labs.androidquran.feature.reading.presenter.RecentPagePresenter
+import com.quran.labs.androidquran.ui.fragment.BookmarksFragment
 import com.quran.labs.androidquran.ui.fragment.JuzListFragment
 import com.quran.labs.androidquran.ui.fragment.SuraListFragment
 import com.quran.labs.test.FakeReadingBookmarksDao
@@ -176,7 +180,7 @@ class LastPageNavigationTest {
         PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(1))
       )
       fun metadata() = suras.list.findViewHolderForAdapterPosition(1)!!
-        .itemView.findViewById<TextView>(R.id.metadata).text.toString()
+        .itemView.findViewById<TextView>(R.id.metadata).text.toString().replace('\u00A0', ' ')
 
       RelativeTime.label = "1 minute ago"
       settleLists()
@@ -189,6 +193,55 @@ class LastPageNavigationTest {
       assertThat(metadata()).contains("5 minutes ago")
     }
   }
+
+  @Test
+  @Config(shadows = [RelativeTime::class])
+  fun `returning to a tab brings its times up to date and makes exact ones relative`() {
+    Robolectric.buildActivity(QuranActivity::class.java).use { controller ->
+      RelativeTime.label = "1 minute ago"
+      val home = controller.setup().get()
+      home.latestPageTracker = tracker
+      val pager = home.findViewById<ViewPager>(R.id.index_pager)
+      val fragments = home.supportFragmentManager.fragments
+      val suras = fragments.filterIsInstance<SuraListFragment>().single()
+      val bookmarks = fragments.filterIsInstance<BookmarksFragment>().single()
+      suras.readingBookmarksDao = FakeReadingBookmarksDao(
+        PageReadingBookmark(ReadingBookmarkType.ORANGE, 55, Instant.fromEpochSeconds(1))
+      )
+      settleLists()
+
+      for ((fragment, tab) in listOf(suras to 0, bookmarks to 2)) {
+        fun row() = (0 until fragment.list.childCount).map(fragment.list::getChildAt)
+          .first { " · " in it.time() }
+
+        pager.currentItem = tab
+        settleLists()
+        RelativeTime.label = "1 minute ago"
+        if (fragment == bookmarks) {
+          // a late load would replace the row
+          bookmarks.bookmarkPresenter.unbind(bookmarks)
+          bookmarks.onNewRawData(listOf(BookmarkRowData.RecentPage(RecentPage(55, Instant.fromEpochSeconds(1)))))
+        }
+        settleLists()
+        assertThat(row().time()).contains("1 minute ago")
+        val action = row().createAccessibilityNodeInfo().actionList.single { it.label == "Show exact times" }
+        row().performAccessibilityAction(action.id, null)
+        settleLists()
+        assertThat(row().time()).containsMatch("\\d:\\d\\d")
+
+        pager.currentItem = 1
+        settleLists()
+        assertThat(row().time()).contains("1 minute ago")
+        RelativeTime.label = "5 minutes ago"
+        pager.currentItem = tab
+        settleLists()
+        assertThat(row().time()).contains("5 minutes ago")
+      }
+    }
+  }
+
+  private fun View.time() =
+    findViewById<TextView>(R.id.metadata)?.text?.toString().orEmpty().replace('\u00A0', ' ')
 
   @Implements(DateUtils::class)
   class RelativeTime {

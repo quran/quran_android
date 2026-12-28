@@ -26,4 +26,6 @@
   <string name="reading_bookmark_orange">Oranžinė</string>
   <string name="reading_bookmark_red">Raudona</string>
   <string name="reading_bookmark_accessibility">Skaitymo žyma: %1$s</string>
+  <string name="show_exact_times">Rodyti tikslų laiką</string>
+  <string name="show_relative_times">Rodyti santykinį laiką</string>
 </resources>

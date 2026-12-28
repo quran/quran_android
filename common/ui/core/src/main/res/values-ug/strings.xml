@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">قىزغۇچ سېرىق</string>
   <string name="reading_bookmark_red">قىزىل</string>
   <string name="reading_bookmark_accessibility">ئوقۇش خەتكۈچى: %1$s</string>
+  <string name="show_exact_times">ئېنىق ۋاقىتنى كۆرسىتىش</string>
+  <string name="show_relative_times">نىسپىي ۋاقىتنى كۆرسىتىش</string>
 </resources>

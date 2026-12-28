@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">Narıncı</string>
   <string name="reading_bookmark_red">Qırmızı</string>
   <string name="reading_bookmark_accessibility">Oxu əlfəcini: %1$s</string>
+  <string name="show_exact_times">Dəqiq vaxtları göstər</string>
+  <string name="show_relative_times">Nisbi vaxtları göstər</string>
 </resources>

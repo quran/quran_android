@@ -61,6 +61,7 @@ internal fun rememberNotesListState(notes: List<Note>, headerCount: Int = 0, que
 internal fun SwipeToDeleteNote(
   onDelete: () -> Unit,
   enabled: Boolean = true,
+  otherActions: List<CustomAccessibilityAction> = emptyList(),
   content: @Composable (Modifier) -> Unit
 ) {
   // LazyColumn would restore a saveable swipe in the dismissed position on Undo.
@@ -91,7 +92,7 @@ internal fun SwipeToDeleteNote(
     }
   ) {
     content(Modifier.semantics {
-      if (enabled) customActions = listOf(deleteAction)
+      if (enabled) customActions = otherActions + deleteAction
     })
   }
 }

@@ -18,4 +18,6 @@
     <item quantity="one">%d نوٹ</item>
     <item quantity="other">%d نوٹس</item>
   </plurals>
+  <string name="show_exact_times">درست وقت دکھائیں</string>
+  <string name="show_relative_times">نسبتی وقت دکھائیں</string>
 </resources>
