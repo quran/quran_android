@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assert
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchWidthIsEqualTo
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
@@ -155,6 +157,23 @@ class AyahMenuRowsTest {
       assertThat(events)
         .containsExactly(AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites).inOrder()
     }
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun `the star is filled only for a favorite, whatever other collections have the ayah`() {
+    val isFavorite = mutableStateOf(false)
+    compose.setContent { FavoritesRow(isFavorite.value, count = 2) }
+    assertThat(isStarFilled()).isFalse()
+
+    compose.runOnIdle { isFavorite.value = true }
+    assertThat(isStarFilled()).isTrue()
+  }
+
+  private fun isStarFilled(): Boolean {
+    val pixels = compose.onRoot().captureToImage().toPixelMap()
+    val starCenter = with(compose.density) { pixels[20.dp.roundToPx(), 24.dp.roundToPx()] }
+    return starCenter != pixels[0, 0]
   }
 
   @Test
