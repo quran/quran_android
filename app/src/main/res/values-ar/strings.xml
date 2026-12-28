@@ -271,9 +271,6 @@
   <string name="bookmark_migration_done">عادت المرجعيات</string>
   <string name="bookmark_migration_still_failing">لا يزال عرض المرجعيات متعذرًا</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">لا توجد مرجعيات بعد</string>
-  <string name="bookmarks_empty_subtitle">اضغط على أيقونة المرجعية لحفظ صفحة، أو اضغط مطولاً على آية لإضافتها إلى المفضلة.</string>
   <string name="reading_bookmark">علامة موضع القراءة</string>
   <string name="reading_bookmarks">علامات موضع القراءة</string>
   <string name="reading_bookmark_movable_education_title">انقل هذه العلامة معك أثناء القراءة</string>

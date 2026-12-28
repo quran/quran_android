@@ -287,9 +287,6 @@
   <string name="bookmark_migration_done">A könyvjelzőid visszakerültek</string>
   <string name="bookmark_migration_still_failing">Továbbra sem sikerült betölteni a könyvjelzőidet</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Még nincs könyvjelző</string>
-  <string name="bookmarks_empty_subtitle">Koppints a könyvjelző ikonra egy oldal mentéséhez, vagy tartsd lenyomva az áját, hogy a Kedvencekhez add.</string>
   <string name="reading_bookmark_movable_education_title">Olvasás közben helyezd át ezt a könyvjelzőt</string>
   <string name="reading_bookmark_movable_education_body">Úgy működik, mint egy igazi könyvjelző: ha máshová teszed, oda kerül át.</string>
   <string name="reading_bookmark_first_move_tip">Mint egy igazi könyvjelző, ez is csak egy helyen lehet. Ha többet szeretnél megtartani, tartsd lenyomva az áját, hogy a Kedvencekhez add, kiemeld vagy egy gyűjteménybe tedd.</string>

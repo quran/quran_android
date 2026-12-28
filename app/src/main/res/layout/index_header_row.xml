@@ -24,7 +24,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
-        android:textColor="@color/sura_number_color"
+        android:textColor="@color/header_text_color"
         android:textSize="16sp"
         tools:text="1"/>
 </com.quran.labs.androidquran.view.QuranHeaderView>

@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
@@ -162,6 +163,40 @@ class BookmarkUIConverterTest {
   }
 
   @Test
+  fun `section headers show their description until the section is in use, also when reused`() {
+    val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.QuranToolBarDayNight)
+    val info = QuranInfo(MadaniDataSource())
+    val converter = BookmarkUIConverter(QuranRowFactory(info, QuranDisplayData(info)), info)
+    val rows = converter.convertToUIResult(context, listOf(false, true).flatMap {
+      listOf(
+        BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = it),
+        BookmarkRowData.HighlightsHeader(isInUse = it),
+        BookmarkRowData.CollectionsHeader(isInUse = it)
+      )
+    })
+    val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+    val adapter = QuranListAdapter(context, recyclerView, rows.toTypedArray(), true)
+    val row = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+    val shown = (rows.indices + 0).map { position ->
+      adapter.onBindViewHolder(row, position)
+      val description = row.itemView.findViewById<TextView>(R.id.description)
+      description.text.toString().takeIf { description.isVisible }
+    }
+
+    assertThat(shown).containsExactly(
+      context.getString(R.string.reading_bookmarks_description),
+      context.getString(R.string.highlights_description),
+      context.getString(R.string.collections_description),
+      null, null, null,
+      context.getString(R.string.reading_bookmarks_description)
+    ).inOrder()
+    adapter.onBindViewHolder(row, 1)
+    assertThat(row.itemView.findViewById<View>(R.id.add).isVisible).isFalse()
+    adapter.onBindViewHolder(row, 2)
+    assertThat(row.itemView.findViewById<View>(R.id.add).isVisible).isTrue()
+  }
+
+  @Test
   fun `the highlights row counts every color and fades the empty ones, also when reused`() {
     val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.QuranToolBarDayNight)
     val info = QuranInfo(MadaniDataSource())
@@ -256,14 +291,14 @@ class BookmarkUIConverterTest {
     )
     val placedAt = Instant.parse("2023-11-14T22:13:20Z")
     val data = listOf(
-      BookmarkRowData.ReadingBookmarkHeader(2, canAdd = false),
+      BookmarkRowData.ReadingBookmarkHeader(canAdd = false, isInUse = true),
       BookmarkRowData.ReadingBookmarkItem(
         AyahReadingBookmark(ReadingBookmarkType.TEAL, 4, 6, placedAt), isOnlyOne = false
       ),
       BookmarkRowData.ReadingBookmarkItem(
         PageReadingBookmark(ReadingBookmarkType.RED, 293, placedAt), isOnlyOne = false
       ),
-      BookmarkRowData.ReadingBookmarkHeader(1, canAdd = true),
+      BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = true),
       BookmarkRowData.ReadingBookmarkItem(
         PageReadingBookmark(ReadingBookmarkType.ORANGE, 50, placedAt), isOnlyOne = true
       )
@@ -271,8 +306,8 @@ class BookmarkUIConverterTest {
 
     val (header, teal, red, singleHeader) = converter.convertToUIResult(context, data)
 
-    assertThat(header.text).isEqualTo("Reading Bookmarks")
-    assertThat(singleHeader.text).isEqualTo("Reading Bookmark")
+    assertThat(header.text).isEqualTo("Reading bookmarks")
+    assertThat(singleHeader.text).isEqualTo("Reading bookmarks")
 
     assertThat(teal.text).isEqualTo("Surah An-Nisāʾ - Ayah 6")
     assertThat(teal.metadata).isEqualTo("Juz' 4")

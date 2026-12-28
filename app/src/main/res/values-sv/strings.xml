@@ -283,9 +283,6 @@
   <string name="bookmark_migration_done">Dina bokmärken är tillbaka</string>
   <string name="bookmark_migration_still_failing">Det gick fortfarande inte att läsa in dina bokmärken</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Inga bokmärken än</string>
-  <string name="bookmarks_empty_subtitle">Tryck på bokmärkesikonen för att spara en sida, eller tryck länge på en ayah för att lägga till den i Favoriter.</string>
   <string name="reading_bookmark_movable_education_title">Flytta bokmärket allteftersom du läser</string>
   <string name="reading_bookmark_movable_education_body">Det fungerar som ett riktigt bokmärke: placera det någon annanstans så flyttas det dit.</string>
   <string name="reading_bookmark_first_move_tip">Precis som ett riktigt bokmärke kan det bara vara på ett ställe. För att spara fler, tryck länge på en ayah för att lägga till den i Favoriter, markera den eller lägga till den i en samling.</string>

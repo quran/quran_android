@@ -361,9 +361,6 @@
   <string name="bookmark_migration_done">Ihre Lesezeichen sind wieder da</string>
   <string name="bookmark_migration_still_failing">Lesezeichen konnten weiterhin nicht geladen werden</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Noch keine Lesezeichen</string>
-  <string name="bookmarks_empty_subtitle">Tippe auf das Lesezeichen-Symbol, um eine Seite zu speichern, oder halte einen Vers gedrückt, um ihn zu den Favoriten hinzuzufügen.</string>
   <string name="reading_bookmark_movable_education_title">Verschiebe dieses Lesezeichen beim Lesen</string>
   <string name="reading_bookmark_movable_education_body">Es funktioniert wie ein echtes Lesezeichen: Setzt du es woanders hin, wird es dorthin verschoben.</string>
   <string name="reading_bookmark_first_move_tip">Wie ein echtes Lesezeichen kann es nur an einer Stelle sein. Für weitere Stellen halte einen Vers gedrückt und füge ihn zu den Favoriten hinzu, hebe ihn hervor oder füge ihn einer Sammlung hinzu.</string>

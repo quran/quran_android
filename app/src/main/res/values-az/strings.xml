@@ -275,9 +275,6 @@
   <string name="bookmark_migration_done">Əlfəcinləriniz geri qayıtdı</string>
   <string name="bookmark_migration_still_failing">Əlfəcinlərinizi hələ də yükləmək mümkün olmadı</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Hələ əlfəcin yoxdur</string>
-  <string name="bookmarks_empty_subtitle">Səhifəni yadda saxlamaq üçün əlfəcin nişanına toxunun, və ya ayəyə uzun basıb onu sevimlilərə əlavə edin.</string>
   <string name="reading_bookmark_movable_education_title">Oxuduqca bu əlfəcini köçürün</string>
   <string name="reading_bookmark_movable_education_body">Əsl əlfəcin kimidir: başqa yerə qoysanız, ora köçür.</string>
   <string name="reading_bookmark_first_move_tip">Əsl əlfəcin kimi, bu da yalnız bir yerdə ola bilər. Daha çoxunu saxlamaq üçün ayəyə uzun basıb onu sevimlilərə əlavə edin, vurğulayın və ya kolleksiyaya əlavə edin.</string>

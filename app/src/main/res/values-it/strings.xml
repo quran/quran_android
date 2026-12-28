@@ -43,9 +43,6 @@
   <string name="bookmark_migration_done">I tuoi segnalibri sono tornati</string>
   <string name="bookmark_migration_still_failing">Ancora impossibile caricare i tuoi segnalibri</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">Nessun segnalibro ancora</string>
-  <string name="bookmarks_empty_subtitle">Tocca l\'icona del segnalibro per salvare una pagina, oppure tieni premuto un ayah per aggiungerlo ai Preferiti.</string>
   <string name="reading_bookmark_movable_education_title">Sposta questo segnalibro man mano che leggi</string>
   <string name="reading_bookmark_movable_education_body">Funziona come un vero segnalibro: se lo metti altrove, si sposta lì.</string>
   <string name="reading_bookmark_first_move_tip">Come un vero segnalibro, può stare in un solo punto. Per conservarne di più, tieni premuto un ayah per aggiungerlo ai Preferiti, evidenziarlo o aggiungerlo a una raccolta.</string>

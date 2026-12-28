@@ -238,9 +238,6 @@
   <string name="bookmark_migration_done">خەتكۈچلىرىڭىز قايتىپ كەلدى</string>
   <string name="bookmark_migration_still_failing">خەتكۈچلىرىڭىزنى يەنىلا يۈكلىگىلى بولمىدى</string>
 
-  <!-- bookmarks empty state -->
-  <string name="bookmarks_empty_title">تېخى خەتكۈچ يوق</string>
-  <string name="bookmarks_empty_subtitle">بەتنى ساقلاش ئۈچۈن خەتكۈچ سىنبەلگىسىنى چېكىڭ ياكى ئايەتنى بېسىپ تۇرۇپ ئۇنى ياقتۇرىدىغانلارغا قوشۇڭ.</string>
   <string name="reading_bookmark_movable_education_title">ئوقۇغانسېرى بۇ خەتكۈچنى يۆتكەڭ</string>
   <string name="reading_bookmark_movable_education_body">ئۇ ھەقىقىي كىتاب خەتكۈچىگە ئوخشايدۇ: باشقا يەرگە قويسىڭىز، شۇ يەرگە يۆتكىلىدۇ.</string>
   <string name="reading_bookmark_first_move_tip">ھەقىقىي كىتاب خەتكۈچىگە ئوخشاش، ئۇ پەقەت بىرلا يەردە تۇرالايدۇ. تېخىمۇ كۆپ ساقلاش ئۈچۈن، ئايەتنى بېسىپ تۇرۇپ ئۇنى ياقتۇرىدىغانلارغا قوشۇڭ، گەۋدىلەندۈرۈڭ ياكى توپلامغا قوشۇڭ.</string>
