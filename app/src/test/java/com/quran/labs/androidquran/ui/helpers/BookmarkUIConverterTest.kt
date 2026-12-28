@@ -131,7 +131,7 @@ class BookmarkUIConverterTest {
     // a color collection an older Quran.com app created: not a system collection, but protected
     val green = Tag("2", "Green", isReadOnly = true)
     val review = Tag("3", "Review")
-    val data = listOf(BookmarkRowData.SavedAyahs(0)) +
+    val data = listOf(BookmarkRowData.AllSavedAyahs(0)) +
         listOf(favorites, green, review).map { BookmarkRowData.CollectionItem(it, 0) }
     val result = converter.convertToUIResult(context, data)
 
@@ -140,25 +140,26 @@ class BookmarkUIConverterTest {
   }
 
   @Test
-  fun `collection rows have their own icons and show empty counts`() {
+  fun `collection rows have their own icons and show empty counts, with a line only under all of them`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val info = QuranInfo(MadaniDataSource())
     val converter = BookmarkUIConverter(QuranRowFactory(info, QuranDisplayData(info)), info)
     val rows = converter.convertToUIResult(context, listOf(
-      BookmarkRowData.SavedAyahs(0),
+      BookmarkRowData.AllSavedAyahs(0),
       BookmarkRowData.CollectionItem(Tag("1", "Favorites", isDefault = true), 0),
       BookmarkRowData.CollectionItem(Tag("2", "Review"), 0),
       BookmarkRowData.CollectionItem(Tag("3", "Old Page Bookmarks"), 0)
     ))
     assertThat(rows.map { it.imageResource }).containsExactly(
-      R.drawable.ic_bookmark_filled_24, R.drawable.ic_star_24,
+      R.drawable.ic_bookmarks_24, R.drawable.ic_star_24,
       R.drawable.ic_local_offer_24, R.drawable.ic_menu_book_24
     ).inOrder()
     val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
     val adapter = QuranListAdapter(context, recyclerView, rows.toTypedArray(), true)
     val holder = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
-    for (position in rows.indices) {
+    for (position in rows.indices + 0) {
       adapter.onBindViewHolder(holder, position)
+      assertThat(holder.itemView.foreground != null).isEqualTo(position == 0)
       assertThat(rows[position].imageFilterColorResource).isEqualTo(R.color.unhighlighted_bookmark_color)
       assertThat(holder.itemView.findViewById<TextView>(R.id.pageNumber).text.toString()).isEqualTo("0")
     }
@@ -173,7 +174,7 @@ class BookmarkUIConverterTest {
       listOf(
         BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = it),
         BookmarkRowData.HighlightsHeader(isInUse = it),
-        BookmarkRowData.CollectionsHeader(isInUse = it)
+        BookmarkRowData.SavedAyahsHeader(isInUse = it)
       )
     })
     val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }

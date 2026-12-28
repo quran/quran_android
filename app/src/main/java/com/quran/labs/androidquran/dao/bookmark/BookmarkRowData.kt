@@ -14,7 +14,7 @@ sealed class BookmarkRowData {
   data class HighlightsHeader(val isInUse: Boolean) : BookmarkRowData()
   data class Highlights(val counts: Map<HighlightColor, Int>) : BookmarkRowData()
 
-  data class CollectionsHeader(val isInUse: Boolean) : BookmarkRowData()
-  data class SavedAyahs(val count: Int) : BookmarkRowData()
+  data class SavedAyahsHeader(val isInUse: Boolean) : BookmarkRowData()
+  data class AllSavedAyahs(val count: Int) : BookmarkRowData()
   data class CollectionItem(val tag: Tag, val count: Int) : BookmarkRowData()
 }

@@ -125,15 +125,15 @@ class SelectedTabTest {
     val fragment = get().supportFragmentManager.fragments.filterIsInstance<BookmarksFragment>().single()
     val data = listOf(
       BookmarkRowData.Highlights(mapOf(HighlightColor.BLUE to 1)),
-      BookmarkRowData.CollectionsHeader(isInUse = true),
-      BookmarkRowData.SavedAyahs(1),
+      BookmarkRowData.SavedAyahsHeader(isInUse = true),
+      BookmarkRowData.AllSavedAyahs(1),
       BookmarkRowData.CollectionItem(Tag("favorites", "Favorites", isSystem = true, isDefault = true), 1),
       BookmarkRowData.CollectionItem(Tag("old", "Old Page Bookmarks"), 1),
       BookmarkRowData.CollectionItem(Tag("green", "Green", isReadOnly = true), 0),
       BookmarkRowData.CollectionItem(Tag("review", "Review"), 0)
     )
     val rows = fragment.layoutRows(data)
-    assertThat(rows[1].findViewById<TextView>(R.id.title).text.toString()).isEqualTo("Collections")
+    assertThat(rows[1].findViewById<TextView>(R.id.title).text.toString()).isEqualTo("Saved ayahs")
     val activity = shadowOf(get())
     rows[1].performClick()
     assertThat(activity.nextStartedActivity).isNull()
@@ -175,7 +175,7 @@ class SelectedTabTest {
     val manager = get().supportFragmentManager
     val fragment = manager.fragments.filterIsInstance<BookmarksFragment>().single()
     val rows = fragment.layoutRows(listOf(
-      BookmarkRowData.CollectionsHeader(isInUse = true),
+      BookmarkRowData.SavedAyahsHeader(isInUse = true),
       BookmarkRowData.CollectionItem(Tag("1", "Review"), 0)
     ))
     val add = rows[0].findViewById<ImageButton>(R.id.add)

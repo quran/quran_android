@@ -23,9 +23,7 @@ internal fun Tag.isOldPageBookmarks(): Boolean =
   !isSystem && OldPageBookmarksCollection.matches(name)
 
 internal fun List<Bookmark>.savedAyahs(tags: List<Tag>): List<Bookmark> {
-  val collectionIds = tags
-    .filterNot { it.isOldPageBookmarks() }
-    .mapTo(mutableSetOf()) { it.id }
+  val collectionIds = tags.mapTo(mutableSetOf()) { it.id }
   return filter { !it.isPageBookmark() && it.tags.any(collectionIds::contains) }
 }
 

@@ -24,8 +24,8 @@ public class QuranRow {
   public static final int HIGHLIGHTS = 7;
   public static final int HIGHLIGHTED_AYAH = 8;
   public static final int HIGHLIGHTS_HEADER = 9;
-  public static final int SAVED_AYAHS = 10;
-  public static final int COLLECTIONS_HEADER = 11;
+  public static final int ALL_SAVED_AYAHS = 10;
+  public static final int SAVED_AYAHS_HEADER = 11;
   public static final int READING_BOOKMARKS_HEADER = 12;
 
   public int sura;
@@ -218,7 +218,7 @@ public class QuranRow {
   }
 
   public boolean isHeader() {
-    return rowType == HEADER || rowType == HIGHLIGHTS_HEADER || rowType == COLLECTIONS_HEADER
+    return rowType == HEADER || rowType == HIGHLIGHTS_HEADER || rowType == SAVED_AYAHS_HEADER
         || rowType == READING_BOOKMARKS_HEADER;
   }
 
