@@ -273,7 +273,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">ยังไม่มีที่คั่นหน้า</string>
-  <string name="bookmarks_empty_subtitle">แตะไอคอนที่คั่นหน้าเพื่อบันทึกหน้า หรือกดค้างที่อายะห์เพื่อคั่นไว้</string>
+  <string name="bookmarks_empty_subtitle">แตะไอคอนที่คั่นหน้าเพื่อบันทึกหน้า หรือกดค้างที่อายะห์เพื่อเพิ่มในรายการโปรด</string>
   <string name="reading_bookmark_movable_education_title">ย้ายที่คั่นหน้านี้ไปยังจุดที่คุณอ่านถึง</string>
   <string name="reading_bookmark_movable_education_body">ใช้เหมือนที่คั่นหนังสือจริง เมื่อตั้งไว้ที่อื่น ที่คั่นก็จะย้ายไปที่นั่น</string>
   <string name="reading_bookmark_first_move_tip">เหมือนที่คั่นหนังสือจริง ที่คั่นนี้อยู่ได้เพียงที่เดียว หากต้องการเก็บไว้หลายแห่ง ให้กดค้างที่อายะห์เพื่อเพิ่มในรายการโปรด ไฮไลต์ หรือเพิ่มลงในคอลเลกชัน</string>

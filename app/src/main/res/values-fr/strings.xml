@@ -263,7 +263,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Aucun favori pour le moment</string>
-  <string name="bookmarks_empty_subtitle">Appuyez sur l\'icône de signet pour enregistrer une page, ou appuyez longuement sur une aya pour l\'ajouter aux favoris.</string>
+  <string name="bookmarks_empty_subtitle">Appuyez sur l\'icône de signet pour enregistrer une page, ou appuyez longuement sur une aya pour l\'ajouter aux Favoris.</string>
   <string name="reading_bookmark_movable_education_title">Déplacez ce signet au fil de votre lecture</string>
   <string name="reading_bookmark_movable_education_body">Il fonctionne comme un vrai marque-page&#160;: placez-le ailleurs et il s\'y déplace.</string>
   <string name="reading_bookmark_first_move_tip">Comme un vrai marque-page, il ne peut être qu\'à un seul endroit. Pour en garder plus, appuyez longuement sur une aya pour l\'ajouter aux Favoris, la surligner ou l\'ajouter à une collection.</string>

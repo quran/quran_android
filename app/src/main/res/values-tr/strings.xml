@@ -277,7 +277,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Henüz işaret yok</string>
-  <string name="bookmarks_empty_subtitle">Bir sayfayı kaydetmek için işaret simgesine dokunun, ya da bir âyete uzun basarak işaretleyin.</string>
+  <string name="bookmarks_empty_subtitle">Bir sayfayı kaydetmek için işaret simgesine dokunun, ya da bir âyete uzun basıp onu favorilere ekleyin.</string>
   <string name="reading_bookmark_movable_education_title">Okudukça bu yer imini taşıyın</string>
   <string name="reading_bookmark_movable_education_body">Gerçek bir kitap ayracı gibi çalışır: başka bir yere koyduğunuzda oraya taşınır.</string>
   <string name="reading_bookmark_first_move_tip">Gerçek bir kitap ayracı gibi yalnızca tek bir yerde olabilir. Daha fazlasını saklamak için bir âyete uzun basıp onu favorilere ekleyin, vurgulayın veya bir koleksiyona ekleyin.</string>

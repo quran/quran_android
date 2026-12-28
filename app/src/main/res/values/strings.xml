@@ -364,7 +364,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">No bookmarks yet</string>
-  <string name="bookmarks_empty_subtitle">Tap the bookmark icon to save a page, or long press an ayah to bookmark it.</string>
+  <string name="bookmarks_empty_subtitle">Tap the bookmark icon to save a page, or long press an ayah to favorite it.</string>
 
   <!-- reading bookmark moved / education toast -->
   <string name="reading_bookmark_movable_education_title">Move this bookmark as you read</string>

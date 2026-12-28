@@ -317,7 +317,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Hozircha xatchoʻplar yoʻq</string>
-  <string name="bookmarks_empty_subtitle">Sahifani saqlash uchun xatchoʻp belgisiga bosing yoki oyatni xatchoʻp qilish uchun uni bosib turing.</string>
+  <string name="bookmarks_empty_subtitle">Sahifani saqlash uchun xatchoʻp belgisiga bosing yoki oyatni bosib turib, uni sevimlilarga qoʻshing.</string>
   <string name="reading_bookmark_movable_education_title">Oʻqiganingiz sari bu xatchoʻpni koʻchirib boring</string>
   <string name="reading_bookmark_movable_education_body">U haqiqiy kitob xatchoʻpiga oʻxshaydi: boshqa joyga qoʻysangiz, oʻsha yerga koʻchadi.</string>
   <string name="reading_bookmark_first_move_tip">Haqiqiy kitob xatchoʻpi kabi, u faqat bitta joyda boʻlishi mumkin. Koʻproq saqlash uchun oyatni bosib turib, uni sevimlilarga qoʻshing, ajratib koʻrsating yoki toʻplamga qoʻshing.</string>

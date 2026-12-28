@@ -247,7 +247,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">هنوز نشانکی وجود ندارد</string>
-  <string name="bookmarks_empty_subtitle">برای ذخیره صفحه روی نماد نشانک ضربه بزنید، یا برای نشانک‌گذاری یک آیه، روی آن فشار طولانی دهید.</string>
+  <string name="bookmarks_empty_subtitle">برای ذخیره صفحه روی نماد نشانک ضربه بزنید، یا برای افزودن یک آیه به برگزیده‌ها، روی آن فشار طولانی دهید.</string>
   <string name="reading_bookmark_movable_education_title">هنگام خواندن، این نشانک را جابه‌جا کنید</string>
   <string name="reading_bookmark_movable_education_body">مثل نشانک واقعی کتاب است: اگر آن را جای دیگری بگذارید، به همان‌جا منتقل می‌شود.</string>
   <string name="reading_bookmark_first_move_tip">این نشانک، مثل نشانک واقعی کتاب، فقط می‌تواند در یک جا باشد. برای نگه داشتن آیه‌های بیشتر، روی یک آیه فشار طولانی دهید تا آن را به برگزیده‌ها اضافه کنید، برجسته کنید یا به یک مجموعه اضافه کنید.</string>

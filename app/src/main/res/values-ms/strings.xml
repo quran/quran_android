@@ -252,7 +252,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Belum ada penanda</string>
-  <string name="bookmarks_empty_subtitle">Ketik ikon penanda untuk menyimpan halaman, atau tekan lama pada ayat untuk menandakannya.</string>
+  <string name="bookmarks_empty_subtitle">Ketik ikon penanda untuk menyimpan halaman, atau tekan lama pada ayat untuk menambahkannya ke Kegemaran.</string>
   <string name="reading_bookmark_movable_education_title">Alihkan penanda ini semasa anda membaca</string>
   <string name="reading_bookmark_movable_education_body">Ia berfungsi seperti penanda buku sebenar: letakkannya di tempat lain, dan ia beralih ke situ.</string>
   <string name="reading_bookmark_first_move_tip">Seperti penanda buku sebenar, ia hanya boleh berada di satu tempat. Untuk menyimpan lebih banyak, tekan lama pada ayat untuk menambahkannya ke Kegemaran, menyorotnya atau menambahkannya ke koleksi.</string>

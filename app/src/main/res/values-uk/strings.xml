@@ -288,7 +288,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Поки немає закладок</string>
-  <string name="bookmarks_empty_subtitle">Торкніться значка закладки, щоб зберегти сторінку, або натисніть і утримуйте аят, щоб додати закладку.</string>
+  <string name="bookmarks_empty_subtitle">Торкніться значка закладки, щоб зберегти сторінку, або натисніть і утримуйте аят, щоб додати його до Вибраного.</string>
   <string name="reading_bookmark_movable_education_title">Переміщуйте цю закладку в міру читання</string>
   <string name="reading_bookmark_movable_education_body">Вона працює як справжня закладка: поставте її в інше місце, і вона переміститься туди.</string>
   <string name="reading_bookmark_first_move_tip">Як і справжня закладка, вона може бути лише в одному місці. Щоб зберегти більше, натисніть і утримуйте аят: його можна додати до Вибраного, виділити або додати до колекції.</string>
