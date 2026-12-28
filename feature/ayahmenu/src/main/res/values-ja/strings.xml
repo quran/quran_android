@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">%1$sからここに移動</string>
   <string name="ayahmenu_reading_bookmarks_need_more">もっと必要ですか？アーヤを長押しすると、ハイライトしたりコレクションに追加したりできます。</string>
   <string name="ayahmenu_other_reading_bookmarks">その他の読書ブックマーク</string>
-  <string name="ayahmenu_bookmark">ブックマーク</string>
-  <string name="ayahmenu_bookmarked">ブックマーク済み</string>
   <string name="ayahmenu_add_to_favorites">お気に入りに追加</string>
   <string name="ayahmenu_remove_from_favorites">お気に入りから削除</string>
   <string name="ayahmenu_collections">コレクション</string>

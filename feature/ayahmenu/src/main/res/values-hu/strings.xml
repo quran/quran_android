@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">Áthelyezés ide innen: %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Többre van szükséged? Tartsd lenyomva az áját, hogy kiemeld vagy egy gyűjteményhez add.</string>
   <string name="ayahmenu_other_reading_bookmarks">További olvasójelzők</string>
-  <string name="ayahmenu_bookmark">Könyvjelző</string>
-  <string name="ayahmenu_bookmarked">Könyvjelzőzve</string>
   <string name="ayahmenu_add_to_favorites">Hozzáadás a Kedvencekhez</string>
   <string name="ayahmenu_remove_from_favorites">Eltávolítás a Kedvencekből</string>
   <string name="ayahmenu_collections">Gyűjtemények</string>

@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">Przenieś tutaj z miejsca: %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Potrzebujesz więcej? Przytrzymaj ajat, aby go podświetlić lub dodać do kolekcji.</string>
   <string name="ayahmenu_other_reading_bookmarks">Inne zakładki czytania</string>
-  <string name="ayahmenu_bookmark">Zakładka</string>
-  <string name="ayahmenu_bookmarked">W zakładkach</string>
   <string name="ayahmenu_add_to_favorites">Dodaj do Ulubionych</string>
   <string name="ayahmenu_remove_from_favorites">Usuń z Ulubionych</string>
   <string name="ayahmenu_collections">Kolekcje</string>

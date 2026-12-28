@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">Pārvietot šurp no: %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Vajag vairāk? Nospiediet un turiet ajatu, lai to izceltu vai pievienotu kolekcijai.</string>
   <string name="ayahmenu_other_reading_bookmarks">Citas lasīšanas grāmatzīmes</string>
-  <string name="ayahmenu_bookmark">Grāmatzīme</string>
-  <string name="ayahmenu_bookmarked">Ar grāmatzīmi</string>
   <string name="ayahmenu_add_to_favorites">Pievienot Izlasei</string>
   <string name="ayahmenu_remove_from_favorites">Noņemt no Izlases</string>
   <string name="ayahmenu_collections">Kolekcijas</string>

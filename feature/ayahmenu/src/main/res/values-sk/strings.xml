@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">Presunúť sem z: %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Potrebujete viac? Podržte prst na verši a zvýraznite ho alebo ho pridajte do kolekcie.</string>
   <string name="ayahmenu_other_reading_bookmarks">Ďalšie záložky čítania</string>
-  <string name="ayahmenu_bookmark">Záložka</string>
-  <string name="ayahmenu_bookmarked">V záložkách</string>
   <string name="ayahmenu_add_to_favorites">Pridať do Obľúbených</string>
   <string name="ayahmenu_remove_from_favorites">Odstrániť z Obľúbených</string>
   <string name="ayahmenu_collections">Kolekcie</string>

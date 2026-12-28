@@ -25,7 +25,6 @@ sealed interface AyahMenuState {
     val highlight: HighlightColor? = null,
     val hasMixedHighlights: Boolean = false,
     val readingBookmarks: AyahMenuReadingBookmarks? = null,
-    val isBookmarked: Boolean = false,
     val isFavorite: Boolean = false,
     val otherCollectionCount: Int? = null,
     val noteCount: Int = 0,

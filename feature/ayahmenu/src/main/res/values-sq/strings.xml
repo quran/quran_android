@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">Zhvendose këtu nga %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Të duhen më shumë? Shtyp gjatë mbi një ajet për ta theksuar ose për ta shtuar në një koleksion.</string>
   <string name="ayahmenu_other_reading_bookmarks">Shënues të tjerë leximi</string>
-  <string name="ayahmenu_bookmark">Libërshënues</string>
-  <string name="ayahmenu_bookmarked">Në libërshënues</string>
   <string name="ayahmenu_add_to_favorites">Shto te Të preferuarat</string>
   <string name="ayahmenu_remove_from_favorites">Hiq nga Të preferuarat</string>
   <string name="ayahmenu_collections">Koleksionet</string>

@@ -185,8 +185,7 @@ private fun ActionText(@StringRes text: Int) {
 }
 
 @Composable
-internal fun AyahMenuBookmarkRow(
-  isBookmarked: Boolean,
+internal fun AyahMenuFavoritesRow(
   isFavorite: Boolean,
   otherCollectionCount: Int,
   onAdd: () -> Unit,
@@ -197,10 +196,9 @@ internal fun AyahMenuBookmarkRow(
   val collections = stringResource(R.string.ayahmenu_collections)
   val hasCollections = otherCollectionCount > 0
   SplitRow(
-    isFilled = isBookmarked,
+    icon = if (isFavorite) QuranIcons.Star else QuranIcons.StarBorder,
     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-    title = stringResource(if (isBookmarked) R.string.ayahmenu_bookmarked else R.string.ayahmenu_bookmark),
-    action = stringResource(
+    title = stringResource(
       if (isFavorite) R.string.ayahmenu_remove_from_favorites else R.string.ayahmenu_add_to_favorites
     ),
     onClick = if (isFavorite) onRemove else onAdd,
@@ -248,7 +246,7 @@ internal fun AyahMenuReadingBookmarkRow(
     else -> stringResource(R.string.ayahmenu_reading_bookmark_move_named, name)
   }
   SplitRow(
-    isFilled = isHere,
+    icon = ribbon(isHere),
     tint = colorResource(ReadingBookmarkSlots[suggested.slot].colorResourceId),
     title = stringResource(R.string.ayahmenu_reading_bookmark),
     action = action,
@@ -275,21 +273,21 @@ private fun ribbon(isFilled: Boolean): ImageVector =
 /** A row that acts in one tap, with a round button at its end for any other choices. */
 @Composable
 private fun SplitRow(
-  isFilled: Boolean,
+  icon: ImageVector,
   tint: Color,
   title: String,
-  action: String,
   onClick: () -> Unit,
   buttonDescription: String,
   onButtonClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
+  action: String? = null,
   button: @Composable RowScope.() -> Unit
 ) {
   Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
     // a change landing mid-press cancels it rather than doing something else
-    key(action, tint) {
+    key(title, action, tint) {
       AyahMenuRow(
-        leading = { Icon(ribbon(isFilled), contentDescription = null, tint = tint) },
+        leading = { Icon(icon, contentDescription = null, tint = tint) },
         modifier = Modifier
           .weight(1f)
           .clip(AyahMenuItemShape)
@@ -297,11 +295,13 @@ private fun SplitRow(
       ) {
         Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
           Text(text = title, style = MaterialTheme.typography.titleMedium)
-          Text(
-            text = action,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-          )
+          if (action != null) {
+            Text(
+              text = action,
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+          }
         }
       }
     }
@@ -389,14 +389,6 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
   QuranTheme {
     Surface {
       Column(modifier = Modifier.width(320.dp).padding(8.dp)) {
-        AyahMenuBookmarkRow(
-          isBookmarked = isHere,
-          isFavorite = isHere,
-          otherCollectionCount = if (isHere) 3 else 0,
-          onAdd = {},
-          onRemove = {},
-          onShowCollections = {}
-        )
         AyahMenuReadingBookmarkRow(
           bookmarks = AyahMenuReadingBookmarks(suggested, isHere, others),
           ayah = SuraAyah(2, 255),
@@ -404,6 +396,13 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
           onPlace = {},
           onClear = {},
           onShowOthers = {}
+        )
+        AyahMenuFavoritesRow(
+          isFavorite = isHere,
+          otherCollectionCount = if (isHere) 3 else 0,
+          onAdd = {},
+          onRemove = {},
+          onShowCollections = {}
         )
         AyahMenuNotesRow(count = 0, onAdd = {}, onShow = {})
       }

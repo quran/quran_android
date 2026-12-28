@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">انقل إلى هنا من %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">تحتاج إلى المزيد؟ اضغط مطولاً على آية لتمييزها أو إضافتها إلى مجموعة.</string>
   <string name="ayahmenu_other_reading_bookmarks">علامات قراءة أخرى</string>
-  <string name="ayahmenu_bookmark">إشارة مرجعية</string>
-  <string name="ayahmenu_bookmarked">في المرجعيات</string>
   <string name="ayahmenu_add_to_favorites">أضف إلى المفضلة</string>
   <string name="ayahmenu_remove_from_favorites">أزل من المفضلة</string>
   <string name="ayahmenu_collections">المجموعات</string>

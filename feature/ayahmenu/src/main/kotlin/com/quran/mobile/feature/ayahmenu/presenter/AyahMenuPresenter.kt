@@ -15,7 +15,6 @@ import com.quran.data.model.SuraAyah
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
 import com.quran.data.model.bookmark.ReadingBookmarks
 import com.quran.data.model.bookmark.isAt
-import com.quran.data.model.collection.OldPageBookmarksCollection
 import com.quran.data.model.collection.ReadingCollectionBookmarks
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.data.model.selection.AyahSelection
@@ -116,7 +115,6 @@ class AyahMenuPresenter(
     }
     return visible.copy(
       locationResolver = locationResolver,
-      isBookmarked = savedIn.any { !OldPageBookmarksCollection.matches(it.name) },
       isFavorite = savedIn.any { it.isDefault },
       otherCollectionCount = savedIn.count { !it.isDefault },
       readingBookmarks = remember(start, loadedBookmarks, session) {

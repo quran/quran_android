@@ -19,8 +19,6 @@
   <string name="ayahmenu_reading_bookmark_move_from">Von %1$s hierher verschieben</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Brauchst du mehr? Halte einen Vers gedrückt, um ihn hervorzuheben oder einer Sammlung hinzuzufügen.</string>
   <string name="ayahmenu_other_reading_bookmarks">Andere Lesezeichen</string>
-  <string name="ayahmenu_bookmark">Lesezeichen</string>
-  <string name="ayahmenu_bookmarked">Mit Lesezeichen</string>
   <string name="ayahmenu_add_to_favorites">Zu Favoriten hinzufügen</string>
   <string name="ayahmenu_remove_from_favorites">Aus Favoriten entfernen</string>
   <string name="ayahmenu_collections">Sammlungen</string>
