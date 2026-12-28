@@ -22,4 +22,6 @@
   <string name="reading_bookmark_orange">Oranssi</string>
   <string name="reading_bookmark_red">Punainen</string>
   <string name="reading_bookmark_accessibility">Lukumerkki: %1$s</string>
+  <string name="show_exact_times">Näytä tarkat ajat</string>
+  <string name="show_relative_times">Näytä suhteelliset ajat</string>
 </resources>

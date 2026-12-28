@@ -31,4 +31,6 @@
   <string name="reading_bookmark_orange">Pomarańczowy</string>
   <string name="reading_bookmark_red">Czerwony</string>
   <string name="reading_bookmark_accessibility">Zakładka czytania: %1$s</string>
+  <string name="show_exact_times">Pokaż dokładny czas</string>
+  <string name="show_relative_times">Pokaż czas względny</string>
 </resources>

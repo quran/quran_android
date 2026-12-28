@@ -22,4 +22,6 @@
   <string name="reading_bookmark_orange">Orange</string>
   <string name="reading_bookmark_red">Rød</string>
   <string name="reading_bookmark_accessibility">Læsebogmærke: %1$s</string>
+  <string name="show_exact_times">Vis nøjagtige tidspunkter</string>
+  <string name="show_relative_times">Vis relative tidspunkter</string>
 </resources>

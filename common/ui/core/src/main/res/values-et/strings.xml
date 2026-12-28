@@ -22,4 +22,6 @@
   <string name="reading_bookmark_orange">Oranž</string>
   <string name="reading_bookmark_red">Punane</string>
   <string name="reading_bookmark_accessibility">Lugemismärgis: %1$s</string>
+  <string name="show_exact_times">Näita täpseid aegu</string>
+  <string name="show_relative_times">Näita suhtelisi aegu</string>
 </resources>

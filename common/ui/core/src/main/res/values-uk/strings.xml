@@ -31,4 +31,6 @@
   <string name="reading_bookmark_orange">Помаранчевий</string>
   <string name="reading_bookmark_red">Червоний</string>
   <string name="reading_bookmark_accessibility">Закладка читання: %1$s</string>
+  <string name="show_exact_times">Показати точний час</string>
+  <string name="show_relative_times">Показати відносний час</string>
 </resources>

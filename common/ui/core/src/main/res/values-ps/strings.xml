@@ -18,4 +18,6 @@
     <item quantity="one">%d یادښت</item>
     <item quantity="other">%d یادښتونه</item>
   </plurals>
+  <string name="show_exact_times">دقیق وخت ښکاره کړئ</string>
+  <string name="show_relative_times">نسبي وخت ښکاره کړئ</string>
 </resources>

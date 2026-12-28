@@ -25,4 +25,6 @@
   <string name="reading_bookmark_orange">Oranye</string>
   <string name="reading_bookmark_red">Merah</string>
   <string name="reading_bookmark_accessibility">Penanda bacaan: %1$s</string>
+  <string name="show_exact_times">Tampilkan waktu persis</string>
+  <string name="show_relative_times">Tampilkan waktu relatif</string>
 </resources>

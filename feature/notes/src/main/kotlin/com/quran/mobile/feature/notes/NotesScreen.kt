@@ -39,7 +39,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -48,6 +50,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -65,7 +68,13 @@ import com.quran.page.common.data.QuranNaming
 import androidx.appcompat.R as AppCompatR
 
 @Composable
-internal fun NotesScreen(state: NotesState, quranNaming: QuranNaming) {
+internal fun NotesScreen(state: NotesState, quranNaming: QuranNaming, isCurrentTab: Boolean = true) {
+  var isTimeExact by rememberExactTimes(isCurrentTab)
+  val toggleTimes = { isTimeExact = !isTimeExact }
+  val timesAction = CustomAccessibilityAction(timesActionLabel(isTimeExact)) {
+    toggleTimes()
+    true
+  }
   Scaffold(
     modifier = Modifier.imePadding(),
     // the home screen handles the other sides
@@ -92,9 +101,10 @@ internal fun NotesScreen(state: NotesState, quranNaming: QuranNaming) {
         itemsIndexed(notes, key = { _, note -> note.id }) { index, note ->
           SwipeToDeleteNote(
             enabled = !state.isSelecting,
+            otherActions = listOf(timesAction),
             onDelete = { state.eventSink(NotesEvent.DeleteNote(note.id)) }
           ) { modifier ->
-            NoteRow(note, state, query, quranNaming, modifier)
+            NoteRow(note, state, query, quranNaming, isTimeExact, toggleTimes, modifier)
           }
           if (index < notes.lastIndex) HorizontalDivider()
         }
@@ -219,8 +229,11 @@ private fun NoteRow(
   state: NotesState,
   query: NoteTextQuery?,
   quranNaming: QuranNaming,
+  isTimeExact: Boolean,
+  onTimeClick: () -> Unit,
   modifier: Modifier
 ) {
+  val onLongClick = { state.eventSink(NotesEvent.LongPress(note.id)) }
   val first = note.ranges.firstOrNull()?.start
   val colors = MaterialTheme.colorScheme
   val isSelected = note.id in state.selectedIds
@@ -230,14 +243,22 @@ private fun NoteRow(
       .background(if (isSelected) colors.secondaryContainer else colors.background)
       .combinedClickable(
         onClick = { state.eventSink(NotesEvent.Tap(note.id)) },
-        onLongClick = { state.eventSink(NotesEvent.LongPress(note.id)) }
+        onLongClick = onLongClick
       )
       .semantics { if (state.isSelecting) selected = isSelected }
       .padding(start = 20.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(8.dp)
   ) {
-    NoteSummary(note, quranNaming, Modifier.weight(1f), query)
+    NoteSummary(
+      note = note,
+      quranNaming = quranNaming,
+      modifier = Modifier.weight(1f),
+      query = query,
+      isTimeExact = isTimeExact,
+      onTimeClick = onTimeClick.takeUnless { state.isSelecting },
+      onTimeLongClick = onLongClick
+    )
     if (first == null || state.isSelecting) {
       Spacer(Modifier.size(48.dp))
     } else {

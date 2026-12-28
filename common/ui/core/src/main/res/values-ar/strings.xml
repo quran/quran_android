@@ -36,4 +36,6 @@
   <string name="reading_bookmark_orange">برتقالي</string>
   <string name="reading_bookmark_red">أحمر</string>
   <string name="reading_bookmark_accessibility">علامة موضع القراءة: %1$s</string>
+  <string name="show_exact_times">إظهار الأوقات الدقيقة</string>
+  <string name="show_relative_times">إظهار الأوقات النسبية</string>
 </resources>

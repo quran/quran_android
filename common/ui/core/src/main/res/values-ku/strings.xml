@@ -23,4 +23,6 @@
     <item quantity="one">%d تێبینی</item>
     <item quantity="other">%d تێبینی</item>
   </plurals>
+  <string name="show_exact_times">پیشاندانی کاتی ورد</string>
+  <string name="show_relative_times">پیشاندانی کاتی ڕێژەیی</string>
 </resources>

@@ -270,6 +270,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   override fun onStop() {
     bookmarkPresenter.unbind(this)
     bookmarksContextualModePresenter.unbind(this)
+    bookmarksAdapter?.showRelativeTimes()
     super.onStop()
   }
 
@@ -304,6 +305,7 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
     if (!menuVisible && ::bookmarksContextualModePresenter.isInitialized) {
       bookmarksContextualModePresenter.finishActionMode()
     }
+    bookmarksAdapter?.showRelativeTimes()
   }
 
   override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {

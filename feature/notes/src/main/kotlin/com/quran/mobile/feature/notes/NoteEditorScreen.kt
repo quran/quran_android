@@ -1,5 +1,6 @@
 package com.quran.mobile.feature.notes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -158,8 +159,12 @@ private fun NoteHeader(
           style = MaterialTheme.typography.titleMedium
         )
         state.updatedAt?.let {
+          var isTimeExact by rememberExactTimes()
           Text(
-            text = stringResource(R.string.notes_edited, noteRelativeDate(it)),
+            text = stringResource(R.string.notes_edited, noteTime(it, isTimeExact)),
+            modifier = Modifier
+              .clickable(onClickLabel = timesActionLabel(isTimeExact)) { isTimeExact = !isTimeExact }
+              .dottedLine(MaterialTheme.colorScheme.onSurfaceVariant),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
           )

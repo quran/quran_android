@@ -29,4 +29,6 @@
   <string name="reading_bookmark_orange">Orange</string>
   <string name="reading_bookmark_red">Rouge</string>
   <string name="reading_bookmark_accessibility">Signet de lecture&#160;: %1$s</string>
+  <string name="show_exact_times">Afficher les heures exactes</string>
+  <string name="show_relative_times">Afficher les heures relatives</string>
 </resources>

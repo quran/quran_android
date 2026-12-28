@@ -25,4 +25,6 @@
   <string name="reading_bookmark_orange">Cam</string>
   <string name="reading_bookmark_red">Đỏ</string>
   <string name="reading_bookmark_accessibility">Dấu trang đọc: %1$s</string>
+  <string name="show_exact_times">Hiện thời gian chính xác</string>
+  <string name="show_relative_times">Hiện thời gian tương đối</string>
 </resources>

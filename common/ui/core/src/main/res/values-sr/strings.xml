@@ -29,4 +29,6 @@
   <string name="reading_bookmark_orange">Narandžasta</string>
   <string name="reading_bookmark_red">Crvena</string>
   <string name="reading_bookmark_accessibility">Marker čitanja: %1$s</string>
+  <string name="show_exact_times">Prikaži tačna vremena</string>
+  <string name="show_relative_times">Prikaži relativna vremena</string>
 </resources>

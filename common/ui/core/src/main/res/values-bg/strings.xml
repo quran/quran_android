@@ -22,4 +22,6 @@
   <string name="reading_bookmark_orange">Оранжев</string>
   <string name="reading_bookmark_red">Червен</string>
   <string name="reading_bookmark_accessibility">Маркер за четене: %1$s</string>
+  <string name="show_exact_times">Показване на точното време</string>
+  <string name="show_relative_times">Показване на относителното време</string>
 </resources>

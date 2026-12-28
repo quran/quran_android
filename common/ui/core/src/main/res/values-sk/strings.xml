@@ -26,4 +26,6 @@
   <string name="reading_bookmark_orange">Oranžová</string>
   <string name="reading_bookmark_red">Červená</string>
   <string name="reading_bookmark_accessibility">Záložka čítania: %1$s</string>
+  <string name="show_exact_times">Zobraziť presné časy</string>
+  <string name="show_relative_times">Zobraziť relatívne časy</string>
 </resources>

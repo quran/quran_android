@@ -25,4 +25,6 @@
   <string name="reading_bookmark_orange">ส้ม</string>
   <string name="reading_bookmark_red">แดง</string>
   <string name="reading_bookmark_accessibility">ที่คั่นการอ่าน: %1$s</string>
+  <string name="show_exact_times">แสดงเวลาที่แน่นอน</string>
+  <string name="show_relative_times">แสดงเวลาแบบสัมพัทธ์</string>
 </resources>

@@ -34,4 +34,8 @@
   <string name="reading_bookmark_orange">Orange</string>
   <string name="reading_bookmark_red">Red</string>
   <string name="reading_bookmark_accessibility">Reading bookmark: %1$s</string>
+
+  <!-- what TalkBack says about tapping a time, such as "5 minutes ago" -->
+  <string name="show_exact_times">Show exact times</string>
+  <string name="show_relative_times">Show relative times</string>
 </resources>

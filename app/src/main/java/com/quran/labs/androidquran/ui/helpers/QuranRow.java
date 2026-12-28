@@ -8,6 +8,8 @@ import com.quran.data.model.bookmark.ReadingBookmarkType;
 import com.quran.data.model.bookmark.Tag;
 import com.quran.data.model.highlight.HighlightColor;
 
+import kotlin.time.Instant;
+
 public class QuranRow {
 
   // Row Types
@@ -31,6 +33,7 @@ public class QuranRow {
   public String text;
   public boolean isUthmaniText;
   public String metadata;
+  public Instant time;
   public int rowType;
   public Integer imageResource;
   public Integer imageFilterColorResource;
@@ -52,6 +55,7 @@ public class QuranRow {
     private String text;
     private boolean isUthmaniText;
     private String metadata;
+    private Instant time;
     private int sura;
     private int ayah;
     private int page;
@@ -88,6 +92,11 @@ public class QuranRow {
 
     public Builder withMetadata(String metadata) {
       this.metadata = metadata;
+      return this;
+    }
+
+    public Builder withTime(Instant time) {
+      this.time = time;
       return this;
     }
 
@@ -171,14 +180,14 @@ public class QuranRow {
     }
 
     public QuranRow build() {
-      return new QuranRow(text, isUthmaniText, metadata, rowType, sura,
+      return new QuranRow(text, isUthmaniText, metadata, time, rowType, sura,
           ayah, page, imageResource, imageFilterColorResource, imageContentDescription, juzType,
           juzOverlayText, bookmarkId, collection, bookmark, itemCount,
           isCollapsed, highlightColor, readingBookmarkType);
     }
   }
 
-  private QuranRow(String text, boolean isUthmaniText, String metadata, int rowType,
+  private QuranRow(String text, boolean isUthmaniText, String metadata, Instant time, int rowType,
       int sura, int ayah, int page, Integer imageResource, Integer filterColorResource,
       String imageContentDescription, Integer juzType, String juzOverlayText, String bookmarkId,
       Tag collection, Bookmark bookmark, Integer itemCount, boolean isCollapsed,
@@ -190,6 +199,7 @@ public class QuranRow {
     this.ayah = ayah;
     this.page = page;
     this.metadata = metadata;
+    this.time = time;
     this.imageResource = imageResource;
     this.imageFilterColorResource = filterColorResource;
     this.imageContentDescription = imageContentDescription;

@@ -23,6 +23,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.lifecycle.Lifecycle
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
 import com.quran.data.model.note.Note
@@ -50,6 +52,7 @@ import com.quran.data.model.note.NoteRange
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.common.ui.core.darkOnTertiaryContainer
 import com.quran.labs.androidquran.common.ui.core.darkTertiaryContainer
+import com.quran.labs.androidquran.common.ui.core.displayTime
 import com.quran.labs.androidquran.common.ui.core.lightTertiaryContainer
 import com.quran.mobile.feature.notes.presenter.NotesEvent
 import com.quran.mobile.feature.notes.presenter.NotesState
@@ -62,6 +65,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 import androidx.appcompat.R as AppCompatR
 
 @RunWith(RobolectricTestRunner::class)
@@ -70,6 +74,7 @@ import androidx.appcompat.R as AppCompatR
 class NotesScreenTest {
   @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
   private val events = mutableListOf<NotesEvent>()
+  private var isCurrentTab by mutableStateOf(true)
   private val range = NoteRange(SuraAyah(2, 33), SuraAyah(2, 35))
   private val note = Note("example", "**Review** this", listOf(range), Clock.System.now() - 2.hours)
   private var notes by mutableStateOf<List<Note>?>(null)
@@ -372,6 +377,77 @@ class NotesScreenTest {
     compose.runOnIdle { assertThat(events).containsExactly(NotesEvent.DeleteNote(note.id)) }
   }
 
+  @Test fun `a tap on a time makes every time exact until the tab is left`() {
+    val older = note.copy(id = "older", updatedAt = note.updatedAt - 1.hours)
+    show(listOf(note, older))
+    val exact = listOf(note, older).map { displayTime(compose.activity, it.updatedAt, isExact = true) }
+
+    time("2 hours ago").performTouchInput { click() }
+    exact.forEach { time(it).assertIsDisplayed() }
+    time(exact[0]).performTouchInput { click() }
+    time("3 hours ago").assertIsDisplayed().performTouchInput { click() }
+    compose.runOnIdle { isCurrentTab = false }
+    time("3 hours ago").assertIsDisplayed()
+
+    compose.runOnIdle { isCurrentTab = true }
+    time("3 hours ago").performTouchInput { click() }
+    time(exact[1]).assertIsDisplayed()
+    compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+    compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+    time("3 hours ago").assertIsDisplayed()
+    compose.runOnIdle { assertThat(events).isEmpty() }
+  }
+
+  @OptIn(ExperimentalTestApi::class)
+  @Test fun `the clickable row can switch the times for screen readers`() {
+    show(listOf(note))
+    val row = compose.onNodeWithText("Review this")
+    row.performCustomAccessibilityActionWithLabel("Show exact times")
+    row.assertTextEquals("Surah Al-Baqarah, 33–35", "Review this", displayTime(compose.activity, note.updatedAt, true))
+    row.performCustomAccessibilityActionWithLabel("Show relative times")
+    row.assertTextEquals("Surah Al-Baqarah, 33–35", "Review this", "2 hours ago")
+  }
+
+  @Test fun `a long press on a time selects the note, and so does a tap while selecting`() {
+    var selected by mutableStateOf(emptySet<String>())
+    compose.setContent {
+      QuranTheme {
+        NotesScreen(NotesState(listOf(note), selectedIds = selected, eventSink = events::add), PreviewQuranNaming)
+      }
+    }
+    time("2 hours ago").performTouchInput { longClick() }
+    compose.runOnIdle { selected = setOf("another") }
+    time("2 hours ago").performTouchInput { click() }
+    time("2 hours ago").assertIsDisplayed()
+    compose.runOnIdle {
+      assertThat(events).containsExactly(NotesEvent.LongPress(note.id), NotesEvent.Tap(note.id)).inOrder()
+    }
+  }
+
+  @Test fun `a tap on the text right above a time opens the note`() {
+    show(listOf(note.copy(body = "Review this ".repeat(20))))
+    val time = time("2 hours ago").fetchSemanticsNode().boundsInRoot
+    compose.onRoot().performTouchInput { click(Offset(time.left + 10.dp.toPx(), time.top - 9.dp.toPx())) }
+    time("2 hours ago").assertIsDisplayed()
+    compose.onRoot().performTouchInput { click(Offset(time.left + 10.dp.toPx(), time.bottom + 6.dp.toPx())) }
+    time("2 hours ago").assertDoesNotExist()
+    compose.runOnIdle { assertThat(events).containsExactly(NotesEvent.Tap(note.id)) }
+  }
+
+  @Test
+  @Config(qualifiers = "en-w360dp-h640dp", fontScale = 2f)
+  fun `an exact time is not cut off with large text`() {
+    val old = note.copy(updatedAt = Instant.parse("2024-12-25T22:05:00Z"))
+    show(listOf(old))
+    val relative = time(displayTime(compose.activity, old.updatedAt, isExact = false))
+    val oneLine = relative.fetchSemanticsNode().size.height
+    relative.performTouchInput { click() }
+    val exact = time(displayTime(compose.activity, old.updatedAt, isExact = true))
+    assertThat(exact.fetchSemanticsNode().size.height).isAtLeast(oneLine * 3 / 2)
+  }
+
+  private fun time(text: String) = compose.onNodeWithText(text, useUnmergedTree = true)
+
   @Test fun `recomposing a dismissed row before removal sends only one delete`() {
     show(listOf(note))
     compose.onNodeWithText("Review this").performTouchInput { swipeLeft() }
@@ -450,7 +526,7 @@ class NotesScreenTest {
           selectedIds = selectedIds,
           eventSink = events::add
         )
-        NotesScreen(state, PreviewQuranNaming)
+        NotesScreen(state, PreviewQuranNaming, isCurrentTab)
       }
     }
   }

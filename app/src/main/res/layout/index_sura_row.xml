@@ -55,7 +55,7 @@
         tools:text="Al-Baqara"
         />
 
-    <TextView
+    <com.quran.labs.androidquran.view.TimeTextView
         android:id="@+id/metadata"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

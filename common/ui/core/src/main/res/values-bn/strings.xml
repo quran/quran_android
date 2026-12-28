@@ -18,4 +18,6 @@
     <item quantity="one">%dটি নোট</item>
     <item quantity="other">%dটি নোট</item>
   </plurals>
+  <string name="show_exact_times">সঠিক সময় দেখান</string>
+  <string name="show_relative_times">আপেক্ষিক সময় দেখান</string>
 </resources>

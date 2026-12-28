@@ -24,4 +24,6 @@
   <string name="reading_bookmark_orange">Portocaliu</string>
   <string name="reading_bookmark_red">Roșu</string>
   <string name="reading_bookmark_accessibility">Semn de carte de lectură: %1$s</string>
+  <string name="show_exact_times">Afișează orele exacte</string>
+  <string name="show_relative_times">Afișează orele relative</string>
 </resources>

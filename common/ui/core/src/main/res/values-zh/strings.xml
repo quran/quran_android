@@ -25,4 +25,6 @@
   <string name="reading_bookmark_orange">橙色</string>
   <string name="reading_bookmark_red">红色</string>
   <string name="reading_bookmark_accessibility">阅读书签：%1$s</string>
+  <string name="show_exact_times">显示准确时间</string>
+  <string name="show_relative_times">显示相对时间</string>
 </resources>

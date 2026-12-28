@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">Қызғылт сары</string>
   <string name="reading_bookmark_red">Қызыл</string>
   <string name="reading_bookmark_accessibility">Оқу бетбелгісі: %1$s</string>
+  <string name="show_exact_times">Нақты уақытты көрсету</string>
+  <string name="show_relative_times">Салыстырмалы уақытты көрсету</string>
 </resources>

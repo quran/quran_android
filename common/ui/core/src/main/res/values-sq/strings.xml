@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">Portokalli</string>
   <string name="reading_bookmark_red">E kuqe</string>
   <string name="reading_bookmark_accessibility">Shënues leximi: %1$s</string>
+  <string name="show_exact_times">Shfaq kohët e sakta</string>
+  <string name="show_relative_times">Shfaq kohët relative</string>
 </resources>

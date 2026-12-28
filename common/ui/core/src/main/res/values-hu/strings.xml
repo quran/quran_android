@@ -27,4 +27,6 @@
   <string name="reading_bookmark_orange">Narancssárga</string>
   <string name="reading_bookmark_red">Piros</string>
   <string name="reading_bookmark_accessibility">Olvasójelző: %1$s</string>
+  <string name="show_exact_times">Pontos idők megjelenítése</string>
+  <string name="show_relative_times">Relatív idők megjelenítése</string>
 </resources>

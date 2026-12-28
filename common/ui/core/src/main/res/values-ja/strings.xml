@@ -20,4 +20,6 @@
   <string name="reading_bookmark_orange">オレンジ</string>
   <string name="reading_bookmark_red">赤</string>
   <string name="reading_bookmark_accessibility">読書ブックマーク：%1$s</string>
+  <string name="show_exact_times">正確な時刻を表示</string>
+  <string name="show_relative_times">相対的な時刻を表示</string>
 </resources>
