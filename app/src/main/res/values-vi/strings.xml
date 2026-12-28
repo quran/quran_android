@@ -308,7 +308,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Chưa có dấu trang nào</string>
-  <string name="bookmarks_empty_subtitle">Nhấn vào biểu tượng dấu trang để lưu một trang, hoặc nhấn giữ một Ayah để đánh dấu.</string>
+  <string name="bookmarks_empty_subtitle">Nhấn vào biểu tượng dấu trang để lưu một trang, hoặc nhấn giữ một Ayah để thêm vào Yêu thích.</string>
   <string name="reading_bookmark_movable_education_title">Di chuyển dấu trang này khi bạn đọc tiếp</string>
   <string name="reading_bookmark_movable_education_body">Nó giống như một dấu trang thật: đặt ở chỗ khác thì nó chuyển đến đó.</string>
   <string name="reading_bookmark_first_move_tip">Giống như dấu trang thật, dấu này chỉ có thể ở một chỗ. Để lưu thêm, hãy nhấn giữ một Ayah để thêm vào Yêu thích, tô sáng hoặc thêm vào bộ sưu tập.</string>

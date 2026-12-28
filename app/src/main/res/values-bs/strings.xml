@@ -297,7 +297,7 @@
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Još nema oznaka</string>
-  <string name="bookmarks_empty_subtitle">Dodirnite ikonu oznake da sačuvate stranicu, ili dugo pritisnite ajet da ga označite.</string>
+  <string name="bookmarks_empty_subtitle">Dodirnite ikonu oznake da sačuvate stranicu, ili dugo pritisnite ajet da ga dodate u Omiljeno.</string>
   <string name="reading_bookmark_movable_education_title">Pomjerajte ovu oznaku dok čitate</string>
   <string name="reading_bookmark_movable_education_body">Radi kao pravi obilježivač u knjizi: kad je postavite na drugo mjesto, premjesti se tamo.</string>
   <string name="reading_bookmark_first_move_tip">Kao pravi obilježivač u knjizi, može biti samo na jednom mjestu. Da sačuvate više, dugo pritisnite ajet da ga dodate u Omiljeno, istaknete ili dodate u kolekciju.</string>

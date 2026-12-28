@@ -277,7 +277,7 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
 
   <!-- bookmarks empty state -->
   <string name="bookmarks_empty_title">Ainda não há marcadores</string>
-  <string name="bookmarks_empty_subtitle">Toque no ícone de marcador para guardar uma página, ou mantenha pressionado um Ayah para marcá-lo.</string>
+  <string name="bookmarks_empty_subtitle">Toque no ícone de marcador para guardar uma página, ou mantenha pressionado um Ayah para adicioná-lo aos Favoritos.</string>
   <string name="reading_bookmark_movable_education_title">Mova este marcador à medida que lê</string>
   <string name="reading_bookmark_movable_education_body">Funciona como um marca-páginas de verdade: coloque-o em outro lugar e ele se move para lá.</string>
   <string name="reading_bookmark_first_move_tip">Como um marca-páginas de verdade, ele só pode ficar em um lugar. Para guardar mais, mantenha uma ayah pressionada para adicioná-la aos Favoritos, destacá-la ou adicioná-la a uma coleção.</string>
