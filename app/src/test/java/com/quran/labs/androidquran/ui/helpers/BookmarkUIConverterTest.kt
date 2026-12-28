@@ -283,7 +283,7 @@ class BookmarkUIConverterTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
     val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
-    val timestamp = Instant.parse("2023-11-14T22:13:20Z")
+    val timestamp = Instant.fromEpochMilliseconds(System.currentTimeMillis()) - 5.minutes
     val pageBookmark = factory.fromBookmark(context, Bookmark("page", null, null, 293))
     val recentPage = BookmarkUIConverter(factory, quranInfo)
       .convertToUIResult(context, listOf(BookmarkRowData.RecentPage(RecentPage(293, timestamp)))).single()
@@ -291,6 +291,8 @@ class BookmarkUIConverterTest {
 
     assertThat(pageBookmark.text).isEqualTo("Surah Al-Isrāʾ, Al-Kahf")
     assertThat(recentPage.text).isEqualTo(pageBookmark.text)
+    assertThat(recentPage.metadata).isEqualTo("Juz' 15 · 5 minutes ago")
+    assertThat(recentPage.page).isEqualTo(293)
     assertThat(pageBookmark.metadata).isEqualTo("Page 293, Juz' 15")
     assertThat(pageBookmark.page).isEqualTo(293)
     assertThat(ayahBookmark.text).isEqualTo("Surah Al-Kahf - Ayah 1")

@@ -28,7 +28,7 @@ class BookmarkUIConverter @Inject constructor(
           } else {
             1
           }
-          quranRowFactory.fromCurrentPage(context, page)
+          quranRowFactory.fromCurrentPage(context, page, rowData.recentPage.timestamp)
         }
 
         is BookmarkRowData.HighlightsHeader ->
