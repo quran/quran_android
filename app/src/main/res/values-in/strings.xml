@@ -315,6 +315,9 @@
   <string name="reading_bookmark_dismiss_education">Tutup</string>
   <string name="reading_bookmark">Penanda bacaan</string>
   <string name="reading_bookmarks">Penanda bacaan</string>
+  <string name="reading_bookmarks_description">Seperti pembatas buku: pindahkan seiring Anda membaca.</string>
+  <string name="highlights_description">Warnai ayat agar menonjol di halaman.</string>
+  <string name="collections_description">Simpan ayat menurut tema, seperti doa.</string>
   <string name="highlights">Sorotan</string>
   <string name="saved_ayahs">Ayat tersimpan</string>
   <string name="highlights_empty">Belum ada ayat yang disorot dengan warna ini.</string>

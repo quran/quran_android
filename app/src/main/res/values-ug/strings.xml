@@ -253,6 +253,9 @@
   <string name="reading_bookmark_dismiss_education">تاقاش</string>
   <string name="reading_bookmark">ئوقۇش خەتكۈچى</string>
   <string name="reading_bookmarks">ئوقۇش خەتكۈچلىرى</string>
+  <string name="reading_bookmarks_description">ھەقىقىي كىتاب خەتكۈچىگە ئوخشاش: ئوقۇغانسېرى يۆتكەڭ.</string>
+  <string name="highlights_description">بەتتە كۆزگە چېلىقىشى ئۈچۈن ئايەتنى بوياڭ.</string>
+  <string name="collections_description">ئايەتلەرنى تېما بويىچە ساقلاڭ، مەسىلەن دۇئالار.</string>
   <string name="highlights">گەۋدىلەندۈرۈشلەر</string>
   <string name="saved_ayahs">ساقلانغان ئايەتلەر</string>
   <string name="highlights_empty">تېخى بۇ رەڭدە گەۋدىلەندۈرۈلگەن ئايەت يوق.</string>

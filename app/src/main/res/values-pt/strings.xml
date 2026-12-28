@@ -290,6 +290,9 @@ escolher um leitor-qari diferente. Clique play para baixar e reproduzir a págin
   <string name="reading_bookmark_dismiss_education">Dispensar</string>
   <string name="reading_bookmark">Marcador de leitura</string>
   <string name="reading_bookmarks">Marcadores de leitura</string>
+  <string name="reading_bookmarks_description">Como um marca-páginas de verdade: mova-o conforme você lê.</string>
+  <string name="highlights_description">Pinte uma ayah para que ela se destaque na página.</string>
+  <string name="collections_description">Salve ayahs por tema, como súplicas.</string>
   <string name="highlights">Destaques</string>
   <string name="saved_ayahs">Ayahs salvas</string>
   <string name="highlights_empty">Ainda não há ayahs em destaque nesta cor.</string>

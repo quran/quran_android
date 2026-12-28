@@ -302,6 +302,9 @@
   <string name="reading_bookmark_dismiss_education">Elvetés</string>
   <string name="reading_bookmark">Olvasójelző</string>
   <string name="reading_bookmarks">Olvasójelzők</string>
+  <string name="reading_bookmarks_description">Mint egy igazi könyvjelző: olvasás közben helyezd át.</string>
+  <string name="highlights_description">Színezz ki egy áját, hogy kitűnjön az oldalon.</string>
+  <string name="collections_description">Ments el ájákat téma szerint, például duákat.</string>
   <string name="highlights">Kiemelések</string>
   <string name="saved_ayahs">Mentett áják</string>
   <string name="highlights_empty">Még nincs ezzel a színnel kiemelt ája.</string>

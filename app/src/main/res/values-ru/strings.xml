@@ -348,6 +348,9 @@
   <string name="reading_bookmark_dismiss_education">Закрыть</string>
   <string name="reading_bookmark">Закладка чтения</string>
   <string name="reading_bookmarks">Закладки чтения</string>
+  <string name="reading_bookmarks_description">Как настоящая закладка: перемещайте её по мере чтения.</string>
+  <string name="highlights_description">Отметьте аят цветом, чтобы он выделялся на странице.</string>
+  <string name="collections_description">Сохраняйте аяты по темам, например дуа.</string>
   <string name="highlights">Выделения</string>
   <string name="saved_ayahs">Сохранённые аяты</string>
   <string name="highlights_empty">Пока нет аятов, выделенных этим цветом.</string>

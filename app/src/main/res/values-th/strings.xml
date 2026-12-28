@@ -286,6 +286,9 @@
   <string name="reading_bookmark_dismiss_education">ปิด</string>
   <string name="reading_bookmark">ที่คั่นการอ่าน</string>
   <string name="reading_bookmarks">ที่คั่นการอ่าน</string>
+  <string name="reading_bookmarks_description">เหมือนที่คั่นหนังสือจริง: ย้ายไปตามที่คุณอ่าน</string>
+  <string name="highlights_description">ลงสีอายะห์เพื่อให้เด่นบนหน้า</string>
+  <string name="collections_description">บันทึกอายะห์ตามหัวข้อ เช่น ดุอาอ์</string>
   <string name="highlights">ไฮไลต์</string>
   <string name="saved_ayahs">อายะห์ที่บันทึกไว้</string>
   <string name="highlights_empty">ยังไม่มีอายะห์ที่ไฮไลต์ด้วยสีนี้</string>

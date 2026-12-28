@@ -279,6 +279,9 @@
   <string name="reading_bookmark_dismiss_education">داخستن</string>
   <string name="reading_bookmark">نیشانەی خوێندنەوە</string>
   <string name="reading_bookmarks">نیشانەکانی خوێندنەوە</string>
+  <string name="reading_bookmarks_description">&#x2067;وەک نیشانەی ڕاستەقینەی کتێب: لەگەڵ خوێندنەوەدا بیگوازەرەوە.&#x2069;</string>
+  <string name="highlights_description">&#x2067;ئایەتێک ڕەنگ بکە بۆ ئەوەی لە لاپەڕەکەدا دیار بێت.&#x2069;</string>
+  <string name="collections_description">&#x2067;ئایەتەکان بەپێی بابەت هەڵبگرە، وەک دوعاکان.&#x2069;</string>
   <string name="highlights">هایلایتەکان</string>
   <string name="saved_ayahs">ئایەتە هەڵگیراوەکان</string>
   <string name="highlights_empty">هێشتا هیچ ئایەتێک بەم ڕەنگە هایلایت نەکراوە.</string>

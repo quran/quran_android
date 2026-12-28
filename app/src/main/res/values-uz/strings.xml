@@ -330,6 +330,9 @@
   <string name="reading_bookmark_dismiss_education">Yopish</string>
   <string name="reading_bookmark">Oʻqish xatchoʻpi</string>
   <string name="reading_bookmarks">Oʻqish xatchoʻplari</string>
+  <string name="reading_bookmarks_description">Haqiqiy kitob xatchoʻpi kabi: oʻqiganingiz sari koʻchirib boring.</string>
+  <string name="highlights_description">Sahifada ajralib turishi uchun oyatni boʻyang.</string>
+  <string name="collections_description">Oyatlarni mavzu boʻyicha saqlang, masalan, duolar.</string>
   <string name="highlights">Ajratilganlar</string>
   <string name="saved_ayahs">Saqlangan oyatlar</string>
   <string name="highlights_empty">Hozircha bu rang bilan ajratilgan oyatlar yoʻq.</string>

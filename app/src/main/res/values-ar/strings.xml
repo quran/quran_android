@@ -286,6 +286,9 @@
   <string name="reading_bookmark_cleared_title">أُزيلت العلامة «%1$s»</string>
   <string name="reading_bookmark_was_at">كانت عند %1$s</string>
   <string name="reading_bookmark_dismiss_education">إغلاق</string>
+  <string name="reading_bookmarks_description">مثل فاصل الكتاب: انقل العلامة معك أثناء القراءة.</string>
+  <string name="highlights_description">لوّن الآية لتبرز في الصفحة.</string>
+  <string name="collections_description">احفظ الآيات حسب الموضوع، كالأدعية.</string>
   <string name="highlights">التمييزات</string>
   <string name="saved_ayahs">الآيات المحفوظة</string>
   <string name="highlights_empty">لا توجد آيات مميّزة بهذا اللون بعد.</string>

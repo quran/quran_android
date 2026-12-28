@@ -58,6 +58,9 @@
   <string name="reading_bookmark_dismiss_education">Ignora</string>
   <string name="reading_bookmark">Segnalibro di lettura</string>
   <string name="reading_bookmarks">Segnalibri di lettura</string>
+  <string name="reading_bookmarks_description">Come un vero segnalibro: spostalo man mano che leggi.</string>
+  <string name="highlights_description">Colora un ayah per farlo risaltare nella pagina.</string>
+  <string name="collections_description">Salva gli ayah per tema, come le dua.</string>
   <string name="highlights">Evidenziazioni</string>
   <string name="saved_ayahs">Ayah salvati</string>
   <string name="highlights_empty">Ancora nessun ayah evidenziato con questo colore.</string>
