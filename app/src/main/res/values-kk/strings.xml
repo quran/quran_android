@@ -298,6 +298,9 @@
   <string name="reading_bookmark_dismiss_education">Жабу</string>
   <string name="reading_bookmark">Оқу бетбелгісі</string>
   <string name="reading_bookmarks">Оқу бетбелгілері</string>
+  <string name="reading_bookmarks_description">Нағыз кітап бетбелгісіндей: оқыған сайын жылжытып отырыңыз.</string>
+  <string name="highlights_description">Бетте көзге түсуі үшін аятты бояңыз.</string>
+  <string name="collections_description">Аяттарды тақырып бойынша сақтаңыз, мысалы, дұғалар.</string>
   <string name="highlights">Бөлектеулер</string>
   <string name="saved_ayahs">Сақталған аяттар</string>
   <string name="highlights_empty">Бұл түспен бөлектелген аяттар әлі жоқ.</string>

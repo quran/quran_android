@@ -298,6 +298,9 @@
   <string name="reading_bookmark_dismiss_education">Avvisa</string>
   <string name="reading_bookmark">Läsbokmärke</string>
   <string name="reading_bookmarks">Läsbokmärken</string>
+  <string name="reading_bookmarks_description">Som ett riktigt bokmärke: flytta det allteftersom du läser.</string>
+  <string name="highlights_description">Färglägg en ayah så att den syns tydligt på sidan.</string>
+  <string name="collections_description">Spara ayahs efter tema, till exempel dua.</string>
   <string name="highlights">Markeringar</string>
   <string name="saved_ayahs">Sparade ayahs</string>
   <string name="highlights_empty">Inga ayahs markerade med den här färgen än.</string>

@@ -290,6 +290,9 @@
   <string name="reading_bookmark_dismiss_education">Kapat</string>
   <string name="reading_bookmark">Okuma yer imi</string>
   <string name="reading_bookmarks">Okuma yer imleri</string>
+  <string name="reading_bookmarks_description">Gerçek bir kitap ayracı gibi: okudukça taşıyın.</string>
+  <string name="highlights_description">Sayfada öne çıkması için bir âyeti renklendirin.</string>
+  <string name="collections_description">Âyetleri konuya göre kaydedin, örneğin dualar.</string>
   <string name="highlights">Vurgular</string>
   <string name="saved_ayahs">Kaydedilen âyetler</string>
   <string name="highlights_empty">Henüz bu renkle vurgulanmış âyet yok.</string>

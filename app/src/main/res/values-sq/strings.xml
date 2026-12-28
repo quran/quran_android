@@ -298,6 +298,9 @@
   <string name="reading_bookmark_dismiss_education">Hiqe</string>
   <string name="reading_bookmark">Shënues leximi</string>
   <string name="reading_bookmarks">Shënues leximi</string>
+  <string name="reading_bookmarks_description">Si një libërshënues i vërtetë: zhvendose ndërsa lexon.</string>
+  <string name="highlights_description">Ngjyros një ajet që të bjerë në sy në faqe.</string>
+  <string name="collections_description">Ruaj ajete sipas temës, p.sh. dua.</string>
   <string name="highlights">Theksimet</string>
   <string name="saved_ayahs">Ajetet e ruajtura</string>
   <string name="highlights_empty">Ende nuk ka ajete të theksuara me këtë ngjyrë.</string>

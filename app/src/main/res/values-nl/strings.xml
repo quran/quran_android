@@ -399,6 +399,9 @@
   <string name="reading_bookmark_dismiss_education">Sluiten</string>
   <string name="reading_bookmark">Leesbladwijzer</string>
   <string name="reading_bookmarks">Leesbladwijzers</string>
+  <string name="reading_bookmarks_description">Net als een echte boekenlegger: verplaats hem terwijl je leest.</string>
+  <string name="highlights_description">Kleur een ayah zodat die opvalt op de pagina.</string>
+  <string name="collections_description">Bewaar ayahs op thema, zoals dua\'s.</string>
   <string name="highlights">Markeringen</string>
   <string name="saved_ayahs">Opgeslagen ayahs</string>
   <string name="highlights_empty">Nog geen ayahs met deze kleur gemarkeerd.</string>

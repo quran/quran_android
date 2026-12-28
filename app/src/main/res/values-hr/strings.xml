@@ -310,6 +310,9 @@
   <string name="reading_bookmark_dismiss_education">Odbaci</string>
   <string name="reading_bookmark">Marker čitanja</string>
   <string name="reading_bookmarks">Markeri čitanja</string>
+  <string name="reading_bookmarks_description">Kao pravi straničnik: premještajte ga dok čitate.</string>
+  <string name="highlights_description">Obojite ajet da se istakne na stranici.</string>
+  <string name="collections_description">Spremite ajete po temi, npr. dove.</string>
   <string name="highlights">Isticanja</string>
   <string name="saved_ayahs">Spremljeni ajeti</string>
   <string name="highlights_empty">Još nema ajeta istaknutih ovom bojom.</string>

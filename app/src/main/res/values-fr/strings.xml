@@ -276,6 +276,9 @@
   <string name="reading_bookmark_dismiss_education">Ignorer</string>
   <string name="reading_bookmark">Signet de lecture</string>
   <string name="reading_bookmarks">Signets de lecture</string>
+  <string name="reading_bookmarks_description">Comme un vrai marque-page&#160;: déplacez-le au fil de votre lecture.</string>
+  <string name="highlights_description">Colorez une aya pour la faire ressortir sur la page.</string>
+  <string name="collections_description">Enregistrez des ayas par thème, comme les douas.</string>
   <string name="highlights">Surlignages</string>
   <string name="saved_ayahs">Ayas enregistrées</string>
   <string name="highlights_empty">Aucune aya surlignée dans cette couleur pour le moment.</string>

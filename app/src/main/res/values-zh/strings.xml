@@ -275,6 +275,9 @@
   <string name="reading_bookmark_dismiss_education">关闭</string>
   <string name="reading_bookmark">阅读书签</string>
   <string name="reading_bookmarks">阅读书签</string>
+  <string name="reading_bookmarks_description">就像真正的书签：随着阅读进度移动。</string>
+  <string name="highlights_description">为经文标上颜色，使其在页面上更醒目。</string>
+  <string name="collections_description">按主题保存经文，例如祈祷词。</string>
   <string name="highlights">高亮</string>
   <string name="saved_ayahs">已保存的经文</string>
   <string name="highlights_empty">还没有用此颜色高亮的经文。</string>

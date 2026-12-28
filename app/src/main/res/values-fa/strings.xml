@@ -260,6 +260,9 @@
   <string name="reading_bookmark_dismiss_education">رد کردن</string>
   <string name="reading_bookmark">نشانک مطالعه</string>
   <string name="reading_bookmarks">نشانک‌های مطالعه</string>
+  <string name="reading_bookmarks_description">مثل نشانک واقعی کتاب: هنگام خواندن آن را جابه‌جا کنید.</string>
+  <string name="highlights_description">آیه را رنگی کنید تا در صفحه به چشم بیاید.</string>
+  <string name="collections_description">آیات را بر اساس موضوع ذخیره کنید، مانند دعاها.</string>
   <string name="highlights">برجسته‌سازی‌ها</string>
   <string name="saved_ayahs">آیات ذخیره‌شده</string>
   <string name="highlights_empty">هنوز آیه‌ای با این رنگ برجسته نشده است.</string>

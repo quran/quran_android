@@ -376,6 +376,9 @@
   <string name="reading_bookmark_dismiss_education">Schließen</string>
   <string name="reading_bookmark">Leseposition</string>
   <string name="reading_bookmarks">Lesepositionen</string>
+  <string name="reading_bookmarks_description">Wie ein echtes Lesezeichen: Verschiebe es beim Lesen.</string>
+  <string name="highlights_description">Färbe einen Vers ein, damit er auf der Seite auffällt.</string>
+  <string name="collections_description">Speichere Verse nach Thema, z. B. Duas.</string>
   <string name="highlights">Hervorhebungen</string>
   <string name="saved_ayahs">Gespeicherte Verse</string>
   <string name="highlights_empty">Noch keine Verse in dieser Farbe hervorgehoben.</string>
