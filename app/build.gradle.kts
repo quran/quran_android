@@ -106,6 +106,7 @@ android {
     unitTests {
       isIncludeAndroidResources = true
       all {
+        it.maxHeapSize = "1g"
         it.testLogging {
           events("passed", "skipped", "failed", "standardOut", "standardError")
           showStandardStreams = true
