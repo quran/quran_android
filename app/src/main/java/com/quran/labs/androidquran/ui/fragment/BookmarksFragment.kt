@@ -40,6 +40,7 @@ import com.quran.data.model.bookmark.Tag
 import com.quran.data.model.highlight.HighlightColor
 import com.quran.labs.androidquran.common.ui.core.CollectionNames
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
+import com.quran.labs.androidquran.common.ui.core.ReadingBookmarkSlots
 import com.quran.labs.androidquran.dao.bookmark.BookmarkRowData
 import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
 import com.quran.labs.androidquran.presenter.bookmark.BookmarkPresenter
@@ -440,13 +441,15 @@ class BookmarksFragment : Fragment(), QuranTouchListener, BookmarkView {
   private fun deletedMessage(rows: List<QuranRow>): String {
     val row = rows.singleOrNull()?.takeIf { it.isReadingBookmark }
       ?: return resources.getQuantityString(R.plurals.bookmark_tag_deleted, rows.size, rows.size)
-    val location = bookmarkPresenter.readingBookmark(row.readingBookmarkType)
+    val bookmark = bookmarkPresenter.readingBookmark(row.readingBookmarkType)
+    val location = bookmark
       ?.takeIf { bookmarkPresenter.isLastReadingBookmark(row) }
       ?.let { quranNaming.readingBookmarkLocation(requireContext(), it) }
     return if (location != null) {
       getString(R.string.reading_bookmark_removed_from, location)
     } else {
-      getString(R.string.reading_bookmark_removed, row.imageContentDescription)
+      val name = ReadingBookmarkSlots.displayName(requireContext(), row.readingBookmarkType, bookmark?.name)
+      getString(R.string.reading_bookmark_removed, name)
     }
   }
 

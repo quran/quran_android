@@ -2,6 +2,7 @@ package com.quran.labs.androidquran.ui.helpers
 
 import android.app.Application
 import android.content.Context
+import android.text.TextDirectionHeuristics
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -33,6 +34,7 @@ import com.quran.labs.androidquran.view.JuzView
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import kotlin.time.Instant
 
@@ -243,7 +245,7 @@ class BookmarkUIConverterTest {
   }
 
   @Test
-  fun `a renamed pin is announced by its own name, not its slot colour`() {
+  fun `a reading bookmark row is titled by its place and starts its details with its name`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
     val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
@@ -253,16 +255,40 @@ class BookmarkUIConverterTest {
       context,
       PageReadingBookmark(ReadingBookmarkType.TEAL, 42, timestamp, name = "Tafsir study")
     )
-    assertThat(renamed.imageContentDescription).isEqualTo("Tafsir study")
-    assertThat(renamed.text).isEqualTo("Tafsir study")
-    assertThat(renamed.metadata).isEqualTo("Surah Al-Baqarah · Juz' 3")
+    assertThat(renamed.text).isEqualTo("Surah Al-Baqarah")
+    assertThat(renamed.metadata).isEqualTo("Tafsir study · Juz' 3")
+    assertThat(renamed.page).isEqualTo(42)
+    // the details already say it
+    assertThat(renamed.imageContentDescription).isNull()
 
     // a name that is only whitespace is no name at all, so the default still wins
     val blank = factory.fromReadingBookmark(
       context,
       PageReadingBookmark(ReadingBookmarkType.TEAL, 42, timestamp, name = "   ")
     )
-    assertThat(blank.imageContentDescription).isEqualTo("Teal")
+    assertThat(blank.metadata).isEqualTo("Teal · Juz' 3")
+  }
+
+  @Test
+  fun `a name in the other direction leaves the details in the app's direction`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
+    fun isRtl(name: String): Boolean {
+      val details = factory.fromReadingBookmark(
+        context, PageReadingBookmark(ReadingBookmarkType.TEAL, 42, Instant.DISTANT_PAST, name)
+      ).metadata
+      assertThat(details).contains(name)
+      return TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(details, 0, details.length)
+    }
+
+    assertThat(isRtl("ختمة")).isFalse()
+    // android takes Kurdish for a left-to-right language, but the app's text for it is in Arabic script
+    for (language in listOf("ar", "ku")) {
+      RuntimeEnvironment.setQualifiers(language)
+      assertThat(isRtl("ختمة")).isTrue()
+      assertThat(isRtl("Khatmah")).isTrue()
+    }
   }
 
   @Test
@@ -270,19 +296,25 @@ class BookmarkUIConverterTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
     val factory = QuranRowFactory(quranInfo, QuranDisplayData(quranInfo))
-    fun titleAndDetails(name: String?, isOnlyOne: Boolean) = factory.fromReadingBookmark(
+    fun unplaced(name: String?, isOnlyOne: Boolean) = factory.fromReadingBookmark(
       context, EmptyReadingBookmark(ReadingBookmarkType.TEAL, Instant.DISTANT_PAST, name), isOnlyOne
-    ).let { it.text to it.metadata }
+    )
+    fun titleAndDetails(name: String?, isOnlyOne: Boolean) =
+      unplaced(name, isOnlyOne).let { it.text to it.metadata }
 
     assertThat(titleAndDetails("Khatmah", isOnlyOne = false)).isEqualTo("Khatmah" to "Not placed yet")
     assertThat(titleAndDetails(null, isOnlyOne = false)).isEqualTo("Teal" to "Not placed yet")
     assertThat(titleAndDetails("Khatmah", isOnlyOne = true)).isEqualTo("Khatmah" to "Not placed yet")
     assertThat(titleAndDetails(null, isOnlyOne = true))
       .isEqualTo("Not placed yet" to context.getString(R.string.reading_bookmark_tap_to_place))
+
+    // only spoken when the row doesn't say it
+    assertThat(unplaced("Khatmah", isOnlyOne = false).imageContentDescription).isNull()
+    assertThat(unplaced(null, isOnlyOne = true).imageContentDescription).isEqualTo("Teal")
   }
 
   @Test
-  fun `reading bookmark rows carry their pin's colour, juz' and when it was placed`() {
+  fun `reading bookmark rows carry their pin's colour, name, juz' and when it was placed`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val quranInfo = QuranInfo(MadaniDataSource())
     val converter = BookmarkUIConverter(
@@ -310,19 +342,16 @@ class BookmarkUIConverterTest {
     assertThat(singleHeader.text).isEqualTo("Reading bookmarks")
 
     assertThat(teal.text).isEqualTo("Surah An-Nisāʾ - Ayah 6")
-    assertThat(teal.metadata).isEqualTo("Juz' 4")
+    assertThat(teal.metadata).isEqualTo("Teal · Juz' 4")
     assertThat(teal.time).isEqualTo(placedAt)
     assertThat(teal.page).isEqualTo(77)
     assertThat(teal.imageResource).isEqualTo(R.drawable.ic_bookmark_filled_24)
     assertThat(teal.imageFilterColorResource).isEqualTo(CoreR.color.reading_bookmark_teal)
-    // the colour is what tells pins apart on screen, so the name is what a screen reader says
-    assertThat(teal.imageContentDescription).isEqualTo("Teal")
 
     assertThat(red.text).isEqualTo("Surah Al-Isrāʾ, Al-Kahf")
-    assertThat(red.metadata).isEqualTo("Juz' 15")
+    assertThat(red.metadata).isEqualTo("Red · Juz' 15")
     assertThat(red.page).isEqualTo(293)
     assertThat(red.imageFilterColorResource).isEqualTo(CoreR.color.reading_bookmark_red)
-    assertThat(red.imageContentDescription).isEqualTo("Red")
   }
 
   @Test
@@ -377,12 +406,11 @@ class BookmarkUIConverterTest {
     assertThat(factory.fromReadingBookmarkHeader(context, 2).text).isEqualTo("علامات موضع القراءة")
     assertThat(factory.fromReadingBookmarkHeader(context, 3).text).isEqualTo("علامات موضع القراءة")
 
-    // the names a screen reader says for each pin's icon
     val timestamp = Instant.parse("2023-11-14T22:13:20Z")
     assertThat(
       ReadingBookmarkType.entries.map { slot ->
         factory.fromReadingBookmark(context, PageReadingBookmark(slot, 42, timestamp))
-          .imageContentDescription
+          .metadata.substringBefore(" · ")
       }
     ).containsExactly("أزرق مخضر", "برتقالي", "أحمر").inOrder()
   }

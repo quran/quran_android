@@ -26,7 +26,6 @@
       android:id="@+id/rowIcon"
       android:layout_width="40dp"
       android:layout_height="match_parent"
-      android:layout_marginRight="16dp"
       android:layout_marginEnd="16dp"
       android:layout_gravity="center_vertical"
       android:scaleType="center"
@@ -43,7 +42,7 @@
       android:layout_marginBottom="8dp"
       android:orientation="vertical"
       >
-    <TextView
+    <com.quran.labs.androidquran.view.NameListTextView
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -77,6 +76,7 @@
       android:id="@+id/pageNumber"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
       android:layout_gravity="center_vertical"
       android:textColor="@color/sura_details_color"
       android:textSize="14sp"
