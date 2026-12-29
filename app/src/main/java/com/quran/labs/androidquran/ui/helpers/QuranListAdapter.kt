@@ -32,6 +32,7 @@ import com.quran.labs.androidquran.ui.QuranActivity
 import com.quran.labs.androidquran.ui.util.TypefaceManager
 import com.quran.labs.androidquran.util.QuranUtils
 import com.quran.labs.androidquran.view.JuzView
+import com.quran.labs.androidquran.view.NameListTextView
 import com.quran.labs.androidquran.view.TagsViewGroup
 import com.quran.labs.androidquran.view.TimeTextView
 import com.quran.mobile.common.ui.core.R as CoreR
@@ -198,6 +199,7 @@ class QuranListAdapter(
     bindHeader(holder, position)
 
     with(holder) {
+      (title as NameListTextView).nameList = item.text.takeIf { item.isSuraList }
       number.text = QuranUtils.getLocalizedNumber(item.sura)
       metadata.visibility = View.VISIBLE
       metadata.setText(item.metadata, item.time?.let { displayTime(context, it, isShowingExactTimes) })

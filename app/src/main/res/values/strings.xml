@@ -383,7 +383,7 @@
     <item quantity="one">@string/reading_bookmark</item>
     <item quantity="other">@string/reading_bookmarks</item>
   </plurals>
-  <!-- the juz' a pin is in, then how long ago it was placed, ex "Juz' 4 · 4 minutes ago" -->
+  <!-- joins the parts of a row's second line, ex "Teal · Juz' 4 · 4 minutes ago" -->
   <string name="reading_bookmark_details" translatable="false">%1$s · %2$s</string>
 
   <!-- sections of the bookmarks tab; each description hides once its section is in use -->

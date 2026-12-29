@@ -33,6 +33,7 @@ public class QuranRow {
   public int page;
   public String text;
   public boolean isUthmaniText;
+  public boolean isSuraList;
   public String metadata;
   public Instant time;
   public int rowType;
@@ -54,6 +55,7 @@ public class QuranRow {
   public static class Builder {
     private String text;
     private boolean isUthmaniText;
+    private boolean isSuraList;
     private String metadata;
     private Instant time;
     private int sura;
@@ -80,11 +82,18 @@ public class QuranRow {
     public Builder withText(String text) {
       this.text = text;
       this.isUthmaniText = false;
+      this.isSuraList = false;
+      return this;
+    }
+
+    public Builder withSuraList(String text) {
+      withText(text);
+      this.isSuraList = true;
       return this;
     }
 
     public Builder withUthmaniText(String text) {
-      this.text = text;
+      withText(text);
       this.isUthmaniText = true;
       return this;
     }
@@ -174,20 +183,21 @@ public class QuranRow {
     }
 
     public QuranRow build() {
-      return new QuranRow(text, isUthmaniText, metadata, time, rowType, sura,
+      return new QuranRow(text, isUthmaniText, isSuraList, metadata, time, rowType, sura,
           ayah, page, imageResource, imageFilterColorResource, imageContentDescription, juzType,
           juzOverlayText, bookmarkId, collection, bookmark, itemCount,
           highlightCounts, readingBookmarkType);
     }
   }
 
-  private QuranRow(String text, boolean isUthmaniText, String metadata, Instant time, int rowType,
+  private QuranRow(String text, boolean isUthmaniText, boolean isSuraList, String metadata, Instant time, int rowType,
       int sura, int ayah, int page, Integer imageResource, Integer filterColorResource,
       String imageContentDescription, Integer juzType, String juzOverlayText, String bookmarkId,
       Tag collection, Bookmark bookmark, Integer itemCount,
       Map<HighlightColor, Integer> highlightCounts, ReadingBookmarkType readingBookmarkType) {
     this.text = text;
     this.isUthmaniText = isUthmaniText;
+    this.isSuraList = isSuraList;
     this.rowType = rowType;
     this.sura = sura;
     this.ayah = ayah;
