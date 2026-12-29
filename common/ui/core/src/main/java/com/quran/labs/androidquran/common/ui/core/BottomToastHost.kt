@@ -1,6 +1,7 @@
 package com.quran.labs.androidquran.common.ui.core
 
 import android.app.Activity
+import android.content.Context
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -9,8 +10,10 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import kotlin.math.roundToInt
 
 /** Shows one toast at a time at the bottom of a screen, above [bottomBar] while that's visible. */
 class BottomToastHost(private val activity: Activity, private val bottomBar: View? = null) {
@@ -24,7 +27,9 @@ class BottomToastHost(private val activity: Activity, private val bottomBar: Vie
   fun show(view: View) {
     toast?.let(::dismiss)
     // Compose replaces a ComposeView's own insets listener, so the margin goes on a plain frame around it
-    val frame = FrameLayout(activity).apply { addView(view, MATCH_PARENT, WRAP_CONTENT) }
+    val frame = ToastFrame(activity).apply {
+      addView(view, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
+    }
     toast = view
     this.frame = frame
     root.addView(frame, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
@@ -66,5 +71,26 @@ class BottomToastHost(private val activity: Activity, private val bottomBar: Vie
       frame = null
       toast = null
     }
+  }
+
+  /** Caps the width of its toast, for tablets and open foldables. */
+  private class ToastFrame(context: Context) : FrameLayout(context) {
+    private val maxToastWidth = (MAX_TOAST_WIDTH_DP * resources.displayMetrics.density).roundToInt()
+
+    init {
+      // lets a toast that's swiped away draw past its own width
+      clipChildren = false
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+      val available = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+      children.forEach { it.layoutParams.width = available.coerceIn(0, maxToastWidth) }
+      super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+  }
+
+  private companion object {
+    // includes the margin each toast leaves around itself
+    const val MAX_TOAST_WIDTH_DP = 480
   }
 }
