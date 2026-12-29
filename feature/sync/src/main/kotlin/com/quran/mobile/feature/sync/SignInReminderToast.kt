@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -19,8 +20,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.dismiss
@@ -32,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.common.ui.core.ToastTextStyles
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 
 private const val ReminderTimeoutMillis = 6_000L
 private const val ConfirmationTimeoutMillis = 2_000L
@@ -56,8 +60,10 @@ internal fun SignInReminderToast(
     currentOnTimeout()
   }
 
+  val swipeState = rememberSwipeToDismissBoxState()
+  val windowWidth = LocalWindowInfo.current.containerSize.width
   SwipeToDismissBox(
-    state = rememberSwipeToDismissBoxState(),
+    state = swipeState,
     backgroundContent = {},
     onDismiss = { onDismiss() },
     modifier = modifier.semantics {
@@ -74,6 +80,12 @@ internal fun SignInReminderToast(
       contentColor = MaterialTheme.colorScheme.inverseOnSurface,
       modifier = Modifier
         .fillMaxWidth()
+        // on a wide screen, a swipe ends before the toast is off the edge
+        .graphicsLayer {
+          if (size.width < windowWidth && swipeState.dismissDirection != SwipeToDismissBoxValue.Settled) {
+            alpha = (1f - abs(swipeState.requireOffset()) / size.width).coerceIn(0f, 1f)
+          }
+        }
         .padding(14.dp)
     ) {
       BoxWithConstraints(
