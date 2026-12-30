@@ -227,6 +227,7 @@ internal fun AyahMenuReadingBookmarkRow(
   locationResolver: (Context, ReadingBookmark) -> String?,
   onPlace: () -> Unit,
   onClear: () -> Unit,
+  onAdd: () -> Unit,
   onShowOthers: () -> Unit,
   modifier: Modifier = Modifier
 ) {
@@ -251,10 +252,20 @@ internal fun AyahMenuReadingBookmarkRow(
     title = stringResource(R.string.ayahmenu_reading_bookmark),
     action = action,
     onClick = if (isHere) onClear else onPlace,
-    buttonDescription = stringResource(R.string.ayahmenu_other_reading_bookmarks),
-    onButtonClick = onShowOthers.takeUnless { isOnlyOne },
+    buttonDescription = stringResource(
+      if (isOnlyOne) R.string.ayahmenu_new_reading_bookmark else R.string.ayahmenu_other_reading_bookmarks
+    ),
+    onButtonClick = if (isOnlyOne) onAdd.takeIf { bookmarks.canAddSecond } else onShowOthers,
     modifier = modifier
   ) {
+    if (isOnlyOne) {
+      Icon(
+        imageVector = QuranIcons.Add,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(20.dp)
+      )
+    }
     bookmarks.others.forEach { bookmark ->
       Icon(
         imageVector = ribbon(isFilled = bookmark.isAt(ReadingBookmarkTarget.Ayah(ayah))),
@@ -395,6 +406,7 @@ private fun AyahMenuRowsPreview(suggested: ReadingBookmark, isHere: Boolean = fa
           locationResolver = { _, _ -> "Al-Baqarah, Ayah 255" },
           onPlace = {},
           onClear = {},
+          onAdd = {},
           onShowOthers = {}
         )
         AyahMenuFavoritesRow(

@@ -488,6 +488,66 @@ class ReadingBookmarkPresenterTest {
   }
 
   @Test
+  fun `a new one is placed under its name, and undo removes both`() = runTest {
+    val existing = pageBookmark(10, ReadingBookmarkType.TEAL)
+    val readingBookmarksDao = FakeReadingBookmarksDao(existing)
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    presenter.addReadingBookmark(
+      ReadingBookmarkType.RED, "Tafsir", ReadingBookmarkTarget.Page(42, otherPage = 43)
+    )
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    val added = pageBookmark(42, ReadingBookmarkType.RED).copy(name = "Tafsir")
+    assertThat(readingBookmarksDao.placed()).containsExactly(existing, added)
+    val change = screen.changes.single() as ReadingBookmarkChange.Placed
+    assertThat(change.name).isEqualTo("Tafsir")
+    assertThat(change.target).isEqualTo(ReadingBookmarkTarget.Page(42))
+    assertThat(screen.tips).containsExactly(null)
+    assertThat(screen.isOnlyOne).containsExactly(false)
+
+    screen.undoActions.single().invoke()
+    waitForRealDispatch()
+    assertThat(readingBookmarksDao.readingBookmarks().enabled).containsExactly(existing)
+  }
+
+  @Test
+  fun `a new one takes another color if its own was just taken`() = runTest {
+    val teal = pageBookmark(10, ReadingBookmarkType.TEAL)
+    val red = pageBookmark(20, ReadingBookmarkType.RED)
+    val readingBookmarksDao = FakeReadingBookmarksDao(teal, red)
+    val screen = RecordingScreen()
+    val presenter = presenter(readingBookmarksDao)
+    presenter.bind(screen)
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    presenter.addReadingBookmark(ReadingBookmarkType.RED, "Tafsir", ReadingBookmarkTarget.Page(42))
+    waitForRealDispatch()
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    assertThat(readingBookmarksDao.placed())
+      .containsExactly(teal, red, pageBookmark(42, ReadingBookmarkType.ORANGE).copy(name = "Tafsir"))
+    assertThat(screen.changes.single().slot).isEqualTo(ReadingBookmarkType.ORANGE)
+  }
+
+  @Test
+  fun `the next page offers to move the new one`() = runTest {
+    val readingBookmarksDao = FakeReadingBookmarksDao(pageBookmark(10, ReadingBookmarkType.TEAL))
+    val tracker = ReadingBookmarkTracker(readingBookmarksDao, appCoroutineScope)
+    val presenter = ReadingBookmarkPresenter(readingBookmarksDao, tracker, quranSettings, appCoroutineScope)
+
+    presenter.addReadingBookmark(ReadingBookmarkType.RED, "Tafsir", ReadingBookmarkTarget.Page(42))
+    waitForRealDispatch()
+
+    val suggested = tracker.current().suggested(ReadingBookmarkTarget.Page(43), tracker.session.value)
+    assertThat(suggested.slot).isEqualTo(ReadingBookmarkType.RED)
+  }
+
+  @Test
   fun `leaving the reader takes the message away`() = runTest {
     val screen = RecordingScreen()
     val presenter = presenter(FakeReadingBookmarksDao(pageBookmark(10)))

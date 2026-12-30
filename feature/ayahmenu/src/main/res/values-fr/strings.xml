@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">Déplacer ici depuis %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Besoin de plus&#160;? Appuyez longuement sur une aya pour la surligner ou l\'ajouter à une collection.</string>
   <string name="ayahmenu_other_reading_bookmarks">Autres signets de lecture</string>
+  <string name="ayahmenu_new_reading_bookmark">Nouveau signet de lecture</string>
   <string name="ayahmenu_add_to_favorites">Ajouter aux Favoris</string>
   <string name="ayahmenu_remove_from_favorites">Retirer des Favoris</string>
   <string name="ayahmenu_collections">Collections</string>

@@ -106,6 +106,8 @@ internal class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
     fromToolbar += isFromToolbar
   }
 
+  override fun addReadingBookmark(slot: ReadingBookmarkType, name: String, target: ReadingBookmarkTarget) = unused()
+
   override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     clears += slot
     fromToolbar += isFromToolbar

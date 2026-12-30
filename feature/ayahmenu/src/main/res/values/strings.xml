@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">Move here from %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Need more? Long press an ayah to highlight it or add it to a collection.</string>
   <string name="ayahmenu_other_reading_bookmarks">Other reading bookmarks</string>
+  <string name="ayahmenu_new_reading_bookmark">New reading bookmark</string>
   <string name="ayahmenu_add_to_favorites">Add to Favorites</string>
   <string name="ayahmenu_remove_from_favorites">Remove from Favorites</string>
   <string name="ayahmenu_collections">Collections</string>

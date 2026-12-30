@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">Chuyển đến đây từ %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Cần thêm? Nhấn giữ một Ayah để tô sáng hoặc thêm vào bộ sưu tập.</string>
   <string name="ayahmenu_other_reading_bookmarks">Dấu trang đọc khác</string>
+  <string name="ayahmenu_new_reading_bookmark">Dấu trang đọc mới</string>
   <string name="ayahmenu_add_to_favorites">Thêm vào Yêu thích</string>
   <string name="ayahmenu_remove_from_favorites">Xóa khỏi Yêu thích</string>
   <string name="ayahmenu_collections">Bộ sưu tập</string>

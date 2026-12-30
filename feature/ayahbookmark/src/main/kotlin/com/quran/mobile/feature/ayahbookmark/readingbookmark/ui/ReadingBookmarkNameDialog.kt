@@ -45,6 +45,7 @@ fun ReadingBookmarkNameDialog(
   name: String?,
   isNew: Boolean,
   isNameRequired: Boolean,
+  placeName: String? = null,
   onConfirm: (String?) -> Unit,
   onDismiss: () -> Unit
 ) {
@@ -92,6 +93,7 @@ fun ReadingBookmarkNameDialog(
             modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
           )
         }
+        if (placeName != null) Text(stringResource(R.string.readingbookmark_placing_on, placeName))
       }
     },
     confirmButton = {
@@ -116,6 +118,7 @@ private fun NewReadingBookmarkPreview() {
       name = null,
       isNew = true,
       isNameRequired = true,
+      placeName = "An-Nisāʾ (Page 77)",
       onConfirm = {},
       onDismiss = {}
     )

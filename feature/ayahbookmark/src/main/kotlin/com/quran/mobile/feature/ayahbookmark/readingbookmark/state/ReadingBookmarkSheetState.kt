@@ -11,8 +11,10 @@ import kotlinx.collections.immutable.ImmutableList
 data class ReadingBookmarkSheetState(
   val target: ReadingBookmarkTarget,
   val slots: ImmutableList<ReadingBookmarkSlotItem>,
+  val newSlot: ReadingBookmarkType? = null,
   val isNested: Boolean = false,
   val isEditing: Boolean = false,
+  val isNamingNew: Boolean = false,
   val isDismissed: Boolean = false,
   val targetNameResolver: (Context, ReadingBookmarkTarget) -> String,
   val locationNameResolver: (Context, ReadingBookmark) -> String,
@@ -31,6 +33,10 @@ data class ReadingBookmarkSlotItem(
 sealed interface ReadingBookmarkSheetEvent {
   data class PlaceSlot(val slot: ReadingBookmarkType) : ReadingBookmarkSheetEvent
   data class ClearSlot(val slot: ReadingBookmarkType) : ReadingBookmarkSheetEvent
+
+  data object StartNew : ReadingBookmarkSheetEvent
+  data object CancelNew : ReadingBookmarkSheetEvent
+  data class AddNew(val slot: ReadingBookmarkType, val name: String) : ReadingBookmarkSheetEvent
 
   data object StartEditing : ReadingBookmarkSheetEvent
   data object StopEditing : ReadingBookmarkSheetEvent

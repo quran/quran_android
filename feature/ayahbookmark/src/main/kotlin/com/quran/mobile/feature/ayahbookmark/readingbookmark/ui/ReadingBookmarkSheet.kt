@@ -2,14 +2,18 @@ package com.quran.mobile.feature.ayahbookmark.readingbookmark.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.quran.labs.androidquran.common.ui.core.QuranIcons
 import com.quran.mobile.feature.ayahbookmark.R
@@ -46,6 +51,7 @@ internal fun ReadingBookmarkSheet(
       .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
       .background(containerColor)
       .navigationBarsPadding()
+      .verticalScroll(rememberScrollState())
       .padding(bottom = 8.dp)
   ) {
     Box(
@@ -137,5 +143,38 @@ internal fun ReadingBookmarkSheet(
         onNameChange = { eventSink(ReadingBookmarkSheetEvent.NameChanged(item.slot, it)) }
       )
     }
+
+    if (state.newSlot != null && !state.isEditing) {
+      HorizontalDivider(
+        color = MaterialTheme.colorScheme.outlineVariant,
+        modifier = Modifier.padding(horizontal = 18.dp)
+      )
+      NewReadingBookmarkRow(onClick = { eventSink(ReadingBookmarkSheetEvent.StartNew) })
+    }
+  }
+}
+
+@Composable
+private fun NewReadingBookmarkRow(onClick: () -> Unit) {
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(14.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier
+      .fillMaxWidth()
+      .clickable(role = Role.Button, onClick = onClick)
+      .heightIn(min = 60.dp)
+      .padding(horizontal = 18.dp, vertical = 14.dp)
+  ) {
+    Icon(
+      imageVector = QuranIcons.Add,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.primary,
+      modifier = Modifier.size(22.dp)
+    )
+    Text(
+      text = stringResource(R.string.readingbookmark_new),
+      style = MaterialTheme.typography.titleMedium,
+      color = MaterialTheme.colorScheme.onSurface
+    )
   }
 }

@@ -48,9 +48,11 @@ class ReadingBookmarkTracker @Inject constructor(
   }
 
   /** False when it's refused, such as when another device just took [slot]. */
-  suspend fun add(slot: ReadingBookmarkType, name: String): Boolean {
-    val isAdded = readingBookmarksDao.addReadingBookmark(slot, name, target = null)
-    if (isAdded) session.update { it.added(slot.toSyncSlot()) }
+  suspend fun add(slot: ReadingBookmarkType, name: String, target: ReadingBookmarkTarget? = null): Boolean {
+    val isAdded = readingBookmarksDao.addReadingBookmark(slot, name, target)
+    if (isAdded) {
+      session.update { if (target == null) it.added(slot.toSyncSlot()) else it.used(slot.toSyncSlot()) }
+    }
     return isAdded
   }
 

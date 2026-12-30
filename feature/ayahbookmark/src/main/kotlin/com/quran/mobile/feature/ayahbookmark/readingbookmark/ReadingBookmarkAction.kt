@@ -9,5 +9,11 @@ sealed interface ReadingBookmarkAction {
     val target: ReadingBookmarkTarget
   ) : ReadingBookmarkAction
 
+  data class Add(
+    val slot: ReadingBookmarkType,
+    val name: String,
+    val target: ReadingBookmarkTarget
+  ) : ReadingBookmarkAction
+
   data class Clear(val slot: ReadingBookmarkType) : ReadingBookmarkAction
 }

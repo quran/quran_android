@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">从%1$s移到这里</string>
   <string name="ayahmenu_reading_bookmarks_need_more">需要更多？请长按经文，将其设为高亮或添加到收藏集。</string>
   <string name="ayahmenu_other_reading_bookmarks">其他阅读书签</string>
+  <string name="ayahmenu_new_reading_bookmark">新建阅读书签</string>
   <string name="ayahmenu_add_to_favorites">添加到收藏</string>
   <string name="ayahmenu_remove_from_favorites">从收藏中移除</string>
   <string name="ayahmenu_collections">收藏集</string>

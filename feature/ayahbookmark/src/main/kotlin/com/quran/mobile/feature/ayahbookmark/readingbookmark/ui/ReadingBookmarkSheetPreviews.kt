@@ -43,12 +43,14 @@ private fun previewState(
   bookmarks: Map<ReadingBookmarkType, ReadingBookmark?>,
   isNested: Boolean = false,
   isEditing: Boolean = false,
+  newSlot: ReadingBookmarkType? = null,
   names: Map<ReadingBookmarkType, String> = emptyMap()
 ) = ReadingBookmarkSheetState(
   target = target,
   isNested = isNested,
   isEditing = isEditing,
-  slots = ReadingBookmarkType.entries.map { slot ->
+  newSlot = newSlot,
+  slots = (ReadingBookmarkType.entries - setOfNotNull(newSlot)).map { slot ->
     val bookmark = bookmarks[slot]
     ReadingBookmarkSlotItem(
       slot = slot,
@@ -89,6 +91,24 @@ private fun ReadingBookmarkSheetPagePreview() {
           ReadingBookmarkType.ORANGE, 4, 6, Clock.System.now()
         ),
         ReadingBookmarkType.RED to null
+      )
+    )
+  )
+}
+
+@Preview("two in use")
+@Preview("two in use (dark theme)", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview("two in use, German", locale = "de", widthDp = 320, fontScale = 1.5f)
+@Composable
+private fun ReadingBookmarkSheetTwoInUsePreview() {
+  PreviewScaffold(
+    previewState(
+      target = ReadingBookmarkTarget.Page(77),
+      newSlot = ReadingBookmarkType.ORANGE,
+      names = mapOf(ReadingBookmarkType.RED to "Memorization"),
+      bookmarks = mapOf(
+        ReadingBookmarkType.TEAL to PageReadingBookmark(ReadingBookmarkType.TEAL, 50, Clock.System.now()),
+        ReadingBookmarkType.RED to PageReadingBookmark(ReadingBookmarkType.RED, 562, Clock.System.now())
       )
     )
   )

@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">%1$s에서 여기로 이동</string>
   <string name="ayahmenu_reading_bookmarks_need_more">더 필요하신가요? 아야를 길게 눌러 강조 표시하거나 컬렉션에 추가하세요.</string>
   <string name="ayahmenu_other_reading_bookmarks">다른 읽기 책갈피</string>
+  <string name="ayahmenu_new_reading_bookmark">새 읽기 책갈피</string>
   <string name="ayahmenu_add_to_favorites">즐겨찾기에 추가</string>
   <string name="ayahmenu_remove_from_favorites">즐겨찾기에서 제거</string>
   <string name="ayahmenu_collections">컬렉션</string>
