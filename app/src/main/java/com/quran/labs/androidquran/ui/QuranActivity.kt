@@ -568,7 +568,7 @@ class QuranActivity : AppCompatActivity(),
     private val TITLES = intArrayOf(
         R.string.quran_sura,
         R.string.quran_juz2,
-        R.string.menu_bookmarks,
+        R.string.saved_title,
         NotesR.string.notes_title
     )
     const val EXTRA_SHOW_TRANSLATION_UPGRADE = "transUp"

@@ -18,6 +18,7 @@
   <string name="menu_settings">Баптау</string>
   <string name="menu_jump_last_page">Соңғы бет</string>
   <string name="menu_bookmarks">Бетбелгілер</string>
+  <string name="saved_title">Сақталғандар</string>
   <string name="menu_sort">Сұрыптау</string>
   <string name="menu_sort_date">Қосылған күні бойынша</string>
   <string name="menu_sort_location">Құрандағы реті бойынша</string>

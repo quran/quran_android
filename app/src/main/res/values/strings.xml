@@ -22,6 +22,8 @@
   <string name="menu_settings">Settings</string>
   <string name="menu_jump_last_page">Last page</string>
   <string name="menu_bookmarks">Bookmarks</string>
+  <!-- the home tab with reading bookmarks, highlights and saved ayahs -->
+  <string name="saved_title">Saved</string>
   <string name="reading_bookmark">Reading bookmark</string>
   <string name="menu_sort">Sort</string>
   <string name="menu_sort_date">Date Added</string>
@@ -386,7 +388,7 @@
   <!-- joins the parts of a row's second line, ex "Teal · Juz' 4 · 4 minutes ago" -->
   <string name="reading_bookmark_details" translatable="false">%1$s · %2$s</string>
 
-  <!-- sections of the bookmarks tab; each description hides once its section is in use -->
+  <!-- sections of the saved tab; each description hides once its section is in use -->
   <string name="reading_bookmarks_description">Like a real bookmark: move it as you read.</string>
   <string name="highlights_description">Color an ayah so it stands out on the page.</string>
   <string name="collections_description">Save ayahs by theme, like Duas.</string>

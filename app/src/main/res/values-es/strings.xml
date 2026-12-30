@@ -13,6 +13,7 @@
   <string name="menu_settings">Ajustes</string>
   <string name="menu_jump_last_page">Última página</string>
   <string name="menu_bookmarks">Favoritos</string>
+  <string name="saved_title">Guardados</string>
   <string name="menu_sort">Ordenar</string>
   <string name="menu_sort_date">Fecha agregada</string>
   <string name="menu_sort_location">Ubicación en el Corán</string>
