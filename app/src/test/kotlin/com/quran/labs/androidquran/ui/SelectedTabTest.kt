@@ -43,7 +43,7 @@ class SelectedTabTest {
 
   private val suras = R.string.quran_sura
   private val juzs = R.string.quran_juz2
-  private val bookmarks = R.string.menu_bookmarks
+  private val bookmarks = R.string.saved_title
   private val notes = NotesR.string.notes_title
 
   @After

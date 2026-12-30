@@ -17,6 +17,7 @@
   <string name="old_page_bookmarks_card_open">باز کردن «%1$s»</string>
   <string name="old_page_bookmarks_explanation">از نشانک‌های صفحات شما ذخیره شده است. هر صفحه اکنون نخستین آیه آن است.</string>
   <string name="menu_bookmarks">نشانک‌ها</string>
+  <string name="saved_title">ذخیره‌شده‌ها</string>
   <string name="menu_sort">مرتب‌سازی</string>
   <string name="menu_sort_date">تاریخ اضافه شدن</string>
   <string name="menu_sort_location">محل در قرآن</string>

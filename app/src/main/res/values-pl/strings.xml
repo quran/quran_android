@@ -16,6 +16,7 @@
   <string name="menu_settings">Ustawienia</string>
   <string name="menu_jump_last_page">Ostatnia strona</string>
   <string name="menu_bookmarks">Zakładki</string>
+  <string name="saved_title">Zapisane</string>
   <string name="menu_sort">Sortowanie</string>
   <string name="menu_sort_date">Data dodania</string>
   <string name="menu_sort_location">Lokalizacja w Koranie</string>

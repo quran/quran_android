@@ -14,6 +14,7 @@
   <string name="menu_settings">การตั้งค่า</string>
   <string name="menu_jump_last_page">หน้าสุดท้าย</string>
   <string name="menu_bookmarks">คั่น หน้า</string>
+  <string name="saved_title">ที่บันทึกไว้</string>
   <string name="menu_sort">ประเภท</string>
   <string name="menu_sort_date">วันที่เพิ่ม</string>
   <string name="menu_sort_location">สถานที่ตั้งในอัลกุรอาน</string>

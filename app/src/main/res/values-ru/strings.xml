@@ -23,6 +23,7 @@
   <string name="menu_settings">Настройки</string>
   <string name="menu_jump_last_page">Последняя страница</string>
   <string name="menu_bookmarks">Закладки</string>
+  <string name="saved_title">Сохранённое</string>
   <string name="menu_sort">Сортировать</string>
   <string name="menu_sort_date">По дате добавления</string>
   <string name="menu_sort_location">По расположению в Коране</string>
