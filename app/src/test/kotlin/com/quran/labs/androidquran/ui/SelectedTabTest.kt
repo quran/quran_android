@@ -31,6 +31,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.util.concurrent.TimeUnit
 import com.quran.mobile.feature.notes.R as NotesR
 
@@ -191,6 +192,34 @@ class SelectedTabTest {
     manager.executePendingTransactions()
     val dialog = manager.findFragmentByTag(AddTagDialog.TAG) as AddTagDialog
     assertThat(dialog.requireDialog().isShowing).isTrue()
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  @Config(qualifiers = "360dpi")
+  fun `a large highlight count shrinks to fit a narrow row`() = home {
+    val swatches = highlightSwatches(mapOf(HighlightColor.YELLOW to 1204, HighlightColor.GREEN to 318))
+    val large = swatches.first { it.text.toString() == "1,204" }
+    val small = swatches.first { it.text.toString() == "318" }
+    assertThat(large.layout.getEllipsisCount(0)).isEqualTo(0)
+    assertThat(large.textSize).isLessThan(small.textSize)
+    assertThat(swatches.map { it.top }.distinct()).hasSize(1)
+  }
+
+  @Test
+  fun `highlight counts show at the smallest text sizes`() {
+    RuntimeEnvironment.setFontScale(0.5f)
+    home {
+      val swatches = highlightSwatches(mapOf(HighlightColor.GREEN to 1204))
+      assertThat(swatches.map { it.text.toString() }).contains("1,204")
+    }
+  }
+
+  private fun ActivityController<QuranActivity>.highlightSwatches(counts: Map<HighlightColor, Int>): List<TextView> {
+    select(bookmarks)
+    val fragment = get().supportFragmentManager.fragments.filterIsInstance<BookmarksFragment>().single()
+    val row = fragment.layoutRows(listOf(BookmarkRowData.Highlights(counts))).single()
+    return (row as ViewGroup).children.filterIsInstance<TextView>().toList()
   }
 
   private fun BookmarksFragment.layoutRows(data: List<BookmarkRowData>): List<View> {
