@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.di.AppCoroutineScope
@@ -54,6 +55,16 @@ class BookmarkListActivityTest {
       controller.pause().stop().restart().start().resume()
       main.idleFor(500, TimeUnit.MILLISECONDS)
       assertThat(activity.findViewById<View>(MaterialR.id.snackbar_action)).isNull()
+    }
+  }
+
+  @Test
+  fun `Saved ayahs name each collection an ayah is in, Favorites included`() {
+    val intent = BookmarkListActivity.savedAyahsIntent(RuntimeEnvironment.getApplication())
+    withList(intent) { _, list ->
+      val labels = list.getChildAt(0).findViewById<ViewGroup>(R.id.tags).children
+        .map { (it as TextView).text.toString() }
+      assertThat(labels.toList()).containsExactly("Duas", "Favorites")
     }
   }
 
