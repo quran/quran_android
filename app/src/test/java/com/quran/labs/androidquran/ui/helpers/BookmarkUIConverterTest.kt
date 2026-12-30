@@ -200,6 +200,34 @@ class BookmarkUIConverterTest {
   }
 
   @Test
+  fun `every heading on the Saved tab looks the same, with a plus only where one can be added`() {
+    val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.QuranToolBarDayNight)
+    val info = QuranInfo(MadaniDataSource())
+    val converter = BookmarkUIConverter(QuranRowFactory(info, QuranDisplayData(info)), info)
+    val rows = converter.convertToUIResult(
+      context,
+      listOf(
+        BookmarkRowData.ReadingBookmarkHeader(canAdd = true, isInUse = true),
+        BookmarkRowData.ReadingBookmarkHeader(canAdd = false, isInUse = true),
+        BookmarkRowData.RecentPageHeader(1),
+        BookmarkRowData.HighlightsHeader(isInUse = true),
+        BookmarkRowData.SavedAyahsHeader(isInUse = true)
+      )
+    )
+    val recyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+    val adapter = QuranListAdapter(context, recyclerView, rows.toTypedArray(), true)
+    val row = adapter.onCreateViewHolder(recyclerView, adapter.getItemViewType(0))
+
+    assertThat(rows.all { it.isHeader }).isTrue()
+    assertThat(rows.indices.map(adapter::getItemViewType).toSet()).hasSize(1)
+    val canAdd = rows.indices.map { position ->
+      adapter.onBindViewHolder(row, position)
+      row.itemView.findViewById<View>(R.id.add).isVisible
+    }
+    assertThat(canAdd).containsExactly(true, false, false, false, true).inOrder()
+  }
+
+  @Test
   fun `the highlights row counts every color and fades the empty ones, also when reused`() {
     val context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.QuranToolBarDayNight)
     val info = QuranInfo(MadaniDataSource())

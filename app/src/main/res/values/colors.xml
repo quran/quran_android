@@ -10,7 +10,7 @@
   <color name="secondary_dark_background">#ffffffff</color>
   <color name="header_background">#dee2e6</color>
   <color name="header_text_color">@color/sura_number_color</color>
-  <color name="header_details_color">#ff495057</color>
+  <color name="header_details_color">#ff59626a</color>
   <color name="ripple_dark">#1f000000</color>
   <color name="title_color">#212529</color>
   <color name="sura_number_color">#ff212529</color>

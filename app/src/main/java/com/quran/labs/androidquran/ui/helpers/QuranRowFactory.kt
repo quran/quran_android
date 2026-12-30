@@ -33,7 +33,7 @@ class QuranRowFactory @Inject constructor(
       .withText(
         context.resources.getQuantityString(R.plurals.plural_recent_pages, count)
       )
-      .withType(QuranRow.HEADER)
+      .withType(QuranRow.SECTION_HEADER)
       .build()
   }
 
@@ -49,7 +49,7 @@ class QuranRowFactory @Inject constructor(
     return QuranRow.Builder()
       .withText(context.getString(R.string.reading_bookmarks))
       .withMetadata(if (isInUse) null else context.getString(R.string.reading_bookmarks_description))
-      .withType(if (canAdd) QuranRow.READING_BOOKMARKS_HEADER else QuranRow.HEADER)
+      .withType(if (canAdd) QuranRow.READING_BOOKMARKS_HEADER else QuranRow.SECTION_HEADER)
       .build()
   }
 
