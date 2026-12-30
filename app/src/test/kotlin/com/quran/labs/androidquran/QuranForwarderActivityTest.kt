@@ -21,11 +21,16 @@ class QuranForwarderActivityTest {
   @Test
   fun `app link keeps the launcher identity and opens the ayah after setup`() {
     val launched = forward("https://mobile.quran.app/2/255")!!
+    // Kufi 2:255 spans two ayahs in these readings. The link opens the first one.
+    val firstAyah = when (BuildConfig.FLAVOR) {
+      "warsh", "qaloon" -> 253
+      else -> 255
+    }
 
-    assertOpensAyah(launched, page = 42, sura = 2, ayah = 255)
+    assertOpensAyah(launched, page = 42, sura = 2, ayah = firstAyah)
     val reader = finishSetup(launched)
     assertThat(reader.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_SURA, -1)).isEqualTo(2)
-    assertThat(reader.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_AYAH, -1)).isEqualTo(255)
+    assertThat(reader.getIntExtra(PagerActivity.EXTRA_HIGHLIGHT_AYAH, -1)).isEqualTo(firstAyah)
   }
 
   @Test

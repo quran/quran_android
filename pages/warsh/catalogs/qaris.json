@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "qaris": [
+    {
+      "id": 1,
+      "nameResource": "qari_husary_warsh",
+      "url": "https://mirrors.quranicaudio.com/islamway/warsh/husary/64kbps/",
+      "opusUrl": null,
+      "path": "husary_warsh",
+      "hasGaplessAlternative": false,
+      "db": "husary_warsh"
+    },
+    {
+      "id": 2,
+      "nameResource": "qari_abderrahmane_benmoussa",
+      "url": "https://mirrors.quranicaudio.com/tvquran/warsh/abderrahmane_benmoussa/",
+      "opusUrl": null,
+      "path": "abderrahmane_benmoussa",
+      "hasGaplessAlternative": false,
+      "db": "abderrahmane_benmoussa"
+    },
+    {
+      "id": 3,
+      "nameResource": "qari_yasin_aljazairy",
+      "url": "https://mirrors.quranicaudio.com/mp3quran/warsh/yasser_jazairy/",
+      "opusUrl": null,
+      "path": "yassin_eljzairy",
+      "hasGaplessAlternative": false,
+      "db": "yassin_eljzairy"
+    },
+    {
+      "id": 4,
+      "nameResource": "qari_ibrahim_aldosary",
+      "url": "https://mirrors.quranicaudio.com/mp3quran/warsh/ibrahim_dosari/",
+      "opusUrl": null,
+      "path": "ibrahim_doussery",
+      "hasGaplessAlternative": false,
+      "db": "ibrahim_doussery"
+    },
+    {
+      "id": 5,
+      "nameResource": "qari_laayoun_elkouchi",
+      "url": "https://mirrors.quranicaudio.com/tvquran/warsh/laayoun_kouchi/",
+      "opusUrl": null,
+      "path": "laayoun_elkouchi",
+      "hasGaplessAlternative": false,
+      "db": "laayoun_elkouchi"
+    },
+    {
+      "id": 6,
+      "nameResource": "qari_omar_qzabri",
+      "url": "https://mirrors.quranicaudio.com/tvquran/warsh/omar_alqazabri/",
+      "opusUrl": null,
+      "path": "omar_qazabri",
+      "hasGaplessAlternative": false,
+      "db": "omar_qazabri"
+    },
+    {
+      "id": 7,
+      "nameResource": "qari_mustapha_gharbi",
+      "url": "https://mirrors.quranicaudio.com/alsabeel/warsh/mustapha_gharbi/",
+      "opusUrl": null,
+      "path": "mustapha_gharbi",
+      "hasGaplessAlternative": false,
+      "db": "mustapha_gharbi"
+    },
+    {
+      "id": 8,
+      "nameResource": "qari_abdulbasit_warsh",
+      "url": "https://mirrors.quranicaudio.com/alsabeel/warsh/abdulbasit_abdulsamad/",
+      "opusUrl": null,
+      "path": "abdulbasit_abdulsamad",
+      "hasGaplessAlternative": false,
+      "db": "abdulbasit_abdulsamad"
+    }
+  ]
+}

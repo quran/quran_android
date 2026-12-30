@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="qari_hudhayfi_qaloon" translatable="false">@string/qari_hudhayfi_gapless</string>
+  <string name="qari_husary_qaloon" translatable="false">@string/qari_husary_gapless</string>
+  <string name="qari_ahmad_khidr_attarabolsi_gapless">Ahmad Khidr Attarabolsi</string>
+</resources>

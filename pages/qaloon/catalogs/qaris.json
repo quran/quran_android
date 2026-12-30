@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "qaris": [
+    {
+      "id": 0,
+      "nameResource": "qari_ahmad_khidr_attarabolsi_gapless",
+      "url": "https://mirrors.quranicaudio.com/tvquran/ahmad_khidr_attarabolsi_qaloon/",
+      "opusUrl": null,
+      "path": "attarabolsi",
+      "hasGaplessAlternative": false,
+      "db": "attarabolsi"
+    },
+    {
+      "id": 1,
+      "nameResource": "qari_hudhayfi_qaloon",
+      "url": "https://mirrors.quranicaudio.com/qurancomplex/ali_hudhayfi_qaloon/",
+      "opusUrl": null,
+      "path": "hudhayfi_qaloon",
+      "hasGaplessAlternative": false,
+      "db": "hudhayfi_qaloon"
+    },
+    {
+      "id": 2,
+      "nameResource": "qari_husary_qaloon",
+      "url": "https://mirrors.quranicaudio.com/elhusary/qaloon/husary_qaloon/",
+      "opusUrl": null,
+      "path": "husary_qaloon",
+      "hasGaplessAlternative": false,
+      "db": "husary_qaloon"
+    }
+  ]
+}
