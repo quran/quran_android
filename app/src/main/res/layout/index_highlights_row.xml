@@ -6,4 +6,5 @@
     android:paddingStart="16dp"
     android:paddingEnd="8dp"
     android:background="@drawable/quran_row_background"
+    android:baselineAligned="false"
     android:orientation="horizontal" />
