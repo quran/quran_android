@@ -103,7 +103,7 @@ class LastPageNavigationTest {
       val pins = FakeReadingBookmarksDao()
       suras.readingBookmarksDao = pins
       dao.setRecentPages(listOf(RecentPage(200, Instant.fromEpochSeconds(1))))
-      settleLists()
+      juzs.awaitRows()
       suras.assertShowsRow(0)
       juzs.assertShowsRow(0)
       val rowsWithoutPins = suras.list.adapter!!.itemCount
@@ -141,7 +141,7 @@ class LastPageNavigationTest {
       val suras = fragments.filterIsInstance<SuraListFragment>().single()
       suras.readingBookmarksDao = FakeReadingBookmarksDao()
       val juzs = fragments.filterIsInstance<JuzListFragment>().single()
-      settleLists()
+      juzs.awaitRows()
       suras.list.scrollToPosition(86)
       juzs.list.scrollToPosition(86)
       settleLists()
@@ -256,6 +256,17 @@ class LastPageNavigationTest {
 
   private val Fragment.list: RecyclerView
     get() = requireView().findViewById(R.id.recycler_view)
+
+  private fun JuzListFragment.awaitRows() {
+    // Warsh loads quarter names on Dispatchers.IO, outside the test scheduler.
+    settleLists()
+    repeat(150) {
+      if (list.childCount > 0) return
+      Thread.sleep(20)
+      settleLists()
+    }
+    assertThat(list.childCount).isGreaterThan(0)
+  }
 
   private fun settleLists() {
     scheduler.runCurrent()

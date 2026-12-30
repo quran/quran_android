@@ -1,4 +1,0 @@
-dependencies {
-   implementation project(path: ':pages:madani')
-   implementation project(path: ':feature:recitation')
-}

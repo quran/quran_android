@@ -1,0 +1,26 @@
+plugins {
+  id 'quran.android.library.android'
+  id 'quran.qari-catalog'
+  alias libs.plugins.metro
+}
+
+android.namespace 'com.quran.labs.androidquran.pages.qaloon'
+
+qariCatalog {
+  catalogFile = layout.projectDirectory.file('catalogs/qaris.json')
+  overrideProperty = 'qariCatalogFile.qaloon'
+}
+
+dependencies {
+  implementation project(path: ':common:audio')
+  implementation project(path: ':common:data')
+  implementation project(path: ':common:pages')
+  implementation project(path: ':common:upgrade')
+  implementation project(path: ':pages:data:madani')
+  api project(path: ':common:mapper')
+
+  implementation libs.kotlinx.coroutines.android
+
+  testImplementation libs.junit
+  testImplementation libs.truth
+}

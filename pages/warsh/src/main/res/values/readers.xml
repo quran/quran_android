@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="qari_husary_warsh" translatable="false">@string/qari_husary_gapless</string>
+  <string name="qari_ibrahim_aldosary">Ibrahim Al-Dosary</string>
+  <string name="qari_abderrahmane_benmoussa">Abderrahmane Benmoussa</string>
+  <string name="qari_yasin_aljazairy">Yasin Aljazairy</string>
+  <string name="qari_laayoun_elkouchi">Laayoun Elkouchi</string>
+  <string name="qari_omar_qzabri">Omar Qazabri</string>
+  <string name="qari_mustapha_gharbi">Mustapha Gharbi</string>
+  <string name="qari_abdulbasit_warsh">Abd Al-Basit</string>
+</resources>

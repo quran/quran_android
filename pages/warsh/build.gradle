@@ -1,0 +1,31 @@
+plugins {
+  id 'quran.android.library.android'
+  id 'quran.qari-catalog'
+  alias libs.plugins.metro
+}
+
+android.namespace 'com.quran.labs.androidquran.pages.warsh'
+
+qariCatalog {
+  catalogFile = layout.projectDirectory.file('catalogs/qaris.json')
+  overrideProperty = 'qariCatalogFile.warsh'
+}
+
+dependencies {
+  implementation project(path: ':common:audio')
+  implementation project(path: ':common:data')
+  implementation project(path: ':common:pages')
+  implementation project(path: ':common:upgrade')
+  api project(path: ':common:mapper')
+  implementation project(path: ':common:drawing')
+  implementation libs.androidx.annotation
+
+  api project(path: ':pages:data:warsh')
+  api project(path: ':pages:common:warsh')
+
+  implementation libs.kotlinx.coroutines.core
+  implementation libs.kotlinx.coroutines.android
+
+  testImplementation libs.junit
+  testImplementation libs.truth
+}

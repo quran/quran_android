@@ -5,7 +5,7 @@ import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
 
 class WarshDataSource : MadaniDataSource() {
 
-  // kufi counting
+  // Madani counting (6,214 ayahs).
   override val numberOfAyahsForSuraArray = intArrayOf(
       /*  1 -  14 */ 7, 285, 200, 175, 122, 167, 206, 76, 130, 109, 121, 111, 44, 54,
       /* 15 -  28 */ 99, 128, 110, 105, 99, 134, 111, 76, 119, 62, 77, 226, 95, 88,

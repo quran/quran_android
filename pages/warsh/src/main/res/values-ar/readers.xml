@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="qari_ibrahim_aldosary">إبراهيم الدوسري</string>
+  <string name="qari_abderrahmane_benmoussa">عبد الرحمن بن موسى</string>
+  <string name="qari_yasin_aljazairy">ياسين الجزائري</string>
+  <string name="qari_laayoun_elkouchi">العيون الكوشي</string>
+  <string name="qari_omar_qzabri">عمر القزابري</string>
+  <string name="qari_mustapha_gharbi">مصطفى غربي</string>
+  <string name="qari_abdulbasit_warsh">عبد الباسط</string>
+</resources>

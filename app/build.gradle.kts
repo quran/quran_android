@@ -76,6 +76,16 @@ android {
     create("madani") {
       applicationId = "com.quran.labs.androidquran"
     }
+    create("qaloon") {
+      applicationId = "com.quran.labs.androidquran.qaloon"
+      versionCode = 2210
+      versionName = "2.2.1"
+    }
+    create("warsh") {
+      applicationId = "com.quran.labs.androidquran.warsh"
+      versionCode = 2210
+      versionName = "2.2.1"
+    }
   }
 
   buildTypes {
@@ -209,13 +219,21 @@ afterEvaluate {
   }
 }
 
-if (File(rootDir, "extras/extras.gradle").exists()) {
-  apply(from = File(rootDir, "extras/extras.gradle"))
+val extrasScript = File(rootDir, "extras/extras.gradle")
+if (extrasScript.exists()) {
+  apply(from = extrasScript)
 } else {
-  apply(from = "pluggable.gradle")
+  dependencies.add("madaniImplementation", project(":feature:recitation"))
 }
 
 dependencies {
+  add("madaniImplementation", project(":pages:madani"))
+  add("qaloonImplementation", project(":pages:qaloon"))
+  add("warshImplementation", project(":pages:warsh"))
+
+  add("qaloonImplementation", project(":feature:recitation"))
+  add("warshImplementation", project(":feature:recitation"))
+
   implementation(project(":common:analytics"))
   implementation(project(":common:audio"))
   implementation(project(":common:bookmark"))
@@ -301,6 +319,7 @@ dependencies {
   debugImplementation(libs.leakcanary.android)
 
   testImplementation(project(":common:test-utils"))
+  testImplementation(project(":pages:data:madani"))
   testImplementation(libs.junit)
   testImplementation(libs.truth)
   testImplementation(libs.okhttp.mockserver)
