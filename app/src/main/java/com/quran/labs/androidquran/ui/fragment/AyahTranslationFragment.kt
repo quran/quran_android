@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.viewinterop.AndroidView
@@ -69,7 +70,8 @@ class AyahTranslationFragment : AyahActionFragment() {
                     }
                   }
                 },
-                modifier = Modifier.fillMaxSize(),
+                // keeps scrolled text from drawing over the header
+                modifier = Modifier.fillMaxSize().clipToBounds(),
                 onRelease = { lastScroll = verses.range to it.scrollY },
                 update = {
                   it.setAyahs(
