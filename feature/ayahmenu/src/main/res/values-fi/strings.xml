@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">Siirrä tähän kohdasta %1$s</string>
   <string name="ayahmenu_reading_bookmarks_need_more">Tarvitsetko lisää? Pidä jaetta painettuna, niin voit korostaa sen tai lisätä sen kokoelmaan.</string>
   <string name="ayahmenu_other_reading_bookmarks">Muut lukumerkit</string>
+  <string name="ayahmenu_new_reading_bookmark">Uusi lukumerkki</string>
   <string name="ayahmenu_add_to_favorites">Lisää Suosikkeihin</string>
   <string name="ayahmenu_remove_from_favorites">Poista Suosikeista</string>
   <string name="ayahmenu_collections">Kokoelmat</string>

@@ -2,6 +2,7 @@ package com.quran.mobile.feature.ayahbookmark.readingbookmark.presenter
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import kotlinx.coroutines.launch
 class ReadingBookmarkSheetPresenter(
   @Assisted private val target: ReadingBookmarkTarget,
   @Assisted private val isNested: Boolean,
+  @Assisted private val isAddingOnly: Boolean,
   @Assisted private val onAction: (ReadingBookmarkAction) -> Unit,
   private val readingBookmarkTracker: ReadingBookmarkTracker,
   private val quranNaming: QuranNaming,
@@ -43,6 +45,7 @@ class ReadingBookmarkSheetPresenter(
     fun create(
       target: ReadingBookmarkTarget,
       isNested: Boolean,
+      isAddingOnly: Boolean,
       onAction: (ReadingBookmarkAction) -> Unit
     ): ReadingBookmarkSheetPresenter
   }
@@ -53,6 +56,7 @@ class ReadingBookmarkSheetPresenter(
     val session = readingBookmarkTracker.session.collectAsState()
 
     val isEditing = remember { mutableStateOf(false) }
+    val isNamingNew = remember { mutableStateOf(isAddingOnly) }
     val isDismissed = remember { mutableStateOf(false) }
     val draftNames = remember { mutableStateOf<Map<ReadingBookmarkType, String>>(emptyMap()) }
 
@@ -70,6 +74,15 @@ class ReadingBookmarkSheetPresenter(
       }.toImmutableList()
     }
 
+    val newSlot = remember(readingBookmarks.value, slots) {
+      readingBookmarks.value?.slotsToAdd?.firstOrNull { free -> slots.none { it.slot == free } }
+    }
+
+    val hasNothingToAdd = isAddingOnly && readingBookmarks.value != null && newSlot == null
+    LaunchedEffect(hasNothingToAdd) {
+      if (hasNothingToAdd) isDismissed.value = true
+    }
+
     fun commitNames() {
       val drafts = draftNames.value
       draftNames.value = emptyMap()
@@ -83,6 +96,19 @@ class ReadingBookmarkSheetPresenter(
 
     val eventSink: (ReadingBookmarkSheetEvent) -> Unit = { event ->
       when (event) {
+        ReadingBookmarkSheetEvent.StartNew -> isNamingNew.value = true
+
+        ReadingBookmarkSheetEvent.CancelNew -> {
+          isNamingNew.value = false
+          if (isAddingOnly) isDismissed.value = true
+        }
+
+        is ReadingBookmarkSheetEvent.AddNew -> {
+          isNamingNew.value = false
+          isDismissed.value = true
+          onAction(ReadingBookmarkAction.Add(event.slot, event.name, target))
+        }
+
         ReadingBookmarkSheetEvent.StartEditing -> isEditing.value = true
 
         ReadingBookmarkSheetEvent.StopEditing -> {
@@ -114,8 +140,10 @@ class ReadingBookmarkSheetPresenter(
     return ReadingBookmarkSheetState(
       target = target,
       slots = slots,
+      newSlot = newSlot,
       isNested = isNested,
       isEditing = isEditing.value,
+      isNamingNew = isNamingNew.value,
       isDismissed = isDismissed.value,
       targetNameResolver = { context, bookmarkTarget ->
         when (bookmarkTarget) {

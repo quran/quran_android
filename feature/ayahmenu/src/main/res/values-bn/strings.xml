@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">%1$s থেকে এখানে সরান</string>
   <string name="ayahmenu_reading_bookmarks_need_more">আরও দরকার? কোনো আয়াত চেপে ধরে সেটি হাইলাইট করুন বা সংগ্রহে যোগ করুন।</string>
   <string name="ayahmenu_other_reading_bookmarks">অন্যান্য পঠন বুকমার্ক</string>
+  <string name="ayahmenu_new_reading_bookmark">নতুন পঠন বুকমার্ক</string>
   <string name="ayahmenu_add_to_favorites">প্রিয়তে যোগ করুন</string>
   <string name="ayahmenu_remove_from_favorites">প্রিয় থেকে সরান</string>
   <string name="ayahmenu_collections">সংগ্রহ</string>

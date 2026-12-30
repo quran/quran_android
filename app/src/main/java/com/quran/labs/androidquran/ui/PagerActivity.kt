@@ -1699,6 +1699,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     showSheet(ReadingBookmarkSheetWrapper(this, target, onDismissed = ::dismissSheet))
   }
 
+  private fun showNewReadingBookmarkDialog(target: ReadingBookmarkTarget) {
+    showSheet(ReadingBookmarkSheetWrapper(this, target, isAddingOnly = true, onDismissed = ::dismissSheet))
+  }
+
   private fun showPageThemeSheet() {
     showSheet(PageThemeSheetWrapper(this, quranSettings, onDismissed = ::dismissSheet))
   }
@@ -1848,6 +1852,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       is AyahMenuAction.ShareLink -> shareAyahLink(action.start, action.end)
       is AyahMenuAction.ShareText -> shareAyah(action.start, action.end, isCopy = false)
       is AyahMenuAction.ShowReadingBookmarks -> showReadingBookmarkSheet(ReadingBookmarkTarget.Ayah(action.ayah))
+      is AyahMenuAction.AddReadingBookmark -> showNewReadingBookmarkDialog(ReadingBookmarkTarget.Ayah(action.ayah))
       is AyahMenuAction.ShowCollections -> showAyahBookmarkSheet(action.ayah)
       is AyahMenuAction.AddNote ->
         addNoteLauncher.launch(NoteEditorActivity.newNoteIntent(this, action.start, action.end))

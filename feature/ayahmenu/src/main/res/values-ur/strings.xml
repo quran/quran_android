@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">موجودہ جگہ %1$s سے یہاں منتقل کریں</string>
   <string name="ayahmenu_reading_bookmarks_need_more">مزید چاہیے؟ کسی آیت کو دبا کر رکھیں، پھر اسے ہائی لائٹ کریں یا مجموعے میں شامل کریں۔</string>
   <string name="ayahmenu_other_reading_bookmarks">پڑھنے کے دیگر بُک مارکس</string>
+  <string name="ayahmenu_new_reading_bookmark">پڑھنے کا نیا بُک مارک</string>
   <string name="ayahmenu_add_to_favorites">پسندیدہ میں شامل کریں</string>
   <string name="ayahmenu_remove_from_favorites">پسندیدہ سے ہٹائیں</string>
   <string name="ayahmenu_collections">مجموعے</string>

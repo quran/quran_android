@@ -144,6 +144,9 @@ class AyahMenuPresenter(
       AyahMenuEvent.ShowOtherReadingBookmarks -> if (ayah != null) {
         onAction(AyahMenuAction.ShowReadingBookmarks(ayah))
       }
+      AyahMenuEvent.AddReadingBookmark -> if (ayah != null) {
+        onAction(AyahMenuAction.AddReadingBookmark(ayah))
+      }
       AyahMenuEvent.AddToFavorites, AyahMenuEvent.RemoveFromFavorites -> {
         if (ayah == null) return
         val favorites = collections?.find { it.readingCollection.isDefault } ?: return

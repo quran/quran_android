@@ -19,6 +19,7 @@
   <string name="ayahmenu_reading_bookmark_move_from">انتقال از %1$s به اینجا</string>
   <string name="ayahmenu_reading_bookmarks_need_more">بیشتر لازم دارید؟ روی یک آیه فشار طولانی دهید تا آن را برجسته کنید یا به یک مجموعه اضافه کنید.</string>
   <string name="ayahmenu_other_reading_bookmarks">سایر نشانک‌های مطالعه</string>
+  <string name="ayahmenu_new_reading_bookmark">نشانک مطالعه جدید</string>
   <string name="ayahmenu_add_to_favorites">افزودن به برگزیده‌ها</string>
   <string name="ayahmenu_remove_from_favorites">حذف از برگزیده‌ها</string>
   <string name="ayahmenu_collections">مجموعه‌ها</string>

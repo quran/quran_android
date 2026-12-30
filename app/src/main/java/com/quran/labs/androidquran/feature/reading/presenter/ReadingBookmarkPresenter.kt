@@ -106,6 +106,19 @@ class ReadingBookmarkPresenter @Inject constructor(
     }
   }
 
+  override fun addReadingBookmark(slot: ReadingBookmarkType, name: String, target: ReadingBookmarkTarget) {
+    val session = readingBookmarkTracker.session.value
+    appCoroutineScope.launch {
+      val added = slot.takeIf { readingBookmarkTracker.add(it, name, target) }
+        // another device just took the color
+        ?: readingBookmarkTracker.current().slotsToAdd.firstOrNull { readingBookmarkTracker.add(it, name, target) }
+        ?: return@launch
+      val change =
+        ReadingBookmarkChange.Placed(added, name, target.withoutOtherPage(), previous = null, isNew = true)
+      withContext(Dispatchers.Main) { showToast(change, tip = null, session) }
+    }
+  }
+
   override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     val previous = readingBookmarkFor(slot)
 
@@ -151,7 +164,12 @@ class ReadingBookmarkPresenter @Inject constructor(
       if (isStillOurs) {
         readingBookmarkTracker.undo(session)
         when (val previous = change.previous) {
-          null -> readingBookmarksDao.clearReadingBookmark(slot)
+          null -> if (change is ReadingBookmarkChange.Placed && change.isNew) {
+            readingBookmarksDao.deleteReadingBookmark(slot)
+          } else {
+            readingBookmarksDao.clearReadingBookmark(slot)
+          }
+
           is PageReadingBookmark -> readingBookmarksDao.setPageReadingBookmark(slot, previous.page)
           is AyahReadingBookmark ->
             readingBookmarksDao.setAyahReadingBookmark(slot, previous.asSuraAyah())
@@ -201,7 +219,8 @@ sealed interface ReadingBookmarkChange {
     override val slot: ReadingBookmarkType,
     override val name: String?,
     val target: ReadingBookmarkTarget,
-    override val previous: ReadingBookmark?
+    override val previous: ReadingBookmark?,
+    val isNew: Boolean = false
   ) : ReadingBookmarkChange
 
   data class Cleared(

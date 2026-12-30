@@ -138,6 +138,7 @@ class AyahMenuPresenterTest {
 
       selection.onAyahSelection(secondSelection)
       sink(AyahMenuEvent.ShowOtherReadingBookmarks)
+      sink(AyahMenuEvent.AddReadingBookmark)
       sink(AyahMenuEvent.ShowCollections)
       sink(AyahMenuEvent.AddNote)
       sink(AyahMenuEvent.ShowNotes)
@@ -155,6 +156,7 @@ class AyahMenuPresenterTest {
         AyahMenuAction.AddNote(first, second),
         AyahMenuAction.ShowNotes(first, second),
         AyahMenuAction.ShowReadingBookmarks(second),
+        AyahMenuAction.AddReadingBookmark(second),
         AyahMenuAction.ShowCollections(second),
         AyahMenuAction.AddNote(second, second),
         AyahMenuAction.ShowNotes(second, second)
@@ -446,7 +448,20 @@ class AyahMenuPresenterTest {
       val bookmarks = checkNotNull(visible.readingBookmarks)
       assertThat(bookmarks.suggested).isEqualTo(emptyPin(ReadingBookmarkType.TEAL))
       assertThat(bookmarks.isSuggestedHere).isFalse()
+      assertThat(bookmarks.canAddSecond).isFalse()
       assertThat(visible.otherCollectionCount).isEqualTo(0)
+    }
+  }
+
+  @Test fun `a second reading bookmark is offered only while exactly one is in use`() = runTest {
+    val teal = pin(second, ReadingBookmarkType.TEAL, 1)
+    readingBookmarks.setReadingBookmarks(teal)
+    selectFirst()
+    states().test {
+      assertThat(checkNotNull(awaitVisible().readingBookmarks).canAddSecond).isTrue()
+
+      readingBookmarks.setReadingBookmarks(teal, pin(second, ReadingBookmarkType.RED, 2))
+      assertThat(checkNotNull(awaitVisible().readingBookmarks).canAddSecond).isFalse()
     }
   }
 

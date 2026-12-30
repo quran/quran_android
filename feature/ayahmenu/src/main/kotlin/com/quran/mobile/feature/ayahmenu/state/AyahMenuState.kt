@@ -39,7 +39,8 @@ sealed interface AyahMenuState {
 data class AyahMenuReadingBookmarks(
   val suggested: ReadingBookmark,
   val isSuggestedHere: Boolean,
-  val others: ImmutableList<ReadingBookmark>
+  val others: ImmutableList<ReadingBookmark>,
+  val canAddSecond: Boolean = false
 ) {
   val isOnlyOne: Boolean get() = others.isEmpty()
   val areAllInUse: Boolean get() = others.size + 1 == ReadingBookmarkType.entries.size
@@ -52,7 +53,13 @@ internal fun readingBookmarksFor(
 ): AyahMenuReadingBookmarks {
   val suggested = bookmarks.suggested(target, session)
   val others = bookmarks.inUseWith(suggested.slot, session).filterNot { it.slot == suggested.slot }.toImmutableList()
-  return AyahMenuReadingBookmarks(suggested, suggested.isAt(target), others)
+  return AyahMenuReadingBookmarks(
+    suggested = suggested,
+    isSuggestedHere = suggested.isAt(target),
+    others = others,
+    // an empty one that isn't in use yet comes first
+    canAddSecond = others.isEmpty() && suggested.slot !in bookmarks.slotsToAdd
+  )
 }
 
 sealed interface AyahMenuEvent {
@@ -66,6 +73,7 @@ sealed interface AyahMenuEvent {
   data object ClearHighlight : AyahMenuEvent
   data object PlaceReadingBookmark : AyahMenuEvent
   data object ClearReadingBookmark : AyahMenuEvent
+  data object AddReadingBookmark : AyahMenuEvent
   data object ShowOtherReadingBookmarks : AyahMenuEvent
   data object AddToFavorites : AyahMenuEvent
   data object RemoveFromFavorites : AyahMenuEvent

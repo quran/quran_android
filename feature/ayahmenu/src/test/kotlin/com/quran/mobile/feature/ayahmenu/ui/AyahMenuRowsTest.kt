@@ -275,6 +275,21 @@ class AyahMenuRowsTest {
   }
 
   @Test
+  fun `the only reading bookmark has a button for adding a second one once it is in use`() {
+    val unused = EmptyReadingBookmark(ReadingBookmarkType.TEAL, timestamp)
+    val bookmarks = mutableStateOf(AyahMenuReadingBookmarks(unused, isSuggestedHere = false, persistentListOf()))
+    showReadingBookmarkRow(bookmarks)
+    compose.onNodeWithContentDescription("New reading bookmark").assertDoesNotExist()
+
+    compose.runOnIdle { bookmarks.value = bookmarks.value.copy(suggested = placed, canAddSecond = true) }
+    compose.onNodeWithContentDescription("New reading bookmark")
+      .assertTouchWidthIsEqualTo(48.dp)
+      .assertTouchHeightIsEqualTo(48.dp)
+      .performClick()
+    compose.runOnIdle { assertThat(events).containsExactly(AyahMenuEvent.AddReadingBookmark) }
+  }
+
+  @Test
   fun `the card explains how to keep more once all three are in use`() {
     val bookmarks = mutableStateOf(
       AyahMenuReadingBookmarks(
@@ -316,6 +331,7 @@ class AyahMenuRowsTest {
           locationResolver = { _, _ -> location },
           onPlace = { events += AyahMenuEvent.PlaceReadingBookmark },
           onClear = { events += AyahMenuEvent.ClearReadingBookmark },
+          onAdd = { events += AyahMenuEvent.AddReadingBookmark },
           onShowOthers = { events += AyahMenuEvent.ShowOtherReadingBookmarks }
         )
       }

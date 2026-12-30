@@ -81,6 +81,7 @@ private val forceLtr = listOf("huawei", "lenovo", "tecno")
 
 object QuranIcons {
   val AccountCircle: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.AccountCircle
+  val Add: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Add
   val ArrowBack: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ArrowBack
   val ArrowCircleDown: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.ArrowCircleDown
   val Bookmark: ImageVector get() = com.quran.labs.androidquran.common.ui.core.icons.Bookmark

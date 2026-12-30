@@ -125,9 +125,9 @@ class ReadingBookmarkSheetWrapperTest {
   }.apply {
     readingBookmarkUpdater = updater
     readingBookmarkSheetPresenterFactory =
-      ReadingBookmarkSheetPresenter.Factory { target, isNested, onAction ->
+      ReadingBookmarkSheetPresenter.Factory { target, isNested, isAddingOnly, onAction ->
         ReadingBookmarkSheetPresenter(
-          target, isNested, onAction,
+          target, isNested, isAddingOnly, onAction,
           ReadingBookmarkTracker(FakeReadingBookmarksDao(), scope),
           FakeQuranNaming, QuranInfo(MadaniDataSource()), scope
         )
@@ -148,13 +148,17 @@ private class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
     fromToolbar += isFromToolbar
   }
 
+  override fun addReadingBookmark(slot: ReadingBookmarkType, name: String, target: ReadingBookmarkTarget) {
+    actions += ReadingBookmarkAction.Add(slot, name, target)
+  }
+
   override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     actions += ReadingBookmarkAction.Clear(slot)
     fromToolbar += isFromToolbar
   }
 }
 
-private object FakeQuranNaming : QuranNaming {
+internal object FakeQuranNaming : QuranNaming {
   override fun getSuraName(context: Context, sura: Int, wantPrefix: Boolean) = unused()
   override fun getSuraNameWithNumber(context: Context, sura: Int, wantPrefix: Boolean) = unused()
   override fun getSuraAyahString(context: Context, sura: Int, ayah: Int) = "Sura $sura, ayah $ayah"
