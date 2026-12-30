@@ -65,19 +65,21 @@ internal fun SyncAccountCard(
   onSyncNow: () -> Unit,
   modifier: Modifier = Modifier
 ) {
+  val colors = accountCardColors()
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = MaterialTheme.colorScheme.secondaryContainer,
+    color = colors.background,
+    contentColor = colors.text,
     modifier = modifier.fillMaxWidth()
   ) {
     Column {
-      ProfileRow(profile = profile, onClick = onOpenAccount)
-      HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+      ProfileRow(profile = profile, colors = colors, onClick = onOpenAccount)
+      HorizontalDivider(color = colors.divider, modifier = Modifier.padding(horizontal = 16.dp))
       Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)
       ) {
-        StatusRow(summary = summary, onSyncNow = onSyncNow)
+        StatusRow(summary = summary, colors = colors, onSyncNow = onSyncNow)
         if (summary.hasHeldItems) {
           ReviewHeldItemsRow(onClick = onOpenAccount)
         }
@@ -87,7 +89,7 @@ internal fun SyncAccountCard(
 }
 
 @Composable
-private fun ProfileRow(profile: AccountProfile, onClick: () -> Unit) {
+private fun ProfileRow(profile: AccountProfile, colors: AccountCardColors, onClick: () -> Unit) {
   Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -100,19 +102,19 @@ private fun ProfileRow(profile: AccountProfile, onClick: () -> Unit) {
       )
       .padding(16.dp)
   ) {
-    AccountAvatar(profile = profile, size = 56.dp)
+    AccountAvatar(profile = profile, size = 56.dp, background = colors.accentBackground)
     Column(modifier = Modifier.weight(1f)) {
       Text(
         text = profile.name ?: profile.email ?: stringResource(R.string.quran_sync_signed_in),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSecondaryContainer
+        color = colors.text
       )
       if (profile.name != null && profile.email != null) {
         Text(
           text = profile.email,
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = colors.secondaryText,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis
         )
@@ -121,20 +123,24 @@ private fun ProfileRow(profile: AccountProfile, onClick: () -> Unit) {
     Icon(
       imageVector = QuranIcons.ChevronRight,
       contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSurfaceVariant
+      tint = colors.secondaryText
     )
   }
 }
 
 @Composable
-internal fun AccountAvatar(profile: AccountProfile, size: Dp) {
+internal fun AccountAvatar(
+  profile: AccountProfile,
+  size: Dp,
+  background: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+) {
   val accent = MaterialTheme.colorScheme.primary
   Box(
     contentAlignment = Alignment.Center,
     modifier = Modifier
       .size(size)
       .clip(CircleShape)
-      .background(accent.copy(alpha = 0.1f))
+      .background(background)
       .clearAndSetSemantics {}
   ) {
     if (profile.initials.isEmpty()) {
@@ -170,7 +176,7 @@ private val StatusMinWidth = 160.dp
 
 /** The action moves under the status when a long label leaves the status too little room. */
 @Composable
-private fun StatusRow(summary: SyncStatusSummary, onSyncNow: () -> Unit) {
+private fun StatusRow(summary: SyncStatusSummary, colors: AccountCardColors, onSyncNow: () -> Unit) {
   FlowRow(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -184,16 +190,16 @@ private fun StatusRow(summary: SyncStatusSummary, onSyncNow: () -> Unit) {
         .widthIn(min = StatusMinWidth)
     ) {
       if (summary.icon != null) {
-        SyncStatusIcon(icon = summary.icon, modifier = Modifier.size(22.dp))
+        SyncStatusIcon(icon = summary.icon, success = colors.success, modifier = Modifier.size(22.dp))
       }
-      StatusText(summary)
+      StatusText(summary = summary, colors = colors)
     }
-    SyncPillButton(button = summary.button, onClick = onSyncNow)
+    SyncPillButton(button = summary.button, background = colors.accentBackground, onClick = onSyncNow)
   }
 }
 
 @Composable
-private fun StatusText(summary: SyncStatusSummary) {
+private fun StatusText(summary: SyncStatusSummary, colors: AccountCardColors) {
   Column(
     modifier = Modifier.semantics(mergeDescendants = true) {}
   ) {
@@ -201,7 +207,7 @@ private fun StatusText(summary: SyncStatusSummary) {
       text = summary.title,
       style = MaterialTheme.typography.bodyLarge,
       color = when (summary.tone) {
-        SyncStatusSummary.Tone.NORMAL -> MaterialTheme.colorScheme.onSecondaryContainer
+        SyncStatusSummary.Tone.NORMAL -> colors.text
         SyncStatusSummary.Tone.FAILURE -> MaterialTheme.colorScheme.error
         SyncStatusSummary.Tone.CAUTION -> LocalQuranColors.current.caution
       }
@@ -209,16 +215,20 @@ private fun StatusText(summary: SyncStatusSummary) {
     Text(
       text = summary.detail,
       style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant
+      color = colors.secondaryText
     )
   }
 }
 
 @Composable
-internal fun SyncStatusIcon(icon: SyncStatusSummary.Icon, modifier: Modifier = Modifier) {
+internal fun SyncStatusIcon(
+  icon: SyncStatusSummary.Icon,
+  modifier: Modifier = Modifier,
+  success: Color = LocalQuranColors.current.success
+) {
   Box(contentAlignment = Alignment.Center, modifier = modifier.clearAndSetSemantics {}) {
     when (icon) {
-      SyncStatusSummary.Icon.SYNCED -> StatusIcon(QuranIcons.CheckCircle, LocalQuranColors.current.success)
+      SyncStatusSummary.Icon.SYNCED -> StatusIcon(QuranIcons.CheckCircle, success)
       SyncStatusSummary.Icon.FAILED -> StatusIcon(QuranIcons.ErrorOutline, MaterialTheme.colorScheme.error)
       SyncStatusSummary.Icon.HELD -> StatusIcon(QuranIcons.Warning, LocalQuranColors.current.caution)
       SyncStatusSummary.Icon.SYNCING -> CircularProgressIndicator(
@@ -235,20 +245,19 @@ private fun StatusIcon(imageVector: ImageVector, tint: Color) {
 }
 
 @Composable
-private fun SyncPillButton(button: SyncStatusSummary.Button, onClick: () -> Unit) {
-  val accent = MaterialTheme.colorScheme.primary
+private fun SyncPillButton(button: SyncStatusSummary.Button, background: Color, onClick: () -> Unit) {
   Surface(
     onClick = onClick,
     enabled = button.isEnabled,
     shape = CircleShape,
-    color = accent.copy(alpha = 0.1f),
+    color = background,
     modifier = Modifier.alpha(if (button.isEnabled) 1f else 0.45f)
   ) {
     Text(
       text = stringResource(button.title),
       style = MaterialTheme.typography.labelLarge,
       fontWeight = FontWeight.SemiBold,
-      color = accent,
+      color = MaterialTheme.colorScheme.primary,
       textAlign = TextAlign.Center,
       maxLines = 2,
       modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)

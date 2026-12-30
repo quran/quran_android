@@ -172,11 +172,14 @@ internal fun QuranIdEntry(
 }
 
 @Composable
-internal fun QuranIdFootnote(modifier: Modifier = Modifier) {
+internal fun QuranIdFootnote(
+  modifier: Modifier = Modifier,
+  color: Color = MaterialTheme.colorScheme.onSurfaceVariant
+) {
   Text(
     text = stringResource(R.string.quran_sync_footnote),
     style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    color = color,
     textAlign = TextAlign.Center,
     modifier = modifier
   )
@@ -188,9 +191,11 @@ internal fun QuranIdEntryCard(
   modifier: Modifier = Modifier,
   signInEnabled: Boolean = true
 ) {
+  val colors = accountCardColors()
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = MaterialTheme.colorScheme.secondaryContainer,
+    color = colors.background,
+    contentColor = colors.text,
     modifier = modifier.fillMaxWidth()
   ) {
     Column {
@@ -201,8 +206,9 @@ internal fun QuranIdEntryCard(
           .fillMaxWidth()
           .padding(horizontal = 16.dp, vertical = 24.dp)
       )
-      HorizontalDivider()
+      HorizontalDivider(color = colors.divider)
       QuranIdFootnote(
+        color = colors.secondaryText,
         modifier = Modifier
           .fillMaxWidth()
           .padding(horizontal = 16.dp, vertical = 12.dp)
