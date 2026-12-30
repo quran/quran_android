@@ -59,7 +59,9 @@ class BookmarkListPresenterTest {
       assertThat(awaitItem())
         .containsExactly(page, row.copy(mark = AyahMark.Highlighted(HighlightColor.GREEN))).inOrder()
     }
-    assertThat(presenter.collectionLabels().first()).containsExactly(old.id, old, study.id, study)
+    val favorites = bookmarksDao.tags().single { it.isDefault }
+    assertThat(presenter.collectionLabels().first())
+      .containsExactly(favorites.id, favorites, old.id, old, study.id, study)
   }
 
   @Test

@@ -54,7 +54,7 @@ class BookmarkListPresenter @Inject constructor(
 
   fun collectionLabels(): Flow<Map<String, Tag>> {
     return bookmarksDao.tagsFlow()
-      .map { tags -> tags.filterNot { it.isDefault }.associateBy { it.id } }
+      .map { tags -> tags.associateBy { it.id } }
   }
 
   private fun savedAyahRows(sortOrder: Int): Flow<List<BookmarkListRowData>> {
