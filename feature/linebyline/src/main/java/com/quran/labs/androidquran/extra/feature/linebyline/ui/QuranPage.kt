@@ -80,8 +80,10 @@ fun QuranPage(
     }
   }
 
-  LaunchedEffect(scrollState) {
-    snapshotFlow { scrollState.value }.collect { onScrolled(it) }
+  // jumps and playback also move the scroll state of a page that can't scroll
+  fun scrollY() = if (isScrollable) scrollState.value else 0
+  LaunchedEffect(scrollState, isScrollable) {
+    snapshotFlow { scrollY() }.collect { onScrolled(it) }
   }
 
   // where they are before any scrolling
@@ -89,7 +91,7 @@ fun QuranPage(
   var lines by remember { mutableStateOf<Rect?>(null) }
   var pageWidth by remember { mutableIntStateOf(0) }
   fun LayoutCoordinates.boundsOnPage() =
-    Rect(positionInRoot() + Offset(0f, scrollState.value.toFloat()), size.toSize())
+    Rect(positionInRoot() + Offset(0f, scrollY().toFloat()), size.toSize())
 
   val ratio = (pageContentType as PageContentType.Line).ratio
   val allowLinesToOverlap = pageContentType.allowOverlapOfLines

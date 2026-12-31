@@ -80,6 +80,21 @@ class TranslationViewReloadTest {
     assertThat(rows.getChildAt(0).top).isEqualTo(-20)
   }
 
+  @Test
+  fun `the page's top is reported after a jump that shows the same rows`() = withView { view, rows ->
+    var top = 0
+    view.setOnTopMovedListener { top = it }
+    view.show(first, second, text = "Line\n".repeat(100))
+    rows.scrollBy(0, 5)
+    assertThat(top).isEqualTo(5)
+    val shown = rows.childCount
+
+    (rows.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(0, 0)
+    shadowOf(Looper.getMainLooper()).idle()
+    assertThat(rows.childCount).isEqualTo(shown)
+    assertThat(top).isEqualTo(0)
+  }
+
   private fun withView(test: (TranslationView, RecyclerView) -> Unit) {
     val controller = Robolectric.buildActivity(Activity::class.java).setup()
     val view = TranslationView(controller.get())

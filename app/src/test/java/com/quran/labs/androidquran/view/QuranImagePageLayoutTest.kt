@@ -3,6 +3,7 @@ package com.quran.labs.androidquran.view
 import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.RectF
 import android.os.Looper
 import android.os.SystemClock
@@ -19,6 +20,7 @@ import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType
 import com.quran.labs.androidquran.ui.util.PageController
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.page.common.ribbon.PageRibbon
+import com.quran.page.common.ribbon.PageRibbonFactory
 import com.quran.page.common.ribbon.PageRibbonSpace
 import org.junit.Before
 import org.junit.Test
@@ -115,12 +117,44 @@ class QuranImagePageLayoutTest {
     assertThat(ribbon.space?.margin).isEqualTo(1)
   }
 
+  @Test
+  fun `only the label beside the fold moves over, and it moves back`() {
+    val rightPage = pageWithRibbon(77)
+    showImage(rightPage)
+    layOut(rightPage)
+    val (sura, juz) = labelsOf(rightPage)
+
+    moveLabel(12)
+    assertThat(labelsOf(rightPage)).isEqualTo(sura + 12 to juz)
+    moveLabel(0)
+    assertThat(labelsOf(rightPage)).isEqualTo(sura to juz)
+
+    val leftPage = pageWithRibbon(78)
+    showImage(leftPage)
+    layOut(leftPage)
+    val (leftSura, leftJuz) = labelsOf(leftPage)
+    moveLabel(12)
+    assertThat(labelsOf(leftPage)).isEqualTo(leftSura to leftJuz - 12)
+  }
+
+  private fun labelsOf(page: QuranImagePageLayout): Pair<Float, Float> {
+    val canvas = Canvas(Bitmap.createBitmap(400, 730, Bitmap.Config.ARGB_8888))
+    page.getImageView().draw(canvas)
+    val texts = shadowOf(canvas).run { (0 until textHistoryCount).map(::getDrawnTextEvent) }
+    return texts.first { it.text == "Sura" }.x to texts.first { it.text == "Juz" }.x
+  }
+
+  private lateinit var moveLabel: (Int) -> Unit
   private val ribbon by lazy { FakeRibbon(page.context) }
 
   private fun pageWithRibbon(number: Int) = QuranImagePageLayout(page.context).apply {
     setPageController(controller, number, 0)
     (ribbon.view.parent as? ViewGroup)?.removeView(ribbon.view)
-    setRibbon({ _, _, _ -> ribbon }, false)
+    val factory = PageRibbonFactory { _, _, onMoveLabel ->
+      moveLabel = onMoveLabel
+      ribbon
+    }
+    setRibbon(factory, false)
     updateView(QuranSettings.getInstance(context))
   }
 

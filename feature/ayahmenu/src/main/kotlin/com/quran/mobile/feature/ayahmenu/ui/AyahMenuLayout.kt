@@ -6,16 +6,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -62,13 +59,8 @@ internal fun AyahMenuLayout(
 @Composable
 private fun MenuTouchBounds(content: @Composable () -> Unit) {
   val configuration = LocalViewConfiguration.current
-  val exactBounds = remember(configuration) {
-    object : ViewConfiguration by configuration {
-      override val minimumTouchTargetSize = DpSize.Zero
-    }
-  }
   // Clip expanded button targets at the menu edge, including when the menu itself is small.
-  CompositionLocalProvider(LocalViewConfiguration provides exactBounds) {
+  CompositionLocalProvider(LocalViewConfiguration provides rememberExactTouchBounds()) {
     Box(Modifier.clipToBounds().pointerInput(Unit) {}) {
       CompositionLocalProvider(LocalViewConfiguration provides configuration, content = content)
     }

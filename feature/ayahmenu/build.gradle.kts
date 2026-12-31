@@ -14,6 +14,8 @@ dependencies {
   implementation(project(":common:recitation"))
   implementation(project(":common:ui:core"))
 
+  implementation(libs.androidx.core.ktx)
+
   // compose
   implementation(libs.compose.foundation)
   implementation(libs.compose.material3)

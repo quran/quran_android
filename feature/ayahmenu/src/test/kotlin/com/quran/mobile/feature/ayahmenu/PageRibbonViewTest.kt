@@ -4,8 +4,10 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.core.ReadingBookmarkTracker
@@ -77,6 +79,24 @@ class PageRibbonViewTest {
     compose.onNode(teal).assertDoesNotExist()
     compose.runOnIdle { compose.activity.setContentView(ribbon.view) }
     compose.waitUntilExactlyOneExists(teal)
+  }
+
+  @Test fun `the card closes when its page is turned`() {
+    dao.setReadingBookmarks(
+      PageReadingBookmark(ReadingBookmarkType.TEAL, 77, Instant.DISTANT_PAST),
+      PageReadingBookmark(ReadingBookmarkType.RED, 3, Instant.DISTANT_PAST)
+    )
+    val ribbon = show(page = 77)
+    compose.waitUntilExactlyOneExists(teal)
+    compose.onNode(teal).performClick()
+    compose.waitUntilExactlyOneExists(hasText("Clear"))
+
+    compose.runOnIdle {
+      (ribbon.view.parent as View).run { scrollTo(-width, 0) }
+      // Robolectric doesn't draw, which is when a scroll is announced
+      ribbon.view.requestLayout()
+    }
+    compose.waitUntilDoesNotExist(hasText("Clear"))
   }
 
   private fun show(page: Int, space: PageRibbonSpace? = PageRibbonViewTest.space): PageRibbon {
