@@ -87,17 +87,15 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
         }
       }
 
-      // also called when a layout moves the rows
       @Override
       public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
         super.onScrolled(recyclerView, dx, dy);
-        if (onTopMovedListener != null) {
-          final View first = layoutManager.findViewByPosition(0);
-          onTopMovedListener.onTopMoved(
-              first == null ? recyclerView.getHeight() : -layoutManager.getDecoratedTop(first));
-        }
+        reportTop();
       }
     });
+    // a jump can move the rows without a scroll event
+    translationRecycler.addOnLayoutChangeListener(
+        (v, l, t, r, b, oldL, oldT, oldR, oldB) -> reportTop());
 
     Insetter.builder()
         .setOnApplyInsetsListener((view, insets, initialState) -> {
@@ -124,6 +122,13 @@ public class TranslationView extends FrameLayout implements View.OnClickListener
           }
         })
         .applyToView(this);
+  }
+
+  private void reportTop() {
+    if (onTopMovedListener != null) {
+      final View first = layoutManager.findViewByPosition(0);
+      onTopMovedListener.onTopMoved(first == null ? getHeight() : -layoutManager.getDecoratedTop(first));
+    }
   }
 
   public interface OnTopMovedListener {

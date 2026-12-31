@@ -1,9 +1,13 @@
 package com.quran.mobile.feature.ayahmenu.ui
 
+import android.graphics.Rect
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -11,6 +15,7 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +29,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -32,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import com.quran.data.model.bookmark.PageReadingBookmark
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
@@ -54,10 +63,11 @@ internal fun PageRibbon(
   space: PageRibbonSpace,
   isNightMode: Boolean,
   onMoveLabel: (Int) -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  cameras: List<IntRect> = emptyList()
 ) {
   val density = LocalDensity.current
-  val placement = remember(space, density) { pageRibbonPlacement(space, density) }
+  val placement = remember(space, cameras, density) { pageRibbonPlacement(space, cameras, density) }
   val bookmarks = state.bookmarksHere
   val isHere = bookmarks.isNotEmpty()
 
@@ -70,6 +80,7 @@ internal fun PageRibbon(
   LaunchedEffect(labelShift) { onMoveLabel(labelShift) }
 
   var isOpen by remember(isHere) { mutableStateOf(false) }
+  val view = LocalView.current
   val interactionSource = remember { MutableInteractionSource() }
   val isPressed by interactionSource.collectIsPressedAsState()
 
@@ -78,43 +89,47 @@ internal fun PageRibbon(
     colorResource(if (isNightMode) slot.nightPageColorResourceId else slot.pageColorResourceId)
   }
 
-  Box(modifier = modifier.fillMaxSize()) {
-    Box(
-      modifier = Modifier
-        .align(if (space.isFoldOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight)
-        .size(placement.touchSize)
-        .then(
-          if (isHere) {
-            Modifier.ribbonButton(state, interactionSource) {
-              if (state.bookmarks.isOnlyOne) state.eventSink(PageBookmarkEvent.Clear) else isOpen = true
-            }
-          } else {
-            Modifier
-          }
-        )
-    ) {
-      val x = if (space.isFoldOnLeft) placement.foldGap else -placement.foldGap
-      Canvas(
+  CompositionLocalProvider(LocalViewConfiguration provides rememberExactTouchBounds()) {
+    Box(modifier = modifier.fillMaxSize()) {
+      Box(
         modifier = Modifier
+          // playback can turn the page while the card is open
+          .onGloballyPositioned { if (isOpen && !view.getGlobalVisibleRect(Rect())) isOpen = false }
           .align(if (space.isFoldOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight)
-          .absoluteOffset(x = x)
-          .size(PageRibbonWidth, placement.length)
-          .graphicsLayer {
-            translationY = (visible - 1f) * (placement.length + 4.dp).toPx()
-            alpha = if (isPressed) 0.6f else 1f
-          }
+          .size(placement.touchSize)
+          .then(
+            if (isHere) {
+              Modifier.ribbonButton(state, interactionSource) {
+                if (state.bookmarks.isOnlyOne) state.eventSink(PageBookmarkEvent.Clear) else isOpen = true
+              }
+            } else {
+              Modifier
+            }
+          )
       ) {
-        drawRibbon(colors, placement.tipLength.toPx())
-      }
+        val x = if (space.isFoldOnLeft) placement.foldGap else -placement.foldGap
+        Canvas(
+          modifier = Modifier
+            .align(if (space.isFoldOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight)
+            .absoluteOffset(x = x)
+            .size(PageRibbonWidth, placement.length)
+            .graphicsLayer {
+              translationY = (visible - 1f) * (placement.length + 4.dp).toPx()
+              alpha = if (isPressed) 0.6f else 1f
+            }
+        ) {
+          drawRibbon(colors, placement.tipLength.toPx())
+        }
 
-      if (isOpen) {
-        PageBookmarkCard(
-          state = state.copy(eventSink = { event ->
-            isOpen = false
-            state.eventSink(event)
-          }),
-          onDismiss = { isOpen = false }
-        )
+        if (isOpen) {
+          PageBookmarkCard(
+            state = state.copy(eventSink = { event ->
+              isOpen = false
+              state.eventSink(event)
+            }),
+            onDismiss = { isOpen = false }
+          )
+        }
       }
     }
   }
@@ -131,6 +146,8 @@ private fun Modifier.ribbonButton(
     .joinToString()
   val here = stringResource(R.string.ayahmenu_reading_bookmark_on_this_page)
   return this
+    // a drag that starts here isn't a tap
+    .draggable(rememberDraggableState {}, Orientation.Vertical)
     .clickable(
       interactionSource = interactionSource,
       indication = null,

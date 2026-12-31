@@ -2,6 +2,7 @@ package com.quran.mobile.feature.ayahmenu.ui
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
@@ -10,7 +11,11 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.bookmark.EmptyReadingBookmark
@@ -68,6 +73,26 @@ class PageRibbonTest {
     compose.runOnIdle {
       assertThat(events).containsExactly(PageBookmarkEvent.Clear, PageBookmarkEvent.ShowOthers).inOrder()
     }
+  }
+
+  @Test fun `dragging along the ribbon isn't a tap`() {
+    space.value = landscape
+    show()
+    compose.onRoot().performTouchInput { swipe(Offset(16f, 100f), Offset(16f, 30f)) }
+    compose.runOnIdle { assertThat(events).isEmpty() }
+
+    compose.onRoot().performTouchInput { click(Offset(16f, 100f)) }
+    compose.runOnIdle { assertThat(events).containsExactly(PageBookmarkEvent.Clear) }
+  }
+
+  @Test fun `the text beside the ribbon keeps its touches`() {
+    space.value = landscape
+    show()
+    compose.onRoot().performTouchInput {
+      click(Offset(33f, 110f))
+      longClick(Offset(33f, 110f))
+    }
+    compose.runOnIdle { assertThat(events).isEmpty() }
   }
 
   @Test fun `the ribbon only names the bookmarks on its page`() {
@@ -132,6 +157,9 @@ class PageRibbonTest {
   private fun orange(page: Int) = PageReadingBookmark(ReadingBookmarkType.ORANGE, page, Instant.DISTANT_PAST)
 
   private companion object {
+    val landscape = PageRibbonSpace(
+      isFoldOnLeft = true, hasFacingPage = false, margin = 28, labelStart = 38, labelTop = 8, textTop = 60
+    )
     val noCutout = PageRibbonSpace(
       isFoldOnLeft = true, hasFacingPage = false, margin = 6, labelStart = 11, labelTop = 0, textTop = 37
     )

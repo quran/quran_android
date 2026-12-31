@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.IntRect
+import androidx.core.view.ViewCompat
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.launchMolecule
 import com.quran.data.core.ReadingBookmarkTracker
@@ -86,7 +88,22 @@ internal class PageRibbonView(
     val state = states.collectAsState().value as? PageBookmarkState.Loaded ?: return
     val space = space ?: return
     QuranTheme {
-      PageRibbonContent(state, space, isNightMode, onMoveLabel)
+      PageRibbonContent(
+        state, space, isNightMode, onMoveLabel, cameras = remember(space) { camerasFrom(space) }
+      )
+    }
+  }
+
+  private fun camerasFrom(space: PageRibbonSpace): List<IntRect> {
+    // two pages meet in the middle, away from any corner
+    if (space.hasFacingPage) return emptyList()
+    val cutout = ViewCompat.getRootWindowInsets(this)?.displayCutout
+    return cutout?.boundingRects.orEmpty().map {
+      if (space.isFoldOnLeft) {
+        IntRect(it.left, it.top, it.right, it.bottom)
+      } else {
+        IntRect(width - it.right, it.top, width - it.left, it.bottom)
+      }
     }
   }
 }
