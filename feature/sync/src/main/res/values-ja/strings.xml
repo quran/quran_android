@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">サインイン中</string>
   <string name="quran_sync_sign_in">Quran IDでサインイン</string>
   <string name="quran_sync_entry_title">どこへ行ってもクルアーンと一緒に</string>
-  <string name="quran_sync_entry_subtitle">クルアーンアプリ、Quran.com、その他の連携アプリの間であなたの歩みを同期できます。</string>
+  <string name="quran_sync_entry_subtitle">サインインすると、ブックマーク、コレクション、メモ、読書の進み具合が Quran.com と同期されます。このデバイスに保存済みの内容も含まれます。</string>
   <string name="quran_sync_footnote">Quran.com を運営する非営利団体 Quran Foundation の無料アカウント</string>
   <string name="quran_sync_reminder_collection_created">コレクションを作成しました</string>
   <string name="quran_sync_reminder_note_saved">メモを保存しました</string>
-  <string name="quran_sync_reminder_subtitle">サインインすると、Quran.comとすべてのデバイスで見られます。</string>
+  <string name="quran_sync_reminder_subtitle">サインインすると、メモ、ブックマーク、コレクション、読書の進み具合を Quran.com と同期できます。</string>
   <string name="quran_sync_reminder_sign_in">サインイン</string>
   <string name="quran_sync_action_error">現在、同期を更新できません。</string>
   <string name="quran_sync_account_title">アカウントと同期</string>
@@ -93,7 +93,7 @@
   <plurals name="quran_sync_run_attempts">
     <item quantity="other">%d 回試行</item>
   </plurals>
-  <string name="quran_sync_manage_account">アカウントを管理</string>
+  <string name="quran_sync_manage_account">アカウントを管理または削除</string>
   <string name="quran_sync_sign_out">サインアウト</string>
   <string name="quran_sync_sign_out_confirmation_title">Quran.com からサインアウトしますか？</string>
   <string name="quran_sync_sign_out_synced">すべて Quran.com に同期されています。ブックマーク、コレクション、メモはこのデバイスから削除され、再びサインインすると戻ります。</string>
@@ -119,7 +119,7 @@
   <string name="quran_sync_bookmark_name">%1$s のブックマーク名</string>
   <string name="quran_welcome_title">あなたのクルアーン、いつもつながる</string>
   <string name="quran_welcome_every_device_title">どのデバイスでも続きから</string>
-  <string name="quran_welcome_every_device_subtitle">ブックマークと読書の進み具合を、スマートフォン、タブレット、Quran.com で確認できます</string>
+  <string name="quran_welcome_every_device_subtitle">サインインすると、ブックマーク、コレクション、メモ、読書の進み具合をデバイスと Quran.com の間で同期できます</string>
   <string name="quran_welcome_go_deeper_title">読むことから理解へ</string>
   <string name="quran_welcome_go_deeper_subtitle">Quran.com で同じアーヤを開いて、タフスィール、考察、教訓などを読めます</string>
   <string name="quran_welcome_not_now">後で</string>

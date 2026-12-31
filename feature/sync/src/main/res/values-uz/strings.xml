@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Tizimga kirilmoqda</string>
   <string name="quran_sync_sign_in">Quran ID bilan kiring</string>
   <string name="quran_sync_entry_title">Qur’oningizni qayerga borsangiz ham o‘zingiz bilan olib yuring</string>
-  <string name="quran_sync_entry_subtitle">Qur’on ilovasi, Quran.com va boshqa ulangan ilovalardagi yo‘lingizni sinxronlang.</string>
+  <string name="quran_sync_entry_subtitle">Tizimga kirganingizda xatcho‘plaringiz, to‘plamlaringiz, eslatmalaringiz va o‘qish jarayoningiz Quran.com bilan sinxronlanadi, jumladan, bu qurilmada avval saqlaganlaringiz ham.</string>
   <string name="quran_sync_footnote">Quran.com ortidagi notijorat tashkilot Quran Foundation’dan bepul hisob</string>
   <string name="quran_sync_reminder_collection_created">To‘plam yaratildi</string>
   <string name="quran_sync_reminder_note_saved">Eslatma saqlandi</string>
-  <string name="quran_sync_reminder_subtitle">Uni Quran.com va barcha qurilmalaringizda ko‘rish uchun tizimga kiring.</string>
+  <string name="quran_sync_reminder_subtitle">Eslatmalaringiz, xatcho‘plaringiz, to‘plamlaringiz va o‘qish jarayoningizni Quran.com bilan sinxronlash uchun tizimga kiring.</string>
   <string name="quran_sync_reminder_sign_in">Kirish</string>
   <string name="quran_sync_action_error">Hozircha sinxronlashni yangilab boʻlmaydi.</string>
   <string name="quran_sync_account_title">Hisob va sinxronlash</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d ta urinish</item>
     <item quantity="other">%d ta urinish</item>
   </plurals>
-  <string name="quran_sync_manage_account">Hisobni boshqarish</string>
+  <string name="quran_sync_manage_account">Hisobni boshqarish yoki o‘chirish</string>
   <string name="quran_sync_sign_out">Chiqish</string>
   <string name="quran_sync_sign_out_confirmation_title">Quran.comʼdan chiqasizmi?</string>
   <string name="quran_sync_sign_out_synced">Hammasi Quran.com bilan sinxronlandi. Xatcho‘plaringiz, to‘plamlaringiz va eslatmalaringiz bu qurilmadan o‘chiriladi va qayta kirganingizda tiklanadi.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">%1$s xatcho‘pi nomi</string>
   <string name="quran_welcome_title">Qur’oningiz doim bog‘langan</string>
   <string name="quran_welcome_every_device_title">Har bir qurilmada to‘xtagan joyingiz</string>
-  <string name="quran_welcome_every_device_subtitle">Xatcho‘plar va o‘qish jarayonini telefoningiz, planshetingiz va Quran.com’da ko‘ring</string>
+  <string name="quran_welcome_every_device_subtitle">Xatcho‘plaringiz, to‘plamlaringiz, eslatmalaringiz va o‘qish jarayoningizni qurilmalaringiz va Quran.com o‘rtasida sinxronlash uchun tizimga kiring</string>
   <string name="quran_welcome_go_deeper_title">O‘qishdan tushunishgacha</string>
   <string name="quran_welcome_go_deeper_subtitle">Tafsir, mulohazalar, saboqlar va boshqalarni o‘qish uchun o‘sha oyatni Quran.com’da oching</string>
   <string name="quran_welcome_not_now">Hozir emas</string>

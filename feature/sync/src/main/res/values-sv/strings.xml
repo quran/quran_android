@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Loggar in</string>
   <string name="quran_sync_sign_in">Logga in med Quran ID</string>
   <string name="quran_sync_entry_title">Ta med din Koran vart du än går</string>
-  <string name="quran_sync_entry_subtitle">Synkronisera din resa i Koranen-appen, på Quran.com och i andra anslutna appar.</string>
+  <string name="quran_sync_entry_subtitle">När du loggar in synkroniseras dina bokmärken, samlingar, anteckningar och läsframsteg med Quran.com, även det du redan har sparat på den här enheten.</string>
   <string name="quran_sync_footnote">Ett gratiskonto från Quran Foundation, den ideella organisationen bakom Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Samlingen har skapats</string>
   <string name="quran_sync_reminder_note_saved">Anteckningen har sparats</string>
-  <string name="quran_sync_reminder_subtitle">Logga in för att se den på Quran.com och alla dina enheter.</string>
+  <string name="quran_sync_reminder_subtitle">Logga in för att synkronisera dina anteckningar, bokmärken, samlingar och läsframsteg med Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Logga in</string>
   <string name="quran_sync_action_error">Det går inte att uppdatera synkroniseringen just nu.</string>
   <string name="quran_sync_account_title">Konto och synkronisering</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d försök</item>
     <item quantity="other">%d försök</item>
   </plurals>
-  <string name="quran_sync_manage_account">Hantera konto</string>
+  <string name="quran_sync_manage_account">Hantera eller ta bort konto</string>
   <string name="quran_sync_sign_out">Logga ut</string>
   <string name="quran_sync_sign_out_confirmation_title">Logga ut från Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Allt är synkroniserat med Quran.com. Dina bokmärken, samlingar och anteckningar tas bort från den här enheten och kommer tillbaka när du loggar in igen.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">Namn på bokmärket %1$s</string>
   <string name="quran_welcome_title">Din Koran, alltid uppkopplad</string>
   <string name="quran_welcome_every_device_title">Din plats på alla enheter</string>
-  <string name="quran_welcome_every_device_subtitle">Se dina bokmärken och dina läsframsteg på telefonen, surfplattan och Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Logga in för att synkronisera dina bokmärken, samlingar, anteckningar och läsframsteg mellan dina enheter och Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Från läsning till förståelse</string>
   <string name="quran_welcome_go_deeper_subtitle">Öppna samma vers på Quran.com och läs dess tafsir, reflektioner, lärdomar och mer</string>
   <string name="quran_welcome_not_now">Inte nu</string>

@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Daxil olunur</string>
   <string name="quran_sync_sign_in">Quran ID ilə daxil olun</string>
   <string name="quran_sync_entry_title">Kur\'anınızı getdiyiniz hər yerə aparın</string>
-  <string name="quran_sync_entry_subtitle">Səyahətinizi Kur\'an tətbiqində, Quran.com-da və digər qoşulmuş tətbiqlərdə sinxronlaşdırın.</string>
+  <string name="quran_sync_entry_subtitle">Daxil olduqda əlfəcinləriniz, kolleksiyalarınız, qeydləriniz və oxu irəliləyişiniz, o cümlədən bu cihazda artıq saxladıqlarınız Quran.com ilə sinxronlaşdırılır.</string>
   <string name="quran_sync_footnote">Quran.com-un arxasında duran qeyri-kommersiya təşkilatı Quran Foundation-dan pulsuz hesab</string>
   <string name="quran_sync_reminder_collection_created">Kolleksiya yaradıldı</string>
   <string name="quran_sync_reminder_note_saved">Qeyd yadda saxlanıldı</string>
-  <string name="quran_sync_reminder_subtitle">Onu Quran.com-da və bütün cihazlarınızda görmək üçün daxil olun.</string>
+  <string name="quran_sync_reminder_subtitle">Qeydlərinizi, əlfəcinlərinizi, kolleksiyalarınızı və oxu irəliləyişinizi Quran.com ilə sinxronlaşdırmaq üçün daxil olun.</string>
   <string name="quran_sync_reminder_sign_in">Daxil olun</string>
   <string name="quran_sync_action_error">Hazırda sinxronizasiyanı yeniləmək mümkün deyil.</string>
   <string name="quran_sync_account_title">Hesab və sinxronlaşdırma</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d cəhd</item>
     <item quantity="other">%d cəhd</item>
   </plurals>
-  <string name="quran_sync_manage_account">Hesabı idarə edin</string>
+  <string name="quran_sync_manage_account">Hesabı idarə edin və ya silin</string>
   <string name="quran_sync_sign_out">Çıxış edin</string>
   <string name="quran_sync_sign_out_confirmation_title">Quran.com hesabından çıxılsın?</string>
   <string name="quran_sync_sign_out_synced">Hər şey Quran.com ilə sinxronlaşdırılıb. Əlfəcinləriniz, kolleksiyalarınız və qeydləriniz bu cihazdan silinəcək və yenidən daxil olduqda geri qayıdacaq.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">%1$s əlfəcinin adı</string>
   <string name="quran_welcome_title">Kur\'anınız, hər zaman bağlantıda</string>
   <string name="quran_welcome_every_device_title">Hər cihazda qaldığınız yer</string>
-  <string name="quran_welcome_every_device_subtitle">Əlfəcinlərinizi və oxu irəliləyişinizi telefonunuzda, planşetinizdə və Quran.com-da görün</string>
+  <string name="quran_welcome_every_device_subtitle">Əlfəcinlərinizi, kolleksiyalarınızı, qeydlərinizi və oxu irəliləyişinizi cihazlarınız və Quran.com arasında sinxronlaşdırmaq üçün daxil olun</string>
   <string name="quran_welcome_go_deeper_title">Oxumaqdan anlamağa</string>
   <string name="quran_welcome_go_deeper_subtitle">Eyni ayəni Quran.com-da açın və onun təfsirini, düşüncələri, dərsləri və daha çoxunu oxuyun</string>
   <string name="quran_welcome_not_now">İndi yox</string>

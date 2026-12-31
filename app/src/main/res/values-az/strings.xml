@@ -112,6 +112,7 @@
   <string name="prefs_dual_page_mode_enabled">Yatay modda iki sayfa birlikte görüntülenir</string>
   <string name="prefs_dual_page_mode_disabled">Yatay modda tek sayfa görüntülenir</string>
   <string name="prefs_category_advanced">Gelişmiş seçenekler</string>
+  <string name="prefs_privacy_policy">Məxfilik siyasəti</string>
   <string name="prefs_category_advanced_summary">İşaretleri içe/dışa aktar, uygulama konumunu ayarla, vb.</string>
   <string name="prefs_import_title">İçe aktar</string>
   <string name="prefs_import_summary">Əlfəcinləri və kolleksiyaları idxal et</string>

@@ -242,6 +242,7 @@
   <string name="prefs_dual_page_mode_enabled">Tükörképben két oldal jelenik meg egymás mellett.</string>
   <string name="prefs_dual_page_mode_disabled">Tájképben csak egy oldal jelenik meg.</string>
   <string name="prefs_category_advanced">Speciális beállítások</string>
+  <string name="prefs_privacy_policy">Adatvédelmi irányelvek</string>
   <string name="prefs_category_advanced_summary">Könyvjelzők importálása/exportálása, Korán-adatkönyvtár beállítása stb.</string>
   <string name="prefs_import_title">Import</string>
   <string name="prefs_import_summary">Könyvjelzők és gyűjtemények importálása</string>

@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Пријављивање</string>
   <string name="quran_sync_sign_in">Пријавите се преко Quran ID</string>
   <string name="quran_sync_entry_title">Понесите свој Куран где год да идете</string>
-  <string name="quran_sync_entry_subtitle">Синхронизујте своје путовање у апликацији Куран, на Quran.com и у другим повезаним апликацијама.</string>
+  <string name="quran_sync_entry_subtitle">Када се пријавите, ваше ознаке, колекције, напомене и напредак читања синхронизују се са Quran.com, укључујући оно што сте већ сачували на овом уређају.</string>
   <string name="quran_sync_footnote">Бесплатан налог од Quran Foundation, непрофитне организације која стоји иза Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Колекција је направљена</string>
   <string name="quran_sync_reminder_note_saved">Напомена је сачувана</string>
-  <string name="quran_sync_reminder_subtitle">Пријавите се да бисте је видели на Quran.com и на свим својим уређајима.</string>
+  <string name="quran_sync_reminder_subtitle">Пријавите се да бисте синхронизовали своје напомене, ознаке, колекције и напредак читања са Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Пријавите се</string>
   <string name="quran_sync_action_error">Тренутно није могуће ажурирати синхронизацију.</string>
   <string name="quran_sync_account_title">Налог и синхронизација</string>
@@ -101,7 +101,7 @@
     <item quantity="few">%d покушаја</item>
     <item quantity="other">%d покушаја</item>
   </plurals>
-  <string name="quran_sync_manage_account">Управљајте налогом</string>
+  <string name="quran_sync_manage_account">Управљајте налогом или га избришите</string>
   <string name="quran_sync_sign_out">Одјава</string>
   <string name="quran_sync_sign_out_confirmation_title">Одјавити се са Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Све је синхронизовано са Quran.com. Ваше ознаке, колекције и напомене биће уклоњене са овог уређаја и вратиће се када се поново пријавите.</string>
@@ -135,7 +135,7 @@
   <string name="quran_sync_bookmark_name">Назив ознаке %1$s</string>
   <string name="quran_welcome_title">Ваш Куран, увек повезан</string>
   <string name="quran_welcome_every_device_title">Ваше место на сваком уређају</string>
-  <string name="quran_welcome_every_device_subtitle">Погледајте своје обележиваче и напредак читања на телефону, таблету и Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Пријавите се да бисте синхронизовали ознаке, колекције, напомене и напредак читања између својих уређаја и Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Од читања до разумевања</string>
   <string name="quran_welcome_go_deeper_subtitle">Отворите исти ајет на Quran.com и прочитајте његов тефсир, размишљања, поуке и још много тога</string>
   <string name="quran_welcome_not_now">Не сада</string>

@@ -156,6 +156,7 @@
   <string name="prefs_dual_page_mode_enabled">Dalam mode mendatar, dua halaman akan tampil berdampingan.</string>
   <string name="prefs_dual_page_mode_disabled">Dalam mode mendatar, hanya satu halaman yang tampil.</string>
   <string name="prefs_category_advanced">Opsi Lanjutan</string>
+  <string name="prefs_privacy_policy">Kebijakan Privasi</string>
   <string name="prefs_category_advanced_summary">Impor/ekspor penanda, atur direktori data Quran, dll.</string>
   <string name="prefs_import_title">Impor</string>
   <string name="prefs_import_summary">Impor penanda dan koleksi</string>

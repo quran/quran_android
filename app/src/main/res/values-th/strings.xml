@@ -133,6 +133,7 @@
   <string name="prefs_dual_page_mode_enabled">ในแนวนอน จะมีสองหน้าปรากฏเคียงข้างกัน</string>
   <string name="prefs_dual_page_mode_disabled">ในแนวนอน จะปรากฏเพียงหน้าเดียว</string>
   <string name="prefs_category_advanced">ตัวเลือกขั้นสูง</string>
+  <string name="prefs_privacy_policy">นโยบายความเป็นส่วนตัว</string>
   <string name="prefs_category_advanced_summary">นําเข้า/ส่งออกบุ๊กมาร์ก, ตั้งค่าไดเรกทอรีข้อมูลอัลกุรอาน, ฯลฯ</string>
   <string name="prefs_import_title">นําเข้า</string>
   <string name="prefs_import_summary">นําเข้าบุ๊กมาร์กและคอลเลกชัน</string>

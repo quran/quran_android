@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Notiek pierakstīšanās</string>
   <string name="quran_sync_sign_in">Pierakstīties ar Quran ID</string>
   <string name="quran_sync_entry_title">Ņemiet savu Korānu līdzi, lai kur jūs dotos</string>
-  <string name="quran_sync_entry_subtitle">Sinhronizējiet savu ceļu Korāna lietotnē, Quran.com un citās saistītajās lietotnēs.</string>
+  <string name="quran_sync_entry_subtitle">Kad pierakstāties, jūsu grāmatzīmes, kolekcijas, piezīmes un lasīšanas progress tiek sinhronizēti ar Quran.com, tostarp viss, kas jau saglabāts šajā ierīcē.</string>
   <string name="quran_sync_footnote">Bezmaksas konts no Quran Foundation — bezpeļņas organizācijas, kas stāv aiz Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Kolekcija izveidota</string>
   <string name="quran_sync_reminder_note_saved">Piezīme saglabāta</string>
-  <string name="quran_sync_reminder_subtitle">Pierakstieties, lai to redzētu Quran.com un visās savās ierīcēs.</string>
+  <string name="quran_sync_reminder_subtitle">Pierakstieties, lai sinhronizētu savas piezīmes, grāmatzīmes, kolekcijas un lasīšanas progresu ar Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Pierakstīties</string>
   <string name="quran_sync_action_error">Pašlaik nevar atjaunināt sinhronizāciju.</string>
   <string name="quran_sync_account_title">Konts un sinhronizācija</string>
@@ -101,7 +101,7 @@
     <item quantity="one">%d mēģinājums</item>
     <item quantity="other">%d mēģinājumi</item>
   </plurals>
-  <string name="quran_sync_manage_account">Pārvaldīt kontu</string>
+  <string name="quran_sync_manage_account">Pārvaldīt vai dzēst kontu</string>
   <string name="quran_sync_sign_out">Izrakstīties</string>
   <string name="quran_sync_sign_out_confirmation_title">Vai izrakstīties no Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Viss ir sinhronizēts ar Quran.com. Jūsu grāmatzīmes, kolekcijas un piezīmes tiks noņemtas no šīs ierīces un atgriezīsies, kad atkal pierakstīsieties.</string>
@@ -135,7 +135,7 @@
   <string name="quran_sync_bookmark_name">Grāmatzīmes %1$s nosaukums</string>
   <string name="quran_welcome_title">Jūsu Korāns, vienmēr savienots</string>
   <string name="quran_welcome_every_device_title">Jūsu vieta katrā ierīcē</string>
-  <string name="quran_welcome_every_device_subtitle">Skatiet savas grāmatzīmes un lasīšanas progresu tālrunī, planšetdatorā un Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Pierakstieties, lai sinhronizētu savas grāmatzīmes, kolekcijas, piezīmes un lasīšanas progresu starp ierīcēm un Quran.com</string>
   <string name="quran_welcome_go_deeper_title">No lasīšanas līdz izpratnei</string>
   <string name="quran_welcome_go_deeper_subtitle">Atveriet to pašu ajatu Quran.com, lai lasītu tā tafsīru, pārdomas, mācības un vairāk</string>
   <string name="quran_welcome_not_now">Ne tagad</string>

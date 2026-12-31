@@ -143,6 +143,7 @@
   <string name="prefs_dual_page_mode_enabled">Në peizazh, dy faqe do të shfaqen krah për krah.</string>
   <string name="prefs_dual_page_mode_disabled">Në peizazh do të shfaqet vetëm një faqe.</string>
   <string name="prefs_category_advanced">Opsione të avancuara</string>
+  <string name="prefs_privacy_policy">Politika e privatësisë</string>
   <string name="prefs_category_advanced_summary">Importo/eksporto libërshënues, vendos directory e të dhënave të Kuranit, etj.</string>
   <string name="prefs_import_title">Importo</string>
   <string name="prefs_import_summary">Importo libërshënues dhe koleksione</string>

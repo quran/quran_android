@@ -160,6 +160,7 @@
   <string name="prefs_dual_page_mode_enabled">Көлденең режимде екі бет қатарынан көрсетіледі.</string>
   <string name="prefs_dual_page_mode_disabled">Көлденең режимде тек бір бет көрсетіледі.</string>
   <string name="prefs_category_advanced">Қосымша</string>
+  <string name="prefs_privacy_policy">Құпиялылық саясаты</string>
   <string name="prefs_export_title">Экспорт</string>
   <string name="prefs_export_summary">Бетбелгілер мен жинақтардың көшірмесін экспорттау</string>
   <string name="prefs_export_csv_summary">Бетбелгілер мен жинақтардың көшірмесін CSV форматында экспорттау</string>

@@ -211,6 +211,7 @@
   <string name="prefs_audio_manager_summary">بارگذاری و مدیریت فایل‌های صوتی</string>
   <string name="prefs_calculating_app_size">محاسبه حجم برنامه</string>
   <string name="prefs_category_advanced">گزینه‌های پیشرفته</string>
+  <string name="prefs_privacy_policy">سیاست حفظ حریم خصوصی</string>
   <string name="prefs_category_advanced_summary">درون‌برد و برون‌برد نشانک‌ها و مجموعه‌ها، تعیین پوشه داده‌های قرآن و …</string>
   <string name="prefs_copying_app_files">در حال کپی نمودن فایل‌های برنامه</string>
   <string name="prefs_download_amount_title">حجم بارگذاری</string>

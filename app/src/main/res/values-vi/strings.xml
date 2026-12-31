@@ -161,6 +161,7 @@
   <string name="prefs_dual_page_mode_enabled">Ở chế độ ngang, hai trang sẽ xuất hiện cạnh nhau</string>
   <string name="prefs_dual_page_mode_disabled">Ở chế độ ngang, chỉ một trang sẽ xuất hiện</string>
   <string name="prefs_category_advanced">Tùy chọn Nâng cao</string>
+  <string name="prefs_privacy_policy">Chính sách quyền riêng tư</string>
   <string name="prefs_category_advanced_summary">Nhập/xuất đánh dấu, đặt thư mục dữ liệu Kinh Quran, v.v.</string>
   <string name="prefs_import_title">Nhập</string>
   <string name="prefs_import_summary">Nhập đánh dấu và bộ sưu tập</string>

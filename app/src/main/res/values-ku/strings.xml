@@ -210,6 +210,7 @@
   <string name="prefs_dual_page_mode_enabled">لە دیمەنی سروشتیدا، دوو لاپەرە شان بە شان دەردەکەون.</string>
   <string name="prefs_dual_page_mode_disabled">لە دیمەنی سروشتیدا، تەنها یەک لاپەڕە دەردەکەوێت.</string>
   <string name="prefs_category_advanced">ئۆپشنە پێشکەوتووەکان</string>
+  <string name="prefs_privacy_policy">سیاسەتی تایبەتێتی</string>
   <string name="prefs_category_advanced_summary">هێنانی/هەناردەکردنی نیشانەکان، دانانی ڕێبەرنامەی داتای قورئان، هتد.</string>
   <string name="prefs_import_title">هاوردەکردن</string>
   <string name="prefs_import_summary">هێنانی نیشانەکان و کۆکراوەکان</string>

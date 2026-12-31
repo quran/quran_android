@@ -162,6 +162,7 @@
   <string name="prefs_dual_page_mode_enabled">Yotiq holatda ikki sahifa yonma-yon koʻrinadi</string>
   <string name="prefs_dual_page_mode_disabled">Yotiq holatda ham faqat bitta sahifa koʻrinadi</string>
   <string name="prefs_category_advanced">Ilgʻor</string>
+  <string name="prefs_privacy_policy">Maxfiylik siyosati</string>
   <string name="prefs_category_advanced_summary">Xatchoʻplarni import/eksport qilish, maʼlumotlar jildini tanlash va h.k.</string>
   <string name="prefs_export_title">Eksport</string>
   <string name="prefs_export_summary">Xatchoʻp va toʻplamlarni eksport qilish</string>

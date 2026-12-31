@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Iniciando sesión</string>
   <string name="quran_sync_sign_in">Iniciar sesión con Quran ID</string>
   <string name="quran_sync_entry_title">Lleva tu Corán a donde vayas</string>
-  <string name="quran_sync_entry_subtitle">Sincroniza tu recorrido en la aplicación del Corán, Quran.com y otras aplicaciones conectadas.</string>
+  <string name="quran_sync_entry_subtitle">Al iniciar sesión, tus marcadores, colecciones, notas y progreso de lectura se sincronizan con Quran.com, incluido lo que ya has guardado en este dispositivo.</string>
   <string name="quran_sync_footnote">Una cuenta gratuita de la Quran Foundation, la organización sin ánimo de lucro detrás de Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Colección creada</string>
   <string name="quran_sync_reminder_note_saved">Nota guardada</string>
-  <string name="quran_sync_reminder_subtitle">Inicia sesión para verla en Quran.com y en todos tus dispositivos.</string>
+  <string name="quran_sync_reminder_subtitle">Inicia sesión para sincronizar tus notas, marcadores, colecciones y progreso de lectura con Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Iniciar sesión</string>
   <string name="quran_sync_action_error">No se puede actualizar la sincronización en este momento.</string>
   <string name="quran_sync_account_title">Cuenta y sincronización</string>
@@ -101,7 +101,7 @@
     <item quantity="many">%d intentos</item>
     <item quantity="other">%d intentos</item>
   </plurals>
-  <string name="quran_sync_manage_account">Gestionar cuenta</string>
+  <string name="quran_sync_manage_account">Gestionar o eliminar cuenta</string>
   <string name="quran_sync_sign_out">Cerrar sesión</string>
   <string name="quran_sync_sign_out_confirmation_title">¿Cerrar sesión en Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Todo está sincronizado con Quran.com. Tus marcadores, colecciones y notas se eliminarán de este dispositivo y se restaurarán cuando vuelvas a iniciar sesión.</string>
@@ -135,7 +135,7 @@
   <string name="quran_sync_bookmark_name">Nombre del marcador %1$s</string>
   <string name="quran_welcome_title">Tu Corán, conectado</string>
   <string name="quran_welcome_every_device_title">Tu lugar en cada dispositivo</string>
-  <string name="quran_welcome_every_device_subtitle">Consulta tus marcadores y tu progreso de lectura en tu teléfono, tablet y Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Inicia sesión para sincronizar tus marcadores, colecciones, notas y progreso de lectura entre tus dispositivos y Quran.com</string>
   <string name="quran_welcome_go_deeper_title">De la lectura a la comprensión</string>
   <string name="quran_welcome_go_deeper_subtitle">Abre la misma aleya en Quran.com para leer su tafsir, reflexiones, lecciones y más</string>
   <string name="quran_welcome_not_now">Ahora no</string>

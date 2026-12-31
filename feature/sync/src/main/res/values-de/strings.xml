@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Anmeldung läuft</string>
   <string name="quran_sync_sign_in">Mit Quran ID anmelden</string>
   <string name="quran_sync_entry_title">Nimm deinen Koran überallhin mit</string>
-  <string name="quran_sync_entry_subtitle">Synchronisiere deinen Leseweg in der Quran-App, auf Quran.com und in anderen verbundenen Apps.</string>
+  <string name="quran_sync_entry_subtitle">Wenn du dich anmeldest, werden deine Lesezeichen, Sammlungen, Notizen und dein Lesefortschritt mit Quran.com synchronisiert, auch alles, was du bereits auf diesem Gerät gespeichert hast.</string>
   <string name="quran_sync_footnote">Ein kostenloses Konto von der Quran Foundation, der gemeinnützigen Organisation hinter Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Sammlung erstellt</string>
   <string name="quran_sync_reminder_note_saved">Notiz gespeichert</string>
-  <string name="quran_sync_reminder_subtitle">Melde dich an, um sie auf Quran.com und allen deinen Geräten zu sehen.</string>
+  <string name="quran_sync_reminder_subtitle">Melde dich an, um deine Notizen, Lesezeichen, Sammlungen und deinen Lesefortschritt mit Quran.com zu synchronisieren.</string>
   <string name="quran_sync_reminder_sign_in">Anmelden</string>
   <string name="quran_sync_action_error">Synchronisierung kann derzeit nicht aktualisiert werden.</string>
   <string name="quran_sync_account_title">Konto &amp; Synchronisierung</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d Versuch</item>
     <item quantity="other">%d Versuche</item>
   </plurals>
-  <string name="quran_sync_manage_account">Konto verwalten</string>
+  <string name="quran_sync_manage_account">Konto verwalten oder löschen</string>
   <string name="quran_sync_sign_out">Abmelden</string>
   <string name="quran_sync_sign_out_confirmation_title">Von Quran.com abmelden?</string>
   <string name="quran_sync_sign_out_synced">Alles ist mit Quran.com synchronisiert. Deine Lesezeichen, Sammlungen und Notizen werden von diesem Gerät entfernt und bei der nächsten Anmeldung wiederhergestellt.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">Name des Lesezeichens %1$s</string>
   <string name="quran_welcome_title">Dein Koran, überall verbunden</string>
   <string name="quran_welcome_every_device_title">Deine Stelle auf jedem Gerät</string>
-  <string name="quran_welcome_every_device_subtitle">Sieh deine Lesezeichen und deinen Lesefortschritt auf deinem Smartphone, Tablet und Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Melde dich an, um deine Lesezeichen, Sammlungen, Notizen und deinen Lesefortschritt zwischen deinen Geräten und Quran.com zu synchronisieren</string>
   <string name="quran_welcome_go_deeper_title">Vom Lesen zum Verstehen</string>
   <string name="quran_welcome_go_deeper_subtitle">Öffne denselben Vers auf Quran.com und lies Tafsir, Reflexionen, Lektionen und mehr</string>
   <string name="quran_welcome_not_now">Nicht jetzt</string>

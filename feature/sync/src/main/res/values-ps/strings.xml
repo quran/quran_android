@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">ننوتل روان دي</string>
   <string name="quran_sync_sign_in">د Quran ID سره ننوځئ</string>
   <string name="quran_sync_entry_title">خپل قرآن هر چېرې چې ځئ له ځان سره یوسئ</string>
-  <string name="quran_sync_entry_subtitle">خپل سفر د قرآن اپ، Quran.com او نورو تړلو اپونو کې همغږي کړئ.</string>
+  <string name="quran_sync_entry_subtitle">کله چې ننوځئ، ستاسو نښانونه، ټولګې، یادښتونه او د لوستلو پرمختګ له Quran.com سره همغږي کېږي، د هغو څیزونو په ګډون چې تاسو دمخه په دې وسیله کې خوندي کړي دي.</string>
   <string name="quran_sync_footnote">د Quran Foundation لخوا وړیا حساب، هغه غیرانتفاعي بنسټ چې د Quran.com تر شا دی</string>
   <string name="quran_sync_reminder_collection_created">ټولګه جوړه شوه</string>
   <string name="quran_sync_reminder_note_saved">یادښت خوندي شو</string>
-  <string name="quran_sync_reminder_subtitle">ننوځئ چې دا په Quran.com او خپلو ټولو وسیلو کې وګورئ.</string>
+  <string name="quran_sync_reminder_subtitle">ننوځئ چې خپل یادښتونه، نښانونه، ټولګې او د لوستلو پرمختګ له Quran.com سره همغږي کړئ.</string>
   <string name="quran_sync_reminder_sign_in">ننوځئ</string>
   <string name="quran_sync_action_error">اوس مهال همغږي نشي اپډیټ کیدی.</string>
   <string name="quran_sync_account_title">حساب او همغږي</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d هڅه</item>
     <item quantity="other">%d هڅې</item>
   </plurals>
-  <string name="quran_sync_manage_account">حساب اداره کړئ</string>
+  <string name="quran_sync_manage_account">حساب اداره یا ړنګ کړئ</string>
   <string name="quran_sync_sign_out">وتل</string>
   <string name="quran_sync_sign_out_confirmation_title">له Quran.com څخه وځئ؟</string>
   <string name="quran_sync_sign_out_synced">هر څه له Quran.com سره همغږي شوي دي. ستاسو نښانونه، ټولګې او یادښتونه به له دې وسیلې لرې شي او کله چې بیا ننوځئ بېرته راځي.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">د %1$s نښان نوم</string>
   <string name="quran_welcome_title">ستاسو قرآن، تل نښلول شوی</string>
   <string name="quran_welcome_every_device_title">په هره وسیله کې ستاسو د لوستلو ځای</string>
-  <string name="quran_welcome_every_device_subtitle">خپل نښانونه او د لوستلو پرمختګ په خپل ټیلیفون، ټابلیټ او Quran.com کې وګورئ</string>
+  <string name="quran_welcome_every_device_subtitle">ننوځئ چې خپل نښانونه، ټولګې، یادښتونه او د لوستلو پرمختګ د خپلو وسیلو او Quran.com ترمنځ همغږي کړئ</string>
   <string name="quran_welcome_go_deeper_title">له لوستلو تر پوهېدو پورې</string>
   <string name="quran_welcome_go_deeper_subtitle">همدا آیت په Quran.com کې پرانیزئ څو یې تفسیر، فکرونه، درسونه او نور ولولئ</string>
   <string name="quran_welcome_not_now">اوس نه</string>

@@ -1,11 +1,14 @@
 package com.quran.labs.androidquran.ui.fragment
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -129,7 +132,19 @@ class QuranSettingsFragment : PreferenceFragmentCompat() {
 
   override fun onPreferenceTreeClick(preference: Preference): Boolean {
     val key = preference.key
-    if ("key_prefs_advanced" == key) {
+    if (key == "key_privacy_policy") {
+      val url = "https://quran.com/privacy"
+      try {
+        startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+      } catch (_: ActivityNotFoundException) {
+        AlertDialog.Builder(requireContext())
+          .setTitle(R.string.prefs_privacy_policy)
+          .setMessage(url)
+          .setPositiveButton(android.R.string.ok, null)
+          .show()
+      }
+      return true
+    } else if ("key_prefs_advanced" == key) {
       val intent = Intent(activity, QuranAdvancedPreferenceActivity::class.java)
       startActivity(intent)
       return true

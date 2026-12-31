@@ -75,7 +75,7 @@ class SignInReminderTest {
       reminder.showAfterSavingNote(compose.activity, host)
     }
     compose.onNodeWithText("Note saved").assertIsDisplayed()
-    compose.onNodeWithText("Sign in to see it on Quran.com and all your devices.").assertIsDisplayed()
+    compose.onNodeWithText(compose.activity.getString(R.string.quran_sync_reminder_subtitle)).assertIsDisplayed()
     compose.onNodeWithText("Sign in").assertIsDisplayed()
     compose.mainClock.advanceTimeBy(3_000)
     compose.onNodeWithText("Note saved").assertIsDisplayed()
@@ -152,7 +152,7 @@ class SignInReminderTest {
 
   private fun assertPlainConfirmation() {
     compose.onNodeWithText("Note saved").assertIsDisplayed()
-    compose.onNodeWithText("Sign in to see it on Quran.com and all your devices.").assertDoesNotExist()
+    compose.onNodeWithText(compose.activity.getString(R.string.quran_sync_reminder_subtitle)).assertDoesNotExist()
     compose.onNodeWithText("Sign in").assertDoesNotExist()
   }
 }

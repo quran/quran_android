@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Jungiamasi</string>
   <string name="quran_sync_sign_in">Prisijungti su „Quran ID“</string>
   <string name="quran_sync_entry_title">Pasiimkite savo Koraną, kad ir kur keliautumėte</string>
-  <string name="quran_sync_entry_subtitle">Sinchronizuokite savo kelionę Korano programėlėje, Quran.com ir kitose susietose programėlėse.</string>
+  <string name="quran_sync_entry_subtitle">Prisijungus jūsų žymės, rinkiniai, pastabos ir skaitymo pažanga sinchronizuojami su Quran.com, įskaitant tai, ką jau išsaugojote šiame įrenginyje.</string>
   <string name="quran_sync_footnote">Nemokama paskyra iš Quran Foundation – ne pelno organizacijos, kuri stovi už Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Rinkinys sukurtas</string>
   <string name="quran_sync_reminder_note_saved">Pastabos tekstas išsaugotas</string>
-  <string name="quran_sync_reminder_subtitle">Prisijunkite, kad matytumėte jį Quran.com ir visuose savo įrenginiuose.</string>
+  <string name="quran_sync_reminder_subtitle">Prisijunkite, kad sinchronizuotumėte savo pastabas, žymes, rinkinius ir skaitymo pažangą su Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Prisijungti</string>
   <string name="quran_sync_action_error">Šiuo metu nepavyksta atnaujinti sinchronizavimo.</string>
   <string name="quran_sync_account_title">Paskyra ir sinchronizavimas</string>
@@ -105,7 +105,7 @@
     <item quantity="many">%d bandymų</item>
     <item quantity="other">%d bandymų</item>
   </plurals>
-  <string name="quran_sync_manage_account">Tvarkyti paskyrą</string>
+  <string name="quran_sync_manage_account">Tvarkyti arba ištrinti paskyrą</string>
   <string name="quran_sync_sign_out">Atsijungti</string>
   <string name="quran_sync_sign_out_confirmation_title">Atsijungti nuo Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Viskas sinchronizuota su Quran.com. Jūsų žymės, rinkiniai ir pastabos bus pašalinti iš šio įrenginio ir sugrįš, kai vėl prisijungsite.</string>
@@ -143,7 +143,7 @@
   <string name="quran_sync_bookmark_name">Žymės %1$s pavadinimas</string>
   <string name="quran_welcome_title">Jūsų Koranas, visada susietas</string>
   <string name="quran_welcome_every_device_title">Jūsų vieta kiekviename įrenginyje</string>
-  <string name="quran_welcome_every_device_subtitle">Peržiūrėkite savo žymes ir skaitymo pažangą telefone, planšetėje ir Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Prisijunkite, kad sinchronizuotumėte savo žymes, rinkinius, pastabas ir skaitymo pažangą tarp įrenginių ir Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Nuo skaitymo iki supratimo</string>
   <string name="quran_welcome_go_deeper_subtitle">Atidarykite tą patį ajatą Quran.com ir perskaitykite jo tafsyrą, apmąstymus, pamokas ir dar daugiau</string>
   <string name="quran_welcome_not_now">Ne dabar</string>

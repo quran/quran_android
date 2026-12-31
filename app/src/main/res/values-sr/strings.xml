@@ -156,6 +156,7 @@
   <string name="prefs_dual_page_mode_enabled">U horizontalnom položaju će biti prikazane dve stranice jedna do druge.</string>
   <string name="prefs_dual_page_mode_disabled">Horizontalno će se prikazivati samo jedna stranica.</string>
   <string name="prefs_category_advanced">Napredne opcije</string>
+  <string name="prefs_privacy_policy">Politika privatnosti</string>
   <string name="prefs_category_advanced_summary">Import/eksport beleški, postavke direktoriji za datoteke aplikacije, itd.</string>
   <string name="prefs_import_title">Uvoz</string>
   <string name="prefs_import_summary">Uvezi zabeleške i kolekcije</string>

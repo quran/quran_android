@@ -143,6 +143,7 @@
   <string name="prefs_dual_page_mode_enabled">У альбомі дві сторінки з\'являться поруч.</string>
   <string name="prefs_dual_page_mode_disabled">У альбомі з\'явиться лише одна сторінка.</string>
   <string name="prefs_category_advanced">Додаткові параметри</string>
+  <string name="prefs_privacy_policy">Політика конфіденційності</string>
   <string name="prefs_category_advanced_summary">Імпорт/експорт закладок, встановлення каталогу даних Корану тощо.</string>
   <string name="prefs_import_title">Імпорт</string>
   <string name="prefs_import_summary">Імпорт закладок і колекцій</string>

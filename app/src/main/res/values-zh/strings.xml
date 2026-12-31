@@ -206,6 +206,7 @@
   <string name="prefs_dual_page_mode_enabled">在横向情况下，两个页面将并排出现。</string>
   <string name="prefs_dual_page_mode_disabled">在横屏状态下，将只出现一页。</string>
   <string name="prefs_category_advanced">高级选项</string>
+  <string name="prefs_privacy_policy">隐私政策</string>
   <string name="prefs_category_advanced_summary">导入/导出书签，设置古兰经数据目录，等等。</string>
   <string name="prefs_import_title">进口</string>
   <string name="prefs_import_summary">导入书签和收藏集</string>

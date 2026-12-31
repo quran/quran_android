@@ -208,6 +208,7 @@
   <string name="prefs_dual_page_mode_enabled">In landscape, two pages will appear side by side.</string>
   <string name="prefs_dual_page_mode_disabled">In landscape, only one page will appear.</string>
   <string name="prefs_category_advanced">Advanced Options</string>
+  <string name="prefs_privacy_policy">Privacy policy</string>
   <string name="prefs_category_advanced_summary">Import/export bookmarks, set Quran data directory, etc.</string>
   <string name="prefs_import_title">Import</string>
   <string name="prefs_import_summary">Import bookmarks and collections</string>

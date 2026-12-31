@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Bejelentkezés</string>
   <string name="quran_sync_sign_in">Bejelentkezés Quran ID fiókkal</string>
   <string name="quran_sync_entry_title">Vidd magaddal a Koránodat, bárhová mész</string>
-  <string name="quran_sync_entry_subtitle">Szinkronizáld az utadat a Korán alkalmazásban, a Quran.com-on és más csatlakoztatott alkalmazásokban.</string>
+  <string name="quran_sync_entry_subtitle">Bejelentkezéskor a könyvjelzőid, gyűjteményeid, jegyzeteid és olvasási előrehaladásod szinkronizálódnak a Quran.com-mal, beleértve azt is, amit ezen az eszközön már elmentettél.</string>
   <string name="quran_sync_footnote">Ingyenes fiók a Quran Foundationtől, a Quran.com mögött álló nonprofit szervezettől</string>
   <string name="quran_sync_reminder_collection_created">Gyűjtemény létrehozva</string>
   <string name="quran_sync_reminder_note_saved">Jegyzet mentve</string>
-  <string name="quran_sync_reminder_subtitle">Jelentkezz be, hogy a Quran.com-on és minden eszközödön lásd.</string>
+  <string name="quran_sync_reminder_subtitle">Jelentkezz be, hogy szinkronizálhasd a jegyzeteidet, könyvjelzőidet, gyűjteményeidet és olvasási előrehaladásodat a Quran.com-mal.</string>
   <string name="quran_sync_reminder_sign_in">Bejelentkezés</string>
   <string name="quran_sync_action_error">A szinkronizálás jelenleg nem frissíthető.</string>
   <string name="quran_sync_account_title">Fiók és szinkronizálás</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d próbálkozás</item>
     <item quantity="other">%d próbálkozás</item>
   </plurals>
-  <string name="quran_sync_manage_account">Fiók kezelése</string>
+  <string name="quran_sync_manage_account">Fiók kezelése vagy törlése</string>
   <string name="quran_sync_sign_out">Kijelentkezés</string>
   <string name="quran_sync_sign_out_confirmation_title">Kijelentkezel a Quran.com-ról?</string>
   <string name="quran_sync_sign_out_synced">Minden szinkronizálva van a Quran.com-mal. A könyvjelzőid, gyűjteményeid és jegyzeteid törlődnek erről az eszközről, és visszakerülnek, amikor újra bejelentkezel.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">%1$s könyvjelző neve</string>
   <string name="quran_welcome_title">A Koránod, mindig kapcsolatban</string>
   <string name="quran_welcome_every_device_title">A helyed minden eszközön</string>
-  <string name="quran_welcome_every_device_subtitle">Lásd a könyvjelzőidet és az olvasási előrehaladásodat a telefonodon, a tableteden és a Quran.com-on</string>
+  <string name="quran_welcome_every_device_subtitle">Jelentkezz be, hogy szinkronizálhasd a könyvjelzőidet, gyűjteményeidet, jegyzeteidet és olvasási előrehaladásodat az eszközeid és a Quran.com között</string>
   <string name="quran_welcome_go_deeper_title">Az olvasástól a megértésig</string>
   <string name="quran_welcome_go_deeper_subtitle">Nyisd meg ugyanazt a verset a Quran.com-on, és olvasd el a tafszírját, elmélkedéseket, tanulságokat és még sok mást</string>
   <string name="quran_welcome_not_now">Most nem</string>
