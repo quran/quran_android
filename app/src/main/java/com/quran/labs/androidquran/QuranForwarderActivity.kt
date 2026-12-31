@@ -8,6 +8,8 @@ import com.quran.data.core.QuranConstants.NUMBER_OF_SURAS
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.SuraAyah
 import com.quran.data.pageinfo.mapper.AyahMapper
+import com.quran.labs.androidquran.common.audio.repository.CurrentQariManager
+import com.quran.labs.androidquran.common.audio.util.QariUtil
 import dev.zacsweers.metro.Inject
 
 class QuranForwarderActivity : Activity() {
@@ -16,6 +18,12 @@ class QuranForwarderActivity : Activity() {
 
   @Inject
   lateinit var ayahMapper: AyahMapper
+
+  @Inject
+  lateinit var qariUtil: QariUtil
+
+  @Inject
+  lateinit var currentQariManager: CurrentQariManager
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -53,6 +61,15 @@ class QuranForwarderActivity : Activity() {
         }
 
         if (sura != null) {
+          // a link may also name the reciter, by the recitation id quran.com uses,
+          // so one link means the same voice wherever it is opened. A recitation
+          // that is not one of ours leaves the reader's own qari alone, and so does
+          // a link that opens nothing.
+          data.getQueryParameter("reciter")
+            ?.toIntOrNull()
+            ?.let { qariUtil.qariIdForQuranComId(it) }
+            ?.let { currentQariManager.setCurrentQari(it) }
+
           startActivity(ayahIntent(sura, ayah))
         }
       }
