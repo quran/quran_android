@@ -14,8 +14,13 @@ fun normalizeNameForSearch(name: String): String {
     .replace('ة', 'ه')
     .filter {
       // Indic vowel signs and viramas are marks, not letters, but they are
-      // part of the name (e.g. Bengali আল-ফাতিহা) and must be kept.
-      (it.isLetterOrDigit() || it.code in 0x0900..0x0DFF) &&
+      // part of the name (e.g. Bengali আল-ফাতিহা) and must be kept. Marks
+      // only, so Indic punctuation like the danda (।) stays ignored.
+      (it.isLetterOrDigit() ||
+        (it.code in 0x0900..0x0DFF &&
+          (it.category == CharCategory.NON_SPACING_MARK ||
+            it.category == CharCategory.COMBINING_SPACING_MARK ||
+            it.category == CharCategory.ENCLOSING_MARK))) &&
         it != 'ʿ' && it != 'ʾ' && it != 'ـ'
     }
 }
