@@ -50,12 +50,11 @@ class PageBookmarkWrapper @JvmOverloads constructor(
   fun bind(
     provider: QuranReadingActivityComponentProvider,
     label: String,
-    targets: Flow<ReadingBookmarkTarget.Page>,
-    onShowOthers: (ReadingBookmarkTarget.Page) -> Unit
+    targets: Flow<ReadingBookmarkTarget.Page>
   ) {
     (provider.provideQuranReadingActivityComponent() as PageBookmarkComponent).inject(this)
     this.label = label
-    presenter = presenterFactory.create(targets, onShowOthers)
+    presenter = presenterFactory.create(targets, isFromToolbar = true)
   }
 
   // a toolbar measures its action views before attaching them, which Compose can't do

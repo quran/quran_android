@@ -49,6 +49,7 @@ import com.quran.page.common.data.PageCoordinates
 import com.quran.page.common.draw.ImageDrawHelper
 import com.quran.page.common.factory.PageViewFactory
 import com.quran.page.common.factory.PageViewFactoryProvider
+import com.quran.page.common.ribbon.PageRibbonFactory
 import com.quran.reading.common.ReadingEventPresenter
 import dev.zacsweers.metro.Inject
 import io.reactivex.rxjava3.disposables.CompositeDisposable
@@ -92,6 +93,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
   @Inject lateinit var imageDrawHelpers: Set<@JvmSuppressWildcards ImageDrawHelper>
   @Inject lateinit var readingEventPresenter: ReadingEventPresenter
   @Inject lateinit var pageProviderFactoryProvider: PageViewFactoryProvider
+  @Inject lateinit var pageRibbonFactory: PageRibbonFactory
 
   private var pageViewFactory: PageViewFactory? = null
   private var isCustomArabicPageType = false
@@ -129,6 +131,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
         rightImageView = (mainView.rightPage as QuranImagePageLayout).getImageView()
       }
       mainView.setPageController(this, pageNumber + 1, pageNumber, quranInfo.skip)
+      mainView.setRibbons(pageRibbonFactory)
     } else if (mode == Mode.TRANSLATION) {
       if (!isSplitScreen) {
         mainView.init(
@@ -146,6 +149,7 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
         this.leftTranslation = leftTranslation
         this.rightTranslation = rightTranslation
         mainView.setPageController(this, pageNumber + 1, pageNumber, quranInfo.skip)
+        mainView.setRibbons(pageRibbonFactory)
       } else {
         initSplitMode()
       }
@@ -186,6 +190,9 @@ class TabletFragment : Fragment(), PageController, TranslationPresenter.Translat
     val pagerActivity = activity as PagerActivity
     splitTranslationView?.setTranslationClickedListener { pagerActivity.toggleActionBar() }
     mainView.setPageController(this, pageNumber, quranInfo.skip)
+    // one is enough when both sides are the same page
+    val quranPage = if (isQuranOnRight) mainView.rightPage else mainView.leftPage
+    quranPage.setRibbon(pageRibbonFactory, true)
   }
 
   override fun onStart() {

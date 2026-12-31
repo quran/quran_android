@@ -1,16 +1,25 @@
 package com.quran.labs.androidquran.view
 
 import android.app.Activity
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.RectF
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.core.graphics.drawable.toDrawable
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener.EventType
 import com.quran.labs.androidquran.ui.util.PageController
+import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.page.common.ribbon.PageRibbon
+import com.quran.page.common.ribbon.PageRibbonSpace
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,6 +84,65 @@ class QuranImagePageLayoutTest {
 
     assertThat(pager.isInterceptDisallowed).isFalse()
     assertThat(controller.events).isEmpty()
+  }
+
+  @Test
+  fun `the ribbon gets the room beside the fold, on either side`() {
+    val rightPage = pageWithRibbon(77)
+    layOut(rightPage)
+    assertThat(ribbon.space).isNull()
+
+    showImage(rightPage)
+    layOut(rightPage)
+    // the line on the fold, then the text's share of the image
+    val space = PageRibbonSpace(
+      isFoldOnLeft = true, hasFacingPage = false, margin = 1 + 40, labelStart = 1 + 20, labelTop = 0, textTop = 115
+    )
+    assertThat(ribbon.space).isEqualTo(space)
+
+    val leftPage = pageWithRibbon(78)
+    showImage(leftPage)
+    layOut(leftPage)
+    // the image is centered in one more pixel here
+    assertThat(ribbon.space).isEqualTo(space.copy(isFoldOnLeft = false, margin = 21, labelStart = 21))
+  }
+
+  @Test
+  fun `the ribbon stays clear of the frame on the first page`() {
+    val firstPage = pageWithRibbon(1)
+    showImage(firstPage)
+    layOut(firstPage)
+    assertThat(ribbon.space?.margin).isEqualTo(1)
+  }
+
+  private val ribbon by lazy { FakeRibbon(page.context) }
+
+  private fun pageWithRibbon(number: Int) = QuranImagePageLayout(page.context).apply {
+    setPageController(controller, number, 0)
+    (ribbon.view.parent as? ViewGroup)?.removeView(ribbon.view)
+    setRibbon({ _, _, _ -> ribbon }, false)
+    updateView(QuranSettings.getInstance(context))
+  }
+
+  private fun showImage(page: QuranImagePageLayout) {
+    val image = Bitmap.createBitmap(386, 700, Bitmap.Config.ARGB_8888)
+    page.getImageView().setImageDrawable(image.toDrawable(page.resources))
+    page.getImageView().setPageBounds(RectF(40f, 100f, 366f, 600f))
+    page.getImageView().setOverlayText("Sura", "Juz", "1", "", "")
+  }
+
+  private fun layOut(page: QuranImagePageLayout) {
+    page.measure(
+      View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+      View.MeasureSpec.makeMeasureSpec(730, View.MeasureSpec.EXACTLY)
+    )
+    page.layout(0, 0, 400, 730)
+  }
+
+  private class FakeRibbon(context: Context) : PageRibbon {
+    override val view = View(context)
+    override var space: PageRibbonSpace? = null
+    override var isNightMode = false
   }
 
   private fun touch(action: Int, y: Float) {

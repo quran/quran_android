@@ -100,6 +100,7 @@ internal class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   val placements = mutableListOf<Pair<ReadingBookmarkType, ReadingBookmarkTarget>>()
   val clears = mutableListOf<ReadingBookmarkType>()
   val fromToolbar = mutableListOf<Boolean>()
+  val shownTargets = mutableListOf<ReadingBookmarkTarget>()
 
   override fun placeReadingBookmark(slot: ReadingBookmarkType, target: ReadingBookmarkTarget, isFromToolbar: Boolean) {
     placements += slot to target
@@ -111,6 +112,10 @@ internal class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
   override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     clears += slot
     fromToolbar += isFromToolbar
+  }
+
+  override fun showReadingBookmarks(target: ReadingBookmarkTarget) {
+    shownTargets += target
   }
 }
 

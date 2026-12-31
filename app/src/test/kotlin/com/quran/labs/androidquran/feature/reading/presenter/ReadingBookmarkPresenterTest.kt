@@ -561,12 +561,28 @@ class ReadingBookmarkPresenterTest {
     assertThat(screen.dismissCount).isEqualTo(1)
   }
 
+  @Test
+  fun `the list opens on the bound screen only`() {
+    val screen = RecordingScreen()
+    val presenter = presenter(FakeReadingBookmarksDao())
+    val target = ReadingBookmarkTarget.Page(77)
+
+    presenter.showReadingBookmarks(target)
+    presenter.bind(screen)
+    presenter.showReadingBookmarks(target)
+    presenter.unbind(screen)
+    presenter.showReadingBookmarks(target)
+
+    assertThat(screen.sheets).containsExactly(target)
+  }
+
   private class RecordingScreen : ReadingBookmarkPresenter.Screen {
     val changes = mutableListOf<ReadingBookmarkChange>()
     val tips = mutableListOf<ReadingBookmarkTip?>()
     val isOnlyOne = mutableListOf<Boolean>()
     val undoActions = mutableListOf<() -> Unit>()
     val dismissActions = mutableListOf<() -> Unit>()
+    val sheets = mutableListOf<ReadingBookmarkTarget>()
     var dismissCount = 0
 
     override fun showReadingBookmarkChangedToast(
@@ -585,6 +601,10 @@ class ReadingBookmarkPresenterTest {
 
     override fun dismissReadingBookmarkChangedToast() {
       dismissCount++
+    }
+
+    override fun showReadingBookmarkSheet(target: ReadingBookmarkTarget) {
+      sheets += target
     }
   }
 }

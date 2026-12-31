@@ -14,6 +14,8 @@ import com.quran.mobile.common.ui.core.R
 data class ReadingBookmarkSlotSpec(
   val slot: ReadingBookmarkType,
   @ColorRes val colorResourceId: Int,
+  @ColorRes val pageColorResourceId: Int,
+  @ColorRes val nightPageColorResourceId: Int,
   @StringRes val nameResourceId: Int
 )
 
@@ -21,18 +23,24 @@ object ReadingBookmarkSlots {
   private val teal = ReadingBookmarkSlotSpec(
     slot = ReadingBookmarkType.TEAL,
     colorResourceId = R.color.reading_bookmark_teal,
+    pageColorResourceId = R.color.reading_bookmark_page_teal,
+    nightPageColorResourceId = R.color.reading_bookmark_page_teal_night,
     nameResourceId = R.string.reading_bookmark_teal
   )
 
   private val orange = ReadingBookmarkSlotSpec(
     slot = ReadingBookmarkType.ORANGE,
     colorResourceId = R.color.reading_bookmark_orange,
+    pageColorResourceId = R.color.reading_bookmark_page_orange,
+    nightPageColorResourceId = R.color.reading_bookmark_page_orange_night,
     nameResourceId = R.string.reading_bookmark_orange
   )
 
   private val red = ReadingBookmarkSlotSpec(
     slot = ReadingBookmarkType.RED,
     colorResourceId = R.color.reading_bookmark_red,
+    pageColorResourceId = R.color.reading_bookmark_page_red,
+    nightPageColorResourceId = R.color.reading_bookmark_page_red_night,
     nameResourceId = R.string.reading_bookmark_red
   )
 

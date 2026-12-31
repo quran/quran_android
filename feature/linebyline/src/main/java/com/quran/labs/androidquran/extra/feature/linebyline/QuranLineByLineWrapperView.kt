@@ -8,7 +8,10 @@ import android.widget.FrameLayout
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.quran.data.page.provider.di.inject
@@ -18,6 +21,8 @@ import com.quran.labs.androidquran.extra.feature.linebyline.model.MissingLineByL
 import com.quran.labs.androidquran.extra.feature.linebyline.presenter.QuranLineByLinePresenter
 import com.quran.labs.androidquran.extra.feature.linebyline.resource.ImageBitmapUtil
 import com.quran.labs.androidquran.extra.feature.linebyline.ui.QuranPageWrapper
+import com.quran.page.common.ribbon.PageRibbon
+import com.quran.page.common.ribbon.PageRibbonFactory
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
@@ -41,10 +46,17 @@ class QuranLineByLineWrapperView(
   lateinit var quranLineByLinePresenter: QuranLineByLinePresenter
   @Inject
   lateinit var pageProvider: PageProvider
+  @Inject
+  lateinit var pageRibbonFactory: PageRibbonFactory
+
+  private val ribbon: PageRibbon
+  private var labelShift by mutableIntStateOf(0)
 
   init {
     inject(currentPage)
+    ribbon = pageRibbonFactory.create(context, currentPage) { labelShift = it }
     addView(generateComposeView())
+    addView(ribbon.view)
   }
 
   private fun generateComposeView(): ComposeView {
@@ -85,6 +97,8 @@ class QuranLineByLineWrapperView(
               context.applicationContext,
               R.drawable.chapter_hdr
             ),
+            ribbon = ribbon,
+            labelShift = labelShift,
             ayahNumberFormatter = NumberFormat.getIntegerInstance(Locale("ar", "EG")),
             onClick = quranLineByLinePresenter::onClick,
             onPagePositioned = quranLineByLinePresenter::onPagePositioned,

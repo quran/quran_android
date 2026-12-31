@@ -36,7 +36,6 @@ class PageBookmarkPresenterTest {
   private val updater = FakeReadingBookmarkUpdater()
   private val appScope = AppCoroutineScope()
   private val tracker = ReadingBookmarkTracker(readingBookmarks, appScope)
-  private val shownTargets = mutableListOf<ReadingBookmarkTarget.Page>()
 
   @After fun tearDown() {
     appScope.cancel()
@@ -99,7 +98,32 @@ class PageBookmarkPresenterTest {
       assertThat(updater.clears).containsExactly(ReadingBookmarkType.ORANGE)
       assertThat(updater.fromToolbar).containsExactly(true, true)
       onPage.eventSink(PageBookmarkEvent.ShowOthers)
-      assertThat(shownTargets).containsExactly(ReadingBookmarkTarget.Page(50))
+      assertThat(updater.shownTargets).containsExactly(ReadingBookmarkTarget.Page(50))
+    }
+  }
+
+  @Test fun `the page's ribbon asks for a message, which the toolbar doesn't need`() = runTest {
+    suggest(ReadingBookmarkType.TEAL, pin(ReadingBookmarkType.TEAL, 50))
+    target.value = ReadingBookmarkTarget.Page(50)
+    states(isFromToolbar = false).test {
+      awaitLoaded().eventSink(PageBookmarkEvent.Clear)
+      assertThat(updater.fromToolbar).containsExactly(false)
+    }
+  }
+
+  @Test fun `only bookmarks on the page itself are here, in the app's order`() = runTest {
+    suggest(
+      ReadingBookmarkType.TEAL,
+      pin(ReadingBookmarkType.ORANGE, 1),
+      pin(ReadingBookmarkType.RED, 1),
+      AyahReadingBookmark(ReadingBookmarkType.TEAL, 1, 1, Instant.fromEpochSeconds(1))
+    )
+    target.value = ReadingBookmarkTarget.Page(1)
+    states().test {
+      assertThat(awaitLoaded().bookmarksHere.map { it.slot })
+        .containsExactly(ReadingBookmarkType.RED, ReadingBookmarkType.ORANGE).inOrder()
+      target.value = ReadingBookmarkTarget.Page(2)
+      assertThat(awaitLoaded().bookmarksHere).isEmpty()
     }
   }
 
@@ -135,8 +159,8 @@ class PageBookmarkPresenterTest {
     tracker.onOpen(Page(1), slot).join()
   }
 
-  private fun states() = PageBookmarkPresenter(
-    target.filterNotNull(), { shownTargets += it }, tracker, updater, FakeQuranNaming
+  private fun states(isFromToolbar: Boolean = true) = PageBookmarkPresenter(
+    target.filterNotNull(), isFromToolbar, tracker, updater, FakeQuranNaming
   ).let { presenter ->
     moleculeFlow(RecompositionMode.Immediate) { presenter.present() }.distinctUntilChanged()
   }

@@ -7,12 +7,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.toSize
 import com.quran.data.source.PageContentType
 import com.quran.labs.androidquran.extra.feature.linebyline.model.LineModel
 import com.quran.labs.androidquran.extra.feature.linebyline.model.PageInfo
@@ -39,6 +51,8 @@ fun QuranPage(
   highlightComposable: @Composable (AyahHighlight, Color) -> Unit,
   readingBookmarkComposable: @Composable (AyahHighlight, ImmutableList<Color>) -> Unit,
   sidelinesComposable: @Composable () -> Unit,
+  onTextPositioned: (labels: Rect, lines: Rect, pageWidth: Int) -> Unit,
+  onScrolled: (Int) -> Unit,
   onPagePositioned: (Float, Float, Int, Int) -> Unit,
   onSelectionStart: (Float, Float) -> Unit,
   onSelectionModified: (Float, Float) -> Unit,
@@ -66,15 +80,41 @@ fun QuranPage(
     }
   }
 
+  LaunchedEffect(scrollState) {
+    snapshotFlow { scrollState.value }.collect { onScrolled(it) }
+  }
+
+  // where they are before any scrolling
+  var labels by remember { mutableStateOf<Rect?>(null) }
+  var lines by remember { mutableStateOf<Rect?>(null) }
+  var pageWidth by remember { mutableIntStateOf(0) }
+  fun LayoutCoordinates.boundsOnPage() =
+    Rect(positionInRoot() + Offset(0f, scrollState.value.toFloat()), size.toSize())
+
   val ratio = (pageContentType as PageContentType.Line).ratio
   val allowLinesToOverlap = pageContentType.allowOverlapOfLines
-  Box(modifier = mod.fillMaxSize()) {
+  val labelBounds = labels
+  val lineBounds = lines
+  if (labelBounds != null && lineBounds != null && pageInfo.lineModels.isNotEmpty()) {
+    LaunchedEffect(pageInfo.page, pageInfo.displaySettings, labelBounds, lineBounds, pageWidth) {
+      onTextPositioned(labelBounds, lineBounds, pageWidth)
+    }
+  }
+
+  Box(modifier = mod.fillMaxSize().onSizeChanged { pageWidth = it.width }) {
     QuranPageLayout(
       pageInfo.page,
       isScrollable = isScrollable,
       scrollState = scrollState,
       showSidelines = pageInfo.showSidelines,
-      header = headerComposable,
+      header = {
+        Box(
+          propagateMinConstraints = true,
+          modifier = Modifier.onGloballyPositioned { labels = it.boundsOnPage() }
+        ) {
+          headerComposable()
+        }
+      },
       footer = footerComposable,
       sidelines = sidelinesComposable
     ) {
@@ -106,6 +146,7 @@ fun QuranPage(
               }
             }
             .onGloballyPositioned {
+              lines = it.boundsOnPage()
               val position = it.positionInWindow()
               onPagePositioned(position.x, position.y, it.size.width, it.size.height)
             }

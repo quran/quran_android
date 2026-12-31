@@ -36,15 +36,16 @@ import kotlin.time.Instant
 class PageBookmarkWrapperTest {
   @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
   private val scope = AppCoroutineScope()
+  private val updater = FakeReadingBookmarkUpdater()
   private val provider = object : QuranReadingActivityComponentProvider, QuranReadingActivityComponent, PageBookmarkComponent {
     override fun provideQuranReadingActivityComponent() = this
     override fun inject(view: PageBookmarkWrapper) {
       val named = EmptyReadingBookmark(ReadingBookmarkType.ORANGE, Instant.DISTANT_PAST, "Memorization")
       val placed = PageReadingBookmark(ReadingBookmarkType.TEAL, 5, Instant.DISTANT_PAST)
       val bookmarks = ReadingBookmarkTracker(FakeReadingBookmarksDao(named, placed), scope)
-      view.presenterFactory = PageBookmarkPresenter.Factory { targets, onShowOthers ->
+      view.presenterFactory = PageBookmarkPresenter.Factory { targets, isFromToolbar ->
         PageBookmarkPresenter(
-          targets, onShowOthers, bookmarks, FakeReadingBookmarkUpdater(), FakeQuranNaming
+          targets, isFromToolbar, bookmarks, updater, FakeQuranNaming
         )
       }
     }
@@ -56,13 +57,12 @@ class PageBookmarkWrapperTest {
 
   @Test fun `the ribbon works as a toolbar action view, also after leaving and returning`() {
     val page = ReadingBookmarkTarget.Page(50)
-    val shown = mutableListOf<ReadingBookmarkTarget.Page>()
     lateinit var item: MenuItem
     compose.runOnUiThread {
       val toolbar = Toolbar(compose.activity)
       compose.activity.setContentView(toolbar)
       val ribbon = PageBookmarkWrapper(compose.activity)
-      ribbon.bind(provider, "Bookmarks", flowOf(page), shown::add)
+      ribbon.bind(provider, "Bookmarks", flowOf(page))
       item = toolbar.menu.add("Bookmarks").setActionView(ribbon)
       item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
     }
@@ -74,6 +74,6 @@ class PageBookmarkWrapperTest {
 
     compose.onNodeWithContentDescription("Bookmarks").performClick()
     compose.onNodeWithText("Other reading bookmarks").performClick()
-    compose.runOnIdle { assertThat(shown).containsExactly(page) }
+    compose.runOnIdle { assertThat(updater.shownTargets).containsExactly(page) }
   }
 }
