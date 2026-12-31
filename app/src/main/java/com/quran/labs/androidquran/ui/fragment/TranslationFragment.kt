@@ -32,6 +32,7 @@ import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.view.QuranTranslationPageLayout
 import com.quran.mobile.translation.model.LocalTranslation
 import com.quran.mobile.translation.verse.QuranAyahInfo
+import com.quran.page.common.ribbon.PageRibbonFactory
 import com.quran.reading.common.ReadingEventPresenter
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.MainScope
@@ -53,6 +54,7 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
   @Inject lateinit var ayahTrackerPresenter: AyahTrackerPresenter
   @Inject lateinit var ayahSelectedListener: AyahSelectedListener
   @Inject lateinit var readingEventPresenter: ReadingEventPresenter
+  @Inject lateinit var pageRibbonFactory: PageRibbonFactory
 
   private val scope = MainScope()
 
@@ -71,6 +73,7 @@ class TranslationFragment : Fragment(), AyahInteractionHandler, QuranPage,
     val context: Context? = activity
     mainView = QuranTranslationPageLayout(context)
     mainView.setPageController(this, pageNumber, quranInfo.skip)
+    mainView.setRibbon(pageRibbonFactory, false)
     translationView = mainView.translationView
     translationView.restorePlace(
       if (savedInstanceState == null) {

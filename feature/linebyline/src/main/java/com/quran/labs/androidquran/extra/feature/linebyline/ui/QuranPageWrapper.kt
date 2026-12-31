@@ -5,16 +5,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import com.quran.data.source.PageContentType
 import com.quran.labs.androidquran.extra.feature.linebyline.model.PageInfo
 import com.quran.labs.androidquran.extra.feature.linebyline.model.SidelinesPosition
+import com.quran.page.common.ribbon.PageRibbon
 import java.text.NumberFormat
 
 @Composable
@@ -23,6 +27,8 @@ fun QuranPageWrapper(
   pageContentType: PageContentType,
   dualScreenMode: Boolean,
   suraHeaderBitmap: ImageBitmap,
+  ribbon: PageRibbon,
+  labelShift: Int,
   ayahNumberFormatter: NumberFormat,
   onClick: () -> Unit,
   onPagePositioned: (Float, Float, Int, Int) -> Unit,
@@ -107,6 +113,10 @@ fun QuranPageWrapper(
   }
   val colorFilter = ColorFilter.tint(lineColor)
 
+  val isFoldOnLeft = (pageInfo.page + pageInfo.skippedPageCount) % 2 != 0
+  val labelPadding = with(LocalDensity.current) { labelShift.toDp() }
+  LaunchedEffect(ribbon, isNightMode) { ribbon.isNightMode = isNightMode }
+
   QuranPage(
     pageInfo,
     pageContentType,
@@ -117,7 +127,11 @@ fun QuranPageWrapper(
           displayInfo.suraText,
           displayInfo.juzAreaText,
           overlayColor,
-          modifier = Modifier
+          modifier = if (isFoldOnLeft) {
+            Modifier.absolutePadding(left = labelPadding)
+          } else {
+            Modifier.absolutePadding(right = labelPadding)
+          }
         )
       } else {
         Spacer(modifier = Modifier)
@@ -201,6 +215,19 @@ fun QuranPageWrapper(
         if (pageInfo.page % 2 == 0) SidelinesPosition.RIGHT else SidelinesPosition.LEFT
       )
     },
+    onTextPositioned = { labels, lines, pageWidth ->
+      ribbon.space = pageRibbonSpace(
+        labels = labels.takeIf { showHeaderFooter },
+        lines = lines,
+        pageWidth = pageWidth,
+        isFoldOnLeft = isFoldOnLeft,
+        hasFacingPage = dualScreenMode,
+        // the sidelines are beside the fold
+        hasMargin = !pageInfo.showSidelines,
+        doLinesOverlap = pageContentType.allowOverlapOfLines
+      )
+    },
+    onScrolled = { ribbon.view.translationY = -it.toFloat() },
     onPagePositioned,
     onSelectionStart,
     onSelectionModified,

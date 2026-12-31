@@ -37,6 +37,7 @@ import com.quran.labs.androidquran.view.QuranImagePageLayout
 import com.quran.page.common.data.AyahCoordinates
 import com.quran.page.common.data.PageCoordinates
 import com.quran.page.common.draw.ImageDrawHelper
+import com.quran.page.common.ribbon.PageRibbonFactory
 import com.quran.reading.common.ReadingEventPresenter
 import dev.zacsweers.metro.Inject
 import timber.log.Timber
@@ -70,6 +71,9 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
   @Inject
   lateinit var readingEventPresenter: ReadingEventPresenter
 
+  @Inject
+  lateinit var pageRibbonFactory: PageRibbonFactory
+
   private var imageView: HighlightingImageView? = null
   private var quranPageLayout: QuranImagePageLayout? = null
   private var ayahCoordinatesError = false
@@ -92,6 +96,7 @@ class QuranPageFragment : Fragment(), PageController, QuranPage, QuranPageScreen
     val context = requireContext()
     val quranPageLayout = QuranImagePageLayout(context)
     quranPageLayout.setPageController(this, pageNumber, quranInfo.skip)
+    quranPageLayout.setRibbon(pageRibbonFactory, false)
     this.quranPageLayout = quranPageLayout
     imageView = quranPageLayout.getImageView()
     return quranPageLayout

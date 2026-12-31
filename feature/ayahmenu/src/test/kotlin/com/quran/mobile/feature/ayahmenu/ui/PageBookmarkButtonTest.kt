@@ -139,6 +139,7 @@ class PageBookmarkButtonTest {
         persistentListOf()
       }
     ),
+    bookmarksHere = persistentListOf(),
     locationResolver = { _, _ -> "Page 42" },
     eventSink = { events += it }
   )

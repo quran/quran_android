@@ -23,6 +23,7 @@ import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.DisplayCutoutCompat;
@@ -88,6 +89,9 @@ public class HighlightingImageView extends AppCompatImageView {
   private int bottomSafeOffset = 0;
   private int horizontalSafeOffset = 0;
   private int verticalOffsetForScrolling = 0;
+  private int suraLabelShift = 0;
+  private int juzLabelShift = 0;
+  @Nullable private Runnable onTextMoved;
 
   private final ImageDrawHelper underlayHighlightsDrawer = new HighlightsDrawer(
       () -> ayahCoordinates,
@@ -438,10 +442,61 @@ public class HighlightingImageView extends AppCompatImageView {
     if (!didDraw) {
       invalidate();
     }
+    if (onTextMoved != null) {
+      onTextMoved.run();
+    }
   }
 
   public void setPageBounds(RectF rect) {
     pageBounds = rect;
+  }
+
+  /** Runs when the bounds below change without a layout. */
+  public void setOnTextMoved(@NonNull Runnable onTextMoved) {
+    this.onTextMoved = onTextMoved;
+  }
+
+  /** Where the page's image is in this view. */
+  @Nullable
+  public RectF getImageBounds() {
+    final Drawable drawable = getDrawable();
+    return drawable == null ? null : boundsInView(new RectF(drawable.getBounds()));
+  }
+
+  /** Where the page's text is in this view, or its whole image if that isn't known. */
+  @Nullable
+  public RectF getTextBounds() {
+    return getDrawable() == null || pageBounds == null ? getImageBounds() : boundsInView(pageBounds);
+  }
+
+  private RectF boundsInView(RectF boundsInImage) {
+    final RectF bounds = new RectF();
+    getImageMatrix().mapRect(bounds, boundsInImage);
+    bounds.offset(getPaddingLeft(), getPaddingTop());
+    return bounds;
+  }
+
+  /** From the start of the sura's name to the end of the juz's, down to the end of the view. */
+  @Nullable
+  public RectF getLabelBounds() {
+    if (overlayParams == null || pageBounds == null) {
+      return null;
+    }
+    final float x = labelOffset(getImageMatrix()) + horizontalSafeOffset;
+    return new RectF(x, topSafeOffset, getWidth() - x, getHeight());
+  }
+
+  /** Moves the sura's name to the right, or the juz's to the left. */
+  public void moveLabel(boolean isSura, int distance) {
+    suraLabelShift = isSura ? distance : 0;
+    juzLabelShift = isSura ? 0 : distance;
+    invalidate();
+  }
+
+  private float labelOffset(Matrix matrix) {
+    final RectF mappedRect = new RectF();
+    matrix.mapRect(mappedRect, pageBounds);
+    return Math.min(mappedRect.left, getWidth() - mappedRect.right);
   }
 
   private boolean initOverlayParams(Matrix matrix) {
@@ -459,9 +514,6 @@ public class HighlightingImageView extends AppCompatImageView {
     // Use font metrics to calculate the maximum possible height of the text
     FontMetrics fm = overlayParams.paint.getFontMetrics();
 
-    final RectF mappedRect = new RectF();
-    matrix.mapRect(mappedRect, pageBounds);
-
     // Calculate where the text's baseline should be
     // (for top text and bottom text)
     // (p.s. parts of the glyphs will be below the baseline such as a
@@ -470,8 +522,7 @@ public class HighlightingImageView extends AppCompatImageView {
     overlayParams.bottomBaseline = getHeight() - fm.bottom;
 
     // Calculate the horizontal margins off the edge of screen
-    overlayParams.offsetX = Math.min(
-        mappedRect.left, getWidth() - mappedRect.right);
+    overlayParams.offsetX = labelOffset(matrix);
 
     overlayParams.init = true;
     return true;
@@ -496,7 +547,7 @@ public class HighlightingImageView extends AppCompatImageView {
 
     overlayParams.paint.setTextAlign(Align.LEFT);
     canvas.drawText(overlayParams.suraText,
-        overlayParams.offsetX + horizontalSafeOffset,
+        overlayParams.offsetX + horizontalSafeOffset + suraLabelShift,
         overlayParams.topBaseline + topSafeOffset,
         overlayParams.paint);
     overlayParams.paint.setTextAlign(Align.CENTER);
@@ -507,7 +558,7 @@ public class HighlightingImageView extends AppCompatImageView {
     // Merge the current rub3 text with the juz' text
     overlayParams.paint.setTextAlign(Align.RIGHT);
     canvas.drawText(overlayParams.juzText + overlayParams.rub3Text + overlayParams.manzilText,
-        (getWidth() - overlayParams.offsetX) - horizontalSafeOffset,
+        (getWidth() - overlayParams.offsetX) - horizontalSafeOffset - juzLabelShift,
         overlayParams.topBaseline + topSafeOffset,
         overlayParams.paint);
     didDraw = true;

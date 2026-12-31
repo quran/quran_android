@@ -131,6 +131,10 @@ class ReadingBookmarkPresenter @Inject constructor(
     }
   }
 
+  override fun showReadingBookmarks(target: ReadingBookmarkTarget) {
+    screen?.showReadingBookmarkSheet(target)
+  }
+
   private fun showToast(change: ReadingBookmarkChange, tip: ReadingBookmarkTip?, session: ReadingBookmarkSession) {
     toastTimeoutJob?.cancel()
     shownChange = change
@@ -199,6 +203,7 @@ class ReadingBookmarkPresenter @Inject constructor(
       onDismiss: () -> Unit
     )
     fun dismissReadingBookmarkChangedToast()
+    fun showReadingBookmarkSheet(target: ReadingBookmarkTarget)
   }
 
   companion object {

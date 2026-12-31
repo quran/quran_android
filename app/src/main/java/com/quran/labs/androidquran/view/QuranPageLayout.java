@@ -18,6 +18,7 @@ import android.view.WindowManager;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.Px;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
@@ -27,6 +28,11 @@ import com.quran.labs.androidquran.data.Constants;
 import com.quran.labs.androidquran.ui.helpers.QuranDisplayHelper;
 import com.quran.labs.androidquran.ui.util.PageController;
 import com.quran.labs.androidquran.util.QuranSettings;
+import com.quran.page.common.ribbon.PageRibbon;
+import com.quran.page.common.ribbon.PageRibbonFactory;
+import com.quran.page.common.ribbon.PageRibbonSpace;
+
+import kotlin.Unit;
 
 /**
  * Generic layout class for a single page of the Quran.
@@ -65,12 +71,14 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
   protected int pageNumber;
   protected boolean shouldHideLine;
   protected boolean isFullWidth;
+  protected boolean hasFacingPage;
   private int skippedPages;
 
   private ObservableScrollView scrollView;
   private @BorderMode int leftBorder;
   private @BorderMode int rightBorder;
   private View innerView;
+  @Nullable private PageRibbon ribbon;
   private int viewPaddingSmall;
   private int viewPaddingLarge;
 
@@ -145,6 +153,12 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
       view.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
           MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
     }
+
+    if (ribbon != null) {
+      ribbon.getView().measure(
+          MeasureSpec.makeMeasureSpec(getMeasuredWidth(), MeasureSpec.EXACTLY),
+          MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
+    }
   }
 
   private int getBorderWidth(Drawable drawable) {
@@ -171,6 +185,11 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
       view.layout(leftLineWidth, headerFooterHeight,
           width - rightLineWidth, height - headerFooterHeight);
       super.onLayout(changed, l, t, r, b);
+    }
+
+    if (ribbon != null) {
+      ribbon.getView().layout(0, 0, getMeasuredWidth(), getMeasuredHeight());
+      updateRibbonSpace();
     }
   }
 
@@ -211,6 +230,42 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
     this.skippedPages = skippedPages;
   }
 
+  /** Call this after {@link #setPageController}. */
+  public void setRibbon(@NonNull PageRibbonFactory factory, boolean hasFacingPage) {
+    this.hasFacingPage = hasFacingPage;
+    ribbon = factory.create(context, pageNumber, distance -> {
+      moveLabel(distance);
+      return Unit.INSTANCE;
+    });
+    addView(ribbon.getView());
+  }
+
+  /** The room for this page's ribbon, or null if it isn't known yet. */
+  @Nullable
+  protected PageRibbonSpace getRibbonSpace() {
+    return null;
+  }
+
+  /** Moves the label beside the fold over, to make room for the ribbon. */
+  protected void moveLabel(int distance) {
+  }
+
+  protected void updateRibbonSpace() {
+    if (ribbon != null) {
+      ribbon.setSpace(getRibbonSpace());
+    }
+  }
+
+  protected void scrollRibbon(int y) {
+    if (ribbon != null) {
+      ribbon.getView().setTranslationY(-y);
+    }
+  }
+
+  protected boolean isFoldOnLeft() {
+    return (pageNumber + skippedPages) % 2 != 0;
+  }
+
   protected int getPagesVisible() {
     return 1;
   }
@@ -240,7 +295,11 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
       lineColor = Color.argb(nightModeTextBrightness, 255, 255, 255);
     }
 
-    if ((pageNumber + skippedPages) % 2 == 0) {
+    if (ribbon != null) {
+      ribbon.setNightMode(nightMode);
+    }
+
+    if (!isFoldOnLeft()) {
       leftBorder = nightMode ? BorderMode.DARK : BorderMode.LIGHT;
       rightBorder = BorderMode.HIDDEN;
     } else {
@@ -287,6 +346,7 @@ public abstract class QuranPageLayout extends QuranPageWrapperLayout
   @Override
   public void onScrollChanged(ObservableScrollView scrollView,
       int x, int y, int oldx, int oldy) {
+    scrollRibbon(y);
     if (pageController != null) {
       pageController.onScrollChanged(y);
     }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import com.quran.data.core.ReadingBookmarkTracker
 import com.quran.data.core.ReadingBookmarkUpdater
 import com.quran.data.model.bookmark.ReadingBookmarkTarget
+import com.quran.data.model.bookmark.isAt
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkEvent
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkState
 import com.quran.mobile.feature.ayahmenu.state.readingBookmarksFor
@@ -15,22 +16,20 @@ import com.quran.page.common.data.readingBookmarkLocation
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 
 @AssistedInject
 class PageBookmarkPresenter(
   @Assisted private val targets: Flow<ReadingBookmarkTarget.Page>,
-  @Assisted private val onShowOthers: (ReadingBookmarkTarget.Page) -> Unit,
+  @Assisted private val isFromToolbar: Boolean,
   private val readingBookmarkTracker: ReadingBookmarkTracker,
   private val readingBookmarkUpdater: ReadingBookmarkUpdater,
   private val quranNaming: QuranNaming
 ) {
   @AssistedFactory
   fun interface Factory {
-    fun create(
-      targets: Flow<ReadingBookmarkTarget.Page>,
-      onShowOthers: (ReadingBookmarkTarget.Page) -> Unit
-    ): PageBookmarkPresenter
+    fun create(targets: Flow<ReadingBookmarkTarget.Page>, isFromToolbar: Boolean): PageBookmarkPresenter
   }
 
   @Composable
@@ -47,12 +46,13 @@ class PageBookmarkPresenter(
       PageBookmarkState.Loaded(
         target = target,
         bookmarks = bookmarks,
+        bookmarksHere = loadedBookmarks.all.filter { it.isAt(target) }.toImmutableList(),
         locationResolver = quranNaming::readingBookmarkLocation,
         eventSink = { event ->
           when (event) {
-            PageBookmarkEvent.Place -> readingBookmarkUpdater.placeReadingBookmark(slot, target, isFromToolbar = true)
-            PageBookmarkEvent.Clear -> readingBookmarkUpdater.clearReadingBookmark(slot, isFromToolbar = true)
-            PageBookmarkEvent.ShowOthers -> onShowOthers(target)
+            PageBookmarkEvent.Place -> readingBookmarkUpdater.placeReadingBookmark(slot, target, isFromToolbar)
+            PageBookmarkEvent.Clear -> readingBookmarkUpdater.clearReadingBookmark(slot, isFromToolbar)
+            PageBookmarkEvent.ShowOthers -> readingBookmarkUpdater.showReadingBookmarks(target)
           }
         }
       )

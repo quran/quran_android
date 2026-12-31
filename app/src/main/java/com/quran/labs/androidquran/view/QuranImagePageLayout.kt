@@ -2,6 +2,8 @@ package com.quran.labs.androidquran.view
 
 import android.content.Context
 import android.graphics.PointF
+import android.graphics.Rect
+import android.graphics.RectF
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
@@ -9,7 +11,9 @@ import android.view.ViewConfiguration
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener
 import com.quran.labs.androidquran.ui.util.PageController
 import com.quran.labs.androidquran.util.QuranSettings
+import com.quran.page.common.ribbon.PageRibbonSpace
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 /**
  * Layout class for a single Arabic page of the Quran, with margins/background.
@@ -32,9 +36,33 @@ open class QuranImagePageLayout(context: Context) : QuranPageLayout(context) {
     imageView = HighlightingImageView(context).apply {
       adjustViewBounds = true
       setIsScrollable(isLandscape && shouldWrapWithScrollView(), isLandscape)
+      setOnTextMoved(::updateRibbonSpace)
     }
     return imageView
   }
+
+  override fun getRibbonSpace(): PageRibbonSpace? {
+    val text = imageView.textBounds ?: return null
+    // the frames on the first two pages are wider than their text
+    val content = if (pageNumber <= 2) imageView.imageBounds ?: text else text
+    val labels = imageView.labelBounds
+    val image = Rect(0, 0, imageView.width, imageView.height)
+    offsetDescendantRectToMyCoords(imageView, image)
+
+    fun fromFold(bounds: RectF): Int =
+      (if (isFoldOnLeft) image.left + bounds.left else width - image.left - bounds.right).roundToInt()
+
+    return PageRibbonSpace(
+      isFoldOnLeft = isFoldOnLeft,
+      hasFacingPage = hasFacingPage,
+      margin = fromFold(content),
+      labelStart = labels?.let { fromFold(it) },
+      labelTop = (labels ?: text).top.roundToInt(),
+      textTop = text.top.roundToInt()
+    )
+  }
+
+  override fun moveLabel(distance: Int) = imageView.moveLabel(isFoldOnLeft, distance)
 
   override fun updateView(quranSettings: QuranSettings) {
     super.updateView(quranSettings)

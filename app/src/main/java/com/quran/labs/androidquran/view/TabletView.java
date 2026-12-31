@@ -12,6 +12,7 @@ import com.quran.labs.androidquran.ui.util.PageController;
 import com.quran.labs.androidquran.util.QuranSettings;
 import com.quran.page.common.data.PageMode;
 import com.quran.page.common.factory.PageViewFactory;
+import com.quran.page.common.ribbon.PageRibbonFactory;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -94,6 +95,12 @@ public class TabletView extends QuranPageWrapperLayout {
 
     this.rightPage.setPageController(controller, pageNumber, skips);
     this.leftPage.setPageController(controller, pageNumber, skips);
+  }
+
+  /** Call this after setting the page controller. */
+  public void setRibbons(@NonNull PageRibbonFactory factory) {
+    leftPage.setRibbon(factory, true);
+    rightPage.setRibbon(factory, true);
   }
 
   @Override

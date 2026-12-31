@@ -152,6 +152,8 @@ private class FakeReadingBookmarkUpdater : ReadingBookmarkUpdater {
     actions += ReadingBookmarkAction.Add(slot, name, target)
   }
 
+  override fun showReadingBookmarks(target: ReadingBookmarkTarget) = error("unused")
+
   override fun clearReadingBookmark(slot: ReadingBookmarkType, isFromToolbar: Boolean) {
     actions += ReadingBookmarkAction.Clear(slot)
     fromToolbar += isFromToolbar

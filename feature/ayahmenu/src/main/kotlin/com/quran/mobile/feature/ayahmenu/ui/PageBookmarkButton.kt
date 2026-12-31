@@ -102,7 +102,7 @@ private fun LoadedButton(state: PageBookmarkState.Loaded, label: String, modifie
 }
 
 @Composable
-private fun PageBookmarkCard(state: PageBookmarkState.Loaded, onDismiss: () -> Unit) {
+internal fun PageBookmarkCard(state: PageBookmarkState.Loaded, onDismiss: () -> Unit) {
   val margin = with(LocalDensity.current) { 8.dp.roundToPx() }
   Popup(
     popupPositionProvider = remember(margin) { BelowAnchor(margin) },
