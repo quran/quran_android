@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toComposeIntRect
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.IntRect
 import androidx.core.view.ViewCompat
@@ -23,6 +24,7 @@ import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.mobile.feature.ayahmenu.presenter.PageBookmarkPresenter
 import com.quran.mobile.feature.ayahmenu.state.PageBookmarkState
 import com.quran.mobile.feature.ayahmenu.ui.PageRibbon as PageRibbonContent
+import com.quran.mobile.feature.ayahmenu.ui.fromFold
 import com.quran.page.common.ribbon.PageRibbon
 import com.quran.page.common.ribbon.PageRibbonFactory
 import com.quran.page.common.ribbon.PageRibbonSpace
@@ -98,12 +100,6 @@ internal class PageRibbonView(
     // two pages meet in the middle, away from any corner
     if (space.hasFacingPage) return emptyList()
     val cutout = ViewCompat.getRootWindowInsets(this)?.displayCutout
-    return cutout?.boundingRects.orEmpty().map {
-      if (space.isFoldOnLeft) {
-        IntRect(it.left, it.top, it.right, it.bottom)
-      } else {
-        IntRect(width - it.right, it.top, width - it.left, it.bottom)
-      }
-    }
+    return cutout?.boundingRects.orEmpty().map { it.toComposeIntRect().fromFold(space.isFoldOnLeft, width) }
   }
 }

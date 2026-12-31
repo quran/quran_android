@@ -48,6 +48,12 @@ class PageRibbonPlacementTest {
     assertThat(place(margin = 0, labelStart = null, labelTop = 0, textTop = 40).labelShift).isEqualTo(0.dp)
   }
 
+  @Test fun `on a very tall screen, the touch area ends with the ribbon`() {
+    val tall = place(margin = 5, labelStart = 9, labelTop = 158, textTop = 190)
+    assertThat(tall.length).isEqualTo(72.dp)
+    assertThat(tall.touchSize.height).isEqualTo(78.dp)
+  }
+
   @Test fun `with hidden labels, the ribbon still ends above the text`() {
     assertThat(place(margin = 6, labelStart = null, labelTop = 46, textTop = 46).length).isEqualTo(43.dp)
   }
@@ -65,6 +71,21 @@ class PageRibbonPlacementTest {
     assertThat(lines.foldGap).isEqualTo(54.dp)
     assertThat(lines.length).isEqualTo(30.dp)
     assertThat(lines.labelShift).isEqualTo(0.dp)
+  }
+
+  @Test fun `a camera is only in the way on the page that has the fold on its side`() {
+    val onLeft = IntRect(0, 0, 50, 50)
+    val onRight = IntRect(361, 0, 411, 50)
+    fun foldGap(camera: IntRect, isFoldOnLeft: Boolean) =
+      place(
+        margin = 20, labelStart = 16, labelTop = 52, textTop = 100,
+        camera = camera.fromFold(isFoldOnLeft, pageWidth = 411)
+      ).foldGap
+
+    assertThat(foldGap(onLeft, isFoldOnLeft = true)).isEqualTo(54.dp)
+    assertThat(foldGap(onLeft, isFoldOnLeft = false)).isEqualTo(14.dp)
+    assertThat(foldGap(onRight, isFoldOnLeft = true)).isEqualTo(14.dp)
+    assertThat(foldGap(onRight, isFoldOnLeft = false)).isEqualTo(54.dp)
   }
 
   @Test fun `a camera elsewhere changes nothing`() {

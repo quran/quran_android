@@ -1,9 +1,12 @@
 package com.quran.mobile.feature.ayahmenu.ui
 
+import android.graphics.Bitmap
+import android.view.View
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -33,10 +36,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "en-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PageRibbonTest {
   @get:Rule val compose = createComposeRule()
 
@@ -95,6 +100,24 @@ class PageRibbonTest {
     compose.runOnIdle { assertThat(events).isEmpty() }
   }
 
+  @Test fun `the ribbon is drawn with a tip for each extra bookmark, until it's cleared`() {
+    state.value = loaded(teal(77), orange(77))
+    show()
+    // the ribbon is 34 long here, 4 from the fold
+    assertThat(colorAt(12, 10)).isEqualTo(TealOnPage)
+    assertThat(colorAt(6, 30)).isEqualTo(OrangeOnPage)
+    assertThat(colorAt(30, 10)).isNoneOf(TealOnPage, OrangeOnPage)
+
+    compose.runOnIdle { state.value = loaded(EmptyReadingBookmark(ReadingBookmarkType.TEAL, Instant.DISTANT_PAST)) }
+    assertThat(colorAt(12, 10)).isNoneOf(TealOnPage, OrangeOnPage)
+  }
+
+  private fun colorAt(x: Int, y: Int): Int = compose.runOnIdle {
+    val page = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+    view.draw(android.graphics.Canvas(page))
+    page.getPixel(x, y)
+  }
+
   @Test fun `the ribbon only names the bookmarks on its page`() {
     state.value = loaded(teal(77), orange(3), EmptyReadingBookmark(ReadingBookmarkType.RED, Instant.DISTANT_PAST))
     show()
@@ -137,7 +160,10 @@ class PageRibbonTest {
     compose.runOnIdle { assertThat(labelShifts).containsExactly(17, 0, 17).inOrder() }
   }
 
+  private lateinit var view: View
+
   private fun show() = compose.setContent {
+    view = LocalView.current
     PageRibbon(state.value, space.value, isNightMode = false, onMoveLabel = { labelShifts += it })
   }
 
@@ -157,6 +183,8 @@ class PageRibbonTest {
   private fun orange(page: Int) = PageReadingBookmark(ReadingBookmarkType.ORANGE, page, Instant.DISTANT_PAST)
 
   private companion object {
+    const val TealOnPage = 0xFF00897B.toInt()
+    const val OrangeOnPage = 0xFFEF6C00.toInt()
     val landscape = PageRibbonSpace(
       isFoldOnLeft = true, hasFacingPage = false, margin = 28, labelStart = 38, labelTop = 8, textTop = 60
     )
