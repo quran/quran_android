@@ -47,6 +47,10 @@ internal fun pageRibbonPlacement(
     .takeIf { it.foldGap >= pastCamera } ?: placement
 }
 
+/** Turns a place on the page into one measured from its fold. */
+internal fun IntRect.fromFold(isFoldOnLeft: Boolean, pageWidth: Int): IntRect =
+  if (isFoldOnLeft) this else IntRect(pageWidth - right, top, pageWidth - left, bottom)
+
 private fun Density.place(
   space: PageRibbonSpace,
   foldGap: Dp,
@@ -67,12 +71,15 @@ private fun Density.place(
       touchSize = DpSize(min(touchWidth(foldGap), margin), 126.dp)
     )
     // above the labels
-    labelTop >= minLengthAboveLabels + 2.dp -> PageRibbonPlacement(
-      foldGap = foldGap,
-      length = min(min(labelTop - 2.dp, textTop - 3.dp), 72.dp),
-      tipLength = TipLength,
-      touchSize = DpSize(touchWidth(foldGap), min(max(TouchSize, labelTop + 4.dp), textTop))
-    )
+    labelTop >= minLengthAboveLabels + 2.dp -> {
+      val length = min(min(labelTop - 2.dp, textTop - 3.dp), 72.dp)
+      PageRibbonPlacement(
+        foldGap = foldGap,
+        length = length,
+        tipLength = TipLength,
+        touchSize = DpSize(touchWidth(foldGap), min(max(TouchSize, length + 6.dp), textTop))
+      )
+    }
     // beside the label, which moves over
     else -> PageRibbonPlacement(
       foldGap = narrowFoldGap,
