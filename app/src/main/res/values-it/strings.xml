@@ -124,6 +124,7 @@
   <string name="prefs_dual_page_mode_enabled">In orizzontale, due pagine appariranno una accanto all\'altra.</string>
   <string name="prefs_dual_page_mode_disabled">In orizzontale, apparirà solo una pagina.</string>
   <string name="prefs_category_advanced">Opzioni avanzate</string>
+  <string name="prefs_privacy_policy">Informativa sulla privacy</string>
   <string name="prefs_import_summary">Importazione di segnalibri e raccolte</string>
   <string name="prefs_export_summary">Esportare una copia dei segnalibri e delle raccolte</string>
   <string name="prefs_export_csv_summary">Esportare una copia dei segnalibri e delle raccolte in formato CSV</string>

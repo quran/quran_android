@@ -116,6 +116,7 @@
   <string name="prefs_dual_page_mode_enabled">توغرىسىغا ھالەتتە، ئىككى بەت يانمۇيان كۆرۈنىدۇ.</string>
   <string name="prefs_dual_page_mode_disabled">توغرىسىغا ھالەتتە، بىرلا بەتنى كۆرسىتىدۇ.</string>
   <string name="prefs_category_advanced">ئالىي تاللانما</string>
+  <string name="prefs_privacy_policy">مەخپىيەتلىك سىياسىتى</string>
   <string name="prefs_category_advanced_summary">خەتكۈچ ئەكىر/چىقار، قۇرئان سانلىق مەلۇماتلىرى مۇندەرىجىسىنى بەلگىلەش قاتارلىق.</string>
   <string name="prefs_import_title">ئەكىر</string>
   <string name="prefs_import_summary">خەتكۈچ ۋە توپلاملارنى ئەكىرىدۇ</string>

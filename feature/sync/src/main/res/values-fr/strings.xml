@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Connexion en cours</string>
   <string name="quran_sync_sign_in">Se connecter avec Quran ID</string>
   <string name="quran_sync_entry_title">Emportez votre Coran partout avec vous</string>
-  <string name="quran_sync_entry_subtitle">Synchronisez votre parcours dans l’application Coran, sur Quran.com et dans d’autres applications connectées.</string>
+  <string name="quran_sync_entry_subtitle">Lorsque vous vous connectez, vos signets, vos collections, vos notes et votre progression de lecture sont synchronisés avec Quran.com, y compris ce que vous avez déjà enregistré sur cet appareil.</string>
   <string name="quran_sync_footnote">Un compte gratuit de la Quran Foundation, l’organisation à but non lucratif derrière Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Collection créée</string>
   <string name="quran_sync_reminder_note_saved">Note enregistrée</string>
-  <string name="quran_sync_reminder_subtitle">Connectez-vous pour la retrouver sur Quran.com et tous vos appareils.</string>
+  <string name="quran_sync_reminder_subtitle">Connectez-vous pour synchroniser vos notes, vos signets, vos collections et votre progression de lecture avec Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Se connecter</string>
   <string name="quran_sync_action_error">Impossible de mettre à jour la synchronisation pour le moment.</string>
   <string name="quran_sync_account_title">Compte et synchronisation</string>
@@ -101,7 +101,7 @@
     <item quantity="many">%d tentatives</item>
     <item quantity="other">%d tentatives</item>
   </plurals>
-  <string name="quran_sync_manage_account">Gérer le compte</string>
+  <string name="quran_sync_manage_account">Gérer ou supprimer le compte</string>
   <string name="quran_sync_sign_out">Se déconnecter</string>
   <string name="quran_sync_sign_out_confirmation_title">Se déconnecter de Quran.com ?</string>
   <string name="quran_sync_sign_out_synced">Tout est synchronisé avec Quran.com. Vos signets, collections et notes seront supprimés de cet appareil et restaurés lors de votre prochaine connexion.</string>
@@ -135,7 +135,7 @@
   <string name="quran_sync_bookmark_name">Nom du signet %1$s</string>
   <string name="quran_welcome_title">Votre Coran, connecté</string>
   <string name="quran_welcome_every_device_title">Là où vous en êtes, sur chaque appareil</string>
-  <string name="quran_welcome_every_device_subtitle">Retrouvez vos signets et votre progression de lecture sur votre téléphone, votre tablette et Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Connectez-vous pour synchroniser vos signets, vos collections, vos notes et votre progression de lecture entre vos appareils et Quran.com</string>
   <string name="quran_welcome_go_deeper_title">De la lecture à la compréhension</string>
   <string name="quran_welcome_go_deeper_subtitle">Ouvrez la même ayah sur Quran.com pour lire son tafsir, des réflexions, des leçons et plus encore</string>
   <string name="quran_welcome_not_now">Plus tard</string>

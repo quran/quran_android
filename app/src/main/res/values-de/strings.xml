@@ -317,6 +317,7 @@
   <string name="prefs_highlight_bookmarks_title">Lesezeichen hervorheben</string>
   <string name="prefs_highlight_bookmarks_summary">Markieren von mit Lesezeichen versehenen Ayahs beim Lesen</string>
   <string name="prefs_category_advanced">Erweiterte Optionen</string>
+  <string name="prefs_privacy_policy">Datenschutzerklärung</string>
   <string name="prefs_category_advanced_summary">Lesezeichen importieren/exportieren, Koran-Datenverzeichnis festlegen usw.</string>
   <string name="prefs_import_title">Importieren</string>
   <string name="prefs_import_summary">Lesezeichen und Sammlungen importieren</string>

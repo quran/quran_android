@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Logowanie</string>
   <string name="quran_sync_sign_in">Zaloguj się przez Quran ID</string>
   <string name="quran_sync_entry_title">Zabierz swój Koran, dokądkolwiek idziesz</string>
-  <string name="quran_sync_entry_subtitle">Synchronizuj swoją drogę w aplikacji Koran, na Quran.com i w innych połączonych aplikacjach.</string>
+  <string name="quran_sync_entry_subtitle">Po zalogowaniu Twoje zakładki, kolekcje, notatki i postęp czytania synchronizują się z Quran.com, łącznie z tym, co masz już zapisane na tym urządzeniu.</string>
   <string name="quran_sync_footnote">Bezpłatne konto od Quran Foundation, organizacji non-profit stojącej za Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Kolekcja utworzona</string>
   <string name="quran_sync_reminder_note_saved">Notatka zapisana</string>
-  <string name="quran_sync_reminder_subtitle">Zaloguj się, aby widzieć ją na Quran.com i wszystkich swoich urządzeniach.</string>
+  <string name="quran_sync_reminder_subtitle">Zaloguj się, aby synchronizować notatki, zakładki, kolekcje i postęp czytania z Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Zaloguj się</string>
   <string name="quran_sync_action_error">Nie można teraz zaktualizować synchronizacji.</string>
   <string name="quran_sync_account_title">Konto i synchronizacja</string>
@@ -105,7 +105,7 @@
     <item quantity="many">%d prób</item>
     <item quantity="other">%d próby</item>
   </plurals>
-  <string name="quran_sync_manage_account">Zarządzaj kontem</string>
+  <string name="quran_sync_manage_account">Zarządzaj kontem lub je usuń</string>
   <string name="quran_sync_sign_out">Wyloguj się</string>
   <string name="quran_sync_sign_out_confirmation_title">Wylogować się z Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Wszystko jest zsynchronizowane z Quran.com. Twoje zakładki, kolekcje i notatki zostaną usunięte z tego urządzenia i wrócą, gdy zalogujesz się ponownie.</string>
@@ -143,7 +143,7 @@
   <string name="quran_sync_bookmark_name">Nazwa zakładki %1$s</string>
   <string name="quran_welcome_title">Twój Koran, zawsze połączony</string>
   <string name="quran_welcome_every_device_title">Twoje miejsce na każdym urządzeniu</string>
-  <string name="quran_welcome_every_device_subtitle">Przeglądaj swoje zakładki i postęp czytania na telefonie, tablecie i Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Zaloguj się, aby synchronizować zakładki, kolekcje, notatki i postęp czytania między urządzeniami a Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Od czytania do zrozumienia</string>
   <string name="quran_welcome_go_deeper_subtitle">Otwórz ten sam ajat na Quran.com i przeczytaj jego tafsir, refleksje, lekcje i nie tylko</string>
   <string name="quran_welcome_not_now">Nie teraz</string>

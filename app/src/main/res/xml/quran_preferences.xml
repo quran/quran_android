@@ -212,5 +212,10 @@
         android:summary="@string/prefs_category_advanced_summary"
         android:title="@string/prefs_category_advanced"
         app:iconSpaceReserved="false"/>
+
+    <Preference
+        android:key="key_privacy_policy"
+        android:title="@string/prefs_privacy_policy"
+        app:iconSpaceReserved="false"/>
   </PreferenceCategory>
 </PreferenceScreen>

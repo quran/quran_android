@@ -136,6 +136,7 @@
   <string name="prefs_dual_page_mode_enabled">Dalam mod landscape, dua halaman akan muncul bersebelahan.</string>
   <string name="prefs_dual_page_mode_disabled">Dalam mod landscape, hanya paparkan satu halaman.</string>
   <string name="prefs_category_advanced">Pilihan lanjutan</string>
+  <string name="prefs_privacy_policy">Dasar privasi</string>
   <string name="prefs_category_advanced_summary">Import/export penanda, tetapkan direktori data Quran, dll.</string>
   <string name="prefs_import_title">Import</string>
   <string name="prefs_import_summary">Import penanda dan koleksi</string>

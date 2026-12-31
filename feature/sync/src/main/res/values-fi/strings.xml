@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Kirjaudutaan sisään</string>
   <string name="quran_sync_sign_in">Kirjaudu sisään Quran ID -tunnuksella</string>
   <string name="quran_sync_entry_title">Ota Koraanisi mukaan minne ikinä menetkin</string>
-  <string name="quran_sync_entry_subtitle">Synkronoi matkasi Koraani-sovelluksessa, Quran.comissa ja muissa yhdistetyissä sovelluksissa.</string>
+  <string name="quran_sync_entry_subtitle">Kun kirjaudut sisään, kirjanmerkkisi, kokoelmasi, muistiinpanosi ja lukemisen edistymisesi synkronoidaan Quran.comiin, myös tälle laitteelle jo tallentamasi sisältö.</string>
   <string name="quran_sync_footnote">Ilmainen tili Quran Foundationilta, Quran.comin takana olevalta voittoa tavoittelemattomalta järjestöltä</string>
   <string name="quran_sync_reminder_collection_created">Kokoelma luotu</string>
   <string name="quran_sync_reminder_note_saved">Muistiinpano tallennettu</string>
-  <string name="quran_sync_reminder_subtitle">Kirjaudu sisään, niin näet sen Quran.comissa ja kaikilla laitteillasi.</string>
+  <string name="quran_sync_reminder_subtitle">Kirjaudu sisään, niin muistiinpanosi, kirjanmerkkisi, kokoelmasi ja lukemisen edistymisesi synkronoidaan Quran.comiin.</string>
   <string name="quran_sync_reminder_sign_in">Kirjaudu sisään</string>
   <string name="quran_sync_action_error">Synkronointia ei voi päivittää juuri nyt.</string>
   <string name="quran_sync_account_title">Tili ja synkronointi</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d yritys</item>
     <item quantity="other">%d yritystä</item>
   </plurals>
-  <string name="quran_sync_manage_account">Hallinnoi tiliä</string>
+  <string name="quran_sync_manage_account">Hallinnoi tiliä tai poista se</string>
   <string name="quran_sync_sign_out">Kirjaudu ulos</string>
   <string name="quran_sync_sign_out_confirmation_title">Kirjaudutaanko ulos Quran.comista?</string>
   <string name="quran_sync_sign_out_synced">Kaikki on synkronoitu Quran.comiin. Kirjanmerkkisi, kokoelmasi ja muistiinpanosi poistetaan tältä laitteelta, ja ne palaavat, kun kirjaudut uudelleen sisään.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">Kirjanmerkin %1$s nimi</string>
   <string name="quran_welcome_title">Koraanisi, aina yhteydessä</string>
   <string name="quran_welcome_every_device_title">Paikkasi jokaisella laitteella</string>
-  <string name="quran_welcome_every_device_subtitle">Näe kirjanmerkkisi ja lukemisen edistymisesi puhelimessa, tabletilla ja Quran.comissa</string>
+  <string name="quran_welcome_every_device_subtitle">Kirjaudu sisään, niin kirjanmerkkisi, kokoelmasi, muistiinpanosi ja lukemisen edistymisesi synkronoidaan laitteidesi ja Quran.comin välillä</string>
   <string name="quran_welcome_go_deeper_title">Lukemisesta ymmärtämiseen</string>
   <string name="quran_welcome_go_deeper_subtitle">Avaa sama jae Quran.comissa ja lue sen tafsir, pohdintoja, opetuksia ja paljon muuta</string>
   <string name="quran_welcome_not_now">Ei nyt</string>

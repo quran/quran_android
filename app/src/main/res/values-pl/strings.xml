@@ -143,6 +143,7 @@
   <string name="prefs_dual_page_mode_enabled">W poziomej orientacji ekranu dwie strony będą wyświetlane obok siebie</string>
   <string name="prefs_dual_page_mode_disabled">W poziomej orientacji ekranu wyświetlana będzie tylko jedna strona</string>
   <string name="prefs_category_advanced">Opcje zaawansowane</string>
+  <string name="prefs_privacy_policy">Polityka prywatności</string>
   <string name="prefs_category_advanced_summary">Importuj i eksportuj zakładki, ustaw katalog danych Koranu itp.</string>
   <string name="prefs_import_title">Import</string>
   <string name="prefs_import_summary">Importuj zakładki i kolekcje</string>

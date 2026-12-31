@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Выполняется вход</string>
   <string name="quran_sync_sign_in">Войти через Quran ID</string>
   <string name="quran_sync_entry_title">Берите свой Коран с собой, куда бы вы ни отправились</string>
-  <string name="quran_sync_entry_subtitle">Синхронизируйте свой путь в приложении Коран, на Quran.com и в других подключённых приложениях.</string>
+  <string name="quran_sync_entry_subtitle">После входа ваши закладки, коллекции, заметки и прогресс чтения синхронизируются с Quran.com, включая то, что вы уже сохранили на этом устройстве.</string>
   <string name="quran_sync_footnote">Бесплатный аккаунт от Quran Foundation — некоммерческой организации, стоящей за Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Коллекция создана</string>
   <string name="quran_sync_reminder_note_saved">Заметка сохранена</string>
-  <string name="quran_sync_reminder_subtitle">Войдите, чтобы видеть её на Quran.com и на всех ваших устройствах.</string>
+  <string name="quran_sync_reminder_subtitle">Войдите, чтобы синхронизировать заметки, закладки, коллекции и прогресс чтения с Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Войти</string>
   <string name="quran_sync_action_error">Сейчас невозможно обновить синхронизацию.</string>
   <string name="quran_sync_account_title">Аккаунт и синхронизация</string>
@@ -105,7 +105,7 @@
     <item quantity="many">%d попыток</item>
     <item quantity="other">%d попытки</item>
   </plurals>
-  <string name="quran_sync_manage_account">Управление аккаунтом</string>
+  <string name="quran_sync_manage_account">Управлять аккаунтом или удалить его</string>
   <string name="quran_sync_sign_out">Выйти</string>
   <string name="quran_sync_sign_out_confirmation_title">Выйти из Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Всё синхронизировано с Quran.com. Ваши закладки, коллекции и заметки будут удалены с этого устройства и восстановятся при следующем входе.</string>
@@ -143,7 +143,7 @@
   <string name="quran_sync_bookmark_name">Название закладки %1$s</string>
   <string name="quran_welcome_title">Ваш Коран — всегда на связи</string>
   <string name="quran_welcome_every_device_title">Ваше место чтения на каждом устройстве</string>
-  <string name="quran_welcome_every_device_subtitle">Смотрите закладки и прогресс чтения на телефоне, планшете и Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Войдите, чтобы синхронизировать закладки, коллекции, заметки и прогресс чтения между вашими устройствами и Quran.com</string>
   <string name="quran_welcome_go_deeper_title">От чтения к пониманию</string>
   <string name="quran_welcome_go_deeper_subtitle">Откройте тот же аят на Quran.com, чтобы прочитать тафсир, размышления, уроки и многое другое</string>
   <string name="quran_welcome_not_now">Не сейчас</string>

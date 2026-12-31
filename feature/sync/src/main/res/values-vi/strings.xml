@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Đang đăng nhập</string>
   <string name="quran_sync_sign_in">Đăng nhập bằng Quran ID</string>
   <string name="quran_sync_entry_title">Mang Quran của bạn theo mọi nơi bạn đến</string>
-  <string name="quran_sync_entry_subtitle">Đồng bộ hành trình của bạn trên ứng dụng Kinh Quran, Quran.com và các ứng dụng đã kết nối khác.</string>
+  <string name="quran_sync_entry_subtitle">Khi đăng nhập, dấu trang, bộ sưu tập, ghi chú và tiến độ đọc của bạn được đồng bộ với Quran.com, kể cả những gì bạn đã lưu trên thiết bị này.</string>
   <string name="quran_sync_footnote">Tài khoản miễn phí từ Quran Foundation, tổ chức phi lợi nhuận đứng sau Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Đã tạo bộ sưu tập</string>
   <string name="quran_sync_reminder_note_saved">Đã lưu ghi chú</string>
-  <string name="quran_sync_reminder_subtitle">Đăng nhập để xem nó trên Quran.com và mọi thiết bị của bạn.</string>
+  <string name="quran_sync_reminder_subtitle">Đăng nhập để đồng bộ ghi chú, dấu trang, bộ sưu tập và tiến độ đọc của bạn với Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Đăng nhập</string>
   <string name="quran_sync_action_error">Hiện không thể cập nhật đồng bộ hóa.</string>
   <string name="quran_sync_account_title">Tài khoản và đồng bộ</string>
@@ -93,7 +93,7 @@
   <plurals name="quran_sync_run_attempts">
     <item quantity="other">%d lần thử</item>
   </plurals>
-  <string name="quran_sync_manage_account">Quản lý tài khoản</string>
+  <string name="quran_sync_manage_account">Quản lý hoặc xóa tài khoản</string>
   <string name="quran_sync_sign_out">Đăng xuất</string>
   <string name="quran_sync_sign_out_confirmation_title">Đăng xuất khỏi Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Mọi thứ đã được đồng bộ với Quran.com. Dấu trang, bộ sưu tập và ghi chú của bạn sẽ bị xóa khỏi thiết bị này và được khôi phục khi bạn đăng nhập lại.</string>
@@ -119,7 +119,7 @@
   <string name="quran_sync_bookmark_name">Tên dấu trang %1$s</string>
   <string name="quran_welcome_title">Quran của bạn, luôn kết nối</string>
   <string name="quran_welcome_every_device_title">Chỗ đang đọc trên mọi thiết bị</string>
-  <string name="quran_welcome_every_device_subtitle">Xem dấu trang và tiến độ đọc trên điện thoại, máy tính bảng và Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Đăng nhập để đồng bộ dấu trang, bộ sưu tập, ghi chú và tiến độ đọc của bạn giữa các thiết bị và Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Từ đọc đến hiểu</string>
   <string name="quran_welcome_go_deeper_subtitle">Mở cùng ayah trên Quran.com để đọc tafseer, suy ngẫm, bài học và nhiều nội dung khác</string>
   <string name="quran_welcome_not_now">Để sau</string>

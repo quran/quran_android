@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Sedang masuk</string>
   <string name="quran_sync_sign_in">Masuk dengan Quran ID</string>
   <string name="quran_sync_entry_title">Bawa Al-Qur\'an Anda ke mana pun Anda pergi</string>
-  <string name="quran_sync_entry_subtitle">Sinkronkan perjalanan Anda di aplikasi Al-Qur\'an, Quran.com, dan aplikasi terhubung lainnya.</string>
+  <string name="quran_sync_entry_subtitle">Saat Anda masuk, penanda, koleksi, catatan, dan progres bacaan Anda disinkronkan dengan Quran.com, termasuk yang sudah Anda simpan di perangkat ini.</string>
   <string name="quran_sync_footnote">Akun gratis dari Quran Foundation, organisasi nirlaba di balik Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Koleksi dibuat</string>
   <string name="quran_sync_reminder_note_saved">Catatan disimpan</string>
-  <string name="quran_sync_reminder_subtitle">Masuk untuk melihatnya di Quran.com dan semua perangkat Anda.</string>
+  <string name="quran_sync_reminder_subtitle">Masuk untuk menyinkronkan catatan, penanda, koleksi, dan progres bacaan Anda dengan Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Masuk</string>
   <string name="quran_sync_action_error">Tidak dapat memperbarui sinkronisasi saat ini.</string>
   <string name="quran_sync_account_title">Akun &amp; Sinkronisasi</string>
@@ -93,7 +93,7 @@
   <plurals name="quran_sync_run_attempts">
     <item quantity="other">%d percobaan</item>
   </plurals>
-  <string name="quran_sync_manage_account">Kelola akun</string>
+  <string name="quran_sync_manage_account">Kelola atau hapus akun</string>
   <string name="quran_sync_sign_out">Keluar</string>
   <string name="quran_sync_sign_out_confirmation_title">Keluar dari Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Semuanya sudah tersinkron ke Quran.com. Penanda, koleksi, dan catatan Anda akan dihapus dari perangkat ini dan kembali saat Anda masuk lagi.</string>
@@ -119,7 +119,7 @@
   <string name="quran_sync_bookmark_name">Nama penanda %1$s</string>
   <string name="quran_welcome_title">Al-Qur\'an Anda, selalu terhubung</string>
   <string name="quran_welcome_every_device_title">Posisi bacaan Anda di setiap perangkat</string>
-  <string name="quran_welcome_every_device_subtitle">Lihat penanda dan progres bacaan Anda di ponsel, tablet, dan Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Masuk untuk menyinkronkan penanda, koleksi, catatan, dan progres bacaan Anda di semua perangkat dan Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Dari membaca hingga memahami</string>
   <string name="quran_welcome_go_deeper_subtitle">Buka ayat yang sama di Quran.com untuk membaca tafsir, renungan, pelajaran, dan lainnya</string>
   <string name="quran_welcome_not_now">Lain kali</string>

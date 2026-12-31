@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Кіру</string>
   <string name="quran_sync_sign_in">Quran ID арқылы кіру</string>
   <string name="quran_sync_entry_title">Құраныңызды қайда барсаңыз да бірге алып жүріңіз</string>
-  <string name="quran_sync_entry_subtitle">Құран қосымшасы, Quran.com және басқа қосылған қосымшалар арасында жолыңызды синхрондаңыз.</string>
+  <string name="quran_sync_entry_subtitle">Кіргенде бетбелгілеріңіз, жинақтарыңыз, жазбаларыңыз және оқу барысыңыз Quran.com-мен синхрондалады, оның ішінде осы құрылғыда бұрыннан сақтағандарыңыз да бар.</string>
   <string name="quran_sync_footnote">Quran.com-ның артындағы коммерциялық емес ұйым Quran Foundation ұсынатын тегін есептік жазба</string>
   <string name="quran_sync_reminder_collection_created">Жинақ жасалды</string>
   <string name="quran_sync_reminder_note_saved">Жазба сақталды</string>
-  <string name="quran_sync_reminder_subtitle">Оны Quran.com сайтында және барлық құрылғыларыңызда көру үшін кіріңіз.</string>
+  <string name="quran_sync_reminder_subtitle">Жазбаларыңызды, бетбелгілеріңізді, жинақтарыңызды және оқу барысыңызды Quran.com-мен синхрондау үшін кіріңіз.</string>
   <string name="quran_sync_reminder_sign_in">Кіру</string>
   <string name="quran_sync_action_error">Қазір синхрондауды жаңарту мүмкін емес.</string>
   <string name="quran_sync_account_title">Есептік жазба және синхрондау</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d әрекет</item>
     <item quantity="other">%d әрекет</item>
   </plurals>
-  <string name="quran_sync_manage_account">Есептік жазбаны басқару</string>
+  <string name="quran_sync_manage_account">Есептік жазбаны басқару немесе жою</string>
   <string name="quran_sync_sign_out">Шығу</string>
   <string name="quran_sync_sign_out_confirmation_title">Quran.com сайтынан шығасыз ба?</string>
   <string name="quran_sync_sign_out_synced">Барлығы Quran.com-мен синхрондалды. Бетбелгілеріңіз, жинақтарыңыз бен жазбаларыңыз осы құрылғыдан жойылады және қайта кіргенде қалпына келтіріледі.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">%1$s бетбелгісінің атауы</string>
   <string name="quran_welcome_title">Құраныңыз әрдайым байланыста</string>
   <string name="quran_welcome_every_device_title">Әр құрылғыда тоқтаған жеріңіз</string>
-  <string name="quran_welcome_every_device_subtitle">Бетбелгілеріңізді және оқу барысыңызды телефоныңызда, планшетіңізде және Quran.com-да көріңіз</string>
+  <string name="quran_welcome_every_device_subtitle">Бетбелгілеріңізді, жинақтарыңызды, жазбаларыңызды және оқу барысыңызды құрылғыларыңыз бен Quran.com арасында синхрондау үшін кіріңіз</string>
   <string name="quran_welcome_go_deeper_title">Оқудан түсінуге дейін</string>
   <string name="quran_welcome_go_deeper_subtitle">Тәпсірін, ой-толғауларын, сабақтарын және басқасын оқу үшін сол аятты Quran.com-да ашыңыз</string>
   <string name="quran_welcome_not_now">Қазір емес</string>

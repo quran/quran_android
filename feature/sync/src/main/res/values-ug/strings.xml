@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">تىزىملىنىۋاتىدۇ</string>
   <string name="quran_sync_sign_in">Quran ID بىلەن تىزىملىنىڭ</string>
   <string name="quran_sync_entry_title">قۇرئانىڭىزنى قەيەرگە بارسىڭىز بىللە ئېلىپ مېڭىڭ</string>
-  <string name="quran_sync_entry_subtitle">قۇرئان ئەپى، Quran.com ۋە باشقا ئۇلانغان ئەپلەردىكى سەپىرىڭىزنى ماسقەدەملەڭ.</string>
+  <string name="quran_sync_entry_subtitle">تىزىملانغاندا، خەتكۈچ، توپلام، خاتىرە ۋە ئوقۇش ئىلگىرىلىشىڭىز Quran.com بىلەن ماسقەدەملىنىدۇ، بۇنىڭ ئىچىدە بۇ ئۈسكۈنىگە ئاللىقاچان ساقلىغانلىرىڭىزمۇ بار.</string>
   <string name="quran_sync_footnote">Quran.com نىڭ ئارقىسىدىكى پايدا ئالمايدىغان تەشكىلات Quran Foundation تەمىنلىگەن ھەقسىز ھېسابات</string>
   <string name="quran_sync_reminder_collection_created">توپلام قۇرۇلدى</string>
   <string name="quran_sync_reminder_note_saved">خاتىرە ساقلاندى</string>
-  <string name="quran_sync_reminder_subtitle">ئۇنى Quran.com ۋە بارلىق ئۈسكۈنىلىرىڭىزدە كۆرۈش ئۈچۈن تىزىملىنىڭ.</string>
+  <string name="quran_sync_reminder_subtitle">خاتىرە، خەتكۈچ، توپلام ۋە ئوقۇش ئىلگىرىلىشىڭىزنى Quran.com بىلەن ماسقەدەملەش ئۈچۈن تىزىملىنىڭ.</string>
   <string name="quran_sync_reminder_sign_in">تىزىملىنىڭ</string>
   <string name="quran_sync_action_error">ھازىر قەدەمداشلىقنى يېڭىلىغىلى بولمايدۇ.</string>
   <string name="quran_sync_account_title">ھېسابات ۋە ماسقەدەملەش</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d قېتىم سىناش</item>
     <item quantity="other">%d قېتىم سىناش</item>
   </plurals>
-  <string name="quran_sync_manage_account">ھېساباتنى باشقۇرۇش</string>
+  <string name="quran_sync_manage_account">ھېساباتنى باشقۇرۇش ياكى ئۆچۈرۈش</string>
   <string name="quran_sync_sign_out">چىقىش</string>
   <string name="quran_sync_sign_out_confirmation_title">Quran.com دىن چىقامسىز؟</string>
   <string name="quran_sync_sign_out_synced">ھەممىسى Quran.com بىلەن ماسقەدەملەندى. خەتكۈچ، توپلام ۋە خاتىرىلىرىڭىز بۇ ئۈسكۈنىدىن ئۆچۈرۈلىدۇ، قايتا كىرگەندە ئەسلىگە كېلىدۇ.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">%1$s خەتكۈچنىڭ نامى</string>
   <string name="quran_welcome_title">قۇرئانىڭىز ھەمىشە ئۇلىنىشتا</string>
   <string name="quran_welcome_every_device_title">ھەر بىر ئۈسكۈنىدە ئوقۇغان يېرىڭىز</string>
-  <string name="quran_welcome_every_device_subtitle">خەتكۈچ ۋە ئوقۇش ئىلگىرىلىشىڭىزنى تېلېفون، تاختا كومپيۇتېر ۋە Quran.com دا كۆرۈڭ</string>
+  <string name="quran_welcome_every_device_subtitle">خەتكۈچ، توپلام، خاتىرە ۋە ئوقۇش ئىلگىرىلىشىڭىزنى ئۈسكۈنىلىرىڭىز ۋە Quran.com ئارىسىدا ماسقەدەملەش ئۈچۈن تىزىملىنىڭ</string>
   <string name="quran_welcome_go_deeper_title">ئوقۇشتىن چۈشىنىشكىچە</string>
   <string name="quran_welcome_go_deeper_subtitle">ئوخشاش ئايەتنى Quran.com دا ئېچىپ، تەپسىرى، تەپەككۇر، دەرسلەر ۋە باشقىلىرىنى ئوقۇڭ</string>
   <string name="quran_welcome_not_now">ھازىر ئەمەس</string>

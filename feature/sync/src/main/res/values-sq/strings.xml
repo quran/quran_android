@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Duke u identifikuar</string>
   <string name="quran_sync_sign_in">Identifikohu me Quran ID</string>
   <string name="quran_sync_entry_title">Merreni Kuranin tuaj kudo që të shkoni</string>
-  <string name="quran_sync_entry_subtitle">Sinkronizoni rrugëtimin tuaj në aplikacionin Kurani, në Quran.com dhe në aplikacione të tjera të lidhura.</string>
+  <string name="quran_sync_entry_subtitle">Kur identifikoheni, shënuesit, koleksionet, shënimet dhe përparimi juaj i leximit sinkronizohen me Quran.com, përfshirë atë që keni ruajtur tashmë në këtë pajisje.</string>
   <string name="quran_sync_footnote">Një llogari falas nga Quran Foundation, organizata jofitimprurëse pas Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Koleksioni u krijua</string>
   <string name="quran_sync_reminder_note_saved">Shënimi u ruajt</string>
-  <string name="quran_sync_reminder_subtitle">Identifikohu për ta parë në Quran.com dhe në të gjitha pajisjet e tua.</string>
+  <string name="quran_sync_reminder_subtitle">Identifikohuni për të sinkronizuar shënimet, shënuesit, koleksionet dhe përparimin e leximit me Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Identifikohu</string>
   <string name="quran_sync_action_error">Sinkronizimi nuk mund të përditësohet tani.</string>
   <string name="quran_sync_account_title">Llogaria dhe sinkronizimi</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d përpjekje</item>
     <item quantity="other">%d përpjekje</item>
   </plurals>
-  <string name="quran_sync_manage_account">Menaxhoni llogarinë</string>
+  <string name="quran_sync_manage_account">Menaxhoni ose fshini llogarinë</string>
   <string name="quran_sync_sign_out">Dilni</string>
   <string name="quran_sync_sign_out_confirmation_title">Të dilni nga Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Gjithçka është sinkronizuar me Quran.com. Shënuesit, koleksionet dhe shënimet tuaja do të hiqen nga kjo pajisje dhe do të kthehen kur të identifikoheni sërish.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">Emri i shënuesit %1$s</string>
   <string name="quran_welcome_title">Kurani juaj, gjithmonë i lidhur</string>
   <string name="quran_welcome_every_device_title">Vendi juaj në çdo pajisje</string>
-  <string name="quran_welcome_every_device_subtitle">Shikoni shënuesit dhe përparimin e leximit në telefon, tablet dhe Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Identifikohuni për të sinkronizuar shënuesit, koleksionet, shënimet dhe përparimin e leximit mes pajisjeve tuaja dhe Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Nga leximi te kuptimi</string>
   <string name="quran_welcome_go_deeper_subtitle">Hapni të njëjtin ajet në Quran.com për të lexuar tefsirin, reflektimet, mësimet dhe më shumë</string>
   <string name="quran_welcome_not_now">Jo tani</string>

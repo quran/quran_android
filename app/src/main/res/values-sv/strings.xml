@@ -142,6 +142,7 @@
   <string name="prefs_dual_page_mode_enabled">I liggande format visas två sidor sida vid sida.</string>
   <string name="prefs_dual_page_mode_disabled">I liggande läge visas endast en sida.</string>
   <string name="prefs_category_advanced">Avancerade alternativ</string>
+  <string name="prefs_privacy_policy">Integritetspolicy</string>
   <string name="prefs_category_advanced_summary">Importera/exportera bokmärken, ställa in en katalog för korandata osv.</string>
   <string name="prefs_import_title">Import</string>
   <string name="prefs_import_summary">Importera bokmärken och samlingar</string>

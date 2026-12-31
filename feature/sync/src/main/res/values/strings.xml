@@ -7,12 +7,11 @@
   <string name="quran_sync_loading">Signing in</string>
   <string name="quran_sync_sign_in">Sign in with Quran ID</string>
   <string name="quran_sync_entry_title">Take your Quran everywhere you go</string>
-  <string name="quran_sync_entry_subtitle">Sync your journey across the Quran app, Quran.com, and other connected apps.</string>
+  <string name="quran_sync_entry_subtitle">Signing in syncs your bookmarks, collections, notes and reading progress with Quran.com, including what you’ve already saved on this device.</string>
   <string name="quran_sync_footnote">A free account from Quran Foundation, the non-profit behind Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Collection created</string>
   <string name="quran_sync_reminder_note_saved">Note saved</string>
-  <!-- "it" is the new collection or note -->
-  <string name="quran_sync_reminder_subtitle">Sign in to see it on Quran.com and all your devices.</string>
+  <string name="quran_sync_reminder_subtitle">Sign in to sync your notes, bookmarks, collections and reading progress with Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Sign in</string>
   <string name="quran_sync_action_error">Unable to update sync right now.</string>
   <string name="quran_sync_account_title">Account &amp; Sync</string>
@@ -98,7 +97,7 @@
     <item quantity="one">%d attempt</item>
     <item quantity="other">%d attempts</item>
   </plurals>
-  <string name="quran_sync_manage_account">Manage account</string>
+  <string name="quran_sync_manage_account">Manage or delete account</string>
   <string name="quran_sync_sign_out">Sign out</string>
   <string name="quran_sync_sign_out_confirmation_title">Sign out of Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Everything has synced to Quran.com. Your bookmarks, collections and notes will be removed from this device and come back when you sign in again.</string>
@@ -133,7 +132,7 @@
   <string name="quran_sync_bookmark_name">%1$s bookmark name</string>
   <string name="quran_welcome_title">Your Quran, Connected</string>
   <string name="quran_welcome_every_device_title">Your place on every device</string>
-  <string name="quran_welcome_every_device_subtitle">See your bookmarks and reading progress on your phone, tablet and Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Sign in to sync your bookmarks, collections, notes and reading progress across devices and Quran.com</string>
   <string name="quran_welcome_go_deeper_title">From reading to understanding</string>
   <string name="quran_welcome_go_deeper_subtitle">Open the same ayah on Quran.com to read its tafsir, reflections, lessons and more</string>
   <string name="quran_welcome_not_now">Not Now</string>

@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">در حال ورود</string>
   <string name="quran_sync_sign_in">ورود با Quran ID</string>
   <string name="quran_sync_entry_title">قرآن خود را هر جا که می‌روید همراه داشته باشید</string>
-  <string name="quran_sync_entry_subtitle">مسیر خود را در برنامه قرآن، Quran.com و دیگر برنامه‌های متصل همگام‌سازی کنید.</string>
+  <string name="quran_sync_entry_subtitle">با ورود به حساب، نشانک‌ها، مجموعه‌ها، یادداشت‌ها و پیشرفت مطالعه‌تان با Quran.com همگام‌سازی می‌شوند، از جمله آنچه پیش‌تر در این دستگاه ذخیره کرده‌اید.</string>
   <string name="quran_sync_footnote">یک حساب رایگان از Quran Foundation، سازمان غیرانتفاعی گردانندهٔ Quran.com</string>
   <string name="quran_sync_reminder_collection_created">مجموعه ساخته شد</string>
   <string name="quran_sync_reminder_note_saved">یادداشت ذخیره شد</string>
-  <string name="quran_sync_reminder_subtitle">وارد شوید تا آن را در Quran.com و همهٔ دستگاه‌هایتان ببینید.</string>
+  <string name="quran_sync_reminder_subtitle">برای همگام‌سازی یادداشت‌ها، نشانک‌ها، مجموعه‌ها و پیشرفت مطالعه‌تان با Quran.com وارد شوید.</string>
   <string name="quran_sync_reminder_sign_in">ورود</string>
   <string name="quran_sync_action_error">در حال حاضر امکان به‌روزرسانی همگام‌سازی وجود ندارد.</string>
   <string name="quran_sync_account_title">حساب و همگام‌سازی</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%d تلاش</item>
     <item quantity="other">%d تلاش</item>
   </plurals>
-  <string name="quran_sync_manage_account">مدیریت حساب</string>
+  <string name="quran_sync_manage_account">مدیریت یا حذف حساب</string>
   <string name="quran_sync_sign_out">خروج</string>
   <string name="quran_sync_sign_out_confirmation_title">از Quran.com خارج می‌شوید؟</string>
   <string name="quran_sync_sign_out_synced">همه‌چیز با Quran.com همگام‌سازی شده است. نشانک‌ها، مجموعه‌ها و یادداشت‌های شما از این دستگاه حذف می‌شوند و با ورود دوباره بازگردانده می‌شوند.</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">نام نشانک %1$s</string>
   <string name="quran_welcome_title">قرآن شما، همه‌جا متصل</string>
   <string name="quran_welcome_every_device_title">جای مطالعه‌تان در همهٔ دستگاه‌ها</string>
-  <string name="quran_welcome_every_device_subtitle">نشانک‌ها و پیشرفت مطالعه‌تان را در تلفن، تبلت و Quran.com ببینید</string>
+  <string name="quran_welcome_every_device_subtitle">برای همگام‌سازی نشانک‌ها، مجموعه‌ها، یادداشت‌ها و پیشرفت مطالعه‌تان بین دستگاه‌هایتان و Quran.com وارد شوید</string>
   <string name="quran_welcome_go_deeper_title">از خواندن تا فهمیدن</string>
   <string name="quran_welcome_go_deeper_subtitle">همان آیه را در Quran.com باز کنید تا تفسیر، تأملات، درس‌ها و موارد بیشتر آن را بخوانید</string>
   <string name="quran_welcome_not_now">اکنون نه</string>

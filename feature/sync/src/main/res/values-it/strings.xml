@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Accesso in corso</string>
   <string name="quran_sync_sign_in">Accedi con Quran ID</string>
   <string name="quran_sync_entry_title">Porta il tuo Corano ovunque tu vada</string>
-  <string name="quran_sync_entry_subtitle">Sincronizza il tuo percorso nell\'app Corano, su Quran.com e in altre app collegate.</string>
+  <string name="quran_sync_entry_subtitle">Quando accedi, i tuoi segnalibri, le raccolte, le note e i progressi di lettura vengono sincronizzati con Quran.com, compreso ciò che hai già salvato su questo dispositivo.</string>
   <string name="quran_sync_footnote">Un account gratuito di Quran Foundation, l\'organizzazione no profit dietro Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Raccolta creata</string>
   <string name="quran_sync_reminder_note_saved">Nota salvata</string>
-  <string name="quran_sync_reminder_subtitle">Accedi per vederla su Quran.com e su tutti i tuoi dispositivi.</string>
+  <string name="quran_sync_reminder_subtitle">Accedi per sincronizzare le tue note, i segnalibri, le raccolte e i progressi di lettura con Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Accedi</string>
   <string name="quran_sync_action_error">Al momento non è possibile aggiornare la sincronizzazione.</string>
   <string name="quran_sync_account_title">Account e sincronizzazione</string>
@@ -101,7 +101,7 @@
     <item quantity="many">%d tentativi</item>
     <item quantity="other">%d tentativi</item>
   </plurals>
-  <string name="quran_sync_manage_account">Gestisci account</string>
+  <string name="quran_sync_manage_account">Gestisci o elimina account</string>
   <string name="quran_sync_sign_out">Esci</string>
   <string name="quran_sync_sign_out_confirmation_title">Uscire da Quran.com?</string>
   <string name="quran_sync_sign_out_synced">È tutto sincronizzato con Quran.com. I tuoi segnalibri, le raccolte e le note verranno rimossi da questo dispositivo e torneranno quando accederai di nuovo.</string>
@@ -135,7 +135,7 @@
   <string name="quran_sync_bookmark_name">Nome del segnalibro %1$s</string>
   <string name="quran_welcome_title">Il tuo Corano, sempre connesso</string>
   <string name="quran_welcome_every_device_title">Il tuo punto su ogni dispositivo</string>
-  <string name="quran_welcome_every_device_subtitle">Visualizza i tuoi segnalibri e i progressi di lettura sul tuo telefono, tablet e Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Accedi per sincronizzare i tuoi segnalibri, le raccolte, le note e i progressi di lettura tra i tuoi dispositivi e Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Dalla lettura alla comprensione</string>
   <string name="quran_welcome_go_deeper_subtitle">Apri lo stesso versetto su Quran.com per leggerne il tafsir, riflessioni, lezioni e altro ancora</string>
   <string name="quran_welcome_not_now">Non ora</string>

@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Prijavljanje</string>
   <string name="quran_sync_sign_in">Prijavite se s Quran ID</string>
   <string name="quran_sync_entry_title">Vzemite svoj Koran s seboj, kamor koli greste</string>
-  <string name="quran_sync_entry_subtitle">Sinhronizirajte svojo pot v aplikaciji Koran, na Quran.com in v drugih povezanih aplikacijah.</string>
+  <string name="quran_sync_entry_subtitle">Ko se prijavite, se vaši zaznamki, zbirke, opombe in napredek branja sinhronizirajo s Quran.com, tudi vse, kar ste že shranili v tej napravi.</string>
   <string name="quran_sync_footnote">Brezplačen račun od Quran Foundation, neprofitne organizacije, ki stoji za Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Zbirka je ustvarjena</string>
   <string name="quran_sync_reminder_note_saved">Opomba je shranjena</string>
-  <string name="quran_sync_reminder_subtitle">Prijavite se, da jo boste videli na Quran.com in v vseh svojih napravah.</string>
+  <string name="quran_sync_reminder_subtitle">Prijavite se, da sinhronizirate svoje opombe, zaznamke, zbirke in napredek branja s Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Prijavite se</string>
   <string name="quran_sync_action_error">Sinhronizacije trenutno ni mogoče posodobiti.</string>
   <string name="quran_sync_account_title">Račun in sinhronizacija</string>
@@ -105,7 +105,7 @@
     <item quantity="few">%d poskusi</item>
     <item quantity="other">%d poskusov</item>
   </plurals>
-  <string name="quran_sync_manage_account">Upravljajte račun</string>
+  <string name="quran_sync_manage_account">Upravljajte ali izbrišite račun</string>
   <string name="quran_sync_sign_out">Odjava</string>
   <string name="quran_sync_sign_out_confirmation_title">Se želite odjaviti iz Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Vse je sinhronizirano s Quran.com. Vaši zaznamki, zbirke in opombe bodo odstranjeni s te naprave in se bodo vrnili, ko se znova prijavite.</string>
@@ -143,7 +143,7 @@
   <string name="quran_sync_bookmark_name">Ime zaznamka %1$s</string>
   <string name="quran_welcome_title">Vaš Koran, vedno povezan</string>
   <string name="quran_welcome_every_device_title">Vaše mesto na vsaki napravi</string>
-  <string name="quran_welcome_every_device_subtitle">Oglejte si svoje zaznamke in napredek branja v telefonu, tabličnem računalniku in na Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Prijavite se, da sinhronizirate svoje zaznamke, zbirke, opombe in napredek branja med napravami in Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Od branja do razumevanja</string>
   <string name="quran_welcome_go_deeper_subtitle">Odprite isti ajet na Quran.com in preberite njegov tafsir, razmisleke, nauke in še več</string>
   <string name="quran_welcome_not_now">Ne zdaj</string>

@@ -187,6 +187,7 @@
   <string name="prefs_audio_manager_summary">Gestionar y descargar el audio coránico</string>
   <string name="prefs_megabytes_int">%1$d MB</string>
   <string name="prefs_category_advanced">Opciones avanzadas</string>
+  <string name="prefs_privacy_policy">Política de privacidad</string>
   <string name="prefs_category_advanced_summary">Importar/exportar marcadores, establecer el directorio de datos del Corán, etc.</string>
   <string name="prefs_import_title">Importar</string>
   <string name="prefs_import_summary">Importar marcadores y colecciones</string>

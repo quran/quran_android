@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">সাইন ইন হচ্ছে</string>
   <string name="quran_sync_sign_in">Quran ID দিয়ে সাইন ইন করুন</string>
   <string name="quran_sync_entry_title">যেখানেই যান, আপনার কুরআন সঙ্গে রাখুন</string>
-  <string name="quran_sync_entry_subtitle">কুরআন অ্যাপ, Quran.com এবং অন্যান্য সংযুক্ত অ্যাপে আপনার যাত্রা সিঙ্ক করুন।</string>
+  <string name="quran_sync_entry_subtitle">সাইন ইন করলে আপনার বুকমার্ক, সংগ্রহ, নোট ও পড়ার অগ্রগতি Quran.com-এর সাথে সিঙ্ক হয়, এই ডিভাইসে আগে থেকে সংরক্ষিত সবকিছুও এর মধ্যে থাকে।</string>
   <string name="quran_sync_footnote">Quran.com-এর পেছনের অলাভজনক প্রতিষ্ঠান Quran Foundation-এর একটি বিনামূল্যের অ্যাকাউন্ট</string>
   <string name="quran_sync_reminder_collection_created">সংগ্রহ তৈরি হয়েছে</string>
   <string name="quran_sync_reminder_note_saved">নোট সংরক্ষিত হয়েছে</string>
-  <string name="quran_sync_reminder_subtitle">Quran.com এবং আপনার সব ডিভাইসে এটি দেখতে সাইন ইন করুন।</string>
+  <string name="quran_sync_reminder_subtitle">আপনার নোট, বুকমার্ক, সংগ্রহ ও পড়ার অগ্রগতি Quran.com-এর সাথে সিঙ্ক করতে সাইন ইন করুন।</string>
   <string name="quran_sync_reminder_sign_in">সাইন ইন করুন</string>
   <string name="quran_sync_action_error">এই মুহূর্তে সিঙ্ক আপডেট করা যাচ্ছে না।</string>
   <string name="quran_sync_account_title">অ্যাকাউন্ট ও সিঙ্ক</string>
@@ -97,7 +97,7 @@
     <item quantity="one">%dবার চেষ্টা</item>
     <item quantity="other">%dবার চেষ্টা</item>
   </plurals>
-  <string name="quran_sync_manage_account">অ্যাকাউন্ট পরিচালনা করুন</string>
+  <string name="quran_sync_manage_account">অ্যাকাউন্ট পরিচালনা করুন বা মুছুন</string>
   <string name="quran_sync_sign_out">সাইন আউট</string>
   <string name="quran_sync_sign_out_confirmation_title">Quran.com থেকে সাইন আউট করবেন?</string>
   <string name="quran_sync_sign_out_synced">সবকিছু Quran.com-এ সিঙ্ক হয়েছে। আপনার বুকমার্ক, সংগ্রহ ও নোট এই ডিভাইস থেকে সরিয়ে ফেলা হবে এবং আবার সাইন ইন করলে ফিরে আসবে।</string>
@@ -127,7 +127,7 @@
   <string name="quran_sync_bookmark_name">%1$s বুকমার্কের নাম</string>
   <string name="quran_welcome_title">আপনার কুরআন, সবসময় সংযুক্ত</string>
   <string name="quran_welcome_every_device_title">প্রতিটি ডিভাইসে আপনার পড়ার জায়গা</string>
-  <string name="quran_welcome_every_device_subtitle">আপনার ফোন, ট্যাবলেট ও Quran.com-এ আপনার বুকমার্ক ও পড়ার অগ্রগতি দেখুন</string>
+  <string name="quran_welcome_every_device_subtitle">আপনার সব ডিভাইস ও Quran.com-এর মধ্যে বুকমার্ক, সংগ্রহ, নোট ও পড়ার অগ্রগতি সিঙ্ক করতে সাইন ইন করুন</string>
   <string name="quran_welcome_go_deeper_title">পড়া থেকে বোঝা পর্যন্ত</string>
   <string name="quran_welcome_go_deeper_subtitle">একই আয়াত Quran.com-এ খুলে তার তাফসির, চিন্তাভাবনা, শিক্ষা ও আরও অনেক কিছু পড়ুন</string>
   <string name="quran_welcome_not_now">এখন নয়</string>

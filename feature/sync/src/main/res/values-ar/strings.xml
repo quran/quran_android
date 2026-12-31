@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">جارٍ تسجيل الدخول</string>
   <string name="quran_sync_sign_in">سجّل الدخول بحساب قرآن</string>
   <string name="quran_sync_entry_title">خذ مصحفك معك أينما ذهبت</string>
-  <string name="quran_sync_entry_subtitle">زامن رحلتك عبر تطبيق قرآن وموقع Quran.com والتطبيقات المرتبطة الأخرى.</string>
+  <string name="quran_sync_entry_subtitle">عند تسجيل الدخول، تتم مزامنة علاماتك المرجعية ومجموعاتك وملاحظاتك وتقدّمك في القراءة مع Quran.com، بما في ذلك ما سبق أن حفظته على هذا الجهاز.</string>
   <string name="quran_sync_footnote">حساب مجاني من مؤسسة قرآن، الجهة غير الربحية التي تقف وراء Quran.com</string>
   <string name="quran_sync_reminder_collection_created">تم إنشاء المجموعة</string>
   <string name="quran_sync_reminder_note_saved">تم حفظ الملاحظة</string>
-  <string name="quran_sync_reminder_subtitle">سجّل الدخول لتجدها على Quran.com وجميع أجهزتك.</string>
+  <string name="quran_sync_reminder_subtitle">سجّل الدخول لمزامنة ملاحظاتك وعلاماتك المرجعية ومجموعاتك وتقدّمك في القراءة مع Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">سجّل الدخول</string>
   <string name="quran_sync_action_error">تعذر تحديث المزامنة الآن.</string>
   <string name="quran_sync_account_title">الحساب والمزامنة</string>
@@ -113,7 +113,7 @@
     <item quantity="many">%d محاولة</item>
     <item quantity="other">%d محاولة</item>
   </plurals>
-  <string name="quran_sync_manage_account">إدارة الحساب</string>
+  <string name="quran_sync_manage_account">إدارة الحساب أو حذفه</string>
   <string name="quran_sync_sign_out">تسجيل الخروج</string>
   <string name="quran_sync_sign_out_confirmation_title">تسجيل الخروج من Quran.com؟</string>
   <string name="quran_sync_sign_out_synced">تمت مزامنة كل شيء مع Quran.com. ستُزال علاماتك المرجعية ومجموعاتك وملاحظاتك من هذا الجهاز، وتعود عند تسجيل الدخول مرة أخرى.</string>
@@ -159,7 +159,7 @@
   <string name="quran_sync_bookmark_name">اسم العلامة %1$s</string>
   <string name="quran_welcome_title">مصحفك متّصل بكل أجهزتك</string>
   <string name="quran_welcome_every_device_title">موضع قراءتك على كل أجهزتك</string>
-  <string name="quran_welcome_every_device_subtitle">اطّلع على علاماتك المرجعية وتقدّم قراءتك على هاتفك وجهازك اللوحي وQuran.com</string>
+  <string name="quran_welcome_every_device_subtitle">سجّل الدخول لمزامنة علاماتك المرجعية ومجموعاتك وملاحظاتك وتقدّمك في القراءة بين أجهزتك وQuran.com</string>
   <string name="quran_welcome_go_deeper_title">من القراءة إلى الفهم</string>
   <string name="quran_welcome_go_deeper_subtitle">افتح الآية نفسها على Quran.com لتقرأ تفسيرها وتأملاتها ودروسها والمزيد</string>
   <string name="quran_welcome_not_now">ليس الآن</string>

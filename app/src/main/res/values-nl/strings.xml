@@ -224,6 +224,7 @@
   <string name="prefs_dual_page_mode_disabled">In landschapmodus wordt slechts één pagina
     weergegeven.</string>
   <string name="prefs_category_advanced">Geavanceerde opties</string>
+  <string name="prefs_privacy_policy">Privacybeleid</string>
   <string name="prefs_category_advanced_summary">Bladwijzers importeren/exporteren,
     Koran-gegevensdirectory instellen, enzovoort.</string>
   <string name="prefs_import_title">Importeren</string>

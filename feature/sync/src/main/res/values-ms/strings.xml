@@ -7,11 +7,11 @@
   <string name="quran_sync_loading">Sedang log masuk</string>
   <string name="quran_sync_sign_in">Log masuk dengan Quran ID</string>
   <string name="quran_sync_entry_title">Bawa Al-Quran anda ke mana sahaja anda pergi</string>
-  <string name="quran_sync_entry_subtitle">Segerakkan perjalanan anda merentasi aplikasi Quran, Quran.com dan aplikasi lain yang disambungkan.</string>
+  <string name="quran_sync_entry_subtitle">Apabila anda log masuk, penanda halaman, koleksi, nota dan kemajuan bacaan anda disegerakkan dengan Quran.com, termasuk yang telah anda simpan pada peranti ini.</string>
   <string name="quran_sync_footnote">Akaun percuma daripada Quran Foundation, organisasi bukan untung di sebalik Quran.com</string>
   <string name="quran_sync_reminder_collection_created">Koleksi dicipta</string>
   <string name="quran_sync_reminder_note_saved">Nota disimpan</string>
-  <string name="quran_sync_reminder_subtitle">Log masuk untuk melihatnya di Quran.com dan semua peranti anda.</string>
+  <string name="quran_sync_reminder_subtitle">Log masuk untuk menyegerakkan nota, penanda halaman, koleksi dan kemajuan bacaan anda dengan Quran.com.</string>
   <string name="quran_sync_reminder_sign_in">Log masuk</string>
   <string name="quran_sync_action_error">Tidak dapat mengemas kini penyegerakan buat masa ini.</string>
   <string name="quran_sync_account_title">Akaun &amp; Penyegerakan</string>
@@ -93,7 +93,7 @@
   <plurals name="quran_sync_run_attempts">
     <item quantity="other">%d percubaan</item>
   </plurals>
-  <string name="quran_sync_manage_account">Urus akaun</string>
+  <string name="quran_sync_manage_account">Urus atau padam akaun</string>
   <string name="quran_sync_sign_out">Log keluar</string>
   <string name="quran_sync_sign_out_confirmation_title">Log keluar daripada Quran.com?</string>
   <string name="quran_sync_sign_out_synced">Semuanya telah disegerakkan dengan Quran.com. Penanda halaman, koleksi dan nota anda akan dialih keluar daripada peranti ini dan dipulihkan apabila anda log masuk semula.</string>
@@ -119,7 +119,7 @@
   <string name="quran_sync_bookmark_name">Nama penanda %1$s</string>
   <string name="quran_welcome_title">Al-Quran anda, sentiasa berhubung</string>
   <string name="quran_welcome_every_device_title">Tempat bacaan anda pada setiap peranti</string>
-  <string name="quran_welcome_every_device_subtitle">Lihat penanda halaman dan kemajuan bacaan anda pada telefon, tablet dan Quran.com</string>
+  <string name="quran_welcome_every_device_subtitle">Log masuk untuk menyegerakkan penanda halaman, koleksi, nota dan kemajuan bacaan anda merentasi peranti anda dan Quran.com</string>
   <string name="quran_welcome_go_deeper_title">Daripada membaca kepada memahami</string>
   <string name="quran_welcome_go_deeper_subtitle">Buka ayat yang sama di Quran.com untuk membaca tafsir, renungan, pengajaran dan banyak lagi</string>
   <string name="quran_welcome_not_now">Bukan sekarang</string>
