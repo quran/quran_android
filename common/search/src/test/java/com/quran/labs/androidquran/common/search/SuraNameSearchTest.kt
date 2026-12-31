@@ -84,6 +84,9 @@ class SuraNameSearchTest {
   fun `keeps Indic vowel signs so Bengali names stay distinct`() {
     val bengaliNames = listOf(listOf("আল-ফাতিহা", "আল-বাকারা", "আলে ইমরান"))
     assertThat(findSurasByName("ফাতিহা", bengaliNames)).containsExactly(1)
+    // Indic punctuation such as the danda is still ignored.
+    assertThat(findSurasByName("আল-ফাতিহা।", bengaliNames)).containsExactly(1)
+    assertThat(findSurasByName("Al-Fatihah।", names)).containsExactly(1)
     assertThat(findSurasByName("বাকারা", bengaliNames, exactMatch = true)).isEmpty()
     assertThat(findSurasByName("আল-বাকারা", bengaliNames, exactMatch = true)).containsExactly(2)
   }
