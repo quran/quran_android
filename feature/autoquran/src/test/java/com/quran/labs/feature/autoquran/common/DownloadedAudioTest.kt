@@ -114,6 +114,15 @@ class DownloadedAudioTest {
   }
 
   @Test
+  fun `remote fallback bypasses a downloaded file`() = runTest {
+    download("002.mp3")
+
+    val remote = requireNotNull(builder.resolveRemoteForPlayback("sura_2_3"))
+
+    assertStreaming(remote, "https://example.com/3/002.mp3")
+  }
+
+  @Test
   fun `download directory changes and unavailable storage are respected`() = runTest {
     download("002.mp3")
     fixture.audioDirectory = temporaryFolder.newFolder("moved audio")

@@ -74,6 +74,10 @@ internal class RecentPlaybackRecorder(
     if (wasCounting) startCountdownIfNeeded()
   }
 
+  fun onError() {
+    flush()
+  }
+
   fun clear() {
     stopCountdown()
     currentCandidate = null

@@ -229,6 +229,24 @@ class QuranPlaybackCallbackTest {
   }
 
   @Test
+  fun `partial downloads are streamed when the service resolves playback`() {
+    val audioDirectory = java.nio.file.Files.createTempDirectory("auto-partial").toFile()
+    try {
+      fixture.audioDirectory = audioDirectory
+      val partialFile = java.io.File(audioDirectory, "qari_3/001.mp3.part")
+      requireNotNull(partialFile.parentFile).mkdirs()
+      partialFile.writeText("partial")
+
+      val result = setItems(listOf(MediaItem.Builder().setMediaId("sura_1_3").build()))
+
+      assertThat(result.mediaItems[result.startIndex].localConfiguration?.uri.toString())
+        .isEqualTo("https://example.com/3/001.mp3")
+    } finally {
+      audioDirectory.deleteRecursively()
+    }
+  }
+
+  @Test
   fun `only actual completion advances resumption and the last sura never wraps`() {
     fixture.recentQariManager.recordQari(3, 18, 299_000)
     assertThat(resume().startPositionMs).isEqualTo(299_000)

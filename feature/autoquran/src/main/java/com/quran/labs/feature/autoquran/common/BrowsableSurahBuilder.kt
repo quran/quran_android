@@ -172,11 +172,20 @@ class BrowsableSurahBuilder @Inject constructor(
     }
     val suraQuery = filters?.suraName ?: searchQuery
     val suraQaris = if (filters?.qariName == null) qaris else matchingQaris
-    val matchingSuras = findSuraNameMatches(appContext, suraQuery).keys.flatMap { sura ->
+    val matchingSuras = findSuraSearchMatches(suraQuery).flatMap { sura ->
       suraQaris.map { (qari, name) -> SearchMatch(qari, name, sura) }
     }
 
     return qariFolders + matchingSuras
+  }
+
+  private fun findSuraSearchMatches(query: String): Set<Int> {
+    val numericSura = query.trim().toIntOrNull()?.takeIf { it in 1..114 }
+    return if (numericSura != null) {
+      setOf(numericSura)
+    } else {
+      findSuraNameMatches(appContext, query).keys
+    }
   }
 
   private data class SearchMatch(val qari: Qari, val qariName: String, val sura: Int? = null)
@@ -261,6 +270,19 @@ class BrowsableSurahBuilder @Inject constructor(
     }
   }
 
+  /** Resolves a recording to its remote source, bypassing any downloaded local file. */
+  suspend fun resolveRemoteForPlayback(mediaId: String): MediaItem? = withContext(Dispatchers.IO) {
+    if (!mediaId.startsWith("sura_")) return@withContext null
+
+    val parts = mediaId.split("_")
+    if (parts.size != 3) return@withContext null
+    val sura = parts[1].toIntOrNull()?.takeIf { it in 1..114 } ?: return@withContext null
+    val qariId = parts[2].toIntOrNull() ?: return@withContext null
+    val qari = pageProvider.getQaris().firstOrNull { it.id == qariId && it.isGapless }
+      ?: return@withContext null
+    makeSuraMediaItem(qari, sura, forceStreaming = true)
+  }
+
   /** A null ID selects the latest valid recording for system playback resumption. */
   suspend fun recentPlayback(mediaId: String? = null): RecentQari? = withContext(Dispatchers.IO) {
     if (mediaId != null && !mediaId.startsWith("recent_")) return@withContext null
@@ -341,10 +363,11 @@ class BrowsableSurahBuilder @Inject constructor(
     qari: Qari,
     sura: Int,
     showQariSubtitle: Boolean = false,
-    qariName: String = appContext.getString(qari.nameResource)
+    qariName: String = appContext.getString(qari.nameResource),
+    forceStreaming: Boolean = false,
   ): MediaItem {
     val suraName = getSuraName(appContext, sura, wantPrefix = true, wantTranslation = false)
-    val localFile = downloadedAudioProvider.fileFor(qari, sura)
+    val localFile = if (forceStreaming) null else downloadedAudioProvider.fileFor(qari, sura)
     val extension = localFile?.extension ?: audioExtensionDecider.audioExtensionForQari(qari)
     val (baseUrl, mimeType) = if (extension == "opus" && qari.opusUrl != null) {
       qari.opusUrl to MimeTypes.AUDIO_OPUS
