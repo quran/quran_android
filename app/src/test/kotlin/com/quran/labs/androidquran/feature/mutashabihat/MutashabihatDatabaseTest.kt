@@ -11,6 +11,7 @@ import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.fakes.FakePageProvider
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranScreenInfo
+import com.quran.mobile.feature.mutashabihat.data.MutashabihPlace
 import com.quran.mobile.feature.mutashabihat.data.MutashabihatDatabaseProvider
 import com.quran.mobile.feature.mutashabihat.data.MutashabihatRepository
 import kotlinx.coroutines.test.runTest
@@ -33,14 +34,14 @@ class MutashabihatDatabaseTest {
   }
 
   @Test
-  fun `the shipped database is installed and has the similar ayah of 2 190`() = runTest {
+  fun `the shipped database is installed and has the similar ayah of 3 13`() = runTest {
     val directory = fileUtils.databaseDirectory().apply { mkdirs() }
     val old = File(directory, "mutashabihat.v0.db").apply { writeText("old") }
     val repository = MutashabihatRepository(MutashabihatDatabaseProvider(context, fileUtils))
 
-    val places = repository.phrasesFor(SuraAyah(2, 190)).flatMap { it.others }
+    val places = repository.phrasesFor(SuraAyah(3, 13)).flatMap { it.others }
 
-    assertThat(places.first { it.ayah == SuraAyah(3, 13) }.words).containsExactly(9..12)
+    assertThat(places).contains(MutashabihPlace(SuraAyah(24, 44), listOf(5..10)))
     assertThat(old.exists()).isFalse()
     assertThat(directory.list()!!.filter { it.endsWith(".part") }).isEmpty()
   }

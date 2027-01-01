@@ -61,6 +61,9 @@
   <string name="about_tanzil" translatable="false">Tanzil</string>
   <string name="about_tanzil_summary">Translations for a few languages</string>
   <string name="about_tanzil_url" translatable="false">http://tanzil.net</string>
+  <string name="about_qul" translatable="false">Quranic Universal Library (QUL)</string>
+  <string name="about_qul_summary">Mutashabihat ul Quran, licensed under CC BY 4.0</string>
+  <string name="about_qul_url" translatable="false">https://qul.tarteel.ai/resources/mutashabihat/mutashabihat-ul-quran?tab=licence</string>
   <string name="about_noorhidayat" translatable="false">Noorhidayat</string>
   <string name="about_noorhidayat_summary">Noorehira font and Mufti Taqi Translation</string>
   <string name="about_noorhidayat_url" translatable="false">http://www.noorehidayat.org</string>
