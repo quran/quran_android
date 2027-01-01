@@ -17,7 +17,7 @@ sealed class HighlightAnimationConfig(
 
   object Audio : HighlightAnimationConfig(
     duration = 500,
-    typeEvaluator = HighlightAnimationTypeEvaluator(NormalizeToMinAyahBoundsWithGrowingDivisionStrategy()),
+    typeEvaluator = HighlightAnimationTypeEvaluator(NormalizeToMaxAyahBoundsWithDivisionStrategy()),
     interpolator = AccelerateDecelerateInterpolator()
   )
 }

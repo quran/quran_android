@@ -6,6 +6,7 @@ import com.quran.data.model.AyahGlyph
 import com.quran.data.model.AyahGlyph.WordGlyph
 import com.quran.data.model.AyahWord
 import com.quran.data.model.SuraAyah
+import kotlin.math.abs
 
 class PageGlyphsCoords(val page: Int, glyphCoords: List<GlyphCoords>) {
 
@@ -24,6 +25,21 @@ class PageGlyphsCoords(val page: Int, glyphCoords: List<GlyphCoords>) {
   // Maximum bounds of all glyphs on the page (union of all glyph bounds)
   val pageBounds: RectF =
     lineBounds.values.fold(RectF()) { page, line -> page.plus(line) }
+
+  private val medianLineHeight: Float by lazy {
+    val heights = lineBounds.values.map { it.height() }.sorted()
+    heights.getOrNull(heights.size / 2) ?: 0f
+  }
+
+  // Full-width outer margins for non-centered pages, so multi-line highlights stay aligned at page edges
+  private val fullWidthPageMargins: Pair<Float, Float>? by lazy {
+    val widths = lineBounds.values.map { it.width() }.sorted()
+    if (widths.isEmpty()) return@lazy null
+    val refWidth = widths[((widths.size * 0.8f).toInt()).coerceAtMost(widths.lastIndex)]
+    val fullLines = lineBounds.values.filter { it.width() >= FULL_LINE_WIDTH_RATIO * refWidth }
+    if (fullLines.size < MIN_FULL_LINES_FOR_MARGIN_ALIGN) return@lazy null
+    fullLines.minOf { it.left } to fullLines.maxOf { it.right }
+  }
 
   // EXPANDED BOUNDS
 
@@ -153,7 +169,13 @@ class PageGlyphsCoords(val page: Int, glyphCoords: List<GlyphCoords>) {
       ?.fold(RectF()) { bounds, glyph -> bounds + glyph.bounds }
       ?.mapValues { it.value.alignWithLine(it.key) }
       ?.mapValues { if (expandVertically) it.value.expandToAdjacentLines(it.key) else it.value }
-      ?.apply { if (expandHorizontally) expandBoundsHorizontallyToAlignWithOtherLines(this) }
+      ?.apply {
+        if (expandHorizontally) {
+          expandBoundsHorizontallyToAlignWithOtherLines(this)
+        } else if (expandVertically) {
+          snapOuterMarginsToFullLines(this)
+        }
+      }
       ?.values?.toList()
 
   /** Set this bound's top and bottom to that of the specified line */
@@ -167,11 +189,39 @@ class PageGlyphsCoords(val page: Int, glyphCoords: List<GlyphCoords>) {
 
   /** Expand this bounds' top and bottom to the lines above and below so that there are no gaps */
   private fun RectF.expandToAdjacentLines(line: Int): RectF {
+    val maxGap = MAX_VERTICAL_BRIDGE_GAP_RATIO * medianLineHeight
     lineBounds[line]?.let { curLine ->
-      lineBounds[line - 1]?.let { prevLine -> top = midpointY(prevLine, curLine) }
-      lineBounds[line + 1]?.let { nextLine -> bottom = midpointY(curLine, nextLine) }
+      val expandedTop = lineBounds[line - 1]?.let { prevLine ->
+        if (curLine.top - prevLine.bottom < maxGap) midpointY(prevLine, curLine) else top
+      } ?: top
+      val expandedBottom = lineBounds[line + 1]?.let { nextLine ->
+        if (nextLine.top - curLine.bottom < maxGap) midpointY(curLine, nextLine) else bottom
+      } ?: bottom
+      if (expandedBottom > expandedTop) {
+        top = expandedTop
+        bottom = expandedBottom
+      }
     }
     return this
+  }
+
+  /** Aligns outer edges of full-width lines to the page's full-line margins without stretching centered lines. */
+  private fun snapOuterMarginsToFullLines(ayahLineBoundsMap: Map<Int, RectF>) {
+    val (pageMinX, pageMaxX) = fullWidthPageMargins ?: return
+    val marginSnap = MARGIN_SNAP_RATIO * pageBounds.width()
+    ayahLineBoundsMap.forEach { (line, rect) ->
+      val lineBound = lineBounds[line] ?: return@forEach
+      if (abs(rect.left - lineBound.left) <= OUTER_EDGE_TOLERANCE &&
+        abs(lineBound.left - pageMinX) <= marginSnap
+      ) {
+        rect.left = pageMinX
+      }
+      if (abs(rect.right - lineBound.right) <= OUTER_EDGE_TOLERANCE &&
+        abs(lineBound.right - pageMaxX) <= marginSnap
+      ) {
+        rect.right = pageMaxX
+      }
+    }
   }
 
   /** Find the horizontal midpoint between two bounds (to expand both glyphs to that midpoint)  */
@@ -231,6 +281,14 @@ class PageGlyphsCoords(val page: Int, glyphCoords: List<GlyphCoords>) {
 
     // No match
     return null
+  }
+
+  companion object {
+    private const val FULL_LINE_WIDTH_RATIO = 0.92f
+    private const val MIN_FULL_LINES_FOR_MARGIN_ALIGN = 4
+    private const val MAX_VERTICAL_BRIDGE_GAP_RATIO = 0.75f
+    private const val MARGIN_SNAP_RATIO = 0.025f
+    private const val OUTER_EDGE_TOLERANCE = 2f
   }
 
 }
