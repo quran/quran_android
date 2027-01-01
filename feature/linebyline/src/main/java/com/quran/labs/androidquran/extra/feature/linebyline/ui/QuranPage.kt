@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.toSize
 import com.quran.data.source.PageContentType
+import com.quran.labs.androidquran.extra.feature.linebyline.model.HighlightAyah
 import com.quran.labs.androidquran.extra.feature.linebyline.model.LineModel
 import com.quran.labs.androidquran.extra.feature.linebyline.model.PageInfo
 import com.quran.labs.androidquran.extra.feature.linebyline.ui.modifier.pageGradient
@@ -48,7 +49,7 @@ fun QuranPage(
   quranLineComposable: @Composable (LineModel) -> Unit,
   suraHeaderComposable: @Composable (SuraHeader) -> Unit,
   ayahMarkerInfoComposable: @Composable (AyahMarkerInfo) -> Unit,
-  highlightComposable: @Composable (AyahHighlight, Color) -> Unit,
+  highlightComposable: @Composable (HighlightAyah, Color) -> Unit,
   readingBookmarkComposable: @Composable (AyahHighlight, ImmutableList<Color>) -> Unit,
   sidelinesComposable: @Composable () -> Unit,
   onTextPositioned: (labels: Rect, lines: Rect, pageWidth: Int) -> Unit,
@@ -126,7 +127,7 @@ fun QuranPage(
           .filter { it.highlightType.isUnderText }
           .forEach { highlightAyah ->
             val color = highlightAyah.highlightType.paintColor(isNightMode)
-            highlightAyah.ayahHighlights.forEach { highlightComposable(it, color) }
+            highlightComposable(highlightAyah, color)
           }
 
         pageInfo.readingBookmarks.forEach { readingBookmark ->
@@ -167,7 +168,7 @@ fun QuranPage(
           }
         }
 
-        // highlights and ayah markers all overlay the QuranLineLayout
+        // ayah markers overlay the QuranLineLayout
         pageInfo.lineModels.forEach { lineInfo ->
           val lineId = lineInfo.lineId
 
@@ -176,21 +177,15 @@ fun QuranPage(
           markers.forEach {
             ayahMarkerInfoComposable(it)
           }
-
-          // Highlights
-          val highlights = pageInfo.ayahHighlights.filter { highlightAyah ->
-            !highlightAyah.highlightType.isUnderText &&
-                highlightAyah.ayahHighlights.any { it.lineId == lineId }
-          }
-          highlights.forEach { highlightAyah ->
-            val color = highlightAyah.highlightType.paintColor(isNightMode)
-            highlightAyah.ayahHighlights
-              .filter { it.lineId == lineId }
-              .forEach {
-                highlightComposable(it, color)
-              }
-          }
         }
+
+        // Highlights that overlay the lines and ayah markers
+        pageInfo.ayahHighlights
+          .filter { !it.highlightType.isUnderText }
+          .forEach { highlightAyah ->
+            val color = highlightAyah.highlightType.paintColor(isNightMode)
+            highlightComposable(highlightAyah, color)
+          }
       }
     }
   }
