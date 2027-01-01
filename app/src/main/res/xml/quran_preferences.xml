@@ -111,10 +111,9 @@
       app:iconSpaceReserved="false">
 
     <CheckBoxPreference
-        android:defaultValue="@bool/use_tablet_interface_by_default"
         android:disableDependentsState="false"
         android:key="@string/prefs_dual_page_enabled"
-        android:persistent="true"
+        android:persistent="false"
         android:summaryOff="@string/prefs_dual_page_mode_disabled"
         android:summaryOn="@string/prefs_dual_page_mode_enabled"
         android:title="@string/prefs_dual_page_mode_title"
