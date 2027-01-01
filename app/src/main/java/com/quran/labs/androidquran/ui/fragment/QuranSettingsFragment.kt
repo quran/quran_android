@@ -54,6 +54,12 @@ class QuranSettingsFragment : PreferenceFragmentCompat() {
       hideUnsupportedOrientationPreferences()
     }
 
+    // Only save an explicit choice, not the default shown when Settings opens.
+    findPreference<CheckBoxPreference>(Constants.PREF_DUAL_PAGE_ENABLED)?.apply {
+      isChecked = QuranUtils.isDualPageEnabled(context)
+      isPersistent = true
+    }
+
     // handle Arabic names preference
     val arabicPref: Preference? = findPreference(ARABIC_KEY)
     if (arabicPref is CheckBoxPreference) {

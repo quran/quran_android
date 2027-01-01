@@ -2,9 +2,8 @@ package com.quran.labs.androidquran.util;
 
 import android.app.ActivityManager;
 import android.content.Context;
-import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.content.res.Resources;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
@@ -111,38 +110,36 @@ public class QuranUtils {
     return numberFormat.format(number);
   }
 
-  public static boolean isDualPages(Context context, QuranScreenInfo qsi, boolean isValidFoldableDeviceAndOpen) {
-    if (context != null && qsi != null) {
-      final Resources resources = context.getResources();
-      if ((qsi.isDualPageMode() &&
-          resources.getConfiguration().orientation ==
-              Configuration.ORIENTATION_LANDSCAPE) || isValidFoldableDeviceAndOpen) {
-        final SharedPreferences prefs =
-            PreferenceManager.getDefaultSharedPreferences(context);
-        return prefs.getBoolean(Constants.PREF_DUAL_PAGE_ENABLED,
-            resources.getBoolean(R.bool.use_tablet_interface_by_default));
-      }
-    }
-    return false;
+  private static boolean isFoldable(Context context) {
+    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+        context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE);
   }
 
-  /**
-   * Is this a tablet that has the "dual pages" option set?
-   * @param context the context
-   * @param qsi the QuranScreenInfo instance
-   * @return whether or not this is a tablet with the "dual pages" option set, irrespective of
-   * the current orientation of the device.
-   */
+  /** The user's preference, independent of whether the current screen can show two pages. */
+  public static boolean isDualPageEnabled(@NonNull Context context) {
+    return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(
+        Constants.PREF_DUAL_PAGE_ENABLED,
+        isFoldable(context) || context.getResources().getBoolean(R.bool.use_tablet_interface_by_default));
+  }
+
+  public static boolean isDualPages(Context context, QuranScreenInfo qsi, boolean isValidFoldableDeviceAndOpen) {
+    if (context == null || qsi == null) {
+      return false;
+    }
+    final Configuration config = context.getResources().getConfiguration();
+    final boolean landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE;
+    // A foldable's cover can pass the pixel width check even though it's phone-sized.
+    if (landscape && config.smallestScreenWidthDp < 600 && isFoldable(context)) {
+      return false;
+    }
+    return ((qsi.isDualPageMode() && landscape) || isValidFoldableDeviceAndOpen) &&
+        isDualPageEnabled(context);
+  }
+
+  /** The pager can change page counts across configurations, even when restoring on the cover. */
   public static boolean isDualPagesInLandscape(
       @NonNull Context context, @NonNull QuranScreenInfo qsi) {
-    if (qsi.isDualPageMode()) {
-      final SharedPreferences prefs =
-          PreferenceManager.getDefaultSharedPreferences(context);
-      final Resources resources = context.getResources();
-      return prefs.getBoolean(Constants.PREF_DUAL_PAGE_ENABLED,
-          resources.getBoolean(R.bool.use_tablet_interface_by_default));
-    }
-    return false;
+    return qsi.isDualPageMode() && isDualPageEnabled(context);
   }
 
   @WorkerThread
