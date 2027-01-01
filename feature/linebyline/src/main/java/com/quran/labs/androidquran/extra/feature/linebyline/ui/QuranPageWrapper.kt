@@ -189,13 +189,12 @@ fun QuranPageWrapper(
         textColor = textColor
       )
     },
-    highlightComposable = { highlight, color ->
+    highlightComposable = { highlightAyah, color ->
       Highlight(
-        lineId = highlight.lineId,
-        left = highlight.left,
-        right = highlight.right,
-        color = color,
-        lineRatio = ratio
+        highlights = highlightAyah.ayahHighlights,
+        highlightType = highlightAyah.highlightType,
+        lineRatio = ratio,
+        color = color
       )
     },
     readingBookmarkComposable = { highlight, colors ->
