@@ -1,5 +1,6 @@
 package com.quran.labs.androidquran.common.ui.core
 
+import android.graphics.RectF
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
@@ -11,6 +12,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.tan
+import android.graphics.Path as AndroidPath
 
 /**
  * Computes rounded rectilinear outlines for multi-line Quran ayah and word highlights.
@@ -185,11 +187,75 @@ fun Path.addHighlightOutlines(outlines: List<HighlightOutline>) {
  * whose tangent length is clamped to half of each adjacent edge.
  */
 fun Path.addRoundedPolygon(corners: List<Offset>, cornerRadius: Float) {
+  forEachRoundedSegment(
+    corners = corners,
+    cornerRadius = cornerRadius,
+    onMoveTo = { x, y -> moveTo(x, y) },
+    onLineTo = { x, y -> lineTo(x, y) },
+    onArcTo = { left, top, right, bottom, startAngle, sweepAngle ->
+      arcTo(
+        rect = Rect(left = left, top = top, right = right, bottom = bottom),
+        startAngleDegrees = startAngle,
+        sweepAngleDegrees = sweepAngle,
+        forceMoveTo = false
+      )
+    },
+    onClose = { close() }
+  )
+}
+
+/** Appends all [outlines] to this Android [AndroidPath] as rounded rectilinear polygons. */
+fun AndroidPath.addHighlightOutlines(
+  outlines: List<HighlightOutline>,
+  oval: RectF = RectF()
+) {
+  for (outline in outlines) {
+    addRoundedPolygon(outline.corners, outline.cornerRadius, oval)
+  }
+}
+
+/**
+ * Appends a closed polygon with every convex and concave corner rounded by a tangent circular arc
+ * whose tangent length is clamped to half of each adjacent edge.
+ */
+fun AndroidPath.addRoundedPolygon(
+  corners: List<Offset>,
+  cornerRadius: Float,
+  oval: RectF = RectF()
+) {
+  forEachRoundedSegment(
+    corners = corners,
+    cornerRadius = cornerRadius,
+    onMoveTo = { x, y -> moveTo(x, y) },
+    onLineTo = { x, y -> lineTo(x, y) },
+    onArcTo = { left, top, right, bottom, startAngle, sweepAngle ->
+      oval.set(left, top, right, bottom)
+      arcTo(oval, startAngle, sweepAngle, false)
+    },
+    onClose = { close() }
+  )
+}
+
+private inline fun forEachRoundedSegment(
+  corners: List<Offset>,
+  cornerRadius: Float,
+  onMoveTo: (x: Float, y: Float) -> Unit,
+  onLineTo: (x: Float, y: Float) -> Unit,
+  onArcTo: (
+    left: Float,
+    top: Float,
+    right: Float,
+    bottom: Float,
+    startAngleDegrees: Float,
+    sweepAngleDegrees: Float
+  ) -> Unit,
+  onClose: () -> Unit
+) {
   if (corners.size < 3) return
 
   val count = corners.size
   val start = midpoint(corners[count - 1], corners[0])
-  moveTo(start.x, start.y)
+  onMoveTo(start.x, start.y)
 
   for (index in corners.indices) {
     val previous = corners[(index - 1 + count) % count]
@@ -205,7 +271,7 @@ fun Path.addRoundedPolygon(corners: List<Offset>, cornerRadius: Float) {
     val outLength = hypot(outDx, outDy)
 
     if (cornerRadius <= 0f || inLength == 0f || outLength == 0f) {
-      lineTo(corner.x, corner.y)
+      onLineTo(corner.x, corner.y)
       continue
     }
 
@@ -219,7 +285,7 @@ fun Path.addRoundedPolygon(corners: List<Offset>, cornerRadius: Float) {
     val theta = atan2(cross.toDouble(), dot.toDouble())
     val absTheta = abs(theta)
     if (absTheta < 1e-4 || abs(absTheta - PI) < 1e-4) {
-      lineTo(corner.x, corner.y)
+      onLineTo(corner.x, corner.y)
       continue
     }
 
@@ -228,7 +294,7 @@ fun Path.addRoundedPolygon(corners: List<Offset>, cornerRadius: Float) {
     val tangent = min(cornerRadius * tanHalfTheta, maxTangent)
     val radius = tangent / tanHalfTheta
     if (radius <= 0f || tangent <= 0f) {
-      lineTo(corner.x, corner.y)
+      onLineTo(corner.x, corner.y)
       continue
     }
 
@@ -246,20 +312,17 @@ fun Path.addRoundedPolygon(corners: List<Offset>, cornerRadius: Float) {
     val startAngle = Math.toDegrees(atan2((-normalY).toDouble(), (-normalX).toDouble())).toFloat()
     val sweepAngle = Math.toDegrees(theta).toFloat()
 
-    arcTo(
-      rect = Rect(
-        left = centerX - radius,
-        top = centerY - radius,
-        right = centerX + radius,
-        bottom = centerY + radius
-      ),
-      startAngleDegrees = startAngle,
-      sweepAngleDegrees = sweepAngle,
-      forceMoveTo = false
+    onArcTo(
+      centerX - radius,
+      centerY - radius,
+      centerX + radius,
+      centerY + radius,
+      startAngle,
+      sweepAngle
     )
   }
 
-  close()
+  onClose()
 }
 
 private fun midpoint(a: Offset, b: Offset): Offset {

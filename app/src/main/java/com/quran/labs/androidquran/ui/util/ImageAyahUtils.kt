@@ -46,7 +46,8 @@ object ImageAyahUtils {
     val x = pageXY[0]
     val y = pageXY[1]
     var closestLine = -1
-    var closestDelta = -1
+    var closestDelta = Float.MAX_VALUE
+    var closestContainsY = false
 
     val lineAyahs = SparseArray<MutableList<String>>()
     val keys = coords.keys
@@ -65,13 +66,18 @@ object ImageAyahUtils {
         if (boundsRect.contains(x, y)) {
           return Pair(getAyahFromKey(key), b)
         }
-        val delta = min(
-          abs(boundsRect.bottom - y).toInt(),
-          abs(boundsRect.top - y).toInt()
-        )
-        if (closestDelta == -1 || delta < closestDelta) {
+        val containsY = y >= boundsRect.top && y < boundsRect.bottom
+        val delta = when {
+          y < boundsRect.top -> boundsRect.top - y
+          y > boundsRect.bottom -> y - boundsRect.bottom
+          else -> 0f
+        }
+        if ((containsY && !closestContainsY) ||
+          (containsY == closestContainsY && delta < closestDelta)
+        ) {
           closestLine = b.line
           closestDelta = delta
+          closestContainsY = containsY
         }
       }
     }
