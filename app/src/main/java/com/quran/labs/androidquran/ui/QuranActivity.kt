@@ -42,6 +42,7 @@ import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.SearchActivity
 import com.quran.labs.androidquran.ShortcutsActivity
 import com.quran.labs.androidquran.data.Constants
+import com.quran.labs.androidquran.data.SearchHistory
 import com.quran.labs.androidquran.feature.reading.model.LatestPageTracker
 import com.quran.labs.androidquran.model.bookmark.LegacyBookmarksMigrator
 import com.quran.labs.androidquran.presenter.data.QuranIndexEventLogger
@@ -56,6 +57,7 @@ import com.quran.labs.androidquran.ui.fragment.SuraListFragment
 import com.quran.labs.androidquran.ui.helpers.JumpDestination
 import com.quran.labs.androidquran.ui.helpers.QuranNavigator
 import com.quran.labs.androidquran.ui.helpers.QuranRow
+import com.quran.labs.androidquran.ui.helpers.showSearchHistory
 import com.quran.labs.androidquran.util.AudioUtils
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
@@ -120,6 +122,8 @@ class QuranActivity : AppCompatActivity(),
   lateinit var quranIndexEventLogger: QuranIndexEventLogger
   @Inject
   lateinit var extraScreens: Set<@JvmSuppressWildcards ExtraScreenProvider>
+  @Inject
+  lateinit var searchHistory: SearchHistory
 
   private var jumpToPageOnResume: Int? = null
 
@@ -373,6 +377,7 @@ class QuranActivity : AppCompatActivity(),
             ComponentName(this, SearchActivity::class.java)
         )
     )
+    searchView.showSearchHistory(searchHistory, lifecycleScope)
 
     // Add additional injected screens (if any)
     extraScreens

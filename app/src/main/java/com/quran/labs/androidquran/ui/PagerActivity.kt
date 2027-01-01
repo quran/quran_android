@@ -75,6 +75,7 @@ import com.quran.labs.androidquran.common.ui.core.BottomToastHost
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.data.QuranDataProvider
 import com.quran.labs.androidquran.data.QuranDisplayData
+import com.quran.labs.androidquran.data.SearchHistory
 import com.quran.labs.androidquran.di.component.activity.PagerActivityComponent
 import com.quran.labs.androidquran.feature.reading.bridge.AudioStatusRepositoryBridge
 import com.quran.labs.androidquran.feature.reading.bridge.DownloadBridge
@@ -108,6 +109,7 @@ import com.quran.labs.androidquran.ui.helpers.QuranNavigator
 import com.quran.labs.androidquran.ui.helpers.QuranPage
 import com.quran.labs.androidquran.ui.helpers.QuranPageAdapter
 import com.quran.labs.androidquran.ui.helpers.SlidingPagerAdapter
+import com.quran.labs.androidquran.ui.helpers.showSearchHistory
 import com.quran.labs.androidquran.ui.listener.AudioBarListener
 import com.quran.labs.androidquran.ui.readingbookmark.createReadingBookmarkToastView
 import com.quran.labs.androidquran.ui.translation.TranslationPlace
@@ -268,6 +270,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   @Inject lateinit var downloadInfoStreams: DownloadInfoStreams
   @Inject lateinit var qariManager: CurrentQariManager
   @Inject lateinit var downloadBridge: DownloadBridge
+  @Inject lateinit var searchHistory: SearchHistory
 
   private lateinit var audioStatusRepositoryBridge: AudioStatusRepositoryBridge
   private lateinit var readingEventPresenterBridge: ReadingEventPresenterBridge
@@ -1177,6 +1180,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         ComponentName(this, SearchActivity::class.java)
       )
     )
+    searchView.showSearchHistory(searchHistory, lifecycleScope)
 
     val bookmarkItem = menu.findItem(R.id.favorite_item)
     (bookmarkItem.actionView as PageBookmarkWrapper).bind(

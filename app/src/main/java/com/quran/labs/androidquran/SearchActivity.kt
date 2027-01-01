@@ -36,6 +36,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.data.QuranDataProvider
 import com.quran.labs.androidquran.data.QuranDataProvider.Companion.suraForSearchResultId
 import com.quran.labs.androidquran.data.QuranDisplayData
+import com.quran.labs.androidquran.data.SearchHistory
 import com.quran.labs.androidquran.presenter.data.ReaderReadinessTracker
 import com.quran.labs.androidquran.service.QuranDownloadService
 import com.quran.labs.androidquran.service.util.DefaultDownloadReceiver
@@ -44,6 +45,7 @@ import com.quran.labs.androidquran.service.util.QuranDownloadNotifier
 import com.quran.labs.androidquran.service.util.ServiceIntentHelper.getDownloadIntent
 import com.quran.labs.androidquran.ui.TranslationManagerActivity
 import com.quran.labs.androidquran.ui.helpers.QuranNavigator
+import com.quran.labs.androidquran.ui.helpers.showSearchHistory
 import com.quran.labs.androidquran.util.QuranFileUtils
 import com.quran.labs.androidquran.util.QuranSettings
 import com.quran.labs.androidquran.util.QuranUtils
@@ -91,6 +93,9 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
 
   @Inject
   lateinit var readerReadinessTracker: ReaderReadinessTracker
+
+  @Inject
+  lateinit var searchHistory: SearchHistory
 
   public override fun onCreate(savedInstanceState: Bundle?) {
     // override these to always be dark since the app doesn't really
@@ -149,7 +154,10 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
         finish()
       }
     }
-    handleIntent(intent)
+    // recreating the activity or reopening it from recents repeats an earlier search
+    val isNewSearch = savedInstanceState == null &&
+        intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+    handleIntent(intent, isNewSearch)
   }
 
   override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -159,6 +167,7 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
     val searchView = searchItem.actionView as SearchView?
     val searchManager = (getSystemService(SEARCH_SERVICE) as SearchManager)
     searchView?.setSearchableInfo(searchManager.getSearchableInfo(componentName))
+    searchView?.showSearchHistory(searchHistory, lifecycleScope)
 
     val intent = getIntent()
     if (Intent.ACTION_SEARCH == intent.action) {
@@ -225,7 +234,7 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
   override fun handleDownloadSuccess() {
     warningView.visibility = View.GONE
     buttonGetTranslations.visibility = View.GONE
-    handleIntent(intent)
+    handleIntent(intent, isNewSearch = false)
   }
 
   override fun handleDownloadFailure(errId: Int) {
@@ -234,7 +243,7 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    handleIntent(intent)
+    handleIntent(intent, isNewSearch = true)
   }
 
   override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor?> {
@@ -312,7 +321,11 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
     adapter?.swapCursor(null)
   }
 
-  private fun handleIntent(intent: Intent?) {
+  /**
+   * @param isNewSearch whether the user just asked for this, rather than it being repeated for them.
+   *   Only new searches are added to the search history.
+   */
+  private fun handleIntent(intent: Intent?, isNewSearch: Boolean) {
     if (intent == null) {
       return
     }
@@ -321,7 +334,7 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
 
     if (Intent.ACTION_SEARCH == intent.action) {
       val query = intent.getStringExtra(SearchManager.QUERY)
-      showResults(query)
+      showResults(query, isNewSearch)
     } else if (Intent.ACTION_VIEW == intent.action) {
       val intentData = intent.data
       var query = intent.getStringExtra(SearchManager.USER_QUERY)
@@ -339,7 +352,7 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
 
       val id = intentData?.lastPathSegment?.toIntOrNull() ?: return
       if (id == -1) {
-        showResults(query)
+        showResults(query, isNewSearch)
         return
       }
       val matchingSura = suraForSearchResultId(id)
@@ -390,7 +403,10 @@ class SearchActivity : AppCompatActivity(), SimpleDownloadListener,
     return readerReadinessTracker.isReady(quranSettings.pageType)
   }
 
-  private fun showResults(query: String?) {
+  private fun showResults(query: String?, isNewSearch: Boolean) {
+    if (isNewSearch && query != null) {
+      lifecycleScope.launch { searchHistory.add(query) }
+    }
     val args = Bundle()
     args.putString(EXTRA_QUERY, query)
     LoaderManager.getInstance<SearchActivity?>(this).restartLoader<Cursor?>(0, args, this)

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- blocksDescendants keeps the button from taking clicks on the rest of the row.
+     The button is described when it is bound, since that includes the search. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:descendantFocusability="blocksDescendants"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal">
+
+  <ImageView
+      android:layout_width="24dp"
+      android:layout_height="24dp"
+      android:layout_marginStart="16dp"
+      android:importantForAccessibility="no"
+      android:src="@drawable/ic_history_24" />
+
+  <TextView
+      android:id="@+id/search_history_query"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:layout_marginEnd="8dp"
+      android:layout_weight="1"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textAlignment="viewStart"
+      android:textAppearance="?attr/textAppearanceSearchResultTitle" />
+
+  <ImageButton
+      android:id="@+id/search_history_remove"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+      android:layout_marginEnd="4dp"
+      android:background="?attr/selectableItemBackgroundBorderless"
+      android:src="@drawable/ic_close_24"
+      tools:ignore="ContentDescription" />
+</LinearLayout>
