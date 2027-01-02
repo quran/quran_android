@@ -2,6 +2,7 @@ package com.quran.labs.androidquran.ui.helpers
 
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import com.quran.labs.androidquran.ui.fragment.AyahMutashabihatFragment
 import com.quran.labs.androidquran.ui.fragment.AyahPlaybackFragment
 import com.quran.labs.androidquran.ui.fragment.AyahTranslationFragment
 import com.quran.labs.androidquran.view.IconPageIndicator
@@ -22,6 +23,7 @@ class SlidingPagerAdapter(
 
     // Since additionalPanel Set may be unsorted, put them in a list and sort them by page number..
     val additionalPages: ArrayList<AyahActionFragmentProvider> = ArrayList(additionalPanels)
+    additionalPages.add(AyahMutashabihatFragment.Provider)
     additionalPages.sortWith { o1, o2 -> o1.order.compareTo(o2.order) }
     // ..then add them to the pages list
     pages.addAll(additionalPages)
@@ -43,9 +45,13 @@ class SlidingPagerAdapter(
     return if (isRtl) pages.size - 1 - page else page
   }
 
+  /** Finds a panel by its order, since its index depends on which additional panels are present. */
+  fun getPositionForOrder(order: Int): Int = getPagePosition(pages.indexOfFirst { it.order == order })
+
   companion object {
     const val TRANSLATION_PAGE = 0
     const val AUDIO_PAGE = 1
     const val TRANSCRIPT_PAGE = 2
+    const val MUTASHABIHAT_PAGE = 3
   }
 }

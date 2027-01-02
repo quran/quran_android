@@ -93,6 +93,16 @@
     </Preference>
 
     <Preference
+        android:summary="@string/about_qul_summary"
+        android:title="@string/about_qul"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="true">
+      <intent
+          android:action="android.intent.action.VIEW"
+          android:data="@string/about_qul_url"/>
+    </Preference>
+
+    <Preference
         android:summary="@string/about_noorhidayat_summary"
         android:title="@string/about_noorhidayat"
         app:iconSpaceReserved="false"

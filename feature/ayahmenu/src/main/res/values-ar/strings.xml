@@ -2,6 +2,7 @@
 <resources>
   <string name="ayahmenu_play">تشغيل</string>
   <string name="ayahmenu_translation">ترجمة</string>
+  <string name="ayahmenu_mutashabihat">المتشابهات</string>
   <string name="ayahmenu_copy">نسخ</string>
   <string name="ayahmenu_share">مشاركة</string>
   <string name="ayahmenu_share_link">شارك رابط الآية</string>

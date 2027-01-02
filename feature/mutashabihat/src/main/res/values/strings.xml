@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="mutashabihat_title">Ayat similar to %1$s</string>
+  <string name="mutashabihat_none">No similar ayat found for %1$s.</string>
+  <string name="mutashabihat_show_all">Show all (%1$d)</string>
+  <plurals name="mutashabihat_other_ayat">
+    <item quantity="one">In %1$d other ayah</item>
+    <item quantity="other">In %1$d other ayat</item>
+  </plurals>
+</resources>

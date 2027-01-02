@@ -334,6 +334,7 @@
   <string name="about_quran_enc_summary">الترجمات لعدد من اللغات</string>
   <string name="about_tanzil" translatable="false">تنزيل</string>
   <string name="about_tanzil_summary">ترجمات لبعض اللغات</string>
+  <string name="about_qul_summary">بيانات المتشابهات، برخصة CC BY 4.0</string>
   <string name="please_wait">الرجاء الانتظار…</string>
   <string name="exported_data">صدرت البيانات إلى %1$s</string>
   <string name="about_noorhidayat_summary">خط نورحِرا وترجمة مفتي تقي</string>

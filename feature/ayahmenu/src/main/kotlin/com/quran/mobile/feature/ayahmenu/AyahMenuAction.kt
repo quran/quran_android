@@ -5,6 +5,7 @@ import com.quran.data.model.SuraAyah
 sealed interface AyahMenuAction {
   data class Play(val start: SuraAyah, val end: SuraAyah) : AyahMenuAction
   data object ShowTranslation : AyahMenuAction
+  data object ShowMutashabihat : AyahMenuAction
   data class Copy(val start: SuraAyah, val end: SuraAyah) : AyahMenuAction
   data class ShareLink(val start: SuraAyah, val end: SuraAyah) : AyahMenuAction
   data class ShareText(val start: SuraAyah, val end: SuraAyah) : AyahMenuAction

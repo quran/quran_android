@@ -65,6 +65,7 @@ internal fun readingBookmarksFor(
 sealed interface AyahMenuEvent {
   data object Play : AyahMenuEvent
   data object ShowTranslation : AyahMenuEvent
+  data object ShowMutashabihat : AyahMenuEvent
   data object Copy : AyahMenuEvent
   data object ShareLink : AyahMenuEvent
   data object ShareText : AyahMenuEvent

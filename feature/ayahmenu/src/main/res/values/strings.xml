@@ -2,6 +2,7 @@
 <resources>
   <string name="ayahmenu_play">Play</string>
   <string name="ayahmenu_translation">Translation</string>
+  <string name="ayahmenu_mutashabihat">Similar ayat</string>
   <string name="ayahmenu_copy">Copy</string>
   <string name="ayahmenu_share">Share</string>
   <string name="ayahmenu_share_link">Share link</string>

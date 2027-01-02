@@ -137,6 +137,7 @@ class AyahMenuPresenter(
     when (event) {
       AyahMenuEvent.Play -> onAction(AyahMenuAction.Play(start, end))
       AyahMenuEvent.ShowTranslation -> onAction(AyahMenuAction.ShowTranslation)
+      AyahMenuEvent.ShowMutashabihat -> onAction(AyahMenuAction.ShowMutashabihat)
       AyahMenuEvent.Copy -> onAction(AyahMenuAction.Copy(start, end))
       AyahMenuEvent.ShareLink -> onAction(AyahMenuAction.ShareLink(start, end))
       AyahMenuEvent.ShareText -> onAction(AyahMenuAction.ShareText(start, end))

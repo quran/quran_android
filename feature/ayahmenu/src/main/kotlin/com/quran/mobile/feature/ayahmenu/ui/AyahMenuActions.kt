@@ -147,6 +147,14 @@ internal fun AyahMenuActions(
       }
     }
 
+    if (state.start == state.end) {
+      AyahMenuRow(
+        icon = QuranIcons.CompareArrows,
+        label = stringResource(R.string.ayahmenu_mutashabihat),
+        onClick = { state.eventSink(AyahMenuEvent.ShowMutashabihat) }
+      )
+    }
+
     if (state.isRecitationEnabled) {
       AyahMenuRow(
         icon = QuranIcons.Mic,

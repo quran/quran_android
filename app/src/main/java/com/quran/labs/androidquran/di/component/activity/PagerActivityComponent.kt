@@ -4,6 +4,7 @@ import com.quran.data.di.QuranReadingScope
 import com.quran.data.di.QuranScope
 import com.quran.labs.androidquran.di.component.fragment.QuranPageComponent
 import com.quran.labs.androidquran.ui.PagerActivity
+import com.quran.labs.androidquran.ui.fragment.AyahMutashabihatFragment
 import com.quran.labs.androidquran.ui.fragment.AyahPlaybackFragment
 import com.quran.labs.androidquran.ui.fragment.AyahTranslationFragment
 import com.quran.labs.androidquran.ui.helpers.AyahSelectedListener
@@ -25,6 +26,7 @@ interface PagerActivityComponent : QuranReadingActivityComponent {
 
   fun inject(ayahPlaybackFragment: AyahPlaybackFragment)
   fun inject(ayahTranslationFragment: AyahTranslationFragment)
+  fun inject(ayahMutashabihatFragment: AyahMutashabihatFragment)
 
   fun inject(qariListWrapper: QariListWrapper)
   fun inject(audioBarWrapper: AudioBarWrapper)

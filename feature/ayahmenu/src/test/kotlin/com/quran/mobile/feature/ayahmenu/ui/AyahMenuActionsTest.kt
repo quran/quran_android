@@ -36,11 +36,12 @@ class AyahMenuActionsTest {
   private val events = mutableListOf<AyahMenuEvent>()
 
   private fun state(
+    end: SuraAyah = SuraAyah(1, 1),
     isSharingEnabled: Boolean = true,
     isRecitationEnabled: Boolean = false
   ) = AyahMenuState.Visible(
     start = SuraAyah(1, 1),
-    end = SuraAyah(1, 1),
+    end = end,
     position = SelectionIndicator.None,
     isSharingEnabled = isSharingEnabled,
     isRecitationEnabled = isRecitationEnabled,
@@ -113,6 +114,19 @@ class AyahMenuActionsTest {
     show(width = 304) { AyahMenuActions(state(isRecitationEnabled = true), onShare = {}) }
     compose.onNodeWithText("Recite from here").assertHeightIsAtLeast(48.dp).performClick()
     assertThat(events).containsExactly(AyahMenuEvent.Recite)
+  }
+
+  @Test
+  fun `similar ayat row sends its event`() {
+    show(width = 304) { AyahMenuActions(state(), onShare = {}) }
+    compose.onNodeWithText("Similar ayat").assertHeightIsAtLeast(48.dp).performClick()
+    assertThat(events).containsExactly(AyahMenuEvent.ShowMutashabihat)
+  }
+
+  @Test
+  fun `similar ayat row is hidden for a range of ayat`() {
+    show(width = 304) { AyahMenuActions(state(end = SuraAyah(1, 2)), onShare = {}) }
+    compose.onNodeWithText("Similar ayat").assertDoesNotExist()
   }
 
   @Test
