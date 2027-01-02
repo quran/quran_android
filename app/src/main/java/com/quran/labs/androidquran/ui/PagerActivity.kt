@@ -1426,7 +1426,7 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     }
   }
 
-  private fun ensurePage(sura: Int, ayah: Int) {
+  fun ensurePage(sura: Int, ayah: Int) {
     val page = quranInfo.getPageFromSuraAyah(sura, ayah)
     if (quranInfo.isValidPage(page)) {
       val position = quranInfo.getPositionFromPage(page, isDualPageVisible)

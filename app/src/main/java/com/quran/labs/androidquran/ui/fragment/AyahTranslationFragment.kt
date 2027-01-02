@@ -16,6 +16,7 @@ import androidx.core.view.doOnLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quran.data.core.QuranInfo
 import com.quran.data.model.VerseRange
+import com.quran.data.model.selection.endSuraAyah
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.presenter.translation.InlineTranslationPresenterFactory
@@ -55,8 +56,14 @@ class AyahTranslationFragment : AyahActionFragment() {
         QuranTheme {
           InlineTranslationContent(
             state = state,
-            onNextAyah = { readingEventPresenter.selectNextAyah(fallback = end) },
-            onPreviousAyah = { readingEventPresenter.selectPreviousAyah(fallback = end) },
+            onNextAyah = {
+              readingEventPresenter.selectNextAyah(fallback = end)
+              showPageOfSelectedAyah()
+            },
+            onPreviousAyah = {
+              readingEventPresenter.selectPreviousAyah(fallback = end)
+              showPageOfSelectedAyah()
+            },
             onManageTranslations = { (activity as? PagerActivity)?.startTranslationManager() }
           ) { verses ->
             key(verses.range) {
@@ -87,6 +94,11 @@ class AyahTranslationFragment : AyahActionFragment() {
         }
       }
     }
+  }
+
+  private fun showPageOfSelectedAyah() {
+    val ayah = readingEventPresenter.currentAyahSelection().endSuraAyah() ?: return
+    (activity as? PagerActivity)?.ensurePage(ayah.sura, ayah.ayah)
   }
 
   override fun refreshView() {
