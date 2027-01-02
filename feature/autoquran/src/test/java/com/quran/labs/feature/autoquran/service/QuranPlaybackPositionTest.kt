@@ -1,16 +1,21 @@
 package com.quran.labs.feature.autoquran.service
 
+import android.content.Intent
+import android.media.AudioManager
 import android.os.Bundle
 import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.SilenceMediaSource
+import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
 import com.google.common.truth.Truth.assertThat
+import com.quran.labs.feature.autoquran.R
 import com.quran.labs.feature.autoquran.common.AutoQuranTestFixture
 import com.quran.labs.feature.autoquran.common.RecentQariManager
 import org.junit.After
@@ -23,6 +28,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 @OptIn(UnstableApi::class)
@@ -198,6 +205,105 @@ class QuranPlaybackPositionTest {
     assertThat(saved.positionMs).isEqualTo(60_000)
   }
 
+  @Test
+  fun `audio becoming noisy pauses playback and persists its position`() {
+    fixture.recentQariManager.recordQari(3, 18, 30_000)
+    playFrom(90_000, savedPositionMs = 30_000)
+    assertThat(player.audioAttributes.usage).isEqualTo(C.USAGE_MEDIA)
+    assertThat(player.audioAttributes.contentType).isEqualTo(C.AUDIO_CONTENT_TYPE_MUSIC)
+    val positionBeforeDisconnect = player.currentPosition
+
+    RuntimeEnvironment.getApplication().sendBroadcast(
+      Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+    )
+    await { !player.isPlaying }
+
+    val saved = fixture.recentQariManager.getRecentQaris().single()
+    assertThat(saved.positionMs).isAtLeast(positionBeforeDisconnect)
+  }
+
+  @Test
+  fun `network errors are reported and play resumes from the saved position`() {
+    fixture.recentQariManager.recordQari(3, 18, 30_000)
+    player.setMediaSource(source("sura_18_3", uri = "https://example.com/018.mp3"), 90_000)
+    player.prepare()
+    player.play()
+    await { player.isPlaying }
+
+    val controllerFuture = MediaController.Builder(
+      RuntimeEnvironment.getApplication(),
+      service.get().onGetSession(controller)!!.token,
+    ).buildAsync()
+    try {
+      await { controllerFuture.isDone }
+      val mediaController = controllerFuture.get()
+      val errors = mutableListOf<PlaybackException>()
+      mediaController.addListener(object : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+          errors.add(error)
+        }
+      })
+
+      service.get().handlePlayerError(
+        PlaybackException(
+          "Network failure",
+          IOException("Offline"),
+          PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+        )
+      )
+      await { !player.isPlaying && errors.isNotEmpty() }
+
+      val expectedMessage = RuntimeEnvironment.getApplication()
+        .getString(R.string.autoquran_network_playback_error)
+      assertThat(errors.last().message).isEqualTo(expectedMessage)
+      assertThat(player.currentMediaItem?.mediaId).isEqualTo("sura_18_3")
+      assertThat(fixture.recentQariManager.getRecentQaris().single().positionMs)
+        .isAtLeast(player.currentPosition)
+
+      mediaController.play()
+      await { player.isPlaying }
+      assertThat(player.currentPosition).isAtLeast(90_000)
+    } finally {
+      MediaController.releaseFuture(controllerFuture)
+    }
+  }
+
+  @Test
+  fun `a vanished local file is replaced with streaming audio at the same position`() {
+    val audioDirectory = java.nio.file.Files.createTempDirectory("auto-vanished").toFile()
+    try {
+      fixture.audioDirectory = audioDirectory
+      val file = File(audioDirectory, "qari_3/018.mp3").apply {
+        requireNotNull(parentFile).mkdirs()
+        writeText("audio")
+      }
+      val localItem = requireNotNull(fixture.builder.child("sura_18_3"))
+      assertThat(file.delete()).isTrue()
+      fixture.recentQariManager.recordQari(3, 18, 30_000)
+      player.setMediaSource(
+        source("sura_18_3", uri = requireNotNull(localItem.localConfiguration).uri.toString()),
+        90_000,
+      )
+      player.prepare()
+      player.play()
+      await { player.isPlaying }
+
+      service.get().handlePlayerError(
+        PlaybackException("Missing local file", null, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND)
+      )
+      await {
+        player.isPlaying &&
+          player.currentMediaItem?.localConfiguration?.uri?.scheme == "https"
+      }
+
+      assertThat(player.currentMediaItem?.localConfiguration?.uri.toString())
+        .isEqualTo("https://example.com/3/018.mp3")
+      assertThat(player.currentPosition).isAtLeast(90_000)
+    } finally {
+      audioDirectory.deleteRecursively()
+    }
+  }
+
   private fun playFrom(positionMs: Long, savedPositionMs: Long = positionMs) {
     fixture.recentQariManager.recordQari(3, 18, savedPositionMs)
     player.setMediaSource(source("sura_18_3"), positionMs)
@@ -215,9 +321,15 @@ class QuranPlaybackPositionTest {
     }
   }
 
-  private fun source(mediaId: String, tag: Any? = null): SilenceMediaSource =
+  private fun source(mediaId: String, tag: Any? = null, uri: String? = null): SilenceMediaSource =
     SilenceMediaSource(300_000_000).apply {
-      updateMediaItem(mediaItem.buildUpon().setMediaId(mediaId).setTag(tag).build())
+      updateMediaItem(
+        mediaItem.buildUpon()
+          .setMediaId(mediaId)
+          .setTag(tag)
+          .apply { if (uri != null) setUri(uri) }
+          .build()
+      )
     }
 
   private fun await(condition: () -> Boolean) {

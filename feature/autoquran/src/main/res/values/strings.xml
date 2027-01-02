@@ -3,4 +3,5 @@
   <string name="autoquran_qaris_title">Qaris</string>
   <string name="autoquran_recently_played_title">Recently Played</string>
   <string name="autoquran_no_matching_recording">No matching recording found</string>
+  <string name="autoquran_network_playback_error">No internet connection. Download this Surah on your phone to listen offline.</string>
 </resources>

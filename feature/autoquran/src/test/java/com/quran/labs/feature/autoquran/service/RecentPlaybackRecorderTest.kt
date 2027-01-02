@@ -188,7 +188,7 @@ class RecentPlaybackRecorderTest {
 
     fixture.position = fixture.position.copy(positionMs = 300_000, completed = true)
     fixture.recorder.onIsPlayingChanged(false)
-    fixture.recorder.flush()
+    fixture.recorder.onError()
     assertThat(fixture.saves).hasSize(3)
     assertThat(fixture.saves.last().first.completed).isTrue()
   }

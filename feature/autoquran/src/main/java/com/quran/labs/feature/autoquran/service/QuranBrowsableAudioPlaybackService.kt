@@ -12,6 +12,8 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
@@ -31,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 @OptIn(UnstableApi::class)
@@ -49,8 +52,13 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     .setUsage(C.USAGE_MEDIA)
     .build()
 
+  private val failedLocalFallbacks = mutableSetOf<String>()
+  private var pendingNetworkResume: NetworkResume? = null
+
   private val exoPlayer: ExoPlayer by lazy {
-    ExoPlayer.Builder(this).build().apply {
+    val mediaSourceFactory = DefaultMediaSourceFactory(this)
+      .setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(3))
+    ExoPlayer.Builder(this).setMediaSourceFactory(mediaSourceFactory).build().apply {
       setAudioAttributes(quranAudioAttributes, true)
       setHandleAudioBecomingNoisy(true)
       addListener(playerListener)
@@ -126,6 +134,83 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     )
   }
 
+  private data class NetworkResume(
+    val mediaId: String,
+    val index: Int,
+    val positionMs: Long,
+  )
+
+  internal fun handlePlayerError(error: PlaybackException) {
+    recentPlaybackRecorder?.onError()
+    val item = exoPlayer.currentMediaItem ?: return
+    val mediaId = item.mediaId
+    val index = exoPlayer.currentMediaItemIndex
+    val positionMs = exoPlayer.currentPosition
+    val action = PlayerErrorHandler.action(
+      error.errorCode,
+      item.localConfiguration?.uri?.scheme,
+      mediaId,
+      failedLocalFallbacks,
+    )
+
+    when (action) {
+      PlayerErrorHandler.Action.FALLBACK_TO_REMOTE -> {
+        failedLocalFallbacks.add(mediaId)
+        scope.launch {
+          try {
+            val remoteItem = surahBuilder.resolveRemoteForPlayback(mediaId)
+              ?: throw IllegalStateException("Unable to resolve remote audio for $mediaId")
+            withContext(Dispatchers.Main.immediate) {
+              if (
+                exoPlayer.currentMediaItemIndex != index ||
+                exoPlayer.currentMediaItem?.mediaId != mediaId
+              ) {
+                return@withContext
+              }
+              exoPlayer.replaceMediaItem(index, remoteItem)
+              exoPlayer.prepare()
+              exoPlayer.seekTo(index, positionMs)
+              exoPlayer.play()
+            }
+          } catch (cancelled: CancellationException) {
+            throw cancelled
+          } catch (failure: Exception) {
+            Timber.e(failure, "Unable to fall back to streaming for mediaId=$mediaId")
+            withContext(Dispatchers.Main.immediate) {
+              if (
+                exoPlayer.currentMediaItemIndex == index &&
+                exoPlayer.currentMediaItem?.mediaId == mediaId
+              ) {
+                showNetworkPlaybackError(error, mediaId, index, positionMs)
+              }
+            }
+          }
+        }
+      }
+      PlayerErrorHandler.Action.PAUSE_WITH_ERROR ->
+        showNetworkPlaybackError(error, mediaId, index, positionMs)
+      PlayerErrorHandler.Action.IGNORE -> Unit
+    }
+  }
+
+  private fun showNetworkPlaybackError(
+    error: PlaybackException,
+    mediaId: String,
+    index: Int,
+    positionMs: Long,
+  ) {
+    pendingNetworkResume = NetworkResume(mediaId, index, positionMs)
+    Timber.e(error, "Streaming playback failed for mediaId=$mediaId")
+    exoPlayer.pause()
+    mediaSession?.setPlaybackException(
+      PlaybackException(
+        getString(R.string.autoquran_network_playback_error),
+        error,
+        error.errorCode,
+      )
+    )
+  }
+
   override fun onCreate() {
     super.onCreate()
     val injector = (application as? QuranApplicationComponentProvider)
@@ -151,10 +236,8 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     scope.cancel()
     val mediaSession = mediaSession
     if (mediaSession != null) {
-      mediaSession.player.apply {
-        removeListener(playerListener)
-        release()
-      }
+      exoPlayer.removeListener(playerListener)
+      exoPlayer.release()
       mediaSession.release()
       this.mediaSession = null
     } else {
@@ -186,6 +269,10 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+      if (pendingNetworkResume?.let { it.mediaId != mediaItem?.mediaId } == true) {
+        pendingNetworkResume = null
+        mediaSession?.setPlaybackException(null)
+      }
       if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) return
       val hasHistory = ::recentQariManager.isInitialized && recentQariManager.getRecentQaris().any {
         mediaItem?.mediaId == "sura_${it.lastSura}_${it.qariId}"
@@ -198,7 +285,7 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
     }
 
     override fun onPlayerError(error: PlaybackException) {
-      recentPlaybackRecorder?.flush()
+      handlePlayerError(error)
     }
 
     override fun onEvents(player: Player, events: Player.Events) {
@@ -222,6 +309,29 @@ class QuranBrowsableAudioPlaybackService : MediaLibraryService() {
   internal inner class QuranServiceCallback(
     private val scope: CoroutineScope = this@QuranBrowsableAudioPlaybackService.scope,
   ) : QuranPlaybackCallback(this@QuranBrowsableAudioPlaybackService, surahBuilder, scope) {
+    @Suppress("DEPRECATION")
+    override fun onPlayerCommandRequest(
+      session: MediaSession,
+      controller: MediaSession.ControllerInfo,
+      playerCommand: Int,
+    ): Int {
+      val resume = pendingNetworkResume
+      if (
+        playerCommand == Player.COMMAND_PLAY_PAUSE &&
+        resume != null &&
+        resume.index == exoPlayer.currentMediaItemIndex &&
+        resume.mediaId == exoPlayer.currentMediaItem?.mediaId &&
+        !exoPlayer.playWhenReady
+      ) {
+        pendingNetworkResume = null
+        session.setPlaybackException(null)
+        exoPlayer.prepare()
+        exoPlayer.seekTo(resume.index, resume.positionMs)
+        exoPlayer.play()
+      }
+      return super.onPlayerCommandRequest(session, controller, playerCommand)
+    }
+
     override fun onSetMediaItems(
       mediaSession: MediaSession,
       controller: MediaSession.ControllerInfo,

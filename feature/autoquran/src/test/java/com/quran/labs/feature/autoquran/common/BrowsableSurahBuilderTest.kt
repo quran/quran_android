@@ -91,6 +91,12 @@ class BrowsableSurahBuilderTest {
   }
 
   @Test
+  fun `sura search accepts chapter numbers`() = runTest {
+    assertThat(builder.search("1").map { it.mediaId })
+      .containsExactly("sura_1_1", "sura_1_2", "sura_1_3").inOrder()
+  }
+
+  @Test
   @Config(qualifiers = "ru")
   fun `sura search matches current locale Arabic and English names`() = runTest {
     for (query in listOf("Бакара", "البقرة", "baqarah")) {
