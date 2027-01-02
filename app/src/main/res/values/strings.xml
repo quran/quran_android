@@ -71,8 +71,6 @@
   <string name="about_androidx_url" translatable="false">https://developer.android.com/jetpack/androidx</string>
   <string name="about_dagger2" translatable="false">Dagger 2</string>
   <string name="about_dagger2_url" translatable="false">https://google.github.io/dagger</string>
-  <string name="about_dnsjava" translatable="false">dnsjava</string>
-  <string name="about_dnsjava_url" translatable="false">http://dnsjava.org</string>
   <string name="about_material_components" translatable="false">Material Components for Android</string>
   <string name="about_material_components_url" translatable="false">https://github.com/material-components/material-components-android</string>
   <string name="about_timber" translatable="false">Timber</string>

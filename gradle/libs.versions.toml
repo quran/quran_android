@@ -14,7 +14,6 @@ firebaseBomVersion = "35.3.0"
 # dependencies
 coroutinesVersion = "1.11.0"
 crashlytics = "3.0.8"
-dnsjavaVersion = "2.1.9"
 errorprone = "5.2.0"
 metro = "1.6.1"
 errorproneCoreVersion = "2.54.0"
@@ -178,7 +177,6 @@ richeditor-compose = { module = "com.mohamedrejeb.richeditor:richeditor-compose"
 # utils
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanaryAndroidVersion" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timberVersion" }
-dnsjava = { module = "dnsjava:dnsjava", version.ref = "dnsjavaVersion" }
 
 # tools
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorproneCoreVersion" }
