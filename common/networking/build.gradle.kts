@@ -12,9 +12,11 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.kotlinx.coroutines.android)
 
-  implementation(libs.dnsjava)
   implementation(libs.okhttp.dnsoverhttps)
   api(libs.okhttp.tls)
 
   implementation(libs.timber)
+
+  testImplementation(libs.junit)
+  testImplementation(libs.truth)
 }
