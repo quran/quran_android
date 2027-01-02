@@ -134,6 +134,8 @@
   <string name="quranSearchType">Verses of the Quran</string>
   <string name="search_full_results">Full Results</string>
   <string name="search_entire_mushaf">Search the entire mushaf</string>
+  <!-- Describes the button next to a previous search. %1$s is the text that was searched for. -->
+  <string name="remove_from_search_history">Remove “%1$s” from search history</string>
 
   <!-- Shown above search results when we receive a search request. -->
   <plurals name="search_results">

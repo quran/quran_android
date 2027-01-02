@@ -10,11 +10,14 @@ import android.os.Looper
 import android.view.View
 import android.widget.ListView
 import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
 import androidx.loader.content.Loader
 import com.google.common.truth.Truth.assertThat
 import com.quran.labs.androidquran.base.TestApplication
 import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.util.QuranSettings
+import kotlinx.coroutines.job
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -123,6 +126,73 @@ class SearchActivityTest {
       assertThat(launched.action).isNull()
       assertThat(launched.extras).isNull()
       assertThat(activity.isFinishing).isTrue()
+    }
+  }
+
+  @Test
+  fun `a submitted search is saved once, even when it is repeated for the user`() {
+    val intent = Intent(Intent.ACTION_SEARCH).putExtra(SearchManager.QUERY, " mercy ")
+    Robolectric.buildActivity(SearchActivity::class.java, intent).use { controller ->
+      val activity = controller.create().get()
+      activity.awaitSaving()
+      assertThat(activity.searchHistory.queries()).containsExactly("mercy")
+
+      // a newer search from elsewhere should stay on top
+      runTest { activity.searchHistory.add("light") }
+      activity.handleDownloadSuccess()
+      activity.awaitSaving()
+      assertThat(activity.searchHistory.queries()).containsExactly("light", "mercy").inOrder()
+
+      controller.recreate()
+      val recreated = controller.get()
+      assertThat(recreated).isNotSameInstanceAs(activity)
+      recreated.awaitSaving()
+      assertThat(recreated.searchHistory.queries()).containsExactly("light", "mercy").inOrder()
+
+      controller.newIntent(intent)
+      recreated.awaitSaving()
+      assertThat(recreated.searchHistory.queries()).containsExactly("mercy", "light").inOrder()
+    }
+  }
+
+  @Test
+  fun `reopening a search from recents does not save it again`() {
+    val intent = Intent(Intent.ACTION_SEARCH).putExtra(SearchManager.QUERY, "mercy")
+      .addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+    Robolectric.buildActivity(SearchActivity::class.java, intent).use { controller ->
+      val activity = controller.create().get()
+      activity.awaitSaving()
+      assertThat(activity.searchHistory.queries()).isEmpty()
+    }
+  }
+
+  @Test
+  fun `full results are saved but opening a suggestion is not`() {
+    Robolectric.buildActivity(SearchActivity::class.java).use { controller ->
+      val activity = controller.create().get()
+      markReaderReady(activity)
+      controller.newIntent(Intent(Intent.ACTION_VIEW, Uri.parse("content://search/-1"))
+        .putExtra(SearchManager.USER_QUERY, "mercy"))
+      activity.awaitSaving()
+      assertThat(activity.searchHistory.queries()).containsExactly("mercy")
+
+      for (id in listOf(-19, 1)) {
+        controller.newIntent(Intent(Intent.ACTION_VIEW, Uri.parse("content://search/$id"))
+          .putExtra(SearchManager.USER_QUERY, "kahf"))
+        activity.awaitSaving()
+      }
+      assertThat(activity.searchHistory.queries()).containsExactly("mercy")
+    }
+  }
+
+  /** Waits for the work this screen started, some of which is on other threads. */
+  private fun SearchActivity.awaitSaving() {
+    val job = lifecycleScope.coroutineContext.job
+    val deadline = System.nanoTime() + 10_000_000_000
+    while (job.children.any { it.isActive }) {
+      check(System.nanoTime() < deadline) { "timed out" }
+      shadowOf(Looper.getMainLooper()).idle()
+      Thread.yield()
     }
   }
 
